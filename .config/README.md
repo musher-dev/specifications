@@ -31,6 +31,8 @@ missing from this table fails CONF-03; a file no caller names fails CONF-04.
 | `mise/mise.lock` | mise | Written by `mise lock` beside the config; read by `mise install --locked` |
 | `mise/locks/` | mise | Per-tool lock files `mise lock` writes for npm tools; read by `mise install --locked` |
 | `actions/actionlint.yaml` | actionlint | `-config-file .config/actions/actionlint.yaml` |
+| `actions/zizmor.yaml` | zizmor | `--config .config/actions/zizmor.yaml` in `task check:workflow:security` |
+| `security/gitleaks.toml` | gitleaks | `--config .config/security/gitleaks.toml` in `task check:secrets` and the pre-commit `secrets` job |
 | `markdown/markdownlint.jsonc` | markdownlint-cli2 | `--config .config/markdown/markdownlint.jsonc` |
 | `prose/vale.ini` | Vale | `--config .config/prose/vale.ini` in `task check:prose`; `conventions prose` finds it under `.config/` |
 | `prose/styles/MusherSpecifications/Terms.yml` | Vale | Applied by `BasedOnStyles = MusherSpecifications` in `prose/vale.ini`, whose `StylesPath` is `prose/styles/`. The other styles there are packages `vale sync` downloads, gitignored |

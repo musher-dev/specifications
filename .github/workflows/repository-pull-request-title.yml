@@ -9,7 +9,9 @@ name: Repository Pull Request Title
 # `run:`.
 
 on:
-  pull_request_target:
+  # zizmor's dangerous-triggers: safe as the header says, since nothing from the
+  # head is checked out or executed.
+  pull_request_target:  # zizmor: ignore[dangerous-triggers]
     types: [opened, edited, synchronize, reopened]
 
 permissions:

@@ -76,6 +76,19 @@ pre-commit:
       run: task check:workflow:files -- {staged_files}
       fail_text: "actionlint failed on a staged workflow. Run 'task check:workflow' for the report."
 
+    - name: workflow-security
+      glob: '.github/**/*.{yml,yaml}'
+      run: task check:workflow:security
+      fail_text: "zizmor found a workflow security issue. Run 'task check:workflow:security' for the report."
+
+    - name: secrets
+      # The staged diff only; CI's `task check:secrets` scans every commit.
+      # No glob: a secret can land in any file type.
+      run: task check:secrets:staged
+      fail_text: >-
+        gitleaks found a possible secret in the staged changes. Remove it, or
+        add a reasoned allowlist entry to .config/security/gitleaks.toml.
+
 # committed reads the message lefthook passes as {1}; without --commit-file it
 # would check HEAD, the previous commit (COMMIT-03). Merges and rebases are
 # skipped: a merge's generated message is not a Conventional Commit, and a
