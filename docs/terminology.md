@@ -3740,14 +3740,15 @@ which each unscheduled JOB runs once.
 #### <a id="deployment-sources-stage"></a>sources stage
 
 The first resolution stage, which pins content without building it: a git ref to
-a commit, an upload to its verified digest, and a tag-only image or a buildpacks
-builder to an image digest.
+a commit, an upload or a directory's archive to its verified digest, and a
+tag-only image or a buildpacks builder to an image digest.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
 - **Source:** [core v2
   §6.4](../specifications/core/v2/spec.md#resolution-stages), [blueprint v2
   §5.2](../specifications/blueprint/v2/spec.md#value-sources), [ADR
-  0040](adr/0040-source-and-build-recipe.md)
+  0040](adr/0040-source-and-build-recipe.md), [ADR
+  0064](adr/0064-a-workload-may-mount-a-directory-pinned-by-digest.md)
 - **Status:** approved, provisional. Tags: resolution, build.
 
 #### <a id="deployment-specification-releases"></a>specification releases

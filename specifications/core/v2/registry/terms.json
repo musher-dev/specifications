@@ -7019,7 +7019,7 @@
       "id": "deployment.sources-stage",
       "display_name": "sources stage",
       "context": "deployment",
-      "definition": "The first resolution stage, which pins content without building it: a git ref to a commit, an upload to its verified digest, and a tag-only image or a buildpacks builder to an image digest.",
+      "definition": "The first resolution stage, which pins content without building it: a git ref to a commit, an upload or a directory's archive to its verified digest, and a tag-only image or a buildpacks builder to an image digest.",
       "shortDefinition": "Pins source content to commits and digests.",
       "kind_of": [
         "deployment.resolution-stage"
@@ -7027,7 +7027,8 @@
       "source": [
         "core v2 §6.4",
         "blueprint v2 §5.2",
-        "ADR 0040"
+        "ADR 0040",
+        "ADR 0064"
       ],
       "stability": "provisional",
       "status": "approved",

@@ -434,7 +434,7 @@ that was not acquired, which defers the obligations that need it.
 | Key | Shape | Stage |
 |---|---|---|
 | `componentDocuments` | `identity@revision` → `{source, digest}`: the component documents a blueprint's catalog references name, from the deploying organization's library or the catalog | Before resolution, for the `document` scope |
-| `sources` | node → `{gitCommit?, uploadDigest?, builderDigest?, imageDigest?}` | `sources` |
+| `sources` | node → `{gitCommit?, uploadDigest?, builderDigest?, imageDigest?, directories?}` | `sources` |
 | `parameters` | parameter name → `{value, sensitive}`: submitted values | `parameters` |
 | `variables` | exact dotted path → `{value, sensitive, identity, version, authorized}` | `parameters` |
 | `credentials` | parameter name → `{value, sensitive}`: stored generated or hash credentials | `parameters` |
@@ -451,7 +451,11 @@ digest of an upload source's archive, and MUST equal the digest the document
 names. `builderDigest` is the digest a buildpacks recipe's `builderImage`
 resolved to, and appears only for a buildpacks recipe. `imageDigest` is the
 digest an image source's reference resolved to, and appears only for an image
-source. Each digest is `sha256:<64 hex>`. A key the node's source does not
+source. `directories` maps a directory's name to the verified digest of the
+archive the platform holds for it, and appears only for a node whose component
+declares directories; each MUST equal that directory's `archive.digest`, and a
+directory it does not name leaves the resolution INCOMPLETE. Each digest is
+`sha256:<64 hex>`. A key the node's source does not
 take, a value of the wrong shape, or a value that disagrees with the document
 is `ERR_INVALID_RESOLUTION_CONTEXT` at stage `sources`. A fixture carries no
 archive bytes, so extraction ([component v2 §5.1](../specifications/component/v2/spec.md#COMP-SRC-007))
