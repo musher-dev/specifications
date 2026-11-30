@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-244 record(s). A record marked *proposed* is an open item, not yet a decision.
+245 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -80,6 +80,7 @@ and the words to avoid are enforced in prose by the generated
 | [diagnostic](#core-diagnostic) | core | Code, severity, phase and path of one condition. |
 | [diagnostic code](#core-diagnostic-code) | core | The stable name of one condition. |
 | [diagnostic registry](#core-diagnostic-registry) | core | Every code a family may report, with its phases. |
+| [directory](#component-directory) | component | A read-only tree mounted from an archive pinned by digest. |
 | [disclosed value](#blueprint-disclosed-value) | blueprint | A generated value the deployer is shown and keeps. |
 | [display name](#listing-display-name) | listing | The item's storefront title. |
 | [DNS-label grammar](#core-dns-label-grammar) | core | The lowercase DNS label, 2 to 63 characters. |
@@ -331,6 +332,7 @@ component [component.component] (a kind of core.musher-document)
       - build secret [component.build-secret]
     - command [component.command]
     - compute requirement [component.compute-requirement]
+    - directory [component.directory]
     - endpoint [component.endpoint]
       - endpoint path [component.endpoint-path]
       - endpoint property [component.endpoint-property]
@@ -1269,6 +1271,28 @@ forwarded through an output's member.
   0039](adr/0039-provenance-is-chosen-at-deployment.md), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, provisional. Tags: connections.
+
+#### <a id="component-directory"></a>directory
+
+A tree of files the platform mounts read-only into a workload's container at a
+canonical absolute path before every start, extracted from a tar archive the
+document pins by the SHA-256 digest of its bytes, beside the source and never
+built.
+
+- **Part of:** [workload](#component-workload)
+- **Identifiers:** fields: `directories`, `archive`; requirement prefixes:
+  `COMP-DIR`; defs: `ComponentDirectory`, `ComponentDirectoryArchive`,
+  `ComponentDirectoryPath`
+- **Not to be confused with:** An upload source, an archive named by the same
+  digest grammar that the platform builds into an image.
+- **Not to be confused with:** A volume, which is persistent and writable
+  storage rather than content the document pins.
+- **Not to be confused with:** A file, which is one piece of content from a
+  literal or an input.
+- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
+  [component v2 §5.11](../specifications/component/v2/spec.md#directories), [ADR
+  0064](adr/0064-a-workload-may-mount-a-directory-pinned-by-digest.md)
+- **Status:** approved, provisional. Tags: workload, storage.
 
 #### <a id="component-endpoint"></a>endpoint
 

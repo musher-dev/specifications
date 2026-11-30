@@ -1,0 +1,10 @@
+{
+  "id": "semantic-447-volume-under-a-directory",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#directories",
+  "requirements": [
+    "COMP-DIR-002"
+  ],
+  "summary": "A volume mounted inside a directory is rejected at the directory, which comes after volumes."
+}

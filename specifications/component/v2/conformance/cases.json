@@ -1761,6 +1761,96 @@
       "id": "structural-504-provided-connection-with-empty-members",
       "phase": "structural",
       "path": "structural/504-provided-connection-with-empty-members"
+    },
+    {
+      "id": "structural-505-directory-beside-an-image",
+      "phase": "structural",
+      "path": "structural/505-directory-beside-an-image"
+    },
+    {
+      "id": "structural-506-directory-beside-a-git-source",
+      "phase": "structural",
+      "path": "structural/506-directory-beside-a-git-source"
+    },
+    {
+      "id": "structural-507-directory-without-an-archive",
+      "phase": "structural",
+      "path": "structural/507-directory-without-an-archive"
+    },
+    {
+      "id": "structural-508-directory-archive-without-a-digest",
+      "phase": "structural",
+      "path": "structural/508-directory-archive-without-a-digest"
+    },
+    {
+      "id": "structural-509-directory-digest-not-lowercase-hex",
+      "phase": "structural",
+      "path": "structural/509-directory-digest-not-lowercase-hex"
+    },
+    {
+      "id": "structural-510-directory-at-a-relative-path",
+      "phase": "structural",
+      "path": "structural/510-directory-at-a-relative-path"
+    },
+    {
+      "id": "structural-511-directory-path-over-512-characters",
+      "phase": "structural",
+      "path": "structural/511-directory-path-over-512-characters"
+    },
+    {
+      "id": "structural-512-nine-directories",
+      "phase": "structural",
+      "path": "structural/512-nine-directories"
+    },
+    {
+      "id": "structural-513-directory-under-proc",
+      "phase": "structural",
+      "path": "structural/513-directory-under-proc"
+    },
+    {
+      "id": "structural-514-directory-at-etc-hosts",
+      "phase": "structural",
+      "path": "structural/514-directory-at-etc-hosts"
+    },
+    {
+      "id": "semantic-444-directory-beside-volumes-and-files",
+      "phase": "semantic",
+      "path": "semantic/444-directory-beside-volumes-and-files"
+    },
+    {
+      "id": "semantic-445-directory-at-a-volume-mount",
+      "phase": "semantic",
+      "path": "semantic/445-directory-at-a-volume-mount"
+    },
+    {
+      "id": "semantic-446-directory-under-a-volume",
+      "phase": "semantic",
+      "path": "semantic/446-directory-under-a-volume"
+    },
+    {
+      "id": "semantic-447-volume-under-a-directory",
+      "phase": "semantic",
+      "path": "semantic/447-volume-under-a-directory"
+    },
+    {
+      "id": "semantic-448-directory-above-another-directory",
+      "phase": "semantic",
+      "path": "semantic/448-directory-above-another-directory"
+    },
+    {
+      "id": "semantic-449-file-under-a-directory",
+      "phase": "semantic",
+      "path": "semantic/449-file-under-a-directory"
+    },
+    {
+      "id": "semantic-450-directory-path-with-a-dot-segment",
+      "phase": "semantic",
+      "path": "semantic/450-directory-path-with-a-dot-segment"
+    },
+    {
+      "id": "semantic-451-directory-at-the-root",
+      "phase": "semantic",
+      "path": "semantic/451-directory-at-the-root"
     }
   ]
 }

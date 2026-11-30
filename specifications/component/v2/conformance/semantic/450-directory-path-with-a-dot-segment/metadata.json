@@ -1,0 +1,10 @@
+{
+  "id": "semantic-450-directory-path-with-a-dot-segment",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#directories",
+  "requirements": [
+    "COMP-DIR-002"
+  ],
+  "summary": "A directory's path is canonical: a dot segment is rejected."
+}

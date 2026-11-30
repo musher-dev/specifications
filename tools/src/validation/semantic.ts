@@ -608,12 +608,30 @@ export function componentDiagnostics(document: Json): Diagnostic[] {
       issue(out, 'ERR_INVALID_MOUNT', `/spec/workload/volumes/${token(name)}/mountPath`)
     mounts.push(path)
   }
-  // COMP-FILE-002, COMP-FILE-003: a file reads an input that is always there,
-  // and its path is canonical, not the root, and neither equal to nor an
-  // ancestor of a mount or another file. Files are checked after volumes.
-  const files: string[] = []
   const under = (child: string, parent: string) =>
     child === parent || child.startsWith(parent === '/' ? '/' : `${parent}/`)
+  const overlaps = (a: string, b: string) => under(a, b) || under(b, a)
+  const canonical = (path: string) =>
+    path !== '/' && path === posix.normalize(path) && path.startsWith('/') && !path.endsWith('/')
+  // COMP-DIR-002: a directory's path is canonical, not the root, and overlaps no
+  // volume mount and no other directory. Directories are checked after volumes.
+  const directories: string[] = []
+  for (const [name, directory] of Object.entries(record(workload.directories))) {
+    const path = at(directory, 'path')
+    if (typeof path !== 'string') continue
+    if (
+      !canonical(path) ||
+      mounts.some((mount) => overlaps(mount, path)) ||
+      directories.some((other) => overlaps(other, path))
+    )
+      issue(out, 'ERR_INVALID_MOUNT', `/spec/workload/directories/${token(name)}/path`)
+    directories.push(path)
+  }
+  // COMP-FILE-002, COMP-FILE-003: a file reads an input that is always there,
+  // and its path is canonical, not the root, and neither equal to nor an
+  // ancestor of a mount or another file. COMP-DIR-002: it overlaps no directory.
+  // Files are checked after volumes and directories.
+  const files: string[] = []
   for (const [name, file] of Object.entries(record(workload.files))) {
     const base = `/spec/workload/files/${token(name)}`
     const input = at(file, 'content', 'input')
@@ -624,12 +642,10 @@ export function componentDiagnostics(document: Json): Diagnostic[] {
     const path = at(file, 'path')
     if (typeof path !== 'string') continue
     if (
-      path === '/' ||
-      path !== posix.normalize(path) ||
-      !path.startsWith('/') ||
-      path.endsWith('/') ||
+      !canonical(path) ||
       mounts.some((mount) => under(mount, path)) ||
-      files.some((other) => under(other, path) || under(path, other))
+      directories.some((directory) => overlaps(directory, path)) ||
+      files.some((other) => overlaps(other, path))
     )
       issue(out, 'ERR_INVALID_MOUNT', `${base}/path`)
     files.push(path)

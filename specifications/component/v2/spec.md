@@ -64,6 +64,9 @@ relative, such as `from/input`, is relative to the object the rule is about.
 - A **build recipe** is how the platform builds an image from a Git or upload
   source: a build context, exactly one of a Dockerfile and a buildpacks
   builder, build arguments and build secrets ([§5.1](#build)).
+- A **directory** is a tree of files the platform mounts read-only into a
+  workload's container at a path, from an archive the document pins by its
+  digest ([§5.11](#directories)).
 - An **endpoint** is a named port a workload listens on, with the protocol the
   platform speaks to it ([§5.2](#endpoints)).
 - A **probe** is a check the platform makes, an HTTP request, a TCP
@@ -313,6 +316,7 @@ The type decides which workload fields apply:
 | `timeLimitSeconds` | Forbidden | Forbidden | Optional |
 | `volumes` | Optional | Optional | Optional |
 | `files` | Optional | Optional | Optional |
+| `directories` | Optional | Optional | Optional |
 | `compute` | Optional | Optional | Optional |
 | `security` | Optional | Optional | Optional |
 
@@ -1550,7 +1554,7 @@ by a blueprint binding's template.
 canonical absolute POSIX path other than `/`, and no file's path may equal, or
 be an ancestor of, another file's path or a volume's `mountPath`. Semantic:
 `ERR_INVALID_MOUNT` at the later file's `path`, in document order, files after
-volumes.
+volumes and directories ([`COMP-DIR-002`](#COMP-DIR-002)).
 
 A file under a volume's mount is permitted, and the file is what the workload
 reads at that path.
@@ -1665,8 +1669,8 @@ affecting its host: `kernel.shm_rmid_forced`, `net.core.somaxconn`,
 
 Without `shmSizeMiB`, `/dev/shm` is at least 64 MiB, and its size counts
 against the workload's memory either way. With `readOnlyRootFilesystem: true`
-the root filesystem is read-only; volumes, files and `/dev/shm` are as
-declared, and a workload that writes elsewhere mounts a volume there.
+the root filesystem is read-only; volumes, files, directories and `/dev/shm`
+are as declared, and a workload that writes elsewhere mounts a volume there.
 
 <a id="COMP-SECURITY-002"></a>**`COMP-SECURITY-002`**: Where the platform's
 runtime does not grant a capability, a `capabilities.add` naming it MUST be
@@ -1712,6 +1716,83 @@ makes a system call that profile blocks, fails until its component is revised.
 This changes what a released document does at runtime, so it is declared as a
 correction under
 [ADR 0032](../../../docs/adr/0032-correcting-a-released-family-within-its-major.md).
+
+### <a id="directories"></a>5.11 Directories
+
+`directories` names trees of files the platform mounts read-only into the
+workload's container before its process starts, each extracted from an archive
+the document pins by its digest. Content that needs no build runs this way in an
+image that already exists, such as static web pages a stock web server serves,
+or a script a stock interpreter runs. Names use core's
+[DNS-label grammar](../../core/v2/spec.md#dns-label-grammar).
+
+```yaml
+workload:
+  source:
+    image: caddy:2.10.2-alpine
+  directories:
+    pages:
+      path: /srv/app
+      archive:
+        digest: sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae
+  command: [caddy, file-server, --root, /srv/app, --listen, ":8080"]
+```
+
+<a id="COMP-DIR-001"></a>**`COMP-DIR-001`**: `directories` holds at most 8
+directories. Each requires `path`, beginning with `/` and at most 512
+characters, and `archive`, which requires `digest`: `sha256:` followed by 64
+lowercase hexadecimal digits, the SHA-256 of the archive's bytes. Structural: a
+missing field is `ERR_MISSING_FIELD` at the object that lacks it, and any other
+breach is `ERR_INVALID_VALUE` at the field, or at `/spec/workload/directories`
+for a ninth directory.
+
+The archive is what an upload source's is ([`COMP-SRC-005`](#COMP-SRC-005)): a
+POSIX tar archive, in the ustar or pax format, optionally gzip-compressed, and
+`digest` is the SHA-256 of its bytes, compressed or not. A digest is a pin, so a
+document names the content it runs and never where a platform keeps it. How an
+archive reaches a platform, and its size limit, belong to the platform.
+
+A directory sits beside the source and is not one: the image still comes from
+`source`, and a directory needs no `build`. [`COMP-SRC-001`](#COMP-SRC-001) and
+[`COMP-BUILD-001`](#COMP-BUILD-001) apply to a workload with directories as
+they do to one without.
+
+<a id="COMP-DIR-002"></a>**`COMP-DIR-002`**: A directory's `path` MUST be a
+canonical absolute POSIX path other than `/`, and MUST NOT equal, be an
+ancestor of, or lie under a volume's `mountPath`, a file's `path` or another
+directory's `path`. Semantic: `ERR_INVALID_MOUNT` at the later of the two
+paths, in document order, volumes first, then directories, then files.
+
+Unlike a file under a volume ([`COMP-FILE-003`](#COMP-FILE-003)), nothing is
+placed inside a directory, and a directory is never placed inside a volume, so
+what the workload reads under a directory's path is exactly its archive.
+
+<a id="COMP-DIR-003"></a>**`COMP-DIR-003`**: A directory's `path` MUST NOT be
+`/proc`, `/sys` or `/dev`, or lie under one of them, and MUST NOT be
+`/etc/hosts`, `/etc/hostname` or `/etc/resolv.conf`. Structural:
+`ERR_INVALID_VALUE` at `/spec/workload/directories/<name>/path`.
+
+These are the paths [`COMP-FILE-005`](#COMP-FILE-005) reserves, for the reason
+it gives: the runtime mounts them itself.
+
+<a id="COMP-DIR-004"></a>**`COMP-DIR-004`**: The platform MUST mount at a
+directory's `path` the content of the archive whose bytes have the SHA-256
+`archive.digest`, extracted with the archive root at `path` under the rules
+[`COMP-SRC-007`](#COMP-SRC-007) sets for an upload, and nothing else. It MUST
+mount it read-only, before the workload's process starts, at every start, and
+MUST overlay it at its path, as a bind mount does, hiding whatever the image
+holds there. It MUST NOT write the content into a volume's persistent data, and
+MUST create a parent directory that does not exist owned by `root` with mode
+`0755`. A workload whose archive the platform does not hold, or that
+[`COMP-SRC-007`](#COMP-SRC-007) rejects, does not start. Platform obligation;
+no document breaks it.
+
+Blueprint resolution reports an archive the platform does not hold yet, one
+whose bytes have another digest, and one extraction rejects, in the `sources`
+stage ([blueprint `BP-RESOLVE-001`](../../blueprint/v2/spec.md#BP-RESOLVE-001)).
+Nothing is installed when the workload starts, so what it runs needs only its
+image and its directories: a dependency is in the image, or vendored into the
+archive.
 
 ## <a id="contract"></a>6. Component contract
 
@@ -2325,8 +2406,9 @@ The platform obligations of this document, [`COMP-BUILD-005`](#COMP-BUILD-005),
 [`COMP-PROBE-006`](#COMP-PROBE-006), [`COMP-VOL-002`](#COMP-VOL-002),
 [`COMP-JOB-001`](#COMP-JOB-001), [`COMP-JOB-004`](#COMP-JOB-004),
 [`COMP-JOB-007`](#COMP-JOB-007), [`COMP-JOB-008`](#COMP-JOB-008),
-[`COMP-FILE-004`](#COMP-FILE-004), [`COMP-COMPUTE-003`](#COMP-COMPUTE-003) and
-[`COMP-SECURITY-005`](#COMP-SECURITY-005), bind what the platform does with a valid
+[`COMP-FILE-004`](#COMP-FILE-004), [`COMP-COMPUTE-003`](#COMP-COMPUTE-003),
+[`COMP-SECURITY-005`](#COMP-SECURITY-005) and
+[`COMP-DIR-004`](#COMP-DIR-004), bind what the platform does with a valid
 document, and the workload obligations, [`COMP-SEC-001`](#COMP-SEC-001) and
 [`COMP-SEC-002`](#COMP-SEC-002), bind what a workload does with what the
 platform forwards. No document breaks them, and no validation phase reports
@@ -2355,7 +2437,7 @@ Core diagnostics also apply.
 | `ERR_INVALID_PROVIDED_CONNECTION` | `semantic` | A provided connection leaves a required member unmapped, maps a member its protocol does not supply, or maps one to an output that cannot carry it, or maps the locator to anything but a private URL of one of its own endpoints ([`COMP-CONNECTION-005`](#COMP-CONNECTION-005)). |
 | `ERR_INPUT_NOT_GUARANTEED` | `semantic` | An output, trust bundle, probe credential, probe header, file or build secret reads an input that may be absent, or an output reads a connection member that may be absent. |
 | `ERR_UNUSED_INPUT` | `semantic` | A workload input has no target and nothing reads it. |
-| `ERR_INVALID_MOUNT` | `semantic` | A mount or file path is not canonical or overlaps another. |
+| `ERR_INVALID_MOUNT` | `semantic` | A mount, file or directory path is not canonical or overlaps another. |
 | `ERR_INVALID_COMPUTE` | `semantic` | A recommended compute figure is below its minimum. |
 | `ERR_INVALID_VALUE_SCHEMA` | `semantic` | A value schema is outside [§6.3](#value-schema)'s profile or invalid. |
 | `ERR_VALUE_CONSTRAINT` | `semantic`, `resolution` | A known value, or the input or member an origin names, violates the component contract. |
@@ -2405,6 +2487,7 @@ evidence.
 | TLS on the hop to a `WS` or `GRPC` workload | Permit `tls` on those protocols |
 | Request metadata on a gRPC probe | A new optional field on `grpc` |
 | A file whose content is a template over more than one input | A new origin beside `value` and `input` |
+| A file or volume inside a directory, a directory inside a volume, and a directory the workload writes to | Permit the overlap, or a new optional field on a directory |
 | Reading the node's compute in the component; a workload reads it through an input a blueprint binds | A new fact path in blueprint |
 | A seccomp profile other than the runtime's default, user namespaces, tmpfs paths and a PID limit | A new value of `seccompProfile`, or a new optional field on `security` |
 | A capability or sysctl outside the allowlists | A new value in an allowlist |
@@ -2506,5 +2589,10 @@ so a symbolic link in the source that points outside it is not followed into
 the build. An uploaded archive is pinned by its digest
 ([`COMP-SRC-005`](#COMP-SRC-005)), so the bytes built are the bytes named, and
 extracting it can write nothing outside its own root
-([`COMP-SRC-007`](#COMP-SRC-007)). A repository URL carries no credential
+([`COMP-SRC-007`](#COMP-SRC-007)). A directory's archive is pinned and
+extracted the same way, and mounted read-only
+([`COMP-DIR-004`](#COMP-DIR-004)), so the workload reads exactly the content
+named and cannot change it. Nothing marks an archive sensitive, so a secret
+never travels inside a directory: it reaches the workload through an input. A
+repository URL carries no credential
 ([`COMP-SRC-006`](#COMP-SRC-006)), so none reaches a published document.

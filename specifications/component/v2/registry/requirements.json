@@ -433,6 +433,26 @@
       "section": "workload-security"
     },
     {
+      "id": "COMP-DIR-001",
+      "anchor": "COMP-DIR-001",
+      "section": "directories"
+    },
+    {
+      "id": "COMP-DIR-002",
+      "anchor": "COMP-DIR-002",
+      "section": "directories"
+    },
+    {
+      "id": "COMP-DIR-003",
+      "anchor": "COMP-DIR-003",
+      "section": "directories"
+    },
+    {
+      "id": "COMP-DIR-004",
+      "anchor": "COMP-DIR-004",
+      "section": "directories"
+    },
+    {
       "id": "COMP-CONTRACT-001",
       "anchor": "COMP-CONTRACT-001",
       "section": "contract"

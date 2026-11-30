@@ -1,0 +1,23 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: Synthetic conformance fixture component.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      image: example/web:1
+    endpoints:
+      web:
+        targetPort: 8080
+        protocol: HTTP
+    volumes:
+      data:
+        mountPath: /srv/app
+        minSizeGiB: 1
+    directories:
+      pages:
+        path: /srv/app
+        archive:
+          digest: sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae
