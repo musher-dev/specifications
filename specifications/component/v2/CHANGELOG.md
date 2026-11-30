@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0](https://github.com/musher-dev/specifications/compare/component/v2.4.0...component/v2.5.0) (2026-11-30)
+
+
+### Additions
+
+* **component:** mount a read-only directory pinned by digest (WP-22) ([#256](https://github.com/musher-dev/specifications/issues/256)) ([5ecef19](https://github.com/musher-dev/specifications/commit/5ecef19a79a91ef5f48fb2890cffc1c835824757))
+
 ## [2.4.0](https://github.com/musher-dev/specifications/compare/component/v2.3.0...component/v2.4.0) (2026-11-16)
 
 
