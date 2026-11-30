@@ -30,15 +30,11 @@
 #     is ignored with no error, and the path quietly becomes unowned.
 #   - `!` negation and `[ ]` ranges do not work here. A path listed with no
 #     owner is the supported way to carve out an explicitly unowned exception.
-#   - An owner's own pull requests are exempt: GitHub cannot request a review
-#     from the author, so authorship waives the requirement for the patterns
-#     that author owns. The `repository-codeowners-notice` workflow posts a
-#     comment on those pull requests so a self-owned edit is at least visible.
-#
-# NOTE: musher-dev/platform's CODEOWNERS names `@merrelljustin`, which is not a
-# real GitHub account (the API returns 404). Do not copy that handle here: a
-# CODEOWNERS entry naming a nonexistent user silently disables the review gate
-# it appears to configure.
+#   - Owners are teams, never individuals. GitHub never counts a pull request's
+#     author, so an individual owner's own pull requests skip the review. With
+#     the @musher-dev/platform team, the owner .repo/repository.toml declares,
+#     another member of the team must approve, or an organization admin
+#     bypasses.
 #
 # What is deliberately NOT owned: `specifications/` carries the normative
 # contract, every family's prose, schemas and conformance corpus, and
@@ -49,5 +45,5 @@
 # The gate cannot be changed unreviewed. GitHub's own recommendation: protect
 # CODEOWNERS with CODEOWNERS, and protect the ruleset the same way. Between
 # them these two paths are the whole control.
-/.github/CODEOWNERS      @justinmerrell
-/.github/rulesets/       @justinmerrell
+/.github/CODEOWNERS      @musher-dev/platform
+/.github/rulesets/       @musher-dev/platform
