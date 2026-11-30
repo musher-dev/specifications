@@ -342,6 +342,52 @@
       },
       "type": "object"
     },
+    "ComponentDirectory": {
+      "$comment": "spec.md §5.11 COMP-DIR-001 / ADR 0064 §1. A tree mounted beside the source, never a source: the image still comes from source, and no build reads it. That the path is canonical and overlaps no volume, file or other directory is a semantic rule (COMP-DIR-002, ERR_INVALID_MOUNT).",
+      "additionalProperties": false,
+      "description": "A tree of files the platform mounts read-only at its path before the workload starts, at every start, from an archive pinned by digest.",
+      "properties": {
+        "archive": {
+          "$ref": "#/$defs/ComponentDirectoryArchive",
+          "description": "The archive whose content the directory holds."
+        },
+        "path": {
+          "$ref": "#/$defs/ComponentDirectoryPath",
+          "description": "Absolute path the directory is mounted at in the container."
+        }
+      },
+      "required": [
+        "path",
+        "archive"
+      ],
+      "type": "object",
+      "x-additionalPropertiesName": "directoryName"
+    },
+    "ComponentDirectoryArchive": {
+      "$comment": "spec.md §5.11 COMP-DIR-001, COMP-DIR-004 / ADR 0064 §1. The same archive and digest grammar as upload.digest (COMP-SRC-005): a POSIX tar, optionally gzip-compressed, extracted under COMP-SRC-007. A digest pins content and never names where a platform keeps it.",
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "description": "SHA-256 digest of the archive’s bytes, compressed or not.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest"
+      ],
+      "type": "object"
+    },
+    "ComponentDirectoryPath": {
+      "$comment": "spec.md §5.11 COMP-DIR-003. The paths COMP-FILE-005 reserves, for its reason: the runtime mounts them itself. Lookahead-free, so it compiles under RE2 as well as ECMA-262.",
+      "description": "Absolute path of a directory in the container. Not /proc, /sys or /dev or below them, nor /etc/hosts, /etc/hostname or /etc/resolv.conf.",
+      "maxLength": 512,
+      "not": {
+        "pattern": "^/(?:proc|sys|dev)(?:/|$)|^/etc/(?:hosts|hostname|resolv\\.conf)$"
+      },
+      "pattern": "^/",
+      "type": "string"
+    },
     "ComponentEndpoint": {
       "additionalProperties": false,
       "allOf": [
@@ -2115,6 +2161,17 @@
           },
           "description": "Files the platform places into the container before the workload starts, keyed by a name in the DNS-label grammar.",
           "maxProperties": 32,
+          "propertyNames": {
+            "x-musher-grammar": "dns-label"
+          },
+          "type": "object"
+        },
+        "directories": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ComponentDirectory"
+          },
+          "description": "Trees of files the platform mounts read-only into the container before the workload starts, each from an archive pinned by digest, keyed by a name in the DNS-label grammar.",
+          "maxProperties": 8,
           "propertyNames": {
             "x-musher-grammar": "dns-label"
           },

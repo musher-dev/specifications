@@ -1,0 +1,10 @@
+{
+  "id": "semantic-444-directory-beside-volumes-and-files",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/component/v2/spec.md#directories",
+  "requirements": [
+    "COMP-DIR-002"
+  ],
+  "summary": "A directory, a volume and a file at disjoint paths are permitted, a path that only shares a prefix included."
+}

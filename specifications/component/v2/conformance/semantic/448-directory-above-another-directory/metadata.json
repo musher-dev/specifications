@@ -1,0 +1,10 @@
+{
+  "id": "semantic-448-directory-above-another-directory",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#directories",
+  "requirements": [
+    "COMP-DIR-002"
+  ],
+  "summary": "A directory inside another directory is rejected at the later one, in document order."
+}

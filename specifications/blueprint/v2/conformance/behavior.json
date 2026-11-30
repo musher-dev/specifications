@@ -5970,6 +5970,209 @@
     ]
   },
   {
+    "id": "resolution-directory-node",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-RESOLVE-001"
+    ],
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"},\"directories\":{\"pages\":{\"path\":\"/srv/app\",\"archive\":{\"digest\":\"sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}}},\"command\":[\"/bin/serve\",\"/srv/app\"]},\"contract\":{\"inputs\":{},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "context": {
+      "sources": {
+        "web": {
+          "directories": {
+            "pages": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "VALID"
+    }
+  },
+  {
+    "id": "resolution-directory-not-yet-held",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-RESOLVE-001"
+    ],
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"},\"directories\":{\"pages\":{\"path\":\"/srv/app\",\"archive\":{\"digest\":\"sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}}},\"command\":[\"/bin/serve\",\"/srv/app\"]},\"contract\":{\"inputs\":{},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "context": {},
+    "expect": {
+      "/status": "INCOMPLETE",
+      "/deferred": [
+        {
+          "rule": "BP-RESOLVE-001",
+          "path": "/spec/nodes/web/componentRef",
+          "missing": "source:web:directories.pages"
+        }
+      ]
+    }
+  },
+  {
+    "id": "resolution-directory-digest-mismatch",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-RESOLVE-001"
+    ],
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"},\"directories\":{\"pages\":{\"path\":\"/srv/app\",\"archive\":{\"digest\":\"sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}}},\"command\":[\"/bin/serve\",\"/srv/app\"]},\"contract\":{\"inputs\":{},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "context": {
+      "sources": {
+        "web": {
+          "directories": {
+            "pages": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "INVALID"
+    },
+    "diagnostics": [
+      {
+        "code": "ERR_INVALID_RESOLUTION_CONTEXT",
+        "path": "/spec/nodes/web/componentRef",
+        "phase": "resolution",
+        "stage": "sources",
+        "related": [
+          {
+            "artifact": "./web.yaml",
+            "path": "/spec/workload/directories/pages"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "resolution-directory-not-declared",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-RESOLVE-001"
+    ],
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"},\"directories\":{\"pages\":{\"path\":\"/srv/app\",\"archive\":{\"digest\":\"sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}}},\"command\":[\"/bin/serve\",\"/srv/app\"]},\"contract\":{\"inputs\":{},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "context": {
+      "sources": {
+        "web": {
+          "directories": {
+            "pages": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "assets": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "INVALID"
+    },
+    "diagnostics": [
+      {
+        "code": "ERR_INVALID_RESOLUTION_CONTEXT",
+        "path": "/spec/nodes/web/componentRef",
+        "phase": "resolution",
+        "stage": "sources",
+        "related": [
+          {
+            "artifact": "./web.yaml",
+            "path": "/spec/workload/source"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "resolution-record-pins-directory-through-its-component",
+    "suite": "resolution",
+    "operation": "record",
+    "requirements": [
+      "BP-RESOLVE-001"
+    ],
+    "input": {
+      "blueprint": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"}}}}}",
+      "specifications": {
+        "core": "2.0.0",
+        "component": "2.0.0",
+        "blueprint": "2.0.0"
+      },
+      "nodes": {
+        "web": {
+          "identity": "./web.yaml",
+          "revision": 1,
+          "digest": "sha256:c08f9544de77272dfcdebd5e6ca8d00e8c61f4330a53fa9a670ba6854de531ff",
+          "source": "IMAGE",
+          "imageDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "compute": {
+            "identity": "general.standard.small",
+            "version": "7"
+          },
+          "volumes": {},
+          "exposure": {}
+        }
+      },
+      "variables": {},
+      "credentials": {},
+      "recordContext": {
+        "snapshot": {
+          "formatVersion": 1,
+          "identity": "snapshot-1",
+          "version": "1",
+          "parameters": {},
+          "variables": {},
+          "credentials": {},
+          "allocations": {}
+        },
+        "specificationDependencies": {
+          "core": {},
+          "component": {
+            "core": "2.0.0"
+          },
+          "blueprint": {
+            "core": "2.0.0",
+            "component": "2.0.0"
+          }
+        }
+      }
+    },
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"},\"directories\":{\"pages\":{\"path\":\"/srv/app\",\"archive\":{\"digest\":\"sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}}},\"command\":[\"/bin/serve\",\"/srv/app\"]},\"contract\":{\"inputs\":{},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "expect": {
+      "/status": "VALID",
+      "/record/nodes/web": {
+        "identity": "./web.yaml",
+        "revision": 1,
+        "digest": "sha256:c08f9544de77272dfcdebd5e6ca8d00e8c61f4330a53fa9a670ba6854de531ff",
+        "source": "IMAGE",
+        "imageDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "compute": {
+          "identity": "general.standard.small",
+          "version": "7"
+        },
+        "volumes": {},
+        "exposure": {}
+      }
+    }
+  },
+  {
     "id": "connection-postgres-selected",
     "suite": "resolution",
     "operation": "resolve",

@@ -67,6 +67,7 @@ authoritative list is the "Normative dependencies" table in
 | `COMP-FILE` | Files the platform writes into the container before the process starts | [§5.8](v2/spec.md#files) |
 | `COMP-COMPUTE` | The compute a component needs | [§5.9](v2/spec.md#compute) |
 | `COMP-SECURITY` | Workload security settings | [§5.10](v2/spec.md#workload-security) |
+| `COMP-DIR` | Read-only directories mounted from archives pinned by digest | [§5.11](v2/spec.md#directories) |
 | `COMP-CONTRACT` | Input and output names | [§6](v2/spec.md#contract) |
 | `COMP-DESC` | Component, input and output descriptions | [§4](v2/spec.md#metadata), [§6](v2/spec.md#contract) |
 | `COMP-INPUT` | Inputs with no environment target | [§6.1](v2/spec.md#inputs) |

@@ -380,6 +380,55 @@ carry roles; the platform's policy carries parties. What a consumer adopts:
   unless forced. A forced delete withdraws the export, ends the imports and
   degrades the consumers.
 
+## <a id="adopting-250"></a>Adopting 2.5.0
+
+Core, component and blueprint release `2.5.0`, in that order, and listing
+releases a patch recorded against core `2.5.0`. A workload can mount
+read-only directories, each extracted from a tar archive the document pins by
+digest, beside any source and with no build
+([ADR 0064](adr/0064-a-workload-may-mount-a-directory-pinned-by-digest.md);
+[component v2 §5.11](../specifications/component/v2/spec.md#directories)). Core
+carries the new term record. No document that validated at `2.4.0` stops
+validating, and a validator still at `2.4.0` rejects `directories` with
+`ERR_UNKNOWN_FIELD`. What a consumer adopts:
+
+- **Validate the field** (every validator). `spec.workload.directories` maps a
+  DNS label to `{path, archive: {digest}}`, at most 8 entries. `path` begins
+  with `/`, holds at most 512 characters and avoids the paths `COMP-FILE-005`
+  reserves; `digest` takes `upload.digest`'s grammar (`COMP-DIR-001`,
+  `COMP-DIR-003`, structural). In the `semantic` phase a directory's path is
+  canonical, is not `/`, and overlaps no volume, file or other directory:
+  `ERR_INVALID_MOUNT` at the later path, volumes first, then directories, then
+  files (`COMP-DIR-002`). There is no new code. Regenerate SDK types from the
+  bundle.
+- **Hold and verify each archive** (platform-api). The `sources` stage needs,
+  for every directory of every running node and whatever its source, an archive
+  whose SHA-256 is its `archive.digest` and that extracts under
+  [`COMP-SRC-007`](../specifications/component/v2/spec.md#COMP-SRC-007). One not
+  held yet leaves resolution INCOMPLETE; another digest or a rejected archive is
+  `ERR_INVALID_RESOLUTION_CONTEXT`, with a related location at
+  `/spec/workload/directories/<name>`
+  ([`BP-RESOLVE-001`](../specifications/blueprint/v2/spec.md#BP-RESOLVE-001)).
+  The resolution record gains no field: the component digest it pins already
+  pins every directory's digest.
+- **Mount it** (the host agent).
+  [`COMP-DIR-004`](../specifications/component/v2/spec.md#COMP-DIR-004): the
+  archive's content, with its root at `path`, read-only, before the process
+  starts and at every start, over whatever the image holds there, and never
+  written into a volume. A missing parent is created owned by `root` with mode
+  `0755`. A changed digest replaces the container, as a changed file does.
+- **Model it** (Pelorus). A directory is what a running deployment mounts from
+  a content snapshot. The document names the snapshot by the SHA-256 of its tar
+  bytes, never by the platform's own identifier for it.
+- **Run the new cases** (every adapter). A resolution fixture's `sources`
+  context gains `directories`, a directory's name mapped to the verified digest
+  of the archive held for it, which the
+  [fixture format](conformance.md#resolution-context) defines.
+
+**Runtime obligations no case catches**, recorded in `UNPINNED`:
+`COMP-DIR-004`, the extraction, read-only mount and placement at every start
+above.
+
 ## musher-cli
 
 - Write and validate v2 documents only, with the v2 bundles, and report the v2

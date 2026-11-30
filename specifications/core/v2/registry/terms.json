@@ -3298,6 +3298,46 @@
       ]
     },
     {
+      "id": "component.directory",
+      "display_name": "directory",
+      "context": "component",
+      "definition": "A tree of files the platform mounts read-only into a workload's container at a canonical absolute path before every start, extracted from a tar archive the document pins by the SHA-256 digest of its bytes, beside the source and never built.",
+      "shortDefinition": "A read-only tree mounted from an archive pinned by digest.",
+      "part_of": [
+        "component.workload"
+      ],
+      "identifiers": {
+        "fields": [
+          "directories",
+          "archive"
+        ],
+        "defs": [
+          "ComponentDirectory",
+          "ComponentDirectoryArchive",
+          "ComponentDirectoryPath"
+        ],
+        "requirement_prefixes": [
+          "COMP-DIR"
+        ]
+      },
+      "confusables": [
+        "An upload source, an archive named by the same digest grammar that the platform builds into an image.",
+        "A volume, which is persistent and writable storage rather than content the document pins.",
+        "A file, which is one piece of content from a literal or an input."
+      ],
+      "source": [
+        "component v2 §1.1",
+        "component v2 §5.11",
+        "ADR 0064"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "workload",
+        "storage"
+      ]
+    },
+    {
       "id": "component.compute-requirement",
       "display_name": "compute requirement",
       "context": "component",
@@ -6979,7 +7019,7 @@
       "id": "deployment.sources-stage",
       "display_name": "sources stage",
       "context": "deployment",
-      "definition": "The first resolution stage, which pins content without building it: a git ref to a commit, an upload to its verified digest, and a tag-only image or a buildpacks builder to an image digest.",
+      "definition": "The first resolution stage, which pins content without building it: a git ref to a commit, an upload or a directory's archive to its verified digest, and a tag-only image or a buildpacks builder to an image digest.",
       "shortDefinition": "Pins source content to commits and digests.",
       "kind_of": [
         "deployment.resolution-stage"
@@ -6987,7 +7027,8 @@
       "source": [
         "core v2 §6.4",
         "blueprint v2 §5.2",
-        "ADR 0040"
+        "ADR 0040",
+        "ADR 0064"
       ],
       "stability": "provisional",
       "status": "approved",

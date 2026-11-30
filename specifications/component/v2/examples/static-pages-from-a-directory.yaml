@@ -1,0 +1,26 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: Static web pages served by a stock Caddy image from a directory pinned by digest, with no build.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      image: caddy:2.10.2-alpine
+    directories:
+      pages:
+        path: /srv/app
+        archive:
+          digest: sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae
+    command:
+      - caddy
+      - file-server
+      - --root
+      - /srv/app
+      - --listen
+      - ":8080"
+    endpoints:
+      web:
+        targetPort: 8080
+        protocol: HTTP

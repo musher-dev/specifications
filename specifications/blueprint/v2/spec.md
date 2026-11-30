@@ -1581,7 +1581,7 @@ before any workload starts:
 
 | Stage | What it does here |
 |---|---|
-| `sources` | Pins the content each running node is made from, and builds nothing. An `image` source with only a tag resolves its reference to an image digest. A `git` source resolves its `ref` to a full commit: the head of the branch, the commit the tag names, the head of the default branch when `ref` is omitted, or the named commit, which must exist. An `upload` source requires the platform to hold an archive whose SHA-256 is `upload.digest` and that extracts under [`COMP-SRC-007`](../../component/v2/spec.md#COMP-SRC-007). A buildpacks `builderImage` resolves to an image digest |
+| `sources` | Pins the content each running node is made from, and builds nothing. An `image` source with only a tag resolves its reference to an image digest. A `git` source resolves its `ref` to a full commit: the head of the branch, the commit the tag names, the head of the default branch when `ref` is omitted, or the named commit, which must exist. An `upload` source requires the platform to hold an archive whose SHA-256 is `upload.digest` and that extracts under [`COMP-SRC-007`](../../component/v2/spec.md#COMP-SRC-007). Whatever the source, each of the component's [directories](../../component/v2/spec.md#directories) requires the platform to hold an archive whose SHA-256 is its `archive.digest` and that extracts under the same rule. A buildpacks `builderImage` resolves to an image digest |
 | `parameters` | Reads every parameter's origin: submitted values, generated credentials and hashes, variables and deployment facts |
 | `allocation` | Selects compute, storage and exposure, and allocates endpoint addresses and identity facts |
 | `connections` | Acquires each connection parameter's selection ([§5.3](#connections)) and each import parameter's grant ([§5.5](#exports)) |
@@ -1602,12 +1602,13 @@ validation phase fetches them.
 In the `sources` stage, an archive not yet uploaded, a commit not yet resolved,
 and an image or builder digest not yet resolved leave resolution INCOMPLETE.
 Evidence that contradicts the component, such as an archive whose bytes have
-another digest than `upload.digest`, an archive that
-[`COMP-SRC-007`](../../component/v2/spec.md#COMP-SRC-007) rejects, a commit
-other than the one `ref` names, or an image or builder digest other than the
-one a reference pins, is `ERR_INVALID_RESOLUTION_CONTEXT` at
+another digest than `upload.digest` or a directory's `archive.digest`, an
+archive that [`COMP-SRC-007`](../../component/v2/spec.md#COMP-SRC-007) rejects,
+a commit other than the one `ref` names, or an image or builder digest other
+than the one a reference pins, is `ERR_INVALID_RESOLUTION_CONTEXT` at
 `/spec/nodes/<node>/componentRef`, with a related location at the component's
-`/spec/workload/source`, or at its `/spec/workload/build` for a builder.
+`/spec/workload/source`, at its `/spec/workload/build` for a builder, or at its
+`/spec/workload/directories/<name>` for a directory.
 
 The `build` stage runs after `values`, because a recipe that names secrets reads
 the values of those inputs. They resolve through the node's bindings and the
@@ -1682,6 +1683,10 @@ ID and input name only, after removing every member whose value is an empty
 object or an empty array. Two equal recipes have one digest, so a recipe that
 writes `arguments: {}` has the digest of one that omits it. No secret
 plaintext, and no hash of secret content, is included.
+
+A directory adds no field to the record. A node's artifact `digest` pins its
+component, and the component pins each directory's `archive.digest`, so a
+replay reads the digest of every directory's archive from the component.
 
 <a id="deployment-snapshot"></a><a id="installation-snapshot"></a>**The deployment snapshot.**
 The required `deploymentSnapshot` pins the private

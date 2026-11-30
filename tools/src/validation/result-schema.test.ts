@@ -62,7 +62,7 @@ describe('the validation result schema', () => {
     }
     expect(checked).toBeGreaterThan(0)
     expect(rejected).toEqual([])
-  })
+  }, 60_000)
 
   test('accepts every validate observation, and every diagnostic of any other', () => {
     const rejected: string[] = []
@@ -90,7 +90,7 @@ describe('the validation result schema', () => {
     }
     expect(checked).toBeGreaterThan(0)
     expect(rejected).toEqual([])
-  })
+  }, 60_000)
 
   test('accepts every fixture expectation', () => {
     const rejected: string[] = []

@@ -1,0 +1,10 @@
+{
+  "id": "semantic-446-directory-under-a-volume",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#directories",
+  "requirements": [
+    "COMP-DIR-002"
+  ],
+  "summary": "A directory inside a volume's mount is rejected; unlike a file, it is never placed inside a volume."
+}

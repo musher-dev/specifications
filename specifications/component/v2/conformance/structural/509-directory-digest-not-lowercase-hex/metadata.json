@@ -1,0 +1,10 @@
+{
+  "id": "structural-509-directory-digest-not-lowercase-hex",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#directories",
+  "requirements": [
+    "COMP-DIR-001"
+  ],
+  "summary": "A directory's digest in uppercase hexadecimal is rejected; the digest is sha256: and 64 lowercase hex digits."
+}

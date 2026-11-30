@@ -1,0 +1,10 @@
+{
+  "id": "semantic-451-directory-at-the-root",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#directories",
+  "requirements": [
+    "COMP-DIR-002"
+  ],
+  "summary": "A directory at / is rejected; it would replace the container's whole filesystem."
+}

@@ -881,6 +881,8 @@ export interface SourceEvidence {
   readonly uploadDigest?: string
   /** The digest a buildpacks recipe's builderImage resolved to. */
   readonly builderDigest?: string
+  /** For each directory the component declares, the digest of the archive the platform holds. */
+  readonly directories?: Readonly<Record<string, string>>
 }
 /** Evidence the build stage produced for one built node (blueprint §5.2, BP-RESOLVE-001). */
 export interface BuildEvidence {
@@ -957,7 +959,7 @@ function stageFailure(
   stage: 'sources' | 'build',
   nodes: Record<string, Json>,
   node: string | undefined,
-  related: '/spec/workload/source' | '/spec/workload/build',
+  related: string,
 ): Diagnostic {
   return {
     code: 'ERR_INVALID_RESOLUTION_CONTEXT',
@@ -974,8 +976,10 @@ function stageFailure(
  * BP-RESOLVE-001, the `sources` stage: it pins content and builds nothing. A
  * tag-only image reference resolves to a digest, a Git ref to a full commit, an
  * upload to an archive whose digest matches, and a buildpacks builder image to
- * a digest. Diagnostics anchor at the node's componentRef with the component's
- * source, or its build for a builder, as the related location.
+ * a digest. Whatever the source, each directory's archive is held with the
+ * digest the component pins. Diagnostics anchor at the node's componentRef with
+ * the component's source, its build for a builder, or the directory, as the
+ * related location.
  */
 export function resolveSources(
   nodes: Record<string, Json>,
@@ -984,10 +988,8 @@ export function resolveSources(
 ): { diagnostics: Diagnostic[]; deferred: Deferred[] } {
   const diagnostics: Diagnostic[] = [],
     deferred: Deferred[] = []
-  const fail = (
-    node?: string,
-    related: '/spec/workload/source' | '/spec/workload/build' = '/spec/workload/source',
-  ) => diagnostics.push(stageFailure('sources', nodes, node, related))
+  const fail = (node?: string, related = '/spec/workload/source') =>
+    diagnostics.push(stageFailure('sources', nodes, node, related))
   if (evidence !== undefined && !isObject(evidence as Json)) {
     fail()
     return { diagnostics, deferred }
@@ -1003,19 +1005,28 @@ export function resolveSources(
       e = record(supplied[node]),
       path = `/spec/nodes/${token(node)}/componentRef`
     const source = record(at(component, 'spec', 'workload', 'source'))
-    const allowed: readonly string[] = {
-      EXTERNAL: [] as string[],
-      IMAGE: ['imageDigest'],
-      GIT: builder ? ['gitCommit', 'builderDigest'] : ['gitCommit'],
-      UPLOAD: builder ? ['uploadDigest', 'builderDigest'] : ['uploadDigest'],
-    }[kind]
+    const directories = record(at(component, 'spec', 'workload', 'directories'))
+    const allowed: readonly string[] = [
+      ...{
+        EXTERNAL: [] as string[],
+        IMAGE: ['imageDigest'],
+        GIT: builder ? ['gitCommit', 'builderDigest'] : ['gitCommit'],
+        UPLOAD: builder ? ['uploadDigest', 'builderDigest'] : ['uploadDigest'],
+      }[kind],
+      ...(kind !== 'EXTERNAL' && Object.keys(directories).length ? ['directories'] : []),
+    ]
     if (
       (has && !isObject(supplied[node])) ||
       Object.keys(e).some((key) => !allowed.includes(key)) ||
       (e.gitCommit !== undefined && !COMMIT.test(String(e.gitCommit))) ||
       ['imageDigest', 'uploadDigest', 'builderDigest'].some(
         (key) => e[key] !== undefined && !DIGEST.test(String(e[key])),
-      )
+      ) ||
+      (e.directories !== undefined &&
+        (!isObject(e.directories) ||
+          Object.entries(e.directories).some(
+            ([name, digest]) => !Object.hasOwn(directories, name) || !DIGEST.test(String(digest)),
+          )))
     ) {
       fail(node)
       continue
@@ -1023,6 +1034,19 @@ export function resolveSources(
     if (kind === 'EXTERNAL') continue
     const missing = (what: string) =>
       deferred.push({ rule: 'BP-RESOLVE-001', path, missing: `source:${node}:${what}` })
+    // Whatever the source, the platform holds each directory's archive, and the
+    // bytes it holds have the digest the component pins.
+    const held = record(e.directories)
+    const contradicted = Object.keys(directories).find(
+      (name) =>
+        held[name] !== undefined && held[name] !== at(directories[name], 'archive', 'digest'),
+    )
+    if (contradicted !== undefined) {
+      fail(node, `/spec/workload/directories/${token(contradicted)}`)
+      continue
+    }
+    for (const name of Object.keys(directories))
+      if (held[name] === undefined) missing(`directories.${name}`)
     if (kind === 'IMAGE') {
       const pinned = pinnedDigest(source.image)
       if (e.imageDigest === undefined) {
@@ -1343,22 +1367,37 @@ export function resolutionRecord(
       ...snapshot,
       connections: snapshot.connections,
       // The record pins what the sources and build stages resolved, so a replay reads it back.
+      // A directory's digest is pinned by the component the record pins, so it is read from there.
       sources: Object.fromEntries(
         Object.entries(components)
           .filter(([, c]) => c.source !== 'EXTERNAL')
-          .map(([name, c]) => [
-            name,
-            Object.fromEntries(
-              (
-                [
-                  'gitCommit',
-                  'uploadDigest',
-                  'builderDigest',
-                  ...(c.source === 'IMAGE' ? (['imageDigest'] as const) : []),
-                ] as const
-              ).flatMap((key) => (c[key] === undefined ? [] : [[key, c[key]]])),
-            ),
-          ]),
+          .map(([name, c]) => {
+            const directories = Object.entries(
+              record(at(report.components.get(name), 'spec', 'workload', 'directories')),
+            )
+            return [
+              name,
+              {
+                ...Object.fromEntries(
+                  (
+                    [
+                      'gitCommit',
+                      'uploadDigest',
+                      'builderDigest',
+                      ...(c.source === 'IMAGE' ? (['imageDigest'] as const) : []),
+                    ] as const
+                  ).flatMap((key) => (c[key] === undefined ? [] : [[key, c[key]]])),
+                ),
+                ...(directories.length
+                  ? {
+                      directories: Object.fromEntries(
+                        directories.map(([d, v]) => [d, String(at(v, 'archive', 'digest'))]),
+                      ),
+                    }
+                  : {}),
+              },
+            ]
+          }),
       ),
       builds: Object.fromEntries(
         Object.entries(components)

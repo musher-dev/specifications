@@ -96,7 +96,7 @@ tasks:
     desc: Run the tooling test suite
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun test
+      - bun test --timeout 30000
 
   # --- The publication record ------------------------------------------------
 

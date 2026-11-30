@@ -1472,6 +1472,14 @@ const UNPINNED: ReadonlyMap<string, string> = new Map([
       'phase or behavioural operation observes a container filesystem',
   ],
   [
+    'COMP-DIR-004',
+    "That a directory holds exactly its archive's content, extracted under the upload " +
+      'archive rules, mounted read-only and afresh at every start as an overlay that never ' +
+      'writes into volume data, with the owner and mode of the parent directories it ' +
+      'creates, is a runtime obligation of the platform; a fixture carries no archive ' +
+      'bytes, so the sources stage is pinned only on the digest (BP-RESOLVE-001)',
+  ],
+  [
     'COMP-COMPUTE-003',
     "That the platform never runs a workload on a profile below the component's minimum is " +
       "a platform obligation; the admission context's platform.computeProfiles carries no " +
