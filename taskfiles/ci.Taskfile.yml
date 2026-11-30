@@ -35,6 +35,8 @@ tasks:
       - task: check:prose
       - task: check:shell
       - task: check:workflow
+      - task: check:workflow:security
+      - task: check:secrets
 
   # The interface checks, check:schema, check:generated, check:examples,
   # check:compat and check:compat:registry, run in the same job as `task

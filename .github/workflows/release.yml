@@ -545,5 +545,8 @@ jobs:
     # A reusable workflow inherits no secrets by default. Without this the
     # deploy would fail on exactly the run that matters most: the one that
     # publishes a version at its own immutable URL for the first time.
-    secrets: inherit
+    # Inherited, not named: deploy.yml also runs on dispatch, reading the
+    # repository's CLOUDFLARE_* secrets by those names, and a declared
+    # workflow_call secret must be kebab-case (GHA-38). It reads only those two.
+    secrets: inherit  # zizmor: ignore[secrets-inherit]
     uses: ./.github/workflows/deploy.yml

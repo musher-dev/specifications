@@ -133,6 +133,8 @@ tasks:
       - task: check:prose
       - task: check:shell
       - task: check:workflow
+      - task: check:workflow:security
+      - task: check:secrets
 
   lint:
     desc: Run the lint suite CI runs

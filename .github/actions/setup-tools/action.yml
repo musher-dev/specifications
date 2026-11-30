@@ -29,7 +29,9 @@ runs:
     # need it too: an untrusted config installs nothing.
     - name: Trust the repository's tool config
       shell: bash
-      run: echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"
+      # The value is the runner's own workspace path, never anything a pull
+      # request controls.
+      run: echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"  # zizmor: ignore[github-env]
 
     # With .config/mise/mise.lock present, mise-action installs with --locked:
     # each tool comes from the URL and checksum the lockfile records.
