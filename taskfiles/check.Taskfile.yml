@@ -259,6 +259,24 @@ tasks:
     cmds:
       - actionlint -config-file .config/actions/actionlint.yaml
 
+  check:workflow:security:
+    desc: Audit the GitHub Actions workflows for security issues with zizmor (GHA-33)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - zizmor --offline --min-severity medium --persona regular --config .config/actions/zizmor.yaml .github
+
+  check:secrets:
+    desc: Scan every commit for secrets with gitleaks
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - gitleaks git --redact --no-banner --config .config/security/gitleaks.toml
+
+  check:secrets:staged:
+    desc: Scan the staged changes for secrets (used by the pre-commit hook)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - gitleaks git --pre-commit --staged --redact --no-banner --config .config/security/gitleaks.toml
+
   check:workflow:files:
     desc: Lint specific workflow files (used by the pre-commit hook)
     dir: '{{.ROOT_DIR}}'

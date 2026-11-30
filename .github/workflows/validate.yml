@@ -117,7 +117,7 @@ jobs:
 
       - uses: ./.github/actions/setup-tools
         with:
-          install-args: aqua:oven-sh/bun node aqua:go-task/task aqua:rhysd/actionlint aqua:vale-cli/vale
+          install-args: aqua:oven-sh/bun node aqua:go-task/task aqua:rhysd/actionlint aqua:vale-cli/vale aqua:zizmorcore/zizmor aqua:gitleaks/gitleaks
 
       # BASE_REF is empty on a push, where check:adr falls back to origin/main.
       # The suite includes check:docs, which fails when docs/traceability.md,

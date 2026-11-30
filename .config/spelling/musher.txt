@@ -65,6 +65,8 @@ xlarge
 
 # --- Tooling and JSON Schema terms -------------------------------------------
 codespell
+gitleaks
+zizmor
 commonmark
 gpgsign
 metaschema
