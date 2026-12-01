@@ -14,12 +14,12 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.6",
+    "@biomejs/biome": "2.6.9",
     "@sourcemeta/jsonschema": "^17.3.3",
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.4.5",
     "@types/commonmark": "0.27.10",
     "cspell": "10",
-    "markdownlint-cli2": "0.24.0",
+    "markdownlint-cli2": "0.24.2",
     "typescript": "7.0.2",
     "wrangler": "4.160.1"
   }
