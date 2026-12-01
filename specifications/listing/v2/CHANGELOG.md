@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.4](https://github.com/musher-dev/specifications/compare/listing/v2.1.3...listing/v2.1.4) (2026-12-01)
+
+
+### Specification prose
+
+* **listing:** state a media path's length bound in the schema ([#260](https://github.com/musher-dev/specifications/issues/260)) ([d12c9d8](https://github.com/musher-dev/specifications/commit/d12c9d866f75f4a4af916850aba0026b2d77ec2d))
+
 ## [2.1.3](https://github.com/musher-dev/specifications/compare/listing/v2.1.2...listing/v2.1.3) (2026-11-16)
 
 
