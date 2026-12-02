@@ -234,6 +234,9 @@ Cloudflare Pages project behind `specifications.musher.dev`.
 | `/catalog.json` | Editor discovery catalog, naming each family's alias URL |
 | `/published.json` | The ledger |
 | `/index.html`, `/<family>/index.html`, `/404.html` | Generated index pages |
+| `/sitemap.xml` | Every generated page but `/404.html`, absolute, with no `lastmod` |
+| `/robots.txt` | Allows every path and names the sitemap |
+| `/llms.txt` | Each family's specification, field reference and alias schema, in the [llms.txt](https://llmstxt.org/) format |
 | `/reference/…` | Generated field reference and rendered prose, per served version |
 
 Pinned bytes come only from what `task site:fetch` verified into
@@ -271,7 +274,7 @@ so a path's cache policy cannot drift from the path itself.
 | `*.sha256` | `Content-Type: text/plain; charset=utf-8` |
 | `/<family>/v<X.Y.Z>/*` | `Cache-Control: public, max-age=31536000, immutable` |
 | Alias bundles, `versions.json`, `catalog.json`, `published.json` | `Cache-Control: public, max-age=300, must-revalidate` |
-| Index pages, `/reference/` | No rule. Pages serves `Cache-Control: public, max-age=0, must-revalidate` |
+| Index pages, `/reference/`, `sitemap.xml`, `robots.txt`, `llms.txt` | No rule. Pages serves `Cache-Control: public, max-age=0, must-revalidate` |
 
 Open CORS means a browser-based validator can fetch a schema directly, and an
 alias is revalidated within five minutes of a release. Cloudflare Pages applies

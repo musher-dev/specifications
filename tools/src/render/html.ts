@@ -17,6 +17,8 @@
  * NON-NORMATIVE, like everything under tools/.
  */
 
+import { SCHEMA_ORIGIN } from '../lib/layout.ts'
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -83,13 +85,34 @@ const REFERENCE = [
 
 export const STYLE = [TOKENS, BASE, TABLE, REFERENCE].join('')
 
-export function page(title: string, body: string): string {
+/** What a page tells a search engine or an agent about itself. */
+export interface PageMeta {
+  /**
+   * The URL path the page is served at (`/`, `/component/`), made absolute on
+   * this origin for `<link rel="canonical">`. Null for a page with no URL of its
+   * own, such as the not-found page, which Pages serves at whatever path missed.
+   */
+  readonly path: string | null
+  /** One plain sentence for `<meta name="description">`. */
+  readonly description: string
+}
+
+/** A served path, absolute on the site's origin. */
+export function siteUrl(path: string): string {
+  return `${SCHEMA_ORIGIN}${path}`
+}
+
+export function page(title: string, body: string, meta: PageMeta): string {
   return [
     '<!doctype html>',
     '<html lang="en">',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>${escapeHtml(title)}</title>`,
+    `<meta name="description" content="${escapeHtml(meta.description)}">`,
+    ...(meta.path === null
+      ? []
+      : [`<link rel="canonical" href="${escapeHtml(siteUrl(meta.path))}">`]),
     `<style>${STYLE}</style>`,
     body,
     '',

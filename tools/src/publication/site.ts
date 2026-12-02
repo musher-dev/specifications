@@ -51,7 +51,7 @@ import {
   SITE_DIR,
   SPECIFICATIONS_ROOT,
 } from '../lib/layout.ts'
-import { escapeHtml, link, page } from '../render/html.ts'
+import { escapeHtml, link, page, siteUrl } from '../render/html.ts'
 import { type ProseContext, readOutline, renderProse } from '../render/prose.ts'
 import { buildReference, renderReference } from '../render/reference.ts'
 import { familyBundle } from '../schema/bundle.ts'
@@ -96,6 +96,10 @@ export interface HeaderRule {
 }
 
 const HEADERS_FILE = '_headers'
+const NOT_FOUND_FILE = '404.html'
+export const SITEMAP_FILE = 'sitemap.xml'
+export const ROBOTS_FILE = 'robots.txt'
+export const LLMS_FILE = 'llms.txt'
 
 /**
  * Cloudflare Pages accepts at most 100 rules. Fail at a budget below that: a
@@ -679,7 +683,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
     )
     pages += 1
   }
-  emit('404.html', renderNotFound())
+  emit(NOT_FOUND_FILE, renderNotFound())
   pages += 1
   console.log(`  ✓ ${pages} page(s)`)
 
@@ -717,6 +721,10 @@ export function assembleSite(options: SiteOptions): SiteResult {
             renderProse(target.spec, context, `${target.family}/${target.major}/spec.md`),
             `<footer>${link(proseUrl(target.dir, target.ref), 'Source')}</footer>`,
           ].join('\n'),
+          {
+            path: `/${base}/spec/`,
+            description: specDescription(target.family, target.version),
+          },
         ),
       )
       continue
@@ -736,6 +744,10 @@ export function assembleSite(options: SiteOptions): SiteResult {
               `${link(schemaPath, 'JSON Schema')} · ` +
               `${link(proseUrl(target.dir, target.ref), 'Source')}</footer>`,
           ].join('\n'),
+          {
+            path: `/${base}/spec/`,
+            description: specDescription(target.family, target.version),
+          },
         ),
       )
     }
@@ -757,12 +769,34 @@ export function assembleSite(options: SiteOptions): SiteResult {
           sourceUrl: proseUrl(target.dir, target.ref),
           links: context,
         }),
+        {
+          path: `/${base}/`,
+          description:
+            `A field-by-field reference for the ${target.family} ${target.version} JSON Schema, ` +
+            'generated from the bundle it describes.',
+        },
       ),
     )
     for (const notice of model.notes) console.log(`  · ${target.family}: ${notice}`)
   }
   emit(`${RESERVED_PATH}/index.html`, renderReferenceIndex(rendered))
   console.log(`  ✓ /${RESERVED_PATH}/ (${rendered.length} reference(s))`)
+
+  // ---------------------------------------------------------------------------
+  // Discovery: robots.txt, the sitemap and llms.txt. The sitemap is derived
+  // from `served`, so a page cannot be emitted without being listed. The
+  // not-found page is not a page anyone should land on, so it is left out.
+  // Like the pages, these take no `_headers` rule: Pages already types `.txt`
+  // and `.xml` and serves them `max-age=0, must-revalidate`.
+  // ---------------------------------------------------------------------------
+  const indexable = served
+    .filter((path) => path.endsWith('.html') && path !== `/${NOT_FOUND_FILE}`)
+    .map(pageUrlPath)
+    .sort()
+  emit(SITEMAP_FILE, renderSitemap(indexable))
+  emit(ROBOTS_FILE, renderRobots())
+  emit(LLMS_FILE, renderLlms(families, aliases, rendered))
+  console.log(`  ✓ /${SITEMAP_FILE} (${indexable.length} page(s)), /${ROBOTS_FILE}, /${LLMS_FILE}`)
 
   // The pages take no rule of their own. Cloudflare Pages already serves an
   // uncontested asset as `public, max-age=0, must-revalidate`, which is what an
@@ -892,6 +926,12 @@ function renderExamples(target: ReferenceTarget, base: string, schemaPath: strin
         ' · ',
       )}</footer>`,
     ].join('\n'),
+    {
+      path: `/${base}/examples/`,
+      description:
+        `Example ${target.family} ${target.version} documents, each validated against ` +
+        'its JSON Schema in CI.',
+    },
   )
 }
 
@@ -930,7 +970,18 @@ function renderReferenceIndex(rendered: readonly ReferenceTarget[]): string {
         'specification and the schema bundle are what govern.</p>',
       `<footer>${link('/', 'Index')}</footer>`,
     ].join('\n'),
+    {
+      path: `/${RESERVED_PATH}/`,
+      description:
+        'A field-by-field reference for each Musher document family, generated from its ' +
+        'schema bundle, beside its specification.',
+    },
   )
+}
+
+/** The description of a rendered specification page. */
+function specDescription(family: string, version: string): string {
+  return `The ${family} ${version} specification: the rules a Musher ${family} document follows.`
 }
 
 /** A `spec.md` on GitHub, at the ref the reader is actually looking at, under that ref's directory. */
@@ -943,6 +994,104 @@ const FAMILY_PURPOSE: Readonly<Record<string, string>> = {
   blueprint: 'Compose components into an application with explicit bindings.',
   listing: 'Describe a component or blueprint for the catalog.',
   core: 'Shared rules for document authors and specification implementers.',
+}
+
+function familyPurpose(family: string): string {
+  return FAMILY_PURPOSE[family] ?? 'Read this document specification.'
+}
+
+/** What this host is, in one sentence: the index's description and `llms.txt`'s summary. */
+const SITE_SUMMARY =
+  'The Musher document specifications and their JSON Schema 2020-12 bundles, with a ' +
+  'field-by-field reference and validated examples for each document family.'
+
+/** A served HTML path in the form a reader requests it: `/x/index.html` is `/x/`. */
+function pageUrlPath(served: string): string {
+  return served.endsWith('/index.html') ? served.slice(0, -'index.html'.length) : served
+}
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+/**
+ * Every indexable page, absolute. No `<lastmod>`: a page is regenerated on
+ * every deploy from refs whose dates say nothing about when its content last
+ * changed, and a date that is not true teaches a crawler to ignore the field.
+ */
+export function renderSitemap(paths: readonly string[]): string {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...paths.map((path) => `  <url><loc>${escapeXml(siteUrl(path))}</loc></url>`),
+    '</urlset>',
+    '',
+  ].join('\n')
+}
+
+function renderRobots(): string {
+  return ['User-agent: *', 'Allow: /', '', `Sitemap: ${siteUrl(`/${SITEMAP_FILE}`)}`, ''].join('\n')
+}
+
+/**
+ * `llms.txt`, in the format https://llmstxt.org/ proposes: an H1, a blockquote
+ * summary, and sections of links. It lists the moving line of each family (its specification, its
+ * field reference and its alias schema) rather than every pinned release,
+ * which `versions.json` already inventories.
+ */
+function renderLlms(
+  families: readonly string[],
+  aliases: readonly Alias[],
+  rendered: readonly ReferenceTarget[],
+): string {
+  const moving = rendered.filter((target) => target.version === target.major)
+  const specs = families.flatMap((family) =>
+    moving
+      .filter((target) => target.family === family && target.spec !== null)
+      .map(
+        (target) =>
+          `- [${target.family} ${target.version} specification](${siteUrl(`/${RESERVED_PATH}/${target.family}/${target.version}/spec/`)}): ${familyPurpose(target.family)}`,
+      ),
+  )
+  const references = families.flatMap((family) =>
+    moving
+      .filter((target) => target.family === family && target.schemaPath !== null)
+      .map(
+        (target) =>
+          `- [${target.family} ${target.version} field reference](${siteUrl(`/${RESERVED_PATH}/${target.family}/${target.version}/`)}): every field of the schema, beside the specification`,
+      ),
+  )
+  const schemas = families.flatMap((family) =>
+    aliases
+      .filter((alias) => alias.family === family)
+      .map(
+        (alias) =>
+          `- [${alias.family} ${alias.major} JSON Schema](${siteUrl(alias.path)}): JSON Schema 2020-12 bundle; moves within the major, so pin an exact version in automation`,
+      ),
+  )
+  const section = (heading: string, lines: readonly string[]): string[] =>
+    lines.length === 0 ? [] : [`## ${heading}`, '', ...lines, '']
+  return [
+    '# Musher specifications',
+    '',
+    `> ${SITE_SUMMARY}`,
+    '',
+    'The specification prose is normative; the field reference and examples are informative. ' +
+      'Every exact-version schema URL is immutable.',
+    '',
+    ...section('Specifications', specs),
+    ...section('Field reference', references),
+    ...section('JSON Schemas', schemas),
+    ...section('Optional', [
+      `- [Schema catalog](${siteUrl(`/${CATALOG_NAME}`)}): editor discovery catalog naming each family's schema URL`,
+      `- [Publication ledger](${siteUrl(`/${LEDGER_FILE}`)}): every released version and its SHA-256`,
+      `- [Source repository](${REPO_URL}): the normative Markdown, schema sources and conformance suite`,
+    ]),
+  ].join('\n')
 }
 
 function familyOrder(family: string): number {
@@ -1041,6 +1190,7 @@ function renderIndex(
         link(`${REPO_URL}/blob/main/LICENSE`, 'Apache-2.0'),
       ].join(' · ')}</footer>`,
     ].join('\n'),
+    { path: '/', description: SITE_SUMMARY },
   )
 }
 
@@ -1136,6 +1286,10 @@ function renderFamilyIndex(
         link('/published.json', 'published.json'),
       ].join(' · ')}</footer>`,
     ].join('\n'),
+    {
+      path: `/${family}/`,
+      description: `${familyPurpose(family)} Schema URLs, released versions and checksums.`,
+    },
   )
 }
 
@@ -1217,6 +1371,10 @@ function renderProseFamilyIndex(
           ]),
       `<footer>${link('/published.json', 'published.json')}</footer>`,
     ].join('\n'),
+    {
+      path: `/${family}/`,
+      description: `${familyPurpose(family)} Major versions and released versions.`,
+    },
   )
 }
 
@@ -1233,6 +1391,8 @@ function renderNotFound(): string {
       `<p class="muted">The generated reference is under ${link(`/${RESERVED_PATH}/`, '/reference/')}.</p>`,
       `<p>${link('/', 'Index')}</p>`,
     ].join('\n'),
+    // Served at whatever path missed, so it names no canonical URL.
+    { path: null, description: 'No schema is published at this path.' },
   )
 }
 
