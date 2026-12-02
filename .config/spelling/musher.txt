@@ -69,6 +69,8 @@ gitleaks
 zizmor
 commonmark
 gpgsign
+# The file name llms.txt, which the site publishes for agents.
+llms
 metaschema
 nojekyll
 nosniff

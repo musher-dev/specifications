@@ -750,6 +750,115 @@ describe('assembleSite', () => {
   })
 
   // ---------------------------------------------------------------------------
+  // Discovery: the sitemap, robots.txt, llms.txt and each page's head.
+  // ---------------------------------------------------------------------------
+
+  /** A site with a released family, an untagged one and a prose-only core. */
+  async function discoverySite(): Promise<FixtureRepo> {
+    const fx = fixture()
+    p().releaseCore('1.0.0', '## <a id="scope"></a>1. Core released prose\n')
+    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    fx.writeSources('listing', 'v1', fx.bundleDoc('listing', 'v1'))
+    fx.commit('feat(listing): an untagged family')
+    assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
+    return fx
+  }
+
+  const ORIGIN = 'https://specifications.musher.dev'
+
+  /** A served path as the URL a reader requests: `/x/index.html` is `/x/`. */
+  function pageUrl(path: string): string {
+    return `${ORIGIN}${path.replace(/index\.html$/, '')}`
+  }
+
+  function sitemapUrls(fx: FixtureRepo): string[] {
+    return [...readSite(fx, 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      (m) => m[1] as string,
+    )
+  }
+
+  test('every emitted HTML page but the not-found page is in the sitemap, and nothing else is', async () => {
+    const fx = await discoverySite()
+    const pages = servedPaths(join(fx.root, 'site')).filter((path) => path.endsWith('.html'))
+    const expected = pages.filter((path) => path !== '/404.html').map(pageUrl)
+    const urls = sitemapUrls(fx)
+
+    // Prose-only, pinned, alias and untagged pages all reach it.
+    expect(expected).toContain(`${ORIGIN}/reference/core/v1/spec/`)
+    expect(expected).toContain(`${ORIGIN}/reference/component/v1.0.0/`)
+    expect(expected).toContain(`${ORIGIN}/reference/listing/v1/`)
+    expect([...urls].sort()).toEqual([...expected].sort())
+    expect(new Set(urls).size).toBe(urls.length)
+    expect(urls).not.toContain(`${ORIGIN}/404.html`)
+  })
+
+  test('the sitemap is a urlset of absolute URLs with no invented lastmod', async () => {
+    const fx = await discoverySite()
+    const sitemap = readSite(fx, 'sitemap.xml')
+
+    expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n')).toBe(true)
+    expect(sitemap).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+    expect(sitemap).not.toContain('<lastmod>')
+    for (const url of sitemapUrls(fx)) expect(url.startsWith(`${ORIGIN}/`)).toBe(true)
+  })
+
+  test('robots.txt allows every path and names the sitemap', async () => {
+    const fx = await discoverySite()
+    const robots = readSite(fx, 'robots.txt')
+
+    expect(robots).toContain('User-agent: *\nAllow: /\n')
+    expect(robots).not.toContain('Disallow')
+    expect(robots).toContain(`Sitemap: ${ORIGIN}/sitemap.xml\n`)
+  })
+
+  test('llms.txt links each specification and schema, in the shape llms.txt prescribes', async () => {
+    const fx = await discoverySite()
+    const llms = readSite(fx, 'llms.txt')
+    const lines = llms.split('\n')
+
+    expect(lines[0]).toBe('# Musher specifications')
+    expect(lines[2]?.startsWith('> ')).toBe(true)
+    expect(llms).toContain('## Specifications\n')
+    expect(llms).toContain('## JSON Schemas\n')
+    expect(llms).toContain(`(${ORIGIN}/reference/core/v1/spec/)`)
+    expect(llms).toContain(`(${ORIGIN}/reference/component/v1/spec/)`)
+    expect(llms).toContain(`(${ORIGIN}/component/v1/component.schema.json)`)
+    expect(llms).toContain(`(${ORIGIN}/listing/v1/listing.schema.json)`)
+    // Every link on this origin names a path the build served.
+    const site = new Set(servedPaths(join(fx.root, 'site')).map(pageUrl))
+    for (const [, url] of llms.matchAll(/\]\(([^)]+)\)/g)) {
+      if (url?.startsWith(ORIGIN))
+        expect(`${url} served: ${site.has(url)}`).toBe(`${url} served: true`)
+    }
+  })
+
+  test('every page names its own sitemap URL as canonical and carries a description', async () => {
+    const fx = await discoverySite()
+    const pages = servedPaths(join(fx.root, 'site')).filter((path) => path.endsWith('.html'))
+
+    for (const path of pages) {
+      const html = readFileSync(join(fx.root, 'site', ...path.split('/')), 'utf8')
+      expect(html).toMatch(/<meta name="description" content="[^"]+">/)
+      const canonical = html.match(/<link rel="canonical" href="([^"]+)">/)?.[1]
+      // The not-found page is served at whatever path missed, so it names none.
+      expect(`${path} → ${canonical}`).toBe(
+        `${path} → ${path === '/404.html' ? undefined : pageUrl(path)}`,
+      )
+    }
+  })
+
+  test('the discovery files keep the default type and cache policy, under open CORS', async () => {
+    const fx = await discoverySite()
+    const rules = parseHeaders(readSite(fx, '_headers'))
+
+    for (const path of ['/robots.txt', '/sitemap.xml', '/llms.txt']) {
+      expect(resolve(rules, path).get('Content-Type')).toBeUndefined()
+      expect(resolve(rules, path).get('Cache-Control')).toBeUndefined()
+      expect(resolve(rules, path).get('Access-Control-Allow-Origin')).toEqual(['*'])
+    }
+  })
+
+  // ---------------------------------------------------------------------------
   // A family that ships no schema (core, docs/adr/0022).
   // ---------------------------------------------------------------------------
 
