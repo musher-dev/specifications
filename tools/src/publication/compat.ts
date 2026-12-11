@@ -12,7 +12,7 @@ import {
   loadContext,
   runCase,
 } from '../conformance/conformance.ts'
-import { listTreeFiles, readBlobAtRef } from '../lib/git.ts'
+import { listTreeFiles, readTreeAtRef } from '../lib/git.ts'
 import {
   CASE_DIAGNOSTICS_FILE,
   CASE_INDEX_FILE,
@@ -107,10 +107,27 @@ function relax(
   if (existsSync(diagnostics)) rmSync(diagnostics)
 }
 
+/**
+ * Every file of one part at the release's tag, with its bytes, read in one
+ * batch: `partFiles` decides which files there must be, and this reads them.
+ */
+function partSnapshot(
+  repoRoot: string,
+  recorded: RecordedRelease,
+  part: 'examples' | 'conformance',
+): { readonly files: string[]; readonly bytes: ReadonlyMap<string, Buffer> } {
+  const files = partFiles(repoRoot, recorded, part)
+  const path = releaseDirPaths(recorded.entry.path)[part]
+  return {
+    files,
+    bytes: files.length === 0 ? new Map() : readTreeAtRef(repoRoot, recorded.release.tag, path),
+  }
+}
+
 /** Missing or malformed historical evidence cannot silently become zero checks. */
-function requiredBlob(repoRoot: string, tag: string, path: string): Buffer {
-  const bytes = readBlobAtRef(repoRoot, tag, path)
-  if (bytes === null) throw new LayoutError(`${tag} is missing historical evidence ${path}`)
+function requiredBlob(snapshot: ReadonlyMap<string, Buffer>, tag: string, path: string): Buffer {
+  const bytes = snapshot.get(path)
+  if (bytes === undefined) throw new LayoutError(`${tag} is missing historical evidence ${path}`)
   return bytes
 }
 
@@ -147,16 +164,17 @@ export function replayRelease(
   let unrunnable = 0
   try {
     const corpusPath = releaseDirPaths(entry.path).conformance
-    for (const path of partFiles(repoRoot, recorded, 'conformance')) {
+    const corpus = partSnapshot(repoRoot, recorded, 'conformance')
+    for (const path of corpus.files) {
       const rel = relative(corpusPath, path)
       if (rel === '..' || rel.startsWith('../') || isAbsolute(rel))
         throw new LayoutError('historical fixture escapes corpus')
       const target = join(scratch, rel)
       mkdirSync(dirname(target), { recursive: true })
-      writeFileSync(target, requiredBlob(repoRoot, release.tag, path))
+      writeFileSync(target, requiredBlob(corpus.bytes, release.tag, path))
     }
     const index = JSON.parse(
-      requiredBlob(repoRoot, release.tag, `${corpusPath}/${CASE_INDEX_FILE}`).toString('utf8'),
+      requiredBlob(corpus.bytes, release.tag, `${corpusPath}/${CASE_INDEX_FILE}`).toString('utf8'),
     ) as Json
     if (!isObject(index) || !Array.isArray(index.cases))
       throw new LayoutError(`${release.tag} has an invalid conformance index`)
@@ -197,9 +215,10 @@ export function replayRelease(
       failures.add(`${release.tag} behavioural regression: ${failure}`)
     if (family.role !== 'core') {
       const validate = compileFamily(family)
-      for (const path of partFiles(repoRoot, recorded, 'examples')) {
+      const examples = partSnapshot(repoRoot, recorded, 'examples')
+      for (const path of examples.files) {
         if (!isExampleFile(path)) continue
-        const parsed = parseDocumentBytes(requiredBlob(repoRoot, release.tag, path))
+        const parsed = parseDocumentBytes(requiredBlob(examples.bytes, release.tag, path))
         count++
         if ('errors' in parsed)
           failures.add(`${release.tag} accepted ${path}, but the candidate parser rejects it`)
