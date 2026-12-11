@@ -45,7 +45,42 @@ export function portablePattern(pattern: string): boolean {
   }
 }
 
+/**
+ * Component COMP-ENVFROM-002: an entry map, the one open object form. It is an
+ * input's whole schema, never nested, so only a top-level schema can be one.
+ */
+export function isEntryMap(schema: Json | undefined): boolean {
+  return (
+    isObject(schema) &&
+    schema.type === 'object' &&
+    isObject(schema.additionalProperties) &&
+    Object.keys(schema).every((key) => key === 'type' || key === 'additionalProperties')
+  )
+}
+/** Component COMP-ENVFROM-003: the bounds on an entry map's value. */
+export const ENTRY_MAP_MAX_ENTRIES = 64
+export const ENTRY_MAP_MAX_VALUE_BYTES = 16384
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/
+function entriesFit(value: Json): boolean {
+  if (!isObject(value)) return false
+  const entries = Object.entries(value)
+  return (
+    entries.length <= ENTRY_MAP_MAX_ENTRIES &&
+    entries.every(
+      ([name, v]) =>
+        ENV_NAME.test(name) &&
+        typeof v === 'string' &&
+        Buffer.byteLength(v) <= ENTRY_MAP_MAX_VALUE_BYTES,
+    )
+  )
+}
+
 export function schemaProblem(schema: Json, depth = 0): string | undefined {
+  if (depth === 0 && isEntryMap(schema)) {
+    const values = (schema as Record<string, Json>).additionalProperties as Json
+    if (!isObject(values) || values.type !== 'string') return 'entry values must be strings'
+    return schemaProblem(values, depth + 1)
+  }
   if (depth > 16 || !isObject(schema) || typeof schema.type !== 'string' || !TYPES.has(schema.type))
     return 'invalid logical schema'
   const allowed = new Set([...COMMON, ...(KEYWORDS[schema.type] ?? [])])
@@ -111,6 +146,7 @@ export function boundedValue(value: Json): boolean {
 }
 export function valueFits(schema: Json, value: Json): boolean {
   if (!boundedValue(value) || schemaProblem(schema)) return false
+  if (isEntryMap(schema) && !entriesFit(value)) return false
   return compile(schema as object)(value) as boolean
 }
 export function compatible(from: Record<string, Json>, to: Record<string, Json>): boolean {
@@ -234,20 +270,31 @@ export function intersectionConflicts(schemas: readonly Json[]): string[] {
     if (items.length && (low ?? 0) > 0) for (const k of items) conflicts.add(`items/${k}`)
   }
   if (type === 'object') {
-    // Every object is closed, so a value holds only properties every schema declares.
+    // A closed object holds only properties every closed schema declares. An
+    // entry map (component COMP-ENVFROM-002) holds any property its grammar
+    // names whose value its string schema admits, and two entry maps always
+    // share the empty map.
+    const maps = all.filter(isEntryMap),
+      closed = all.filter((s) => !isEntryMap(s))
     const declared = (s: Record<string, Json>) =>
       Object.keys(isObject(s.properties) ? s.properties : {})
-    for (const s of all)
+    for (const s of closed)
       for (const name of Array.isArray(s.required) ? s.required : []) {
         if (typeof name !== 'string') continue
-        if (!all.every((other) => declared(other).includes(name))) {
+        if (!closed.every((other) => declared(other).includes(name))) {
           conflicts.add('required')
           conflicts.add('properties')
           continue
         }
-        for (const k of intersectionConflicts(
-          all.map((other) => (other.properties as Record<string, Json>)[name] as Json),
-        ))
+        if (maps.length && !ENV_NAME.test(name)) {
+          conflicts.add('required')
+          conflicts.add('additionalProperties')
+          continue
+        }
+        for (const k of intersectionConflicts([
+          ...closed.map((other) => (other.properties as Record<string, Json>)[name] as Json),
+          ...maps.map((map) => map.additionalProperties as Json),
+        ]))
           conflicts.add(`properties/${name}/${k}`)
       }
   }

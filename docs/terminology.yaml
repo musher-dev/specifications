@@ -1869,11 +1869,11 @@ terms:
     context: component
     definition: >-
       A feature a language-model connection input requires beyond plain
-      conversation, STREAMING or TOOL_CALLS, permitted only for the LLM
-      protocols.
-    shortDefinition: STREAMING or TOOL_CALLS, LLM protocols only.
+      conversation, STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, permitted only
+      for the LLM protocols.
+    shortDefinition: STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, LLM protocols only.
     part_of: [component.connection-input]
-    identifiers: { fields: [capabilities], values: [STREAMING, TOOL_CALLS] }
+    identifiers: { fields: [capabilities], values: [STREAMING, TOOL_CALLS, STRUCTURED_OUTPUT] }
     confusables: ["A host privilege, such as binding a port below 1024."]
     source: [component v2 §6.4, ADR 0039]
     stability: stable
@@ -1989,6 +1989,26 @@ terms:
     stability: stable
     status: approved
     tags: [workload, values]
+
+  - id: component.entry-map
+    display_name: entry map
+    context: component
+    definition: >-
+      A sensitive input's value of named strings, whose names the deployer
+      chooses, which its envFrom target writes as one environment variable per
+      entry, each named by the entry's name and holding its value.
+    shortDefinition: Named strings an input writes as one variable each.
+    associated:
+      - { relation: is-written-to, term: component.environment-variable }
+    part_of: [component.input]
+    identifiers: { fields: [envFrom], defs: [ComponentEntryMapSchema], requirement_prefixes: [COMP-ENVFROM] }
+    confusables:
+      - "An object value schema, which declares every property and is written as one JSON variable."
+      - "A connection, whose members its protocol fixes."
+    source: [component v2 §1.1, component v2 §5.3, ADR 0066]
+    stability: provisional
+    status: approved
+    tags: [workload, values, sensitivity]
 
   - id: component.output
     display_name: output

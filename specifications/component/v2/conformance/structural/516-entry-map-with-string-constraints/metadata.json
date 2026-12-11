@@ -1,0 +1,10 @@
+{
+  "id": "structural-516-entry-map-with-string-constraints",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An entry map's string schema may bound its values, beside an input that writes one variable."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-521-env-from-not-sensitive",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An envFrom input declared sensitive: false is rejected."
+}

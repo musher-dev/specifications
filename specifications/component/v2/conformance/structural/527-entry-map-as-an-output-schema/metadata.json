@@ -1,0 +1,10 @@
+{
+  "id": "structural-527-entry-map-as-an-output-schema",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An entry map is never the schema of an output."
+}

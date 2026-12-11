@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-245 record(s). A record marked *proposed* is an open item, not yet a decision.
+246 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -59,7 +59,7 @@ and the words to avoid are enforced in prose by the generated
 | [conformance case](#repository-conformance-case) | repository | One fixture with a declared outcome. |
 | [conformance corpus](#repository-conformance-corpus) | repository | Every case one family version ships. |
 | [connection](#blueprint-connection) | blueprint | The members of one protocol, acquired together. |
-| [connection capability](#component-connection-capability) | component | STREAMING or TOOL_CALLS, LLM protocols only. |
+| [connection capability](#component-connection-capability) | component | STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, LLM protocols only. |
 | [connection evidence](#blueprint-connection-evidence) | blueprint | What acquisition reached, per connection parameter. |
 | [connection input](#component-connection-input) | component | An input filled by a whole connection. |
 | [connection member](#component-connection-member) | component | One value a protocol fixes, such as host or apiKey. |
@@ -88,6 +88,7 @@ and the words to avoid are enforced in prose by the generated
 | [endpoint](#component-endpoint) | component | A named port and protocol a workload serves. |
 | [endpoint path](#component-endpoint-path) | component | A literal request path, matched by segment. |
 | [endpoint property](#component-endpoint-property) | component | An allocated fact about one endpoint. |
+| [entry map](#component-entry-map) | component | Named strings an input writes as one variable each. |
 | [entrypoint](#component-entrypoint) | component | Exec-form replacement for the image's program. |
 | [envelope](#core-envelope) | core | specVersion, kind, metadata and spec. |
 | [environment namespace](#core-environment-namespace) | core | Reserved, for the environment a deployment reads from. |
@@ -322,6 +323,7 @@ catalog item [catalog.catalog-item]
 component [component.component] (a kind of core.musher-document)
   - component contract [component.component-contract]
     - input [component.input]
+      - entry map [component.entry-map]
     - output [component.output]
       - output origin [component.output-origin]
   - component type [component.type]
@@ -1215,10 +1217,12 @@ and a recommendation a deploy form pre-selects, never a profile slug.
 #### <a id="component-connection-capability"></a>connection capability
 
 A feature a language-model connection input requires beyond plain conversation,
-STREAMING or TOOL_CALLS, permitted only for the LLM protocols.
+STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, permitted only for the LLM
+protocols.
 
 - **Part of:** [connection input](#component-connection-input)
-- **Identifiers:** fields: `capabilities`; values: `STREAMING`, `TOOL_CALLS`
+- **Identifiers:** fields: `capabilities`; values: `STREAMING`, `TOOL_CALLS`,
+  `STRUCTURED_OUTPUT`
 - **Not to be confused with:** A host privilege, such as binding a port below 1024.
 - **Source:** [component v2
   §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
@@ -1342,6 +1346,24 @@ such as privateAddress or publicURL, that an output or a template may read.
 - **Source:** [component v2
   §5.2](../specifications/component/v2/spec.md#endpoints)
 - **Status:** approved, stable. Tags: networking.
+
+#### <a id="component-entry-map"></a>entry map
+
+A sensitive input's value of named strings, whose names the deployer chooses,
+which its envFrom target writes as one environment variable per entry, each
+named by the entry's name and holding its value.
+
+- **Part of:** [input](#component-input)
+- **is written to:** [environment variable](#component-environment-variable)
+- **Identifiers:** fields: `envFrom`; requirement prefixes: `COMP-ENVFROM`;
+  defs: `ComponentEntryMapSchema`
+- **Not to be confused with:** An object value schema, which declares every
+  property and is written as one JSON variable.
+- **Not to be confused with:** A connection, whose members its protocol fixes.
+- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
+  [component v2 §5.3](../specifications/component/v2/spec.md#env-vars), [ADR
+  0066](adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)
+- **Status:** approved, provisional. Tags: workload, values, sensitivity.
 
 #### <a id="component-entrypoint"></a>entrypoint
 

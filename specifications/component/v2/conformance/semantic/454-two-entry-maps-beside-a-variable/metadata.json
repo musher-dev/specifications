@@ -1,0 +1,10 @@
+{
+  "id": "semantic-454-two-entry-maps-beside-a-variable",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-004"
+  ],
+  "summary": "Entry names arrive at deployment, so two entry maps beside a variable are not compared before resolution."
+}

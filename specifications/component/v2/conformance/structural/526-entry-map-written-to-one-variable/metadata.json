@@ -1,0 +1,10 @@
+{
+  "id": "structural-526-entry-map-written-to-one-variable",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An entry map on an input whose target is envVar is rejected."
+}

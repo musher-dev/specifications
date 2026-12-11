@@ -1,0 +1,24 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: Synthetic conformance fixture component.
+spec:
+  type: WORKER
+  workload:
+    source:
+      image: example/agent:1
+  contract:
+    inputs:
+      access:
+        description: Credentials the agent is given, one environment variable each.
+        schema:
+          type: object
+          properties: {}
+          additionalProperties:
+            type: string
+        sensitive: true
+        required: false
+        target:
+          envFrom: {}
+    outputs: {}

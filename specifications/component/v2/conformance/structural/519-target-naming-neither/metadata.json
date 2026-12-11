@@ -1,0 +1,10 @@
+{
+  "id": "structural-519-target-naming-neither",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-001"
+  ],
+  "summary": "A target naming neither envVar nor envFrom is rejected."
+}

@@ -1371,6 +1371,46 @@
       "id": "structural-510-binding-property-without-a-parameter",
       "phase": "structural",
       "path": "structural/510-binding-property-without-a-parameter"
+    },
+    {
+      "id": "semantic-525-entry-map-beside-a-closed-object",
+      "phase": "semantic",
+      "path": "semantic/525-entry-map-beside-a-closed-object"
+    },
+    {
+      "id": "semantic-526-closed-object-requiring-an-integer-beside-an-entry-map",
+      "phase": "semantic",
+      "path": "semantic/526-closed-object-requiring-an-integer-beside-an-entry-map"
+    },
+    {
+      "id": "semantic-527-closed-object-requiring-a-name-no-entry-takes",
+      "phase": "semantic",
+      "path": "semantic/527-closed-object-requiring-a-name-no-entry-takes"
+    },
+    {
+      "id": "semantic-528-two-entry-maps-whose-lengths-cannot-meet",
+      "phase": "semantic",
+      "path": "semantic/528-two-entry-maps-whose-lengths-cannot-meet"
+    },
+    {
+      "id": "semantic-529-literal-entry-map",
+      "phase": "semantic",
+      "path": "semantic/529-literal-entry-map"
+    },
+    {
+      "id": "semantic-530-entry-map-parameter-with-a-default",
+      "phase": "semantic",
+      "path": "semantic/530-entry-map-parameter-with-a-default"
+    },
+    {
+      "id": "semantic-531-provided-connection-lacks-structured-output",
+      "phase": "semantic",
+      "path": "semantic/531-provided-connection-lacks-structured-output"
+    },
+    {
+      "id": "semantic-532-provided-connection-declares-structured-output",
+      "phase": "semantic",
+      "path": "semantic/532-provided-connection-declares-structured-output"
     }
   ]
 }
