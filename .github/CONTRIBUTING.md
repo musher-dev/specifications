@@ -44,7 +44,7 @@ Outside the container, install [mise](https://mise.jdx.dev) and run
 version. ShellCheck is the one tool `task check` runs that you install yourself.
 
 ```sh
-task setup     # install tool dependencies and git hooks
+task setup     # install tool dependencies, the Vale styles and git hooks
 task check     # run every check CI runs, except the CI-only steps
 ```
 

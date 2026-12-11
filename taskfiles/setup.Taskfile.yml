@@ -16,6 +16,41 @@ tasks:
     cmds:
       - bun install
 
+  # `vale sync` installs the MusherProse package, at the release the
+  # conventions pin names, into the config's StylesPath, which .gitignore
+  # ignores except for this repository's own style. The packages are fetched,
+  # never vendored (docs/adr/0042). A stamp holding the git hash of vale.ini is
+  # written once a sync succeeds, so the sync runs again only when vale.ini
+  # changes or the styles are gone; CI restores the styles and the stamp from
+  # its cache, keyed on the same file. A download from GitHub fails now and
+  # then and passes on a rerun (#262), so a failed sync is retried.
+  setup:prose:
+    desc: Download the Vale style packages .config/prose/vale.ini names
+    dir: '{{.ROOT_DIR}}'
+    vars:
+      VALE_CONFIG: .config/prose/vale.ini
+      # Written by the sync below, so never tracked: named through its
+      # directory, which is (CONF-09 checks every .config/ path named here).
+      STYLES: .config/prose/styles
+      STAMP: '{{.STYLES}}/.synced'
+    status:
+      - test "$(cat {{.STAMP}} 2>/dev/null)" = "$(git hash-object {{.VALE_CONFIG}})"
+    cmds:
+      - |
+        set -eu
+        attempts=4
+        attempt=1
+        until vale --config {{.VALE_CONFIG}} sync; do
+          if [ "${attempt}" -ge "${attempts}" ]; then
+            printf 'vale sync failed %s times; the style packages are not installed.\n' "${attempts}" >&2
+            exit 1
+          fi
+          printf 'vale sync failed (attempt %s of %s); retrying in %ss.\n' "${attempt}" "${attempts}" "$((attempt * 5))" >&2
+          sleep "$((attempt * 5))"
+          attempt=$((attempt + 1))
+        done
+        git hash-object {{.VALE_CONFIG}} > {{.STAMP}}
+
   setup:hooks:
     desc: Install repository git hooks
     dir: '{{.ROOT_DIR}}'
