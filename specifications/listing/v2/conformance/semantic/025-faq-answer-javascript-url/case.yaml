@@ -1,0 +1,14 @@
+# The link scheme rule reaches a FAQ answer as it reaches the overview.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: open-webui
+spec:
+  itemType: COMPONENT
+  displayName: Open WebUI
+  summary: A self-hosted chat interface for the models you choose
+  category: MODELS
+  lifecycleStage: STABLE
+  faqs:
+    - question: How do I update it?
+      answer: "[Update now](javascript:alert(1))"

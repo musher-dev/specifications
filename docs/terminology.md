@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-246 record(s). A record marked *proposed* is an open item, not yet a decision.
+249 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -26,6 +26,7 @@ and the words to avoid are enforced in prose by the generated
 | [agent part](#listing-agent-part) | listing | A part of an agent the item can be chosen as. |
 | [allocation](#deployment-allocation) | deployment | A concrete resource assigned to a deployment. |
 | [allocation stage](#deployment-allocation-stage) | deployment | Selects compute and allocates addresses. |
+| [alternative](#listing-alternative) | listing | Software a person compares the item with. |
 | [artifact digest](#deployment-artifact-digest) | deployment | SHA-256 of a resolved component document. |
 | [behaviour suite](#repository-behaviour-suite) | repository | A claimable group of behavioural cases. |
 | [binding](#blueprint-binding) | blueprint | Supplies one input of one node from one origin. |
@@ -104,6 +105,7 @@ and the words to avoid are enforced in prose by the generated
 | [exposure](#blueprint-exposure) | blueprint | Who reaches an endpoint, and how. |
 | [EXTERNAL](#component-external) | component | Runs nothing; stands in for something outside the graph. |
 | [family](#core-family) | core | One specification, released under its own tag prefix. |
+| [FAQ](#listing-faq) | listing | A question about the item, with its answer. |
 | [file](#component-file) | component | A file written into the container before start. |
 | [generated parameter](#blueprint-generated-parameter) | blueprint | A persisted random credential. |
 | [getting started](#listing-getting-started) | listing | What to do once the deployment is running. |
@@ -210,6 +212,7 @@ and the words to avoid are enforced in prose by the generated
 | [SERVICE](#component-service) | component | Long-running, request-driven. |
 | [severity](#core-severity) | core | ERROR or WARNING. |
 | [slug](#core-slug) | core | An item's name, equal to its directory name. |
+| [social preview image](#listing-social-preview-image) | listing | The image a shared link to the item shows. |
 | [source](#component-source) | component | image, git or upload. |
 | [source content key](#component-source-content-key) | component | The commit or upload digest a build reads. |
 | [source root](#component-source-root) | component | The top of a git commit or an upload. |
@@ -305,8 +308,10 @@ catalog item [catalog.catalog-item]
   - item root [core.item-root]
   - listing [listing.listing] (a kind of core.musher-document)
     - agent part [listing.agent-part]
+    - alternative [listing.alternative]
     - category [listing.category]
     - display name [listing.display-name]
+    - FAQ [listing.faq]
     - getting started [listing.getting-started]
     - icon [listing.icon]
     - item type [listing.item-type]
@@ -318,6 +323,7 @@ catalog item [catalog.catalog-item]
       - overview Markdown profile [listing.overview-markdown-profile]
     - published media set [listing.published-media-set]
     - screenshot [listing.screenshot]
+    - social preview image [listing.social-preview-image]
     - summary [listing.summary]
     - tag [listing.tag]
 
@@ -3135,6 +3141,21 @@ for an item that fills none.
   0067](adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
 - **Status:** approved, provisional. Tags: presentation, vocabulary.
 
+#### <a id="listing-alternative"></a>alternative
+
+Software a listing names as compared with its item: another listing in the
+catalog by slug, checked against the catalog at admission, or a project the
+catalog does not hold, by name and https or http URL.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `alternatives`, `listingRef`, `name`, `url`; codes:
+  `ERR_UNKNOWN_LISTING`; requirement prefixes: `LIST-ALT`; defs:
+  `ListingAlternative`
+- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+  [listing v2
+  §4.4](../specifications/listing/v2/spec.md#questions-and-alternatives)
+- **Status:** approved, provisional. Tags: presentation.
+
 #### <a id="listing-category"></a>category
 
 The one closed-vocabulary value a storefront shelves a listing under, which
@@ -3164,6 +3185,22 @@ The item's title on the storefront, at most 200 characters.
 - **Identifiers:** fields: `displayName`
 - **Source:** [listing v2 §4](../specifications/listing/v2/spec.md#presentation)
 - **Status:** approved, stable. Tags: presentation.
+
+#### <a id="listing-faq"></a>FAQ
+
+One entry of a listing's bounded list of questions a person asks about the item:
+a plain-text question of at most 200 characters and its answer in the overview
+Markdown profile of at most 1 000.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `faqs`, `question`, `answer`; requirement prefixes:
+  `LIST-FAQ`; defs: `ListingFAQ`
+- **Not to be confused with:** The overview, the long Markdown body a longer
+  answer belongs in.
+- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+  [listing v2
+  §4.4](../specifications/listing/v2/spec.md#questions-and-alternatives)
+- **Status:** approved, provisional. Tags: presentation.
 
 #### <a id="listing-getting-started"></a>getting started
 
@@ -3332,6 +3369,19 @@ with an optional caption and a basename unique in the gallery.
 - **Source:** [listing v2 §5](../specifications/listing/v2/spec.md#media), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: media.
+
+#### <a id="listing-social-preview-image"></a>social preview image
+
+The media file, exactly 1200 by 630 pixels and at most 300 KiB, that a shared
+link to an item's storefront page previews as.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `ogImage`
+- **Not to be confused with:** The icon, which is square and stands for the item
+  inside the storefront.
+- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+  [listing v2 §5](../specifications/listing/v2/spec.md#media)
+- **Status:** approved, provisional. Tags: media.
 
 #### <a id="listing-summary"></a>summary
 

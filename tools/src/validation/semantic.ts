@@ -64,6 +64,8 @@ export interface SemanticContext {
   readonly checkComponent?: (source: Uint8Array) => boolean
   /** Listing `LIST-LICENSE-002`: the SPDX License List release the platform pins. */
   readonly licenseList?: LicenseList
+  /** Listing `LIST-ALT-002`: the slugs of the listings the catalog holds. */
+  readonly catalogListings?: readonly string[]
 }
 export const record = (value: Json | undefined): Record<string, Json> =>
   isObject(value) ? Object.assign(Object.create(null), value) : Object.create(null)
@@ -920,7 +922,7 @@ function checkMediaOnDisk(document: Json, itemRoot: string, out: Diagnostic[]): 
       out.push({
         code: 'ERR_MEDIA_TOO_LARGE',
         path: pointer,
-        message: `${path} is ${size} bytes, over the ${MEDIA_BYTES[role]} byte bound for ${role === 'icon' ? 'an icon' : 'an image'}`,
+        message: `${path} is ${size} bytes, over the ${MEDIA_BYTES[role]} byte bound for ${role === 'icon' ? 'an icon' : role === 'ogImage' ? 'a social preview image' : 'an image'}`,
       })
   }
 }

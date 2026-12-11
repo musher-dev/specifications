@@ -17,7 +17,7 @@ import { MEDIA_PATH } from './listing-policy.ts'
 export const MARKDOWN_FIELDS = ['overview', 'gettingStarted'] as const
 
 /** What a media path is used as, which decides its bounds (listing §5). */
-export type MediaRole = 'icon' | 'screenshot' | 'image'
+export type MediaRole = 'icon' | 'screenshot' | 'image' | 'ogImage'
 
 export interface MediaReference {
   readonly path: string
@@ -25,16 +25,23 @@ export interface MediaReference {
   readonly role: MediaRole
 }
 
-/** `LIST-MEDIA-004`: the icon at most 1 MiB, every other media file at most 5 MiB. */
+/**
+ * `LIST-MEDIA-004`: the icon at most 1 MiB, the social preview image at most
+ * 300 KiB, every other media file at most 5 MiB.
+ */
 export const MEDIA_BYTES: Readonly<Record<MediaRole, number>> = {
   icon: 1024 * 1024,
   screenshot: 5 * 1024 * 1024,
   image: 5 * 1024 * 1024,
+  ogImage: 300 * 1024,
 }
 
 /** `LIST-MEDIA-005`: the icon's smallest side, and every other image's largest. */
 export const ICON_MIN_PIXELS = 256
 export const IMAGE_MAX_PIXELS = 4096
+/** `LIST-MEDIA-005`: the social preview image's exact size. */
+export const OG_IMAGE_WIDTH = 1200
+export const OG_IMAGE_HEIGHT = 630
 
 const spec = (document: Json): Record<string, Json> => {
   const value = isObject(document) ? document.spec : undefined
@@ -42,7 +49,8 @@ const spec = (document: Json): Record<string, Json> => {
 }
 
 /**
- * Each Markdown field the listing declares, parsed once as CommonMark 0.31.2.
+ * Each Markdown field the listing declares, parsed once as CommonMark 0.31.2:
+ * `overview`, `gettingStarted` and each `faqs[].answer` (listing §4.1, §4.4).
  * Every §4.1 rule walks the same tree: separate parses of one blob would be
  * separate chances to disagree about what the document says.
  */
@@ -54,6 +62,12 @@ export function markdownFields(document: Json): { pointer: string; ast: Node }[]
     if (typeof text === 'string')
       found.push({ pointer: `/spec/${field}`, ast: new Parser().parse(text) })
   }
+  if (Array.isArray(s.faqs))
+    for (const [position, faq] of s.faqs.entries()) {
+      const answer = isObject(faq) ? faq.answer : undefined
+      if (typeof answer === 'string')
+        found.push({ pointer: `/spec/faqs/${position}/answer`, ast: new Parser().parse(answer) })
+    }
   return found
 }
 
@@ -77,6 +91,8 @@ export function mediaReferences(document: Json): MediaReference[] {
   const s = spec(document)
   const found: MediaReference[] = []
   if (typeof s.icon === 'string') found.push({ path: s.icon, pointer: '/spec/icon', role: 'icon' })
+  if (typeof s.ogImage === 'string')
+    found.push({ path: s.ogImage, pointer: '/spec/ogImage', role: 'ogImage' })
   if (Array.isArray(s.screenshots))
     for (const [position, screenshot] of s.screenshots.entries()) {
       const file = isObject(screenshot) ? screenshot.file : undefined
@@ -226,6 +242,11 @@ export function dimensionProblem(role: MediaRole, d: Dimensions | undefined): st
       return `the icon is ${d.width} px per side, under ${ICON_MIN_PIXELS}`
     return
   }
+  if (role === 'ogImage') {
+    if (d.width !== OG_IMAGE_WIDTH || d.height !== OG_IMAGE_HEIGHT)
+      return `the social preview image is ${d.width}x${d.height}, not ${OG_IMAGE_WIDTH}x${OG_IMAGE_HEIGHT}`
+    return
+  }
   if (d.width > IMAGE_MAX_PIXELS || d.height > IMAGE_MAX_PIXELS)
     return `the image is ${d.width}x${d.height}, over ${IMAGE_MAX_PIXELS} px per side`
   return
@@ -274,6 +295,8 @@ export function unknownLicenses(expression: string, list: LicenseList): string[]
 export interface ListingAdmissionContext {
   readonly itemRoot?: string
   readonly licenseList?: LicenseList
+  /** Listing `LIST-ALT-002`: the slugs of the listings the catalog holds. */
+  readonly catalogListings?: readonly string[]
 }
 
 export interface DeferredRule {
@@ -283,10 +306,11 @@ export interface DeferredRule {
 }
 
 /**
- * Listing §5 and §4: `LIST-MEDIA-005` and `LIST-LICENSE-002`, the two rules a
- * listing meets only when it is published. Each is deferred, never guessed,
- * when the context it reads is absent: an item root for the headers, and the
- * pinned SPDX release for membership.
+ * Listing §5, §4 and §4.4: `LIST-MEDIA-005`, `LIST-LICENSE-002` and
+ * `LIST-ALT-002`, the rules a listing meets only when it is published. Each is
+ * deferred, never guessed, when the context it reads is absent: an item root
+ * for the headers, the pinned SPDX release for membership, and the catalog's
+ * listings for an alternative named by slug.
  *
  * This runs only once the semantic phase has passed, so every media path
  * already names a file inside the item root no larger than its bound.
@@ -332,6 +356,32 @@ export function listingObligations(
           phase: 'admission',
         })
     }
+  }
+  const alternatives = spec(document).alternatives
+  const named: { slug: string; pointer: string }[] = []
+  if (Array.isArray(alternatives))
+    for (const [position, alternative] of alternatives.entries()) {
+      const slug = isObject(alternative) ? alternative.listingRef : undefined
+      if (typeof slug === 'string')
+        named.push({ slug, pointer: `/spec/alternatives/${position}/listingRef` })
+    }
+  const [firstNamed] = named
+  if (firstNamed && !context.catalogListings)
+    deferred.push({
+      rule: 'LIST-ALT-002',
+      path: firstNamed.pointer,
+      missing: 'catalogListings',
+    })
+  else if (context.catalogListings) {
+    const listed = new Set(context.catalogListings)
+    for (const { slug, pointer } of named)
+      if (!listed.has(slug))
+        diagnostics.push({
+          code: 'ERR_UNKNOWN_LISTING',
+          path: pointer,
+          message: `no listing in the catalog has the slug ${slug}`,
+          phase: 'admission',
+        })
   }
   return { diagnostics, deferred }
 }

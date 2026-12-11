@@ -1,0 +1,10 @@
+{
+  "id": "semantic-025-faq-answer-javascript-url",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#overview-markdown",
+  "requirements": [
+    "LIST-MD-002"
+  ],
+  "summary": "A javascript: link in a FAQ answer is rejected."
+}

@@ -1,0 +1,24 @@
+# Six is the bound. An entry is a catalog alternative, another listing named by
+# slug, or an outside alternative, a project named with its URL (§4.4). Whether
+# each slug names a listing in the catalog is the admission rule LIST-ALT-002,
+# which this structural case does not reach.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: n8n
+spec:
+  itemType: COMPONENT
+  displayName: n8n
+  summary: Workflow automation you host yourself
+  category: AUTOMATION
+  lifecycleStage: STABLE
+  alternatives:
+    - listingRef: activepieces
+    - listingRef: node-red
+    - listingRef: windmill
+    - name: Zapier
+      url: https://zapier.com
+    - name: Make
+      url: https://www.make.com
+    - name: IFTTT
+      url: HTTPS://ifttt.com

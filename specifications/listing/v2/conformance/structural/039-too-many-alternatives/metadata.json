@@ -1,0 +1,10 @@
+{
+  "id": "structural-039-too-many-alternatives",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-ALT-001"
+  ],
+  "summary": "Seven alternatives are rejected; the bound is six."
+}

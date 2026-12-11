@@ -209,6 +209,9 @@ describe('LIST-MEDIA-005: image headers', () => {
     expect(dimensionProblem('screenshot', { width: 4096, height: 4096 })).toBeUndefined()
     expect(dimensionProblem('image', { width: 1, height: 4097 })).toBeDefined()
     expect(dimensionProblem('image', undefined)).toBeDefined()
+    expect(dimensionProblem('ogImage', { width: 1200, height: 630 })).toBeUndefined()
+    expect(dimensionProblem('ogImage', { width: 1200, height: 600 })).toBeDefined()
+    expect(dimensionProblem('ogImage', { width: 2400, height: 1260 })).toBeDefined()
   })
 })
 
@@ -257,5 +260,35 @@ describe('LIST-LICENSE-002', () => {
     })
     expect(result.status).toBe('INCOMPLETE')
     expect(result.deferred.map((d) => d.rule)).toContain('LIST-LICENSE-002')
+  })
+})
+
+describe('LIST-ALT-002', () => {
+  const alternatives =
+    '  alternatives:\n    - listingRef: node-red\n    - name: Zapier\n      url: https://zapier.com\n'
+  test('is deferred without the catalog listings', () => {
+    const result = validateDocument(listing, LISTING(alternatives), {
+      validationScope: 'publication',
+    })
+    expect(result.status).toBe('INCOMPLETE')
+    expect(result.deferred.map((d) => d.rule)).toContain('LIST-ALT-002')
+  })
+  test('rejects a slug the catalog does not hold, at the entry that names it', () => {
+    const result = validateDocument(listing, LISTING(alternatives), {
+      validationScope: 'publication',
+      catalogListings: ['n8n', 'windmill'],
+    })
+    expect(result.status).toBe('INVALID')
+    expect(result.diagnostics.map((d) => `${d.code}@${d.path}`)).toEqual([
+      'ERR_UNKNOWN_LISTING@/spec/alternatives/0/listingRef',
+    ])
+  })
+  test('admits a slug the catalog holds, and never looks up an outside alternative', () => {
+    const result = validateDocument(listing, LISTING(alternatives), {
+      validationScope: 'publication',
+      catalogListings: ['node-red'],
+    })
+    expect(result.diagnostics).toEqual([])
+    expect(result.deferred.map((d) => d.rule)).not.toContain('LIST-ALT-002')
   })
 })

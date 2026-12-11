@@ -1,0 +1,10 @@
+{
+  "id": "structural-044-alternative-mailto-url",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-ALT-001"
+  ],
+  "summary": "An outside alternative on the mailto scheme is rejected; only https and http are."
+}

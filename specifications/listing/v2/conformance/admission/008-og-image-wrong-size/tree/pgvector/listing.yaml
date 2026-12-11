@@ -1,0 +1,14 @@
+# The media here is a real image, because LIST-MEDIA-005 reads its header. It is
+# 1200 by 600: small in bytes and the right width, but a site previewing the
+# link would crop it to its own size, and the author cannot see what goes.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: pgvector
+spec:
+  itemType: COMPONENT
+  displayName: pgvector
+  summary: Vector similarity search for PostgreSQL
+  category: DATABASES
+  lifecycleStage: STABLE
+  ogImage: media/og.png

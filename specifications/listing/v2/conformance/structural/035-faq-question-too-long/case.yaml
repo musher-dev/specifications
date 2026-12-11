@@ -1,0 +1,15 @@
+# A question is plain text of at most 200 characters; this one is 201. A
+# question long enough to need more is an answer in disguise.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: open-webui
+spec:
+  itemType: COMPONENT
+  displayName: Open WebUI
+  summary: A self-hosted chat interface for the models you choose
+  category: MODELS
+  lifecycleStage: STABLE
+  faqs:
+    - question: "Does it run on one small machine with no accelerator, and if so which features stop working and which slow down? Does it run on one small machine with no accelerator, and if so which features stop wor?"
+      answer: Yes, with a small model.

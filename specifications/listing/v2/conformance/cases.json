@@ -331,6 +331,116 @@
       "id": "structural-032-agent-parts-empty",
       "phase": "structural",
       "path": "structural/032-agent-parts-empty"
+    },
+    {
+      "id": "structural-033-faqs",
+      "phase": "structural",
+      "path": "structural/033-faqs"
+    },
+    {
+      "id": "structural-034-too-many-faqs",
+      "phase": "structural",
+      "path": "structural/034-too-many-faqs"
+    },
+    {
+      "id": "structural-035-faq-question-too-long",
+      "phase": "structural",
+      "path": "structural/035-faq-question-too-long"
+    },
+    {
+      "id": "structural-036-faq-answer-too-long",
+      "phase": "structural",
+      "path": "structural/036-faq-answer-too-long"
+    },
+    {
+      "id": "structural-037-faq-without-an-answer",
+      "phase": "structural",
+      "path": "structural/037-faq-without-an-answer"
+    },
+    {
+      "id": "structural-038-alternatives",
+      "phase": "structural",
+      "path": "structural/038-alternatives"
+    },
+    {
+      "id": "structural-039-too-many-alternatives",
+      "phase": "structural",
+      "path": "structural/039-too-many-alternatives"
+    },
+    {
+      "id": "structural-042-alternative-of-both-kinds",
+      "phase": "structural",
+      "path": "structural/042-alternative-of-both-kinds"
+    },
+    {
+      "id": "structural-043-alternative-name-without-url",
+      "phase": "structural",
+      "path": "structural/043-alternative-name-without-url"
+    },
+    {
+      "id": "structural-044-alternative-mailto-url",
+      "phase": "structural",
+      "path": "structural/044-alternative-mailto-url"
+    },
+    {
+      "id": "structural-045-alternative-slug-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/045-alternative-slug-outside-the-grammar"
+    },
+    {
+      "id": "structural-046-duplicate-alternative",
+      "phase": "structural",
+      "path": "structural/046-duplicate-alternative"
+    },
+    {
+      "id": "structural-047-og-image",
+      "phase": "structural",
+      "path": "structural/047-og-image"
+    },
+    {
+      "id": "structural-048-og-image-remote",
+      "phase": "structural",
+      "path": "structural/048-og-image-remote"
+    },
+    {
+      "id": "semantic-024-faq-answer-raw-html",
+      "phase": "semantic",
+      "path": "semantic/024-faq-answer-raw-html"
+    },
+    {
+      "id": "semantic-025-faq-answer-javascript-url",
+      "phase": "semantic",
+      "path": "semantic/025-faq-answer-javascript-url"
+    },
+    {
+      "id": "semantic-026-faq-answer-remote-image",
+      "phase": "semantic",
+      "path": "semantic/026-faq-answer-remote-image"
+    },
+    {
+      "id": "semantic-027-og-image-absent",
+      "phase": "semantic",
+      "path": "semantic/027-og-image-absent"
+    },
+    {
+      "id": "semantic-028-og-image-too-large",
+      "phase": "semantic",
+      "path": "semantic/028-og-image-too-large"
+    },
+    {
+      "id": "semantic-029-og-image-at-its-size-bound",
+      "phase": "semantic",
+      "path": "semantic/029-og-image-at-its-size-bound"
+    },
+    {
+      "id": "admission-007-og-image-within-bounds",
+      "phase": "admission",
+      "path": "admission/007-og-image-within-bounds"
+    },
+    {
+      "id": "admission-008-og-image-wrong-size",
+      "phase": "admission",
+      "path": "admission/008-og-image-wrong-size"
     }
   ]
 }

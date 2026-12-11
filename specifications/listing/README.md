@@ -54,6 +54,8 @@ Core v2. The authoritative list is the "Normative dependencies" table in
 | `LIST-LICENSE` | The licence expression and its SPDX membership | [§4](v2/spec.md#presentation) |
 | `LIST-MD` | The overview Markdown profile | [§4.1](v2/spec.md#overview-markdown) |
 | `LIST-AGENT` | The parts of an agent a listing claims | [§4.3](v2/spec.md#agent-parts) |
+| `LIST-FAQ` | Questions and their answers | [§4.4](v2/spec.md#questions-and-alternatives) |
+| `LIST-ALT` | Alternatives, and whether a named listing is in the catalog | [§4.4](v2/spec.md#questions-and-alternatives) |
 | `LIST-MEDIA` | Media files: existence, containment, size and dimensions | [§5](v2/spec.md#media) |
 
 Every ID, the clause stating it, and the cases pinning it:

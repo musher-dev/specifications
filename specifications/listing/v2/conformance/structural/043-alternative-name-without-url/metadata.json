@@ -1,0 +1,10 @@
+{
+  "id": "structural-043-alternative-name-without-url",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-ALT-001"
+  ],
+  "summary": "An outside alternative with a name and no URL is rejected."
+}

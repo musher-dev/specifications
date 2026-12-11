@@ -1,0 +1,22 @@
+# Seven is the first count refused.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: n8n
+spec:
+  itemType: COMPONENT
+  displayName: n8n
+  summary: Workflow automation you host yourself
+  category: AUTOMATION
+  lifecycleStage: STABLE
+  alternatives:
+    - listingRef: activepieces
+    - listingRef: node-red
+    - listingRef: windmill
+    - listingRef: huginn
+    - name: Zapier
+      url: https://zapier.com
+    - name: Make
+      url: https://www.make.com
+    - name: IFTTT
+      url: https://ifttt.com
