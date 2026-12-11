@@ -23,16 +23,16 @@ const TAG = 'component/v1.0.0'
 const BUNDLE = 'component.schema.json'
 const ARCHIVE = 'component-v1.0.0.tar.gz'
 
-let repo: FixtureRepo | null = null
+/** Every fixture a test made: a test may call `released()` more than once. */
+const repos: FixtureRepo[] = []
 
 afterEach(() => {
-  repo?.cleanup()
-  repo = null
+  for (const repo of repos.splice(0)) repo.cleanup()
 })
 
 function released(): { fx: FixtureRepo; p: Pipeline; sha: string } {
   const fx = new FixtureRepo()
-  repo = fx
+  repos.push(fx)
   const p = new Pipeline(fx)
   p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
   const sha = readLedger(fx.root).releases[TAG]?.bundleSha256 as string
