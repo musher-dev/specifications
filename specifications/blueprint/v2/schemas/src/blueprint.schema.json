@@ -430,7 +430,7 @@
       "properties": {
         "description": {
           "$comment": "spec.md §3 BP-ID-004. Plain text, never rendered as Markdown, bounded like a listing summary. It describes the blueprint to the people who deploy and operate it; the sibling listing’s summary remains the catalog copy. Structurally optional so a blueprint can be stored while it is being written; BP-ID-005 requires it of a published one.",
-          "description": "What this blueprint deploys, in one or two plain-text sentences. Required to publish.",
+          "description": "What this blueprint deploys, in one or two plain-text sentences of at most 280 characters. Required to publish.",
           "maxLength": 280,
           "minLength": 1,
           "type": "string"

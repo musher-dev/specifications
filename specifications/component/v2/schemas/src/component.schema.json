@@ -106,13 +106,13 @@
         },
         "context": {
           "default": ".",
-          "description": "Directory, relative to the source root, that is the whole build context. The build reads nothing outside it. Omitted, the source root.",
+          "description": "Directory, relative to the source root, that is the whole build context, at most 512 characters. The build reads nothing outside it. Omitted, the source root.",
           "maxLength": 512,
           "pattern": "^(?:\\.|[^/\\\\\\u0000-\\u001f\\u007f]*[^/.\\\\\\u0000-\\u001f\\u007f][^/\\\\\\u0000-\\u001f\\u007f]*(?:/[^/\\\\\\u0000-\\u001f\\u007f]*[^/.\\\\\\u0000-\\u001f\\u007f][^/\\\\\\u0000-\\u001f\\u007f]*)*)$",
           "type": "string"
         },
         "dockerfile": {
-          "description": "Build with the Dockerfile at this path, relative to context.",
+          "description": "Build with the Dockerfile at this path, relative to context, at most 512 characters.",
           "maxLength": 512,
           "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]*[^/.\\\\\\u0000-\\u001f\\u007f][^/\\\\\\u0000-\\u001f\\u007f]*(?:/[^/\\\\\\u0000-\\u001f\\u007f]*[^/.\\\\\\u0000-\\u001f\\u007f][^/\\\\\\u0000-\\u001f\\u007f]*)*$",
           "type": "string"
