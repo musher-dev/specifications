@@ -1,0 +1,10 @@
+{
+  "id": "semantic-011-charter-html-in-a-code-fence",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/agent/v2/spec.md#charter",
+  "requirements": [
+    "LIST-MD-001"
+  ],
+  "summary": "HTML inside a code span is not raw HTML; with no item root the slug is left undecided."
+}

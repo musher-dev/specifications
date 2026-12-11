@@ -1,0 +1,11 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  parts:
+    model:
+      protocol: OPENAI_EMBEDDINGS

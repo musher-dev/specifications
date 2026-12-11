@@ -1,0 +1,14 @@
+{
+  "id": "semantic-015-avatar-symlink-escaping-the-item",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#profile",
+  "requirements": [
+    "LIST-MEDIA-002"
+  ],
+  "summary": "An avatar that resolves outside the item root is rejected.",
+  "document": "scout/agent.yaml",
+  "symlinks": {
+    "scout/media/avatar.png": "../../../secrets.png"
+  }
+}

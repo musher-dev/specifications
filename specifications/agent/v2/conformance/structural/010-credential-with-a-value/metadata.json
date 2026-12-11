@@ -1,0 +1,10 @@
+{
+  "id": "structural-010-credential-with-a-value",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#credentials",
+  "requirements": [
+    "AGENT-CRED-002"
+  ],
+  "summary": "A credential slot carrying a value is rejected: a slot names a credential and never holds one."
+}

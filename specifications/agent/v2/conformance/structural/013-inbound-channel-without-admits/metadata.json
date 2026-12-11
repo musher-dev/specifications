@@ -1,0 +1,10 @@
+{
+  "id": "structural-013-inbound-channel-without-admits",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#channels",
+  "requirements": [
+    "AGENT-CHAN-001"
+  ],
+  "summary": "A channel the agent is reached on must say who may instruct it."
+}

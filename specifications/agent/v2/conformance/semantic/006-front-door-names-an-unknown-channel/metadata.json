@@ -1,0 +1,10 @@
+{
+  "id": "semantic-006-front-door-names-an-unknown-channel",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#placement",
+  "requirements": [
+    "AGENT-PLACE-001"
+  ],
+  "summary": "A front door the document does not declare is rejected."
+}

@@ -1,0 +1,12 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  runsOn:
+    type: HOSTED
+    blueprintRef: 6e9b1c4a-7d2f-4a85-b0c3-9f8e2d1a5b76
+    revision: 3

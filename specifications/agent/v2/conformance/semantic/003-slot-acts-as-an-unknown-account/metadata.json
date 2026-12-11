@@ -1,0 +1,10 @@
+{
+  "id": "semantic-003-slot-acts-as-an-unknown-account",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#accounts",
+  "requirements": [
+    "AGENT-ACCOUNT-001"
+  ],
+  "summary": "A credential slot acting as an account the document does not declare is rejected."
+}

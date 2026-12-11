@@ -1,0 +1,10 @@
+{
+  "id": "semantic-005-home-names-an-unknown-channel",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#placement",
+  "requirements": [
+    "AGENT-PLACE-001"
+  ],
+  "summary": "A home channel the document does not declare is rejected."
+}

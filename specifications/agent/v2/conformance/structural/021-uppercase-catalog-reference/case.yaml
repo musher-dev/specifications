@@ -1,0 +1,11 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  parts:
+    harness:
+      componentRef: 3F0C9A2E-6B1D-4C8A-9E57-2D4B8F1A6C03

@@ -1,0 +1,10 @@
+{
+  "id": "structural-021-uppercase-catalog-reference",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#parts",
+  "requirements": [
+    "AGENT-PART-001"
+  ],
+  "summary": "A catalog reference is a lowercase UUID."
+}

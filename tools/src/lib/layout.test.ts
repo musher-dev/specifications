@@ -185,11 +185,12 @@ describe('hasPart', () => {
   })
 
   test('every family carries a registry; interfaces and protocols only where named', () => {
-    for (const family of [CORE_FAMILY, 'component', 'blueprint', 'listing']) {
+    for (const family of [CORE_FAMILY, 'component', 'blueprint', 'listing', 'agent']) {
       expect(hasPart(family, 'v2', 'registry')).toBe(true)
     }
     expect(hasPart(CORE_FAMILY, 'v2', 'interfaces')).toBe(true)
     expect(hasPart('blueprint', 'v2', 'interfaces')).toBe(true)
+    expect(hasPart('agent', 'v2', 'interfaces')).toBe(true)
     expect(hasPart('component', 'v2', 'interfaces')).toBe(false)
     expect(hasPart('listing', 'v2', 'interfaces')).toBe(false)
     expect(hasPart('component', 'v2', 'protocols')).toBe(true)
@@ -209,6 +210,14 @@ describe('hasPart', () => {
     expect(hasPart('component', 'v2', 'protocols', '2.1.0')).toBe(true)
     // A part with no floor is unaffected by the version.
     expect(hasPart('component', 'v2', 'conformance', '2.0.0')).toBe(true)
+  })
+
+  test('a family first released after the floors carries every part from its first release', () => {
+    // docs/adr/0065 §8: agent's first release is 2.0.0, and it has a registry
+    // and an interface from that release on.
+    expect(hasPart('agent', 'v2', 'registry', '2.0.0')).toBe(true)
+    expect(hasPart('agent', 'v2', 'interfaces', '2.0.0')).toBe(true)
+    expect(hasPart('agent', 'v2', 'protocols', '2.0.0')).toBe(false)
   })
 })
 

@@ -1,0 +1,14 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  channels:
+    deploys:
+      type: SLACK
+      address: "#deploys"
+      direction: OUTBOUND
+      mode: LISTEN
