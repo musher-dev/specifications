@@ -6,8 +6,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FetchLike } from '../publication/github.ts'
 import { assembleSite } from '../publication/site.ts'
-import { FixtureRepo } from '../testing/fixture.ts'
-import { Pipeline } from '../testing/pipeline.ts'
+import type { FixtureRepo } from '../testing/fixture.ts'
+import { pipelineTemplate } from '../testing/template.ts'
 import { verifyLive } from './verify-live.ts'
 
 const ORIGIN = 'https://preview.example.test'
@@ -29,18 +29,21 @@ function origin(siteDir: string): FetchLike {
   }
 }
 
-async function deployed(): Promise<{ fx: FixtureRepo; site: string }> {
-  const fx = new FixtureRepo()
-  repo = fx
-  const p = new Pipeline(fx)
+const template = pipelineTemplate(async (p) => {
+  const fx = p.fx
   p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
   p.releaseKind('component', 'v1', '1.1.0', fx.bundleDoc('component', 'v1', { minProperties: 1 }))
   fx.writeSources('listing', 'v1', fx.bundleDoc('listing', 'v1'))
   fx.commit('feat(listing): an unreleased family')
   await p.fetch()
-  const site = join(fx.root, 'site')
-  assembleSite({ repoRoot: fx.root, siteDir: site })
-  return { fx, site }
+  assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
+})
+
+/** Two component releases and an unreleased listing, fetched and assembled: a copy of one template. */
+async function deployed(): Promise<{ fx: FixtureRepo; site: string }> {
+  const fx = (await template()).fx
+  repo = fx
+  return { fx, site: join(fx.root, 'site') }
 }
 
 describe('verifyLive', () => {

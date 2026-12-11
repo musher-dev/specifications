@@ -11,7 +11,8 @@ import { CORE_FAMILY, Failures, familyPaths, LEDGER_FILE } from '../lib/layout.t
 import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { FixtureRepo, RELEASE_SECTIONS } from '../testing/fixture.ts'
-import { Pipeline } from '../testing/pipeline.ts'
+import type { Pipeline } from '../testing/pipeline.ts'
+import { pipelineTemplate, releaseComponent, releaseCore } from '../testing/template.ts'
 import { type LedgerEntry, readLedger, serializeLedger } from './ledger.ts'
 import { record } from './record.ts'
 import { sha256 } from './releases.ts'
@@ -30,10 +31,22 @@ afterEach(() => {
   scratch = null
 })
 
-function fixture(): { fx: FixtureRepo; p: Pipeline } {
-  const fx = new FixtureRepo()
-  repo = fx
-  return { fx, p: new Pipeline(fx) }
+const coreTemplate = pipelineTemplate(releaseCore)
+
+/** A new pipeline with core 1.0.0 released, as a copy of one template. */
+async function withCore(): Promise<{ fx: FixtureRepo; p: Pipeline }> {
+  const p = await coreTemplate()
+  repo = p.fx
+  return { fx: p.fx, p }
+}
+
+const componentTemplate = pipelineTemplate(releaseComponent)
+
+/** A new pipeline with component 1.0.0 released after core, as a copy of one template. */
+async function withComponent(): Promise<{ fx: FixtureRepo; p: Pipeline }> {
+  const p = await componentTemplate()
+  repo = p.fx
+  return { fx: p.fx, p }
 }
 
 function verify(root: string): { failures: string[]; warnings: string[] } {
@@ -87,24 +100,21 @@ describe('verifyPublications', () => {
     expect(verify(fx.root)).toEqual({ failures: [], warnings: [] })
   })
 
-  test('released core and component pass', () => {
-    const { fx, p } = fixture()
-    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+  test('released core and component pass', async () => {
+    const { fx } = await withComponent()
     expect(verify(fx.root)).toEqual({ failures: [], warnings: [] })
   })
 
-  test('a tag with no ledger entry fails', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('a tag with no ledger entry fails', async () => {
+    const { fx } = await withCore()
     fx.tag('component/v9.9.9')
     expect(verify(fx.root).failures).toEqual([
       expect.stringContaining('component/v9.9.9 is tagged but absent from published.json'),
     ])
   })
 
-  test('a tagged entry whose tree does not match fails', () => {
-    const { fx, p } = fixture()
-    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+  test('a tagged entry whose tree does not match fails', async () => {
+    const { fx } = await withComponent()
     const ledger = readLedger(fx.root)
     const entry = ledger.releases['component/v1.0.0']
     fx.writeFile(
@@ -122,9 +132,8 @@ describe('verifyPublications', () => {
     ])
   })
 
-  test('a tagged entry absent from the tag’s own ledger fails', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('a tagged entry absent from the tag’s own ledger fails', async () => {
+    const { fx } = await withCore()
     prepare(fx, '1.0.0')
     record(fx.root)
     const recorded = readFileSync(join(fx.root, LEDGER_FILE), 'utf8')
@@ -138,9 +147,8 @@ describe('verifyPublications', () => {
     ])
   })
 
-  test('a pending entry passes, and goes stale when the branch moves without re-recording', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('a pending entry passes, and goes stale when the branch moves without re-recording', async () => {
+    const { fx } = await withCore()
     prepare(fx, '1.0.0')
     record(fx.root)
     fx.commit('chore(release): release component 1.0.0')
@@ -155,9 +163,8 @@ describe('verifyPublications', () => {
     ])
   })
 
-  test('a pending entry whose manifest disagrees fails', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('a pending entry whose manifest disagrees fails', async () => {
+    const { fx } = await withCore()
     prepare(fx, '1.0.0')
     record(fx.root)
     fx.setManifestVersion(COMPONENT.manifestKey, '1.2.0')
@@ -168,9 +175,8 @@ describe('verifyPublications', () => {
     ])
   })
 
-  test('an uncommitted change under a pending release warns', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('an uncommitted change under a pending release warns', async () => {
+    const { fx } = await withCore()
     prepare(fx, '1.0.0')
     record(fx.root)
     fx.commit('chore(release): release component 1.0.0')
@@ -181,9 +187,8 @@ describe('verifyPublications', () => {
     })
   })
 
-  test('a pending entry fails the core gate after a releasable core commit', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('a pending entry fails the core gate after a releasable core commit', async () => {
+    const { fx } = await withCore()
     prepare(fx, '1.0.0')
     record(fx.root)
     fx.commit('chore(release): release component 1.0.0')
@@ -194,9 +199,8 @@ describe('verifyPublications', () => {
     ])
   })
 
-  test('a core entry with a hash, or a kind entry without one, fails', () => {
-    const { fx, p } = fixture()
-    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+  test('a core entry with a hash, or a kind entry without one, fails', async () => {
+    const { fx } = await withComponent()
     const text = readFileSync(join(fx.root, LEDGER_FILE), 'utf8')
     const doc = JSON.parse(text)
     doc.releases['core/v1.0.0'].bundleSha256 = 'f'.repeat(64)
@@ -209,9 +213,8 @@ describe('verifyPublications', () => {
   })
 
   describe('the tagged core gate', () => {
-    test('fails when the required core tag is not an ancestor of the release', () => {
-      const { fx, p } = fixture()
-      p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    test('fails when the required core tag is not an ancestor of the release', async () => {
+      const { fx } = await withComponent()
       fx.commit('chore: a later commit')
       // Moved, not rewritten: the core tree and ledger entry still match.
       fx.forceTag('core/v1.0.0', 'HEAD')
@@ -220,9 +223,8 @@ describe('verifyPublications', () => {
       ])
     })
 
-    test('does not reclassify history: a releasable core commit before the release is stage’s to refuse', () => {
-      const { fx, p } = fixture()
-      p.releaseCore('1.0.0')
+    test('does not reclassify history: a releasable core commit before the release is stage’s to refuse', async () => {
+      const { fx } = await withCore()
       fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, extended\n')
       fx.commit('feat(core): a rule core never released')
       prepare(fx, '1.0.0')
@@ -230,9 +232,8 @@ describe('verifyPublications', () => {
       expect(verify(fx.root).failures).toEqual([])
     })
 
-    test('a later config change that unhides a type does not fail an existing tagged release', () => {
-      const { fx, p } = fixture()
-      p.releaseCore('1.0.0')
+    test('a later config change that unhides a type does not fail an existing tagged release', async () => {
+      const { fx, p } = await withCore()
       fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, tidied\n')
       fx.commit('chore(core): tidy')
       p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
@@ -247,9 +248,8 @@ describe('verifyPublications', () => {
   })
 
   describe('a manifest version neither tagged nor recorded', () => {
-    test('fails on the release branch, and still fails once tagged without an entry', () => {
-      const { fx, p } = fixture()
-      p.releaseCore('1.0.0')
+    test('fails on the release branch, and still fails once tagged without an entry', async () => {
+      const { fx } = await withCore()
       // The release pull request before release-ledger.yml has pushed its entry.
       prepare(fx, '1.0.0')
       expect(verify(fx.root).failures).toEqual([
@@ -265,18 +265,16 @@ describe('verifyPublications', () => {
       ])
     })
 
-    test('0.0.0 is never released, so it is never unrecorded', () => {
-      const { fx, p } = fixture()
-      p.releaseCore('1.0.0')
+    test('0.0.0 is never released, so it is never unrecorded', async () => {
+      const { fx } = await withCore()
       fx.setManifestVersion(COMPONENT.manifestKey, '0.0.0')
       fx.commit('chore(repo): an unreleased package')
       expect(verify(fx.root).failures).toEqual([])
     })
   })
 
-  test('a shallow clone with recorded releases and no tags fails', () => {
-    const { fx, p } = fixture()
-    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+  test('a shallow clone with recorded releases and no tags fails', async () => {
+    const { fx } = await withComponent()
     scratch = mkdtempSync(join(tmpdir(), 'musher-shallow-'))
     const clone = join(scratch, 'clone')
     git(scratch, ['clone', '-q', '--depth', '1', '--no-tags', `file://${fx.root}`, clone])

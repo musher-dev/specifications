@@ -95,8 +95,13 @@ tasks:
   check:test:
     desc: Run the tooling test suite
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
+    # Test files run in four worker processes, each file in a fresh global
+    # object (--parallel implies --isolate). No file shares state with another:
+    # every fixture is a directory of its own under the system temp directory.
+    # Four, not bun's default of one per core, bounds memory on a shared
+    # machine. publication/site.test.ts, the longest file, sets the floor.
     cmds:
-      - bun test --timeout 30000
+      - bun test --timeout 30000 --parallel=4
 
   # --- The publication record ------------------------------------------------
 

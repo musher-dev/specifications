@@ -4,8 +4,9 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Failures, familyPaths } from '../lib/layout.ts'
-import { FixtureRepo } from '../testing/fixture.ts'
-import { Pipeline } from '../testing/pipeline.ts'
+import type { FixtureRepo } from '../testing/fixture.ts'
+import type { Pipeline } from '../testing/pipeline.ts'
+import { pipelineTemplate, releaseComponent } from '../testing/template.ts'
 import { assertDependencyContent, dependencyClosure } from './dependency-gate.ts'
 import { type LedgerEntry, parseLedger, readLedger, sameEntry, serializeLedger } from './ledger.ts'
 import { record } from './record.ts'
@@ -14,12 +15,12 @@ import { verifyPublications } from './verify.ts'
 
 const scratch: string[] = []
 let repo: FixtureRepo | undefined
-function fixture() {
-  const fx = new FixtureRepo()
-  repo = fx
-  const p = new Pipeline(fx)
-  p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
-  return { fx, p }
+const template = pipelineTemplate(releaseComponent)
+/** Component 1.0.0 released and published, not yet fetched: a copy of one template. */
+async function fixture(): Promise<{ fx: FixtureRepo; p: Pipeline }> {
+  const p = await template()
+  repo = p.fx
+  return { fx: p.fx, p }
 }
 afterEach(() => {
   repo?.cleanup()
@@ -45,8 +46,8 @@ function member(archive: string, path: string) {
   return spawnSync('tar', ['-xzOf', archive, path]).stdout
 }
 
-test('records every declared dependency and preserves it in serialization and equality', () => {
-  const { fx } = fixture()
+test('records every declared dependency and preserves it in serialization and equality', async () => {
+  const { fx } = await fixture()
   blueprint(fx)
   record(fx.root)
   const ledger = readLedger(fx.root)
@@ -58,8 +59,8 @@ test('records every declared dependency and preserves it in serialization and eq
   )
 })
 
-test('rejects missing dependency releases and a wrong declared major', () => {
-  const { fx } = fixture()
+test('rejects missing dependency releases and a wrong declared major', async () => {
+  const { fx } = await fixture()
   blueprint(fx, 'v2')
   expect(() => record(fx.root)).toThrow('component v2 has never been released')
   const failures = new Failures()
@@ -74,23 +75,23 @@ test('rejects missing dependency releases and a wrong declared major', () => {
   expect(failures.messages.join('\n')).toContain('declared major version, v2')
 })
 
-test('rejects conflicting transitive core releases', () => {
-  const { fx, p } = fixture()
+test('rejects conflicting transitive core releases', async () => {
+  const { fx, p } = await fixture()
   p.releaseCore('1.1.0')
   blueprint(fx)
   expect(() => record(fx.root)).toThrow('conflicting core releases')
 })
 
-test('rejects a releasable dependency change that has not been published', () => {
-  const { fx } = fixture()
+test('rejects a releasable dependency change that has not been published', async () => {
+  const { fx } = await fixture()
   fx.writeFile(familyPaths('component', 'v1').spec, `${fx.kindSpec('component')}\nNew rule.\n`)
   fx.commit('feat(component): new rule')
   blueprint(fx)
   expect(() => record(fx.root)).toThrow('component carries releasable commit(s)')
 })
 
-test('rejects dependency cycles and unrecorded tags', () => {
-  const { fx } = fixture()
+test('rejects dependency cycles and unrecorded tags', async () => {
+  const { fx } = await fixture()
   const failures = new Failures()
   dependencyClosure(fx.root, 'component/v1.0.0', { core: '1.0.0', component: '1.0.0' }, failures)
   expect(failures.messages.join('\n')).toContain('dependency cycle')
@@ -103,7 +104,7 @@ test('rejects dependency cycles and unrecorded tags', () => {
 })
 
 test('archives verified dependency bytes and stays pinned after a newer dependency release', async () => {
-  const { fx, p } = fixture()
+  const { fx, p } = await fixture()
   await p.fetch()
   const componentBytes = readFileSync(join(p.cacheDir, 'component/v1.0.0/component.schema.json'))
   blueprint(fx)
@@ -135,8 +136,8 @@ test('archives verified dependency bytes and stays pinned after a newer dependen
   expect(failures.messages).toEqual([])
 })
 
-test('never rebuilds a dependency when verified published bytes are unavailable', () => {
-  const { fx, p } = fixture()
+test('never rebuilds a dependency when verified published bytes are unavailable', async () => {
+  const { fx, p } = await fixture()
   blueprint(fx)
   p.recordAndTag('blueprint/v1.0.0')
   expect(() =>
@@ -145,7 +146,7 @@ test('never rebuilds a dependency when verified published bytes are unavailable'
 })
 
 test('staging refuses a dependency known to remain an unpublished draft, including core', async () => {
-  const { fx, p } = fixture()
+  const { fx, p } = await fixture()
   await p.fetch()
   blueprint(fx)
   p.recordAndTag('blueprint/v1.0.0')
@@ -155,8 +156,8 @@ test('staging refuses a dependency known to remain an unpublished draft, includi
   ).toThrow('dependency core/v1.0.0 has not been published')
 })
 
-test('a manifest key reading a previous major’s version has never released that major', () => {
-  const { fx } = fixture()
+test('a manifest key reading a previous major’s version has never released that major', async () => {
+  const { fx } = await fixture()
   blueprint(fx, 'v2')
   // A package moved to a new major directory before its first release there.
   fx.setManifestVersion(familyPaths('component', 'v2').manifestKey, '1.0.0')
