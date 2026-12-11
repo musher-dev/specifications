@@ -10,7 +10,17 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { FixtureRepo } from '../testing/fixture.ts'
-import { archiveAtRef, git, gitEnvironment, readBlobAtRef } from './git.ts'
+import {
+  archiveAtRef,
+  git,
+  gitEnvironment,
+  listTreeFiles,
+  parseBatch,
+  readBlobAtRef,
+  readTreeAtRef,
+  ShortBatchRead,
+  treeId,
+} from './git.ts'
 
 describe('gitEnvironment', () => {
   test('ignores the global and system config', () => {
@@ -278,5 +288,91 @@ describe('archiveAtRef', () => {
     } finally {
       fixture.cleanup()
     }
+  })
+})
+
+describe('readTreeAtRef', () => {
+  test('reads every file under a path with its bytes, as listTreeFiles lists them', () => {
+    const fixture = new FixtureRepo()
+    try {
+      fixture.writeFile('corpus/a.md', 'same\n')
+      fixture.writeFile('corpus/deep/b.md', 'same\n')
+      fixture.writeFile('odd/a name\nwith a newline.md', 'odd\n')
+      fixture.writeFile('corpus-sibling/c.md', 'not under corpus\n')
+      fixture.commit('a corpus')
+      fixture.writeFile('corpus/a.md', 'a later edit\n')
+      fixture.commit('an edit')
+      const files = readTreeAtRef(fixture.root, 'HEAD~1', 'corpus')
+      expect([...files.keys()]).toEqual(listTreeFiles(fixture.root, 'HEAD~1', 'corpus'))
+      expect(
+        Object.fromEntries([...files].map(([path, bytes]) => [path, bytes.toString()])),
+      ).toEqual({
+        'corpus/a.md': 'same\n',
+        'corpus/deep/b.md': 'same\n',
+      })
+      // -z, so a name git would quote comes back verbatim.
+      expect([...readTreeAtRef(fixture.root, 'HEAD', 'odd').keys()]).toEqual([
+        'odd/a name\nwith a newline.md',
+      ])
+    } finally {
+      fixture.cleanup()
+    }
+  })
+
+  test('maps a file to itself, and is empty for a ref or path git cannot resolve', () => {
+    const fixture = new FixtureRepo()
+    try {
+      fixture.writeFile('one.md', 'one\n')
+      fixture.commit('one file')
+      expect([...readTreeAtRef(fixture.root, 'HEAD', 'one.md').keys()]).toEqual(['one.md'])
+      expect(readTreeAtRef(fixture.root, 'HEAD', 'absent').size).toBe(0)
+      expect(readTreeAtRef(fixture.root, 'never-created', 'one.md').size).toBe(0)
+    } finally {
+      fixture.cleanup()
+    }
+  })
+})
+
+describe('treeId', () => {
+  test('names a directory, is null for a file or an absent path, and throws for a missing ref', () => {
+    const fixture = new FixtureRepo()
+    try {
+      fixture.writeFile('dir/a.md', 'a\n')
+      fixture.commit('a directory')
+      expect(treeId(fixture.root, 'HEAD', 'dir')).toBe(git(fixture.root, ['rev-parse', 'HEAD:dir']))
+      expect(treeId(fixture.root, 'HEAD', 'dir/a.md')).toBeNull()
+      expect(treeId(fixture.root, 'HEAD', 'absent')).toBeNull()
+      expect(() => treeId(fixture.root, 'never-created', 'dir')).toThrow('never-created')
+    } finally {
+      fixture.cleanup()
+    }
+  })
+})
+
+describe('parseBatch', () => {
+  const oid = 'a'.repeat(40)
+  const answer = (contents: string): Buffer =>
+    Buffer.from(`${oid} blob ${Buffer.byteLength(contents)}\0${contents}\0`)
+
+  test('splits one answer per name, and reads a missing name as absent', () => {
+    const output = Buffer.concat([answer('one\n'), Buffer.from('HEAD:x missing\0'), answer('')])
+    const parsed = parseBatch(output, 3, true)
+    expect(parsed.map((a) => (a.found ? a.bytes.toString() : a.answer))).toEqual([
+      'one\n',
+      'HEAD:x missing',
+      '',
+    ])
+  })
+
+  test('refuses output that ends early, or carries more than was asked for', () => {
+    const whole = answer('every byte\n')
+    for (let cut = 1; cut < whole.length; cut++)
+      expect(() => parseBatch(whole.subarray(0, whole.length - cut), 1, true)).toThrow(
+        ShortBatchRead,
+      )
+    expect(() => parseBatch(Buffer.concat([whole, Buffer.from('x')]), 1, true)).toThrow(
+      'beyond its last answer',
+    )
+    expect(() => parseBatch(Buffer.from(`${oid} blob 2\0abc\0`), 1, true)).toThrow('framed')
   })
 })
