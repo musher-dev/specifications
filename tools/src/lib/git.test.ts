@@ -5,7 +5,8 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { FixtureRepo } from '../testing/fixture.ts'
@@ -164,6 +165,95 @@ describe('readBlobAtRef', () => {
       fixture.writeFile('present.md', 'here\n')
       fixture.commit('one file')
       expect(readBlobAtRef(fixture.root, 'HEAD', 'absent.md')).toBeNull()
+    } finally {
+      fixture.cleanup()
+    }
+  })
+
+  test('returns null for a path that is a directory at the ref', () => {
+    // requireAtRef in lib/layout.ts reads a path as a blob first and lists it as
+    // a tree only when that answers null, so a directory must never read as bytes.
+    const fixture = new FixtureRepo()
+    try {
+      fixture.writeFile('dir/inner.md', 'inside\n')
+      fixture.commit('a directory')
+      expect(readBlobAtRef(fixture.root, 'HEAD', 'dir')).toBeNull()
+      expect(readBlobAtRef(fixture.root, 'HEAD', 'dir/inner.md')?.toString('utf8')).toBe('inside\n')
+    } finally {
+      fixture.cleanup()
+    }
+  })
+
+  test('returns null for a ref the repository does not carry', () => {
+    const fixture = new FixtureRepo()
+    try {
+      fixture.writeFile('present.md', 'here\n')
+      fixture.commit('one file')
+      expect(readBlobAtRef(fixture.root, 'never-created', 'present.md')).toBeNull()
+    } finally {
+      fixture.cleanup()
+    }
+  })
+
+  /**
+   * A git on PATH that runs the real one and drops the last bytes of every read
+   * of an object's contents: `cat-file blob` and `cat-file --batch`, never a
+   * size query. With `once`, only the first such read is short.
+   */
+  function withShortReads<T>(once: boolean, body: () => T): T {
+    const real = spawnSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim()
+    // The real git runs on the PATH it was found on, so a wrapper that looks
+    // for the next git on PATH (as a dev container's may) never finds this one.
+    const path = process.env.PATH
+    const dir = mkdtempSync(join(tmpdir(), 'musher-short-git-'))
+    const marker = join(dir, 'truncated')
+    writeFileSync(
+      join(dir, 'git'),
+      [
+        '#!/bin/sh',
+        'short=no',
+        'for arg in "$@"; do',
+        '  case "$arg" in blob|--batch) short=yes ;; esac',
+        'done',
+        `if [ "$short" = yes ] && { [ ${once ? 1 : 0} = 0 ] || [ ! -e '${marker}' ]; }; then`,
+        `  : > '${marker}'`,
+        `  PATH='${path}' '${real}' "$@" | head -c -2`,
+        '  exit 0',
+        'fi',
+        `PATH='${path}' exec '${real}' "$@"`,
+        '',
+      ].join('\n'),
+    )
+    chmodSync(join(dir, 'git'), 0o755)
+    process.env.PATH = `${dir}:${path ?? ''}`
+    try {
+      return body()
+    } finally {
+      process.env.PATH = path
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+
+  test('never returns a read shorter than the size git records for the blob', () => {
+    const fixture = new FixtureRepo()
+    try {
+      fixture.writeFile('short.md', 'every byte of this matters\n')
+      fixture.commit('one file')
+      expect(() =>
+        withShortReads(false, () => readBlobAtRef(fixture.root, 'HEAD', 'short.md')),
+      ).toThrow(/bytes/)
+    } finally {
+      fixture.cleanup()
+    }
+  })
+
+  test('retries a short read, and returns the blob once a read is whole', () => {
+    const fixture = new FixtureRepo()
+    try {
+      fixture.writeFile('short.md', 'every byte of this matters\n')
+      fixture.commit('one file')
+      const bytes = withShortReads(true, () => readBlobAtRef(fixture.root, 'HEAD', 'short.md'))
+      expect(bytes?.toString('utf8')).toBe('every byte of this matters\n')
     } finally {
       fixture.cleanup()
     }
