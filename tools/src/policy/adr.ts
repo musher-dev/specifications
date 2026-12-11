@@ -18,7 +18,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { git, listTreeFiles, readBlobAtRef } from '../lib/git.ts'
+import { git, readTreeAtRef } from '../lib/git.ts'
 import { ADR_DIR, ADR_INDEX_FILE, Failures, REPO_ROOT } from '../lib/layout.ts'
 
 /** The index `render/adr-index.ts` generates, which is not itself an ADR. */
@@ -233,11 +233,10 @@ function immutabilityViolations(repoRoot: string, baseRef: string): string[] {
   }
 
   const problems: string[] = []
-  for (const path of listTreeFiles(repoRoot, base, ADR_DIR)) {
+  for (const [path, bytes] of readTreeAtRef(repoRoot, base, ADR_DIR)) {
     const name = path.slice(ADR_DIR.length + 1)
     if (name.includes('/') || !FILENAME.test(name)) continue
-    const before = readBlobAtRef(repoRoot, base, path)?.toString('utf8')
-    if (before === undefined) continue
+    const before = bytes.toString('utf8')
     if (!headerLines(before).some((line) => /^- \*\*Status:\*\* Accepted\s*$/.test(line))) continue
 
     const absolute = join(repoRoot, path)

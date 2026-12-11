@@ -52,7 +52,14 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { listTreeFiles, readBlobAtRef, tagCommit, tagExists, treeId } from '../lib/git.ts'
+import {
+  listTreeFiles,
+  readBlobAtRef,
+  readTreeAtRef,
+  tagCommit,
+  tagExists,
+  treeId,
+} from '../lib/git.ts'
 import {
   CONFORMANCE_FORMAT_ARCHIVE_PATH,
   CONFORMANCE_FORMAT_FILE,
@@ -126,13 +133,11 @@ export function archiveEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.Process
 
 /** Copy every file under `from` at `ref` to `to`, keeping relative paths. Returns the count. */
 function extractTree(repoRoot: string, ref: string, from: string, to: string): number {
-  const files = listTreeFiles(repoRoot, ref, from)
-  for (const file of files) {
-    const bytes = readBlobAtRef(repoRoot, ref, file)
-    if (bytes === null) throw new StageError(`${ref}: listed ${file} but could not read it`)
+  const files = readTreeAtRef(repoRoot, ref, from)
+  for (const [file, bytes] of files) {
     writeMember(join(to, ...file.slice(from.length + 1).split('/')), bytes)
   }
-  return files.length
+  return files.size
 }
 
 function requireTree(repoRoot: string, ref: string, from: string, to: string): void {

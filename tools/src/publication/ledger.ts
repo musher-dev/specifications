@@ -25,7 +25,7 @@
  * NON-NORMATIVE, like everything under tools/.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { assertCommit, readBlobAtRef, tagExists } from '../lib/git.ts'
+import { assertCommit, listTags, readBlobAtRef } from '../lib/git.ts'
 import {
   canonicalJson,
   Failures,
@@ -242,12 +242,15 @@ export interface RecordedRelease {
 /**
  * Every ledger entry whose tag exists, in release order. An entry with no tag is
  * pending (a release pull request mid-flight) and is not yet served.
+ *
+ * The tags are listed once, rather than asked about one entry at a time.
  */
 export function taggedEntries(repoRoot: string, ledger: Ledger): RecordedRelease[] {
+  const tags = new Set(listTags(repoRoot))
   const found: RecordedRelease[] = []
   for (const [tag, entry] of Object.entries(ledger.releases)) {
     const release = parseReleaseTag(tag)
-    if (release === null || !tagExists(repoRoot, tag)) continue
+    if (release === null || !tags.has(tag)) continue
     found.push({ release, entry })
   }
   return found.sort((a, b) => compareReleases(a.release, b.release))
