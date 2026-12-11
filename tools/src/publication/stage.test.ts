@@ -19,6 +19,7 @@ import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import { Pipeline } from '../testing/pipeline.ts'
+import { pipelineTemplate, releaseCore } from '../testing/template.ts'
 import { type LedgerEntry, readLedger, serializeLedger } from './ledger.ts'
 import { sha256 } from './releases.ts'
 import { archiveEnv, resolveBaseLedgerRef, StageError, stageRelease } from './stage.ts'
@@ -39,6 +40,15 @@ function fixture(): { fx: FixtureRepo; p: Pipeline } {
   const fx = new FixtureRepo()
   repo = fx
   return { fx, p: new Pipeline(fx) }
+}
+
+const coreTemplate = pipelineTemplate(releaseCore)
+
+/** `fixture()` with core 1.0.0 released, as a copy of one template. */
+async function withCore(): Promise<{ fx: FixtureRepo; p: Pipeline }> {
+  const p = await coreTemplate()
+  repo = p.fx
+  return { fx: p.fx, p }
 }
 
 function outDir(): string {
@@ -296,8 +306,8 @@ describe('stageRelease from 2.1.0', () => {
 })
 
 describe('stageRelease', () => {
-  test('stages a kind family bundle and archive whose bundle hash is the ledger’s', () => {
-    const { fx, p } = fixture()
+  test('stages a kind family bundle and archive whose bundle hash is the ledger’s', async () => {
+    const { fx, p } = await withCore()
     p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
     const out = outDir()
     const staged = stage(fx, 'component/v1.0.0', out)
@@ -311,8 +321,8 @@ describe('stageRelease', () => {
     for (const file of staged) expect(sha256(readFileSync(file.path))).toBe(file.sha256)
   })
 
-  test('the archive carries the family, the core it was built against, and both records', () => {
-    const { fx, p } = fixture()
+  test('the archive carries the family, the core it was built against, and both records', async () => {
+    const { fx, p } = await withCore()
     p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
     const out = outDir()
     stage(fx, 'component/v1.0.0', out)
@@ -357,8 +367,8 @@ describe('stageRelease', () => {
     })
   })
 
-  test('release.json is the conventions release record of the schema interface', () => {
-    const { fx, p } = fixture()
+  test('release.json is the conventions release record of the schema interface', async () => {
+    const { fx, p } = await withCore()
     p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
     const out = outDir()
     stage(fx, 'component/v1.0.0', out)
@@ -398,8 +408,8 @@ describe('stageRelease', () => {
     )
   })
 
-  test('the archive is byte-identical across runs', () => {
-    const { fx, p } = fixture()
+  test('the archive is byte-identical across runs', async () => {
+    const { fx, p } = await withCore()
     p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
     const [a, b] = [outDir(), outDir()]
     stage(fx, 'component/v1.0.0', a)
@@ -425,9 +435,8 @@ describe('stageRelease', () => {
     expect(archived).not.toContain('tidied')
   })
 
-  test('core stages only its archive', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('core stages only its archive', async () => {
+    const { fx } = await withCore()
     const out = outDir()
     const staged = stage(fx, 'core/v1.0.0', out)
     expect(staged.map((f) => f.name)).toEqual(['core-v1.0.0.tar.gz'])
@@ -448,9 +457,8 @@ describe('stageRelease', () => {
     })
   })
 
-  test('refuses a bundle that does not hash to the recorded bundleSha256', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('refuses a bundle that does not hash to the recorded bundleSha256', async () => {
+    const { fx } = await withCore()
     fx.writeFamilySkeleton('component', 'v1')
     fx.writeFile(COMPONENT.spec, fx.kindSpec('component'))
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
@@ -480,8 +488,8 @@ describe('stageRelease', () => {
     expect(readdirSync(out)).toEqual([])
   })
 
-  test('refuses when the default branch’s ledger does not record the entry', () => {
-    const { fx, p } = fixture()
+  test('refuses when the default branch’s ledger does not record the entry', async () => {
+    const { fx, p } = await withCore()
     p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
     // core/v1.0.0 is a commit on the default branch from before component was recorded.
     const out = outDir()
@@ -491,9 +499,8 @@ describe('stageRelease', () => {
     expect(readdirSync(out)).toEqual([])
   })
 
-  test('refuses when the default branch’s ledger differs from the tag’s', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('refuses when the default branch’s ledger differs from the tag’s', async () => {
+    const { fx } = await withCore()
     fx.branch('altered')
     const ledger = readLedger(fx.root)
     fx.writeFile(
@@ -515,9 +522,8 @@ describe('stageRelease', () => {
     )
   })
 
-  test('refuses when the default branch ref cannot be read', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('refuses when the default branch ref cannot be read', async () => {
+    const { fx } = await withCore()
     expect(refusal(() => stage(fx, 'core/v1.0.0', outDir(), 'origin/main'))).toContain(
       'origin/main: its ledger cannot be read',
     )
@@ -529,18 +535,16 @@ describe('stageRelease', () => {
     expect(resolveBaseLedgerRef({ BASE_LEDGER_REF: 'upstream/main' })).toBe('upstream/main')
   })
 
-  test('refuses a kind family release without examples', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('refuses a kind family release without examples', async () => {
+    const { fx } = await withCore()
     forge(fx, { examples: false })
     expect(refusal(() => stage(fx, 'component/v1.0.0', outDir()))).toContain(
       `${COMPONENT.examples} is empty or absent`,
     )
   })
 
-  test('refuses when a releasable core commit lies between core’s tag and the release', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('refuses when a releasable core commit lies between core’s tag and the release', async () => {
+    const { fx } = await withCore()
     fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, extended\n')
     fx.commit('feat(core): a rule core never released')
     forge(fx)
@@ -549,18 +553,16 @@ describe('stageRelease', () => {
     )
   })
 
-  test('refuses when requires.core is not in the core major version the family cites', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('refuses when requires.core is not in the core major version the family cites', async () => {
+    const { fx } = await withCore()
     forge(fx, { coreLine: 'v2' })
     expect(refusal(() => stage(fx, 'component/v1.0.0', outDir()))).toContain(
       'but its §2 cites core v2',
     )
   })
 
-  test('clears only this tag’s outputs before staging', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('clears only this tag’s outputs before staging', async () => {
+    const { fx } = await withCore()
     const out = outDir()
     writeFileSync(join(out, 'core-v1.0.0.tar.gz'), 'stale')
     writeFileSync(join(out, 'component.schema.json'), 'another release')
@@ -596,9 +598,8 @@ describe('stageRelease', () => {
     expect(refusal(() => stage(fx, 'core/v1.0.0', outDir()))).toContain('core publishes no schema')
   })
 
-  test('refuses a tag that does not exist', () => {
-    const { fx, p } = fixture()
-    p.releaseCore('1.0.0')
+  test('refuses a tag that does not exist', async () => {
+    const { fx } = await withCore()
     expect(refusal(() => stage(fx, 'component/v1.0.0', outDir()))).toContain('does not exist')
   })
 })

@@ -15,6 +15,7 @@ import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import { Pipeline } from '../testing/pipeline.ts'
+import { pipelineTemplate, releaseComponent } from '../testing/template.ts'
 import { cachedBundlePath, fetchReleases } from './fetch.ts'
 import { LEDGER_FILE, type LedgerEntry, readLedger, serializeLedger } from './ledger.ts'
 import { aliasUrl, sha256, stampId } from './releases.ts'
@@ -37,6 +38,18 @@ afterEach(() => {
   repo = null
   pipeline = null
 })
+
+const withComponent = pipelineTemplate(async (p) => {
+  releaseComponent(p)
+  await p.fetch()
+})
+
+/** A fixture where component 1.0.0 is released and fetched, as `release` leaves it. */
+async function released(): Promise<FixtureRepo> {
+  pipeline = await withComponent()
+  repo = pipeline.fx
+  return repo
+}
 
 function p(): Pipeline {
   if (pipeline === null) throw new Error('no fixture')
@@ -296,8 +309,7 @@ describe('assembleSite', () => {
   })
 
   test('a pending release is left out under ALLOW_PENDING_RELEASES, and fails the build without it', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     p().releaseKind(
       'component',
       'v1',
@@ -358,8 +370,7 @@ describe('assembleSite', () => {
   test('a ledger path whose tag carries no spec.md fails loudly rather than rendering no prose', async () => {
     // A release cannot be recorded without prose (the core gate reads its §2),
     // so the only way to reach this is a ledger path the tag does not carry.
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     const ledger = readLedger(fx.root)
     const entry = ledger.releases['component/v1.0.0']
     fx.writeFile(
@@ -379,8 +390,7 @@ describe('assembleSite', () => {
   })
 
   test('a pinned path does not move when main moves', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
     const atRelease = readSite(fx, 'component', 'v1.0.0', 'component.schema.json')
@@ -397,8 +407,7 @@ describe('assembleSite', () => {
   })
 
   test('every released version survives a later release', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     await release(
       fx,
       'component',
@@ -417,8 +426,7 @@ describe('assembleSite', () => {
   })
 
   test('each pinned copy carries its own exact-version $id', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     await release(
       fx,
       'component',
@@ -442,8 +450,7 @@ describe('assembleSite', () => {
   })
 
   test('the alias tracks the newest release once a major is tagged', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     await release(
       fx,
       'component',
@@ -494,8 +501,7 @@ describe('assembleSite', () => {
   })
 
   test('a checksum sidecar accompanies every pinned path, and none accompanies an alias', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
 
@@ -509,8 +515,7 @@ describe('assembleSite', () => {
   })
 
   test('assembly is deterministic', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site-a') })
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site-b') })
@@ -527,8 +532,7 @@ describe('assembleSite', () => {
   })
 
   test('a release is recorded against the family version directory it was built from', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
 
     // No bundle is tracked, so the ledger names where the release's sources
     // lived rather than a bundle path the tag never carried.
@@ -540,8 +544,7 @@ describe('assembleSite', () => {
   })
 
   test('versions.json inventories every published version', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     await release(
       fx,
       'component',
@@ -570,8 +573,7 @@ describe('assembleSite', () => {
   // ---------------------------------------------------------------------------
 
   test('no published path draws the same header from two rules', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     await release(
       fx,
       'component',
@@ -593,8 +595,7 @@ describe('assembleSite', () => {
   })
 
   test('a pinned path is immutable and its alias is not', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
     const rules = parseHeaders(readSite(fx, '_headers'))
@@ -608,8 +609,7 @@ describe('assembleSite', () => {
   })
 
   test('a checksum sidecar inherits its release immutability and its own type', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
     const sidecar = resolve(
@@ -622,8 +622,7 @@ describe('assembleSite', () => {
   })
 
   test('every schema is served cross-origin as application/schema+json', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
     const rules = parseHeaders(readSite(fx, '_headers'))
@@ -671,8 +670,7 @@ describe('assembleSite', () => {
   // ---------------------------------------------------------------------------
 
   test('the root index names every family and its alias', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     fx.writeSources('listing', 'v1', fx.bundleDoc('listing', 'v1'))
     fx.commit('feat(listing): an untagged family')
 
@@ -687,8 +685,7 @@ describe('assembleSite', () => {
   })
 
   test('the root index links the newest major, while the older one keeps serving', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     fx.writeFamilySkeleton('component', 'v2')
     fx.writeFile(familyPaths('component', 'v2').spec, fx.kindSpec('component'))
     fx.writeSources('component', 'v2', fx.bundleDoc('component', 'v2'))
@@ -703,8 +700,7 @@ describe('assembleSite', () => {
   })
 
   test('a family index lists every published version with its checksum', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     await release(
       fx,
       'component',
@@ -958,8 +954,7 @@ describe('assembleSite', () => {
   })
 
   test('a cached bundle that no longer hashes to the ledger is a miss', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     writeFileSync(cachedBundlePath(p().cacheDir, 'component/v1.0.0'), '{"tampered":true}\n')
     expect(() => assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })).toThrow(
       /task site:fetch/,
@@ -967,8 +962,7 @@ describe('assembleSite', () => {
   })
 
   test('a released alias is the newest pinned bundle with its $id restamped', async () => {
-    const fx = fixture()
-    await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
+    const fx = await released()
     await release(
       fx,
       'component',

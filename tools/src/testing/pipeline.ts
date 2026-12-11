@@ -15,21 +15,43 @@ import { CORE_FAMILY, familyPaths, type Json } from '../lib/layout.ts'
 import { fetchReleases } from '../publication/fetch.ts'
 import { record } from '../publication/record.ts'
 import { stageRelease } from '../publication/stage.ts'
-import type { FixtureRepo } from './fixture.ts'
+import { FixtureRepo } from './fixture.ts'
 import { FakeReleaseSource } from './release-source.ts'
 
 const CORE = familyPaths(CORE_FAMILY, 'v1')
 
 /** A fixture repository's release pipeline: its fake GitHub and its asset cache. */
 export class Pipeline {
-  readonly source = new FakeReleaseSource()
+  readonly source: FakeReleaseSource
   readonly cacheDir: string
 
-  constructor(readonly fx: FixtureRepo) {
+  /**
+   * A pipeline over `fx`, which gets the repository files every release reads.
+   * With `template`, `fx` is already a copy of the template's repository, and
+   * the pipeline takes a copy of the template's published releases instead.
+   */
+  constructor(
+    readonly fx: FixtureRepo,
+    template?: Pipeline,
+  ) {
     this.cacheDir = join(fx.root, '.cache', 'releases')
+    if (template !== undefined) {
+      this.source = template.source.copy()
+      return
+    }
+    this.source = new FakeReleaseSource()
     fx.writeRepositoryFiles()
     // What the pipeline and the site write must never ride into a fixture commit.
     fx.writeFile('.gitignore', '/.cache/\n/site*/\n')
+  }
+
+  /**
+   * An independent copy of this pipeline: its repository, working tree and
+   * asset cache included, and its published releases. Building a history once
+   * and copying it per test runs no git process for the copy.
+   */
+  copy(): Pipeline {
+    return new Pipeline(new FixtureRepo(this.fx), this)
   }
 
   /** Record, commit the ledger, and tag: the release pull request and its merge. */

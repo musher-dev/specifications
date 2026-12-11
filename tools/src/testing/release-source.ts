@@ -57,6 +57,20 @@ export class FakeReleaseSource implements ReleaseSource {
     return this.publish(tag, files)
   }
 
+  /** An independent copy: every release, asset and recorded call, none of them shared. */
+  copy(): FakeReleaseSource {
+    const copy = new FakeReleaseSource()
+    copy.calls.push(...this.calls)
+    for (const [tag, release] of this.releases) {
+      const assets = new Map<string, FakeAsset>()
+      for (const [name, asset] of release.assets) {
+        assets.set(name, { bytes: Buffer.from(asset.bytes), digest: asset.digest })
+      }
+      copy.releases.set(tag, { draft: release.draft, immutable: release.immutable, assets })
+    }
+    return copy
+  }
+
   private release(tag: string): FakeRelease {
     const found = this.releases.get(tag)
     if (found === undefined) throw new Error(`fake: no release ${tag}`)

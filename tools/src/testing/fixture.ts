@@ -12,7 +12,15 @@
  * identity and signing are passed per-commit, so a developer's global config,
  * signing key, or hook path cannot change what these tests do.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { git } from '../lib/git.ts'
@@ -60,9 +68,16 @@ const IDENTITY = [
 export class FixtureRepo {
   readonly root: string
 
-  constructor() {
+  /**
+   * A new, empty repository, or a copy of `template`: its whole directory,
+   * `.git` included, copied byte for byte with no git process. The copy shares
+   * no object, ref or index with the template, so a test may rewrite any of
+   * them. `template.ts` builds the templates.
+   */
+  constructor(template?: FixtureRepo) {
     this.root = mkdtempSync(join(tmpdir(), 'musher-spec-'))
-    git(this.root, ['init', '-b', 'main', '--quiet'])
+    if (template === undefined) git(this.root, ['init', '-b', 'main', '--quiet'])
+    else cpSync(template.root, this.root, { recursive: true })
   }
 
   /** Write a file relative to the repository root. */

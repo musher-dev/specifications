@@ -6,9 +6,10 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { FixtureRepo } from '../testing/fixture.ts'
-import { Pipeline } from '../testing/pipeline.ts'
+import type { FixtureRepo } from '../testing/fixture.ts'
+import type { Pipeline } from '../testing/pipeline.ts'
 import { FakeReleaseSource } from '../testing/release-source.ts'
+import { pipelineTemplate, releaseComponent } from '../testing/template.ts'
 import {
   allowPendingFromEnv,
   cachedBundlePath,
@@ -30,11 +31,13 @@ afterEach(() => {
   for (const repo of repos.splice(0)) repo.cleanup()
 })
 
-function released(): { fx: FixtureRepo; p: Pipeline; sha: string } {
-  const fx = new FixtureRepo()
+const template = pipelineTemplate(releaseComponent)
+
+/** Component 1.0.0 released and published, not yet fetched: a copy of one template. */
+async function released(): Promise<{ fx: FixtureRepo; p: Pipeline; sha: string }> {
+  const p = await template()
+  const fx = p.fx
   repos.push(fx)
-  const p = new Pipeline(fx)
-  p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
   const sha = readLedger(fx.root).releases[TAG]?.bundleSha256 as string
   return { fx, p, sha }
 }
@@ -45,7 +48,7 @@ async function failures(p: Pipeline, options = {}): Promise<string[]> {
 
 describe('fetchReleases', () => {
   test('verifies every tagged release and caches the kind family bundle', async () => {
-    const { p, sha } = released()
+    const { p, sha } = await released()
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir)
     expect(result).toEqual({
       failures: [],
@@ -58,19 +61,19 @@ describe('fetchReleases', () => {
   })
 
   test('rejects a draft', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.setDraft(TAG, true)
     expect(await failures(p)).toEqual([expect.stringContaining('is still a draft')])
   })
 
   test('rejects a release that is not immutable', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.setImmutable(TAG, false)
     expect(await failures(p)).toEqual([expect.stringContaining('is not immutable')])
   })
 
   test('rejects a bundle digest that is not the ledger’s', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.setDigest(TAG, BUNDLE, `sha256:${'0'.repeat(64)}`)
     expect(await failures(p)).toEqual([
       expect.stringContaining(`records digest sha256:${'0'.repeat(64)}`),
@@ -78,28 +81,28 @@ describe('fetchReleases', () => {
   })
 
   test('rejects bytes that do not hash to their digest', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.setBytes(TAG, BUNDLE, '{"tampered":true}\n')
     expect(await failures(p)).toEqual([expect.stringContaining('downloaded with sha256')])
     expect(existsSync(cachedBundlePath(p.cacheDir, TAG))).toBe(false)
   })
 
   test('rejects a missing bundle or archive, and an archive without a digest', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.removeAsset(TAG, BUNDLE)
     expect(await failures(p)).toEqual([expect.stringContaining(`has no ${BUNDLE} asset`)])
 
-    const again = released()
+    const again = await released()
     again.p.source.removeAsset(TAG, ARCHIVE)
     expect(await failures(again.p)).toEqual([expect.stringContaining(`has no ${ARCHIVE} asset`)])
 
-    const third = released()
+    const third = await released()
     third.p.source.setDigest(TAG, ARCHIVE, null)
     expect(await failures(third.p)).toEqual([expect.stringContaining('records no sha256 digest')])
   })
 
   test('rejects a tagged, recorded release that was never published', async () => {
-    const { fx, p } = released()
+    const { fx, p } = await released()
     // A GitHub where core was published and component never was.
     const source = new FakeReleaseSource()
     const out = mkdtempSync(join(tmpdir(), 'musher-fetch-test-'))
@@ -117,7 +120,7 @@ describe('fetchReleases', () => {
   })
 
   test('rejects a published release the ledger does not record, and ignores an unrecorded draft', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.publish('listing/v1.0.0', { 'listing.schema.json': '{}' })
     p.source.publish('blueprint/v1.0.0', { 'blueprint.schema.json': '{}' }, { draft: true })
     p.source.publish('not-a-release-tag', {})
@@ -127,7 +130,7 @@ describe('fetchReleases', () => {
   })
 
   test('core needs only its archive', async () => {
-    const { p } = released()
+    const { p } = await released()
     expect(await failures(p)).toEqual([])
     p.source.removeAsset('core/v1.0.0', 'core-v1.0.0.tar.gz')
     expect(await failures(p)).toEqual([
@@ -136,7 +139,7 @@ describe('fetchReleases', () => {
   })
 
   test('a verified cache hit asks GitHub nothing about that release', async () => {
-    const { p } = released()
+    const { p } = await released()
     await p.fetch()
     p.source.calls.length = 0
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir)
@@ -145,7 +148,7 @@ describe('fetchReleases', () => {
   })
 
   test('a cache that no longer matches the ledger is a miss, and is fetched again', async () => {
-    const { p, sha } = released()
+    const { p, sha } = await released()
     const path = cachedBundlePath(p.cacheDir, TAG)
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, '{"stale":true}\n')
@@ -156,7 +159,7 @@ describe('fetchReleases', () => {
   })
 
   test('--verify-only goes to GitHub even with a warm cache, and writes nothing', async () => {
-    const { p } = released()
+    const { p } = await released()
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir, { verifyOnly: true })
     expect(result.verified).toContain(TAG)
     expect(existsSync(cachedBundlePath(p.cacheDir, TAG))).toBe(false)
@@ -170,7 +173,7 @@ describe('fetchReleases', () => {
   })
 
   test('a cache hit is served only while its release is still published and immutable', async () => {
-    const { p } = released()
+    const { p } = await released()
     await p.fetch()
     p.source.setDraft(TAG, true)
     expect(await failures(p)).toEqual([expect.stringContaining('is still a draft')])
@@ -189,7 +192,7 @@ describe('the draft window (ALLOW_PENDING_RELEASES)', () => {
   })
 
   test('a draft warns, is recorded as pending in the cache, and fails without the flag', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.setDraft(TAG, true)
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir, { allowPending: true })
     expect(result.failures).toEqual([])
@@ -203,7 +206,7 @@ describe('the draft window (ALLOW_PENDING_RELEASES)', () => {
   })
 
   test('a release GitHub does not return at all is pending under the flag', async () => {
-    const { fx, p } = released()
+    const { fx, p } = await released()
     const source = new FakeReleaseSource()
     const out = mkdtempSync(join(tmpdir(), 'musher-fetch-test-'))
     try {
@@ -217,7 +220,7 @@ describe('the draft window (ALLOW_PENDING_RELEASES)', () => {
   })
 
   test('a cache hit whose release went back to draft is pending under the flag', async () => {
-    const { p } = released()
+    const { p } = await released()
     await p.fetch()
     p.source.setDraft(TAG, true)
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir, { allowPending: true })
@@ -225,7 +228,7 @@ describe('the draft window (ALLOW_PENDING_RELEASES)', () => {
   })
 
   test('the flag never excuses a published release that is not immutable', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.setImmutable(TAG, false)
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir, { allowPending: true })
     expect(result.failures).toEqual([expect.stringContaining('is not immutable')])
@@ -233,7 +236,7 @@ describe('the draft window (ALLOW_PENDING_RELEASES)', () => {
   })
 
   test('--verify-only records nothing in the cache', async () => {
-    const { p } = released()
+    const { p } = await released()
     p.source.setDraft(TAG, true)
     await fetchReleases(p.fx.root, p.source, p.cacheDir, { allowPending: true, verifyOnly: true })
     expect(existsSync(join(p.cacheDir, 'pending.json'))).toBe(false)

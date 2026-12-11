@@ -10,6 +10,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { discoverKinds, Failures, familyPaths, LayoutError } from '../lib/layout.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import { Pipeline } from '../testing/pipeline.ts'
+import { pipelineTemplate, releaseCore } from '../testing/template.ts'
 import { type ReplayCount, replayAll, replayConcurrently, replayRelease } from './compat.ts'
 import { readLedger, taggedEntries } from './ledger.ts'
 
@@ -23,11 +24,12 @@ afterEach(() => {
 })
 
 /** Release component 1.0.0 to its tag, optionally without one of its parts. */
-function cut(without?: 'examples' | 'conformance'): FixtureRepo {
-  const fx = new FixtureRepo()
+const coreTemplate = pipelineTemplate(releaseCore)
+
+async function cut(without?: 'examples' | 'conformance'): Promise<FixtureRepo> {
+  const p = await coreTemplate()
+  const fx = p.fx
   repo = fx
-  const p = new Pipeline(fx)
-  p.releaseCore('1.0.0')
   fx.writeFamilySkeleton('component', 'v1')
   if (without !== undefined) fx.remove(COMPONENT[without])
   p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), {
@@ -69,8 +71,8 @@ function thrown(fn: () => unknown): unknown {
 }
 
 describe('replayRelease', () => {
-  test("replays a release's examples from its tag", () => {
-    const fx = cut()
+  test("replays a release's examples from its tag", async () => {
+    const fx = await cut()
     const failures = new Failures()
     expect(replay(fx, failures)).toBe(1)
     expect(failures.count).toBe(0)
@@ -106,8 +108,8 @@ describe('replayRelease', () => {
   })
 
   for (const part of ['examples', 'conformance'] as const) {
-    test(`a release tag lacking its ${part} throws rather than replaying nothing`, () => {
-      const fx = cut(part)
+    test(`a release tag lacking its ${part} throws rather than replaying nothing`, async () => {
+      const fx = await cut(part)
       const error = thrown(() => replay(fx, new Failures()))
       expect(error).toBeInstanceOf(LayoutError)
       expect((error as Error).message).toContain('component/v1.0.0')
@@ -125,8 +127,8 @@ describe('replayRelease', () => {
       expect(failures.count).toBe(0)
     })
 
-    test('skips a retired major whose directory is gone, and says why', () => {
-      const fx = cut()
+    test('skips a retired major whose directory is gone, and says why', async () => {
+      const fx = await cut()
       fx.remove(COMPONENT.dir)
       fx.commit('refactor(component): retire v1')
       const failures = new Failures()
@@ -151,8 +153,8 @@ describe('replayRelease', () => {
       )
     })
 
-    test('still replays a kind release beside a core one', () => {
-      const fx = cut()
+    test('still replays a kind release beside a core one', async () => {
+      const fx = await cut()
       const failures = new Failures()
       expect(replayAll(fx.root, failures)).toEqual({ replayed: 1, checked: 2 })
       expect(failures.count).toBe(0)
@@ -161,7 +163,7 @@ describe('replayRelease', () => {
 
   describe('replayConcurrently', () => {
     test('replays each release in a process of its own, with the same result', async () => {
-      const fx = cut()
+      const fx = await cut()
       const failures = new Failures()
       expect(await replayConcurrently(fx.root, failures)).toEqual(
         replayAll(fx.root, new Failures()),
@@ -170,7 +172,7 @@ describe('replayRelease', () => {
     })
 
     test("a release tag lacking its corpus still throws the child's LayoutError", async () => {
-      const fx = cut('conformance')
+      const fx = await cut('conformance')
       const error = await replayConcurrently(fx.root, new Failures()).catch((e: unknown) => e)
       expect(error).toBeInstanceOf(LayoutError)
       expect((error as Error).message).toContain(COMPONENT.conformance)
