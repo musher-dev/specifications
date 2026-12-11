@@ -1,5 +1,15 @@
 {
   "releases": {
+    "agent/v2.0.0": {
+      "bundleSha256": "27513acdd3e37e0b1759b27cd3fd02270081afc3ea854f4f2573dde9c23400e2",
+      "path": "specifications/agent/v2",
+      "requires": {
+        "component": "2.6.0",
+        "core": "2.6.0",
+        "listing": "2.2.0"
+      },
+      "tree": "f324af32aa6db52920e468249fab3a27f62785d5"
+    },
     "blueprint/v1.0.0": {
       "bundleSha256": "4233cc2d744824fc5384bdbc72465eda6fbb0c0f87377c19793ec6b0ef568945",
       "path": "specifications/blueprint/v1",
