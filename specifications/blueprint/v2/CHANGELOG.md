@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.1](https://github.com/musher-dev/specifications/compare/blueprint/v2.6.0...blueprint/v2.6.1) (2026-12-11)
+
+
+### Specification prose
+
+* **component:** state enforced length bounds in the component, blueprint and listing schemas ([#292](https://github.com/musher-dev/specifications/issues/292)) ([2e734ee](https://github.com/musher-dev/specifications/commit/2e734eedf922848d06c0fd019172c49dd5fc71d2))
+
 ## [2.6.0](https://github.com/musher-dev/specifications/compare/blueprint/v2.5.0...blueprint/v2.6.0) (2026-12-11)
 
 
