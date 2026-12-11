@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/musher-dev/specifications/compare/listing/v2.1.4...listing/v2.2.0) (2026-12-11)
+
+
+### Additions
+
+* **agent:** add the agent family, entry-map inputs and listing fields for agents ([#276](https://github.com/musher-dev/specifications/issues/276)) ([d6e880e](https://github.com/musher-dev/specifications/commit/d6e880e67367f6315cf7888fb594447a7c255181))
+
 ## [2.1.4](https://github.com/musher-dev/specifications/compare/listing/v2.1.3...listing/v2.1.4) (2026-12-01)
 
 
