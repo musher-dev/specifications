@@ -1,0 +1,10 @@
+{
+  "id": "structural-035-listing-reference-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#allowances",
+  "requirements": [
+    "AGENT-ALLOW-001"
+  ],
+  "summary": "A listing reference outside the DNS-label grammar is rejected."
+}

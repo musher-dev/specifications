@@ -1,0 +1,10 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+  allowances:
+    listingRefs:
+      - OpenClaw

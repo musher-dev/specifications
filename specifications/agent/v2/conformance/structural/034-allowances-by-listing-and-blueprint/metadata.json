@@ -1,0 +1,10 @@
+{
+  "id": "structural-034-allowances-by-listing-and-blueprint",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#allowances",
+  "requirements": [
+    "AGENT-ALLOW-001"
+  ],
+  "summary": "An agent naming both listings and the deprecated blueprint references validates, and asks for the union."
+}

@@ -28,6 +28,8 @@ The other three are fields read as facts:
   invent a job title it does not have.
 - `access`, `allowances` and `runsOn` are described in places as what the agent
   has rather than what its author asks for.
+- `allowances.blueprintRefs` names blueprints by UUID, while people, and the
+  platform's deployment limits, think in catalog listings.
 
 ADR 0065 is accepted, and an accepted ADR does not change
 ([governance](../governance.md#decision-process)), so this record corrects it.
@@ -109,13 +111,39 @@ to `displayName` when neither `description` nor `title` is present.
 harness. Memory or tools built into a harness are the harness's, and need not
 be listed. Nothing in the schema changes.
 
-### 6. How this releases
+### 6. Allowances by listing
+
+`allowances` gains an OPTIONAL `listingRefs`: the catalog listings whose items
+the agent asks to deploy, each a listing's slug in the shape of listing's
+`alternatives[].listingRef`, at most 256, none repeated (`AGENT-ALLOW-001`,
+structural, `ERR_INVALID_VALUE`).
+
+`blueprintRefs` is deprecated in prose, in `spec.md` and its schema
+description. The JSON Schema `deprecated` annotation is not used: the generated
+field reference has no rendering for it yet. It stays valid with its 2.0.0 meaning for the rest of v2, as the
+deprecation steps in [governance](../governance.md#deprecation-and-retirement)
+require, and goes only in a new major.
+
+A document carrying both asks for the union: neither list narrows the other.
+A platform MAY grant by listing only, reading a `blueprintRefs` entry as a
+request for that blueprint's listing where the catalog holds one. Whether a
+slug names a listing, and which listings an agent may deploy, is platform
+policy decided when the request is granted, so no rule rejects a document for
+it.
+
+### 7. How this releases
 
 Every change here accepts what 2.0.0 accepted, with the same meaning, and the
 two relaxations accept documents 2.0.0 rejected. Agent releases 2.1.0. The one
 released case that stops failing, a profile without a title, is declared in
 `RELAXED` as ADR 0032 §3 requires; a hosted agent without a revision had no
 released case.
+
+The term records for the profile, `runsOn`, `allowances`, the agent document
+and a grant change with the prose, and `allowances` claims `listingRefs` and
+`AGENT-ALLOW`. They are released in core's terms registry, so core releases a
+minor version, and every family records that core release
+([publication](../publication.md#core-release-alignment)).
 
 ## Alternatives considered
 
@@ -126,17 +154,24 @@ maintenance, and `task check:adr` fails any other edit.
 platform policy, which revision to run, into an authored field. Leaving it out
 says the same thing without a value that could disagree with what runs.
 
+**Renaming the grant.** "Grant" could have been kept for what the
+organization issued and an entry of `access` given another name. The term
+record and its identifiers are released, so the entry keeps the name and its
+definition now says plainly that it is a request.
+
+**Replacing `blueprintRefs` outright.** Removing a released member is a new
+major; deprecating it and adding `listingRefs` beside it is a minor release.
+
 **Dropping `runsOn.revision`.** It would remove a released member, which is a
 new major, and an author asking for a specific revision is a real request.
 
 ## Consequences
 
-Agent 2.1.0 accepts a profile with no title and a hosted agent with no
-revision. A harness written against 2.0.0's agent context has to accept a
-context without a title.
+Agent 2.1.0 accepts a profile with no title, a hosted agent with no
+revision and allowances by listing. A harness written against 2.0.0's agent
+context has to accept a context without a title. A platform reading
+allowances has to read both lists while `blueprintRefs` is deprecated.
 
-The term records still describe some of this in 2.0.0's words: the profile
-as naming a display name and a one-line title, `runsOn` as naming the blueprint
-revision the platform runs, the agent document as holding "declared grants",
-and a grant as "one declared request for access". They are core's, and changing
-them releases core, so they wait for a core release of their own.
+Core releases a minor version for the term records, and component, blueprint
+and listing each release a patch recorded against it before agent 2.1.0 can
+record its own.

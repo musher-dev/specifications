@@ -134,10 +134,10 @@
     },
     "AgentAllowances": {
       "additionalProperties": false,
-      "description": "The deployments the agent asks to be allowed: a ceiling and the blueprints it asks to deploy. A request, as a grant is; publishing the document allows nothing, and what the organization allows is platform state (spec.md §9.1).",
+      "description": "The deployments the agent asks to be allowed: a ceiling and the catalog listings it asks to deploy. A request, as a grant is; publishing the document allows nothing, and what the organization allows is platform state (spec.md §9.1).",
       "properties": {
         "blueprintRefs": {
-          "description": "Catalog references to the blueprints the agent asks to deploy, each a blueprint's UUID in lowercase hexadecimal. At most 256, unique. Omitted, it asks to deploy none.",
+          "description": "Deprecated: use listingRefs. Catalog references to the blueprints the agent asks to deploy, each a blueprint's UUID in lowercase hexadecimal. At most 256, unique. Omitted, it asks to deploy none of them. Beside listingRefs, the agent asks for both.",
           "items": {
             "$ref": "#/$defs/AgentCatalogReference"
           },
@@ -150,6 +150,17 @@
           "maximum": 1000,
           "minimum": 0,
           "type": "integer"
+        },
+        "listingRefs": {
+          "$comment": "spec.md §9.1 AGENT-ALLOW-001. Each entry has the shape of listing spec.md §4.4's listingRef: a listing slug in the DNS-label grammar.",
+          "description": "Slugs of the catalog listings whose items the agent asks to deploy, in the DNS-label grammar. At most 256, unique. Omitted, it asks to deploy none by listing.",
+          "items": {
+            "type": "string",
+            "x-musher-grammar": "dns-label"
+          },
+          "maxItems": 256,
+          "type": "array",
+          "uniqueItems": true
         }
       },
       "type": "object"

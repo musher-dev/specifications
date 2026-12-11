@@ -536,8 +536,31 @@ organization allows is platform state.
 
 - `deploymentLimit` is the most deployments the agent asks to have at once, 0
   to 1000.
-- `blueprintRefs` is the blueprints it asks to deploy, as catalog references,
-  at most 256, unique. Left out, the agent asks to deploy none.
+- `listingRefs` is the catalog listings whose items it asks to deploy, each a
+  listing's slug, the shape a catalog alternative's `listingRef` has
+  ([listing §4.4](../../listing/v2/spec.md#questions-and-alternatives)).
+  People and the platform's deployment limits think in catalog listings, not
+  in blueprint identifiers.
+- `blueprintRefs` is the blueprints it asks to deploy, as catalog references.
+  It is deprecated in favour of `listingRefs`: it stays valid and keeps its
+  meaning in v2, and a new document SHOULD use `listingRefs`.
+
+Each list holds at most 256 entries, none repeated. A list left out asks for
+nothing, so an agent with neither asks to deploy nothing.
+
+**Both lists together ask for the union.** A reader that finds both reads the
+request as every item either names. Neither list narrows the other. A platform
+MAY grant by listing only, and then reads a `blueprintRefs` entry as a request
+for the listing of that blueprint where the catalog holds one; what it grants is
+platform state either way.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="AGENT-ALLOW-001"></a>`AGENT-ALLOW-001` | Each entry of `listingRefs` MUST be a slug in the DNS-label grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)), and `listingRefs` MUST hold at most 256 entries, none repeated. | `structural` | `ERR_INVALID_VALUE` | the entry, or `/spec/allowances/listingRefs` |
+
+Which listings an agent may name, and whether a slug names a listing in the
+catalog, is platform policy decided when the request is granted, as it is for
+`blueprintRefs`; no rule here rejects a document for it.
 
 ## <a id="agent-context"></a>10. The agent context
 
@@ -596,7 +619,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002) and [`AGENT-RUN-001`](#AGENT-RUN-001) |
+| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-RUN-001`](#AGENT-RUN-001) and [`AGENT-ALLOW-001`](#AGENT-ALLOW-001) |
 | `semantic` | [`AGENT-PLACE-001`](#AGENT-PLACE-001), [`AGENT-PLACE-002`](#AGENT-PLACE-002), [`AGENT-ACCOUNT-001`](#AGENT-ACCOUNT-001), [`AGENT-ACCESS-001`](#AGENT-ACCESS-001), and the listing rules [§4](#profile) and [§4.1](#charter) apply: [`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) to [`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005), for the avatar and the charter's images, when an agent document is published |
 
