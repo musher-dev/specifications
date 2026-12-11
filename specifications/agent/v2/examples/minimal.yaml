@@ -1,0 +1,10 @@
+# The smallest agent document: who the agent is, and nothing it has been given.
+# It needs no harness, no deployment and no credential to be valid (spec.md §4).
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant

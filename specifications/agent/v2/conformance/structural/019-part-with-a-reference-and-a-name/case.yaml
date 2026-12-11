@@ -1,0 +1,12 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  parts:
+    harness:
+      componentRef: 3f0c9a2e-6b1d-4c8a-9e57-2d4b8f1a6c03
+      name: OpenClaw

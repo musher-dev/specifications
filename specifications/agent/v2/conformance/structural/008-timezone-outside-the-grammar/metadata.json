@@ -1,0 +1,10 @@
+{
+  "id": "structural-008-timezone-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#profile",
+  "requirements": [
+    "AGENT-PROFILE-001"
+  ],
+  "summary": "A time zone that is not shaped as an IANA time zone name is rejected."
+}

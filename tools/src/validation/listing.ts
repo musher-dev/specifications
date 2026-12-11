@@ -13,8 +13,13 @@ import { isObject, type Json } from '../lib/layout.ts'
 import type { Diagnostic } from './document.ts'
 import { MEDIA_PATH } from './listing-policy.ts'
 
-/** Listing §4 and §4.1: the two fields written in the overview Markdown profile. */
-export const MARKDOWN_FIELDS = ['overview', 'gettingStarted'] as const
+/**
+ * The fields written in the overview Markdown profile: listing §4 and §4.1's
+ * `overview` and `gettingStarted`, and the agent family's `charter`, which
+ * applies the same profile (agent §4.1). Each family's schema admits only its
+ * own, so one list serves both.
+ */
+export const MARKDOWN_FIELDS = ['overview', 'gettingStarted', 'charter'] as const
 
 /** What a media path is used as, which decides its bounds (listing §5). */
 export type MediaRole = 'icon' | 'screenshot' | 'image' | 'ogImage'
@@ -93,6 +98,10 @@ export function mediaReferences(document: Json): MediaReference[] {
   if (typeof s.icon === 'string') found.push({ path: s.icon, pointer: '/spec/icon', role: 'icon' })
   if (typeof s.ogImage === 'string')
     found.push({ path: s.ogImage, pointer: '/spec/ogImage', role: 'ogImage' })
+  // Agent §4: an agent's avatar is held to every rule listing §5 states for an icon.
+  const avatar = isObject(s.profile) ? s.profile.avatar : undefined
+  if (typeof avatar === 'string')
+    found.push({ path: avatar, pointer: '/spec/profile/avatar', role: 'icon' })
   if (Array.isArray(s.screenshots))
     for (const [position, screenshot] of s.screenshots.entries()) {
       const file = isObject(screenshot) ? screenshot.file : undefined

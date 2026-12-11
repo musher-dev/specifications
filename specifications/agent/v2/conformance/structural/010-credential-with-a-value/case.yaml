@@ -1,0 +1,14 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  credentials:
+    GH_TOKEN:
+      system: github
+      type: TOKEN
+      purpose: Acting on GitHub as its own account.
+      value: not-a-real-token

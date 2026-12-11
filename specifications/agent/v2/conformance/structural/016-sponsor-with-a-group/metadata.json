@@ -1,0 +1,10 @@
+{
+  "id": "structural-016-sponsor-with-a-group",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#channels",
+  "requirements": [
+    "AGENT-CHAN-002"
+  ],
+  "summary": "A principal other than GROUP names no group."
+}

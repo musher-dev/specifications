@@ -1,0 +1,6 @@
+[
+  {
+    "code": "ERR_UNKNOWN_ACCOUNT",
+    "path": "/spec/credentials/GH_TOKEN/account"
+  }
+]

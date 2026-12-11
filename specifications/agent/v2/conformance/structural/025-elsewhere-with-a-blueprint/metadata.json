@@ -1,0 +1,10 @@
+{
+  "id": "structural-025-elsewhere-with-a-blueprint",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#runs-on",
+  "requirements": [
+    "AGENT-RUN-001"
+  ],
+  "summary": "An agent that runs elsewhere names no blueprint."
+}

@@ -1,0 +1,99 @@
+# A hosted agent: it runs on a deployment of a catalog blueprint, an OpenClaw
+# harness with a sandboxed computer, and is reached in Telegram and the console.
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: support-desk
+spec:
+  profile:
+    displayName: Juniper
+    title: Support assistant
+    description: Answers customers' first questions about their deployments and hands the rest to a person.
+    locale: en-GB
+    timezone: Europe/London
+
+  charter: |
+    Juniper answers support questions about the customer's own deployments,
+    using what the documentation and the customer's deployment status say.
+
+    **Hard lines**
+
+    - It never changes a deployment. It reads, explains and hands over.
+    - It hands a question to the support group whenever it is not sure.
+
+  placement:
+    function: Customer support
+    reportsTo: Support lead
+    home: console
+    frontDoor: telegram
+
+  accounts:
+    telegram:
+      system: telegram
+      type: BOT
+      handle: juniper_support_bot
+
+  credentials:
+    TELEGRAM_BOT_TOKEN:
+      system: telegram
+      type: TOKEN
+      account: telegram
+      purpose: Receiving and answering messages as its Telegram bot.
+
+  access:
+    - system: telegram
+      resource: juniper_support_bot
+      actions: [messages:read, messages:send]
+      via: TELEGRAM_BOT_TOKEN
+      enforcedBy: ISSUER
+      approval: STANDING
+
+  channels:
+    telegram:
+      type: TELEGRAM
+      address: "@juniper_support_bot"
+      direction: BOTH
+      account: telegram
+      mode: MENTION
+      admits:
+        - type: ANYONE
+    console:
+      type: CONSOLE
+      address: support-desk
+      direction: BOTH
+      mode: LISTEN
+      admits:
+        - type: GROUP
+          group: support
+
+  surfaces:
+    computer:
+      type: COMPUTER
+      watch:
+        - type: GROUP
+          group: support
+      control:
+        - type: SPONSOR
+
+  parts:
+    harness:
+      componentRef: 3f0c9a2e-6b1d-4c8a-9e57-2d4b8f1a6c03
+      revision: 4
+    model:
+      protocol: ANTHROPIC_MESSAGES
+      capabilities: [STREAMING, TOOL_CALLS]
+    memory:
+      - componentRef: 8a1e4d7b-2c9f-4e60-b3a5-71c0d9e2f845
+    computer:
+      componentRef: c5d2b8e1-9a4f-4b37-8e06-1f7a3c6d2b90
+      revision: 2
+
+  runsOn:
+    type: HOSTED
+    blueprintRef: 6e9b1c4a-7d2f-4a85-b0c3-9f8e2d1a5b76
+    revision: 3
+
+  allowances:
+    deploymentLimit: 1
+    blueprintRefs:
+      - 6e9b1c4a-7d2f-4a85-b0c3-9f8e2d1a5b76

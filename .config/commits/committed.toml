@@ -51,6 +51,7 @@ allowed_scopes = [
   "component", # specifications/component/**, conformance cases included
   "blueprint", # specifications/blueprint/**
   "listing", # specifications/listing/**
+  "agent", # specifications/agent/**
   "conformance", # docs/conformance.md, the fixture format alone
   "tools", # tools/**
   "ci", # .github/workflows/**, .github/actions/**

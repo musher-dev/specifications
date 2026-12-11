@@ -12,6 +12,7 @@ import {
 import { basename, dirname, isAbsolute, join, posix, relative, resolve } from 'node:path'
 import { canonicalJson, type Family, isObject, type Json } from '../lib/layout.ts'
 import { scanReferences } from '../lib/references.ts'
+import { agentDiagnostics } from './agent.ts'
 import {
   CONNECTION_MEMBERS,
   CONNECTION_PROTOCOL_MEMBERS,
@@ -1095,6 +1096,17 @@ export function semanticReport(
       if (at(document, 'spec', 'itemType') === 'COMPONENT')
         defer('LIST-ITEM-002', '/spec/itemType', 'itemRoot')
     }
+  }
+  if (family.name === 'agent') {
+    // Agent §4 and §4.1 apply listing's overview Markdown profile to the
+    // charter and listing's media rules to the avatar and the charter's images.
+    checkListingMarkdown(document, out)
+    out.push(...agentDiagnostics(document))
+    if (context.itemRoot) {
+      checkSlug(document, context.itemRoot, out)
+      checkItemFiles(context.itemRoot, out)
+      checkMediaOnDisk(document, context.itemRoot, out)
+    } else defer('CORE-ITEM-001', '/metadata/slug', 'itemRoot')
   }
   if (family.name !== 'blueprint')
     return { diagnostics: out, deferred, components: resolved, componentDigests }

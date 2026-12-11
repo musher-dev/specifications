@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specifications.musher.dev/agent/v2/agent-context",
+  "title": "Musher Agent Context",
+  "description": "The payload a host hands a harness when it runs an agent: the agent's grounding, and the names of its channels and surfaces (agent §10). Built from an agent document; never carries a credential, a grant, a sponsor or other platform state.",
+  "$comment": "Not a document schema: no author writes one, and it rejects no agent document. Every object is closed. The bounds repeat the agent document's, so a context built from a valid document is a valid context.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slug",
+    "profile",
+    "channels",
+    "surfaces"
+  ],
+  "properties": {
+    "slug": {
+      "description": "The agent's metadata.slug, in the DNS-label grammar.",
+      "maxLength": 63,
+      "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+      "type": "string"
+    },
+    "profile": {
+      "$ref": "#/$defs/ContextProfile"
+    },
+    "charter": {
+      "description": "The agent's charter, as Markdown in listing's overview Markdown profile. Omitted when the document has none.",
+      "maxLength": 20000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "placement": {
+      "$ref": "#/$defs/ContextPlacement"
+    },
+    "channels": {
+      "description": "Each channel of the agent, by name, with its service and direction. Empty when it has none.",
+      "items": {
+        "$ref": "#/$defs/ContextChannel"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "surfaces": {
+      "description": "Each surface of the agent, by name, with its type. Empty when it has none.",
+      "items": {
+        "$ref": "#/$defs/ContextSurface"
+      },
+      "maxItems": 8,
+      "type": "array"
+    }
+  },
+  "$defs": {
+    "ContextChannel": {
+      "additionalProperties": false,
+      "description": "One channel, as the agent document names it.",
+      "properties": {
+        "direction": {
+          "description": "INBOUND, OUTBOUND or BOTH.",
+          "enum": [
+            "INBOUND",
+            "OUTBOUND",
+            "BOTH"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "The channel's key in the agent document's channels.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "type": {
+          "description": "The service the channel is on.",
+          "enum": [
+            "SLACK",
+            "EMAIL",
+            "GITHUB",
+            "TELEGRAM",
+            "DISCORD",
+            "MCP",
+            "A2A",
+            "CONSOLE"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "direction"
+      ],
+      "type": "object"
+    },
+    "ContextPlacement": {
+      "additionalProperties": false,
+      "description": "The agent document's placement, as written.",
+      "properties": {
+        "frontDoor": {
+          "description": "The channel people reach the agent on first, by name.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "function": {
+          "description": "The organizational function the agent works in.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "home": {
+          "description": "The channel the agent's work is visible in, by name.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "reportsTo": {
+          "description": "The role the agent answers to. A role, never a person.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ContextProfile": {
+      "additionalProperties": false,
+      "description": "The agent document's profile, without its avatar.",
+      "properties": {
+        "description": {
+          "description": "Who the agent is in a sentence, plain text.",
+          "maxLength": 280,
+          "minLength": 1,
+          "type": "string"
+        },
+        "displayName": {
+          "description": "The agent's name, as people address it.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "locale": {
+          "description": "The language and region the agent works in, as a BCP 47 language tag.",
+          "maxLength": 35,
+          "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "The time zone the agent keeps, as an IANA time zone name.",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$",
+          "type": "string"
+        },
+        "title": {
+          "description": "The agent's role in one line.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "displayName",
+        "title"
+      ],
+      "type": "object"
+    },
+    "ContextSurface": {
+      "additionalProperties": false,
+      "description": "One surface, as the agent document names it.",
+      "properties": {
+        "name": {
+          "description": "The surface's key in the agent document's surfaces.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "type": {
+          "description": "COMPUTER, BROWSER or CANVAS.",
+          "enum": [
+            "COMPUTER",
+            "BROWSER",
+            "CANVAS"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "type": "object"
+    }
+  }
+}

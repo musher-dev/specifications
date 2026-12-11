@@ -1,0 +1,7 @@
+{
+  "id": "structural-001-minimal-valid",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#profile",
+  "summary": "An identity-only document, with a display name and a title and nothing else, validates."
+}

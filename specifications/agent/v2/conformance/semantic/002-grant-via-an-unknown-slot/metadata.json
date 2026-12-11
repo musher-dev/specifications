@@ -1,0 +1,10 @@
+{
+  "id": "semantic-002-grant-via-an-unknown-slot",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#access",
+  "requirements": [
+    "AGENT-ACCESS-001"
+  ],
+  "summary": "A grant exercised through a slot the document does not declare is rejected."
+}

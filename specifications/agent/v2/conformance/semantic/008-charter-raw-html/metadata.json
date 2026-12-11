@@ -1,0 +1,10 @@
+{
+  "id": "semantic-008-charter-raw-html",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#charter",
+  "requirements": [
+    "LIST-MD-001"
+  ],
+  "summary": "A charter containing raw HTML is rejected, as an overview would be."
+}

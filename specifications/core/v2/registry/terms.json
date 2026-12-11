@@ -137,7 +137,7 @@
       "id": "core.kind",
       "display_name": "kind",
       "context": "core",
-      "definition": "The envelope member naming which family's format a document is written in: COMPONENT, BLUEPRINT or LISTING.",
+      "definition": "The envelope member naming which family's format a document is written in: COMPONENT, BLUEPRINT, LISTING or AGENT.",
       "shortDefinition": "Which family's format a document is.",
       "part_of": [
         "core.envelope"
@@ -149,7 +149,8 @@
         "values": [
           "COMPONENT",
           "BLUEPRINT",
-          "LISTING"
+          "LISTING",
+          "AGENT"
         ],
         "codes": [
           "ERR_WRONG_KIND"
@@ -162,7 +163,8 @@
       ],
       "source": [
         "core v2 §2",
-        "ADR 0007"
+        "ADR 0007",
+        "ADR 0065"
       ],
       "stability": "stable",
       "status": "approved",
@@ -8155,6 +8157,700 @@
       "status": "approved",
       "tags": [
         "presentation"
+      ]
+    },
+    {
+      "id": "agent.agent",
+      "display_name": "agent",
+      "context": "agent",
+      "definition": "A durable actor that works for an organization under its own name, valid with no harness, deployment or credential, and the same actor across a change of model, harness, host or channel.",
+      "shortDefinition": "A durable actor working for an organization as itself.",
+      "kind_of": [
+        "core.musher-document"
+      ],
+      "associated": [
+        {
+          "relation": "has",
+          "term": "agent.sponsor"
+        },
+        {
+          "relation": "runs-on",
+          "term": "deployment.deployment"
+        }
+      ],
+      "identifiers": {
+        "values": [
+          "AGENT"
+        ],
+        "defs": [
+          "AgentSpec",
+          "AgentMetadata"
+        ]
+      },
+      "example": "Dagger II, a product engineer that opens pull requests as its own GitHub account, is an agent.",
+      "confusables": [
+        "A host agent, the platform process on a host that runs workloads: an unrelated sense, which an agent document never describes.",
+        "A session or worker started for one task, which is work an agent does, not a second agent.",
+        "A person's own AI client acting as that person, which has no name of its own and is out of scope for agent v2.",
+        "The listing category AGENTS, which classifies agent software such as a harness, not an agent."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "document"
+      ]
+    },
+    {
+      "id": "agent.agent-document",
+      "display_name": "agent document",
+      "context": "agent",
+      "definition": "The authored, portable item document, agent.yaml, describing one agent's profile, charter, placement, accounts, declared grants, credential slots, channels, surfaces, parts and host, and carrying no state the platform provisions, grants or observes.",
+      "shortDefinition": "agent.yaml, the authored half of one agent.",
+      "kind_of": [
+        "core.musher-document"
+      ],
+      "associated": [
+        {
+          "relation": "describes",
+          "term": "agent.agent"
+        }
+      ],
+      "identifiers": {
+        "fields": [
+          "profile",
+          "charter",
+          "placement",
+          "accounts",
+          "access",
+          "credentials",
+          "channels",
+          "surfaces",
+          "parts",
+          "runsOn",
+          "allowances"
+        ]
+      },
+      "confusables": [
+        "The agent's record on the platform's API, which holds its id, phase, sponsor, granted access and sealed credential values."
+      ],
+      "source": [
+        "agent v2 §1",
+        "agent v2 §3",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "document"
+      ]
+    },
+    {
+      "id": "agent.teammate",
+      "display_name": "teammate",
+      "context": "agent",
+      "definition": "The standing of an agent that belongs to an organization, acts as itself and has one sponsor, held by an agent rather than being a second kind of document.",
+      "shortDefinition": "An agent that belongs, acts as itself and has a sponsor.",
+      "associated": [
+        {
+          "relation": "held-by",
+          "term": "agent.agent"
+        }
+      ],
+      "confusables": [
+        "A kind: the kind is AGENT, and teammate is never a field.",
+        "A personal agent acting as one member, which is an agent but not a teammate."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.sponsor",
+      "display_name": "sponsor",
+      "context": "agent",
+      "definition": "The person accountable for an agent, held by the platform as organization state and never written in an agent document.",
+      "shortDefinition": "The person accountable for an agent.",
+      "identifiers": {
+        "values": [
+          "SPONSOR"
+        ]
+      },
+      "confusables": [
+        "An owner: the platform's wording is sponsor, because an organization does not own an agent, and an agent has deployments rather than owning them."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.harness",
+      "display_name": "harness",
+      "context": "agent",
+      "definition": "The agent software that drives a model on an agent's behalf: it reads the agent context, holds the conversation and calls the tools.",
+      "shortDefinition": "The software that drives the model for an agent.",
+      "kind_of": [
+        "agent.part"
+      ],
+      "identifiers": {
+        "fields": [
+          "harness"
+        ]
+      },
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §8",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.grounding",
+      "display_name": "grounding",
+      "context": "agent",
+      "definition": "The identity-level inputs a harness consumes to know who an agent is and where it stands, its profile, charter and placement, and never any behaviour.",
+      "shortDefinition": "Profile, charter and placement, as a harness reads them.",
+      "associated": [
+        {
+          "relation": "carried-by",
+          "term": "agent.agent-context"
+        }
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.profile",
+      "display_name": "profile",
+      "context": "agent",
+      "definition": "The required section of an agent document naming who the agent is, its display name and one-line title, with an optional description, avatar, locale and time zone in the names SCIM gives a directory entry.",
+      "shortDefinition": "Who the agent is.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "title",
+          "avatar",
+          "locale",
+          "timezone"
+        ],
+        "defs": [
+          "AgentProfile",
+          "ContextProfile"
+        ],
+        "requirement_prefixes": [
+          "AGENT-PROFILE"
+        ]
+      },
+      "source": [
+        "agent v2 §4",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.charter",
+      "display_name": "charter",
+      "context": "agent",
+      "definition": "Markdown in listing's overview Markdown profile stating what an agent is responsible for and its hard lines, without prompts, schedules or other behaviour.",
+      "shortDefinition": "Responsibilities and hard lines, in Markdown.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "source": [
+        "agent v2 §4.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "presentation"
+      ]
+    },
+    {
+      "id": "agent.placement",
+      "display_name": "placement",
+      "context": "agent",
+      "definition": "The section of an agent document saying where the agent sits in its organization: its function, the role it reports to, its home channel and its front door, never a person.",
+      "shortDefinition": "Function, reporting role, home and front door.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "function",
+          "reportsTo",
+          "home",
+          "frontDoor"
+        ],
+        "defs": [
+          "AgentPlacement",
+          "ContextPlacement"
+        ],
+        "requirement_prefixes": [
+          "AGENT-PLACE"
+        ],
+        "codes": [
+          "ERR_UNKNOWN_CHANNEL",
+          "ERR_CHANNEL_NOT_INBOUND"
+        ]
+      },
+      "confusables": [
+        "A placement constraint, which narrows the hosts a blueprint node may run on."
+      ],
+      "source": [
+        "agent v2 §4.2",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.account",
+      "display_name": "account",
+      "context": "agent",
+      "definition": "One identity an agent should have on another system, named by the system, the sort of identity it is and the agent's own handle there, whose existence and verification are platform state.",
+      "shortDefinition": "An identity of the agent on another system.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "system",
+          "handle",
+          "account"
+        ],
+        "values": [
+          "USER",
+          "BOT",
+          "APP",
+          "SERVICE"
+        ],
+        "defs": [
+          "AgentAccount",
+          "AgentSystem"
+        ],
+        "requirement_prefixes": [
+          "AGENT-ACCOUNT"
+        ],
+        "codes": [
+          "ERR_UNKNOWN_ACCOUNT"
+        ]
+      },
+      "source": [
+        "agent v2 §5",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "identity"
+      ]
+    },
+    {
+      "id": "agent.grant",
+      "display_name": "grant",
+      "context": "agent",
+      "definition": "One requested permission of an agent in the shape of an RFC 9396 authorization detail, a system, a resource, actions and privileges, with the slot it is exercised through, who enforces it and whether it needs approval each time.",
+      "shortDefinition": "One declared request for access.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "resource",
+          "actions",
+          "privileges",
+          "via",
+          "enforcedBy",
+          "approval"
+        ],
+        "values": [
+          "ISSUER",
+          "WRAPPER",
+          "STANDING",
+          "ASK_FIRST"
+        ],
+        "defs": [
+          "AgentAccess",
+          "AgentPermission"
+        ],
+        "requirement_prefixes": [
+          "AGENT-ACCESS"
+        ],
+        "codes": [
+          "ERR_UNKNOWN_CREDENTIAL"
+        ]
+      },
+      "confusables": [
+        "Granted access, what the organization actually issued, and effective access, what the issuing system enforces: both platform state, never in a document."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §6",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "security"
+      ]
+    },
+    {
+      "id": "agent.credential-slot",
+      "display_name": "credential slot",
+      "context": "agent",
+      "definition": "One named place for a credential an agent needs, with the issuing system, the sort of credential, the account it acts as and its purpose, which never holds the credential's value.",
+      "shortDefinition": "A credential the agent needs, by name, never its value.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "purpose"
+        ],
+        "values": [
+          "API_KEY",
+          "TOKEN",
+          "SERVICE_TOKEN",
+          "PASSWORD",
+          "PRIVATE_KEY",
+          "CLIENT_SECRET",
+          "CONNECTION_URL"
+        ],
+        "defs": [
+          "AgentCredential"
+        ],
+        "requirement_prefixes": [
+          "AGENT-CRED"
+        ]
+      },
+      "confusables": [
+        "A credential secret, the sensitive value itself, which the platform seals or a vault holds.",
+        "A service token, one type of credential a slot may name."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §6.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "security"
+      ]
+    },
+    {
+      "id": "agent.service-token",
+      "display_name": "service token",
+      "context": "agent",
+      "definition": "A credential a service issues to an agent for machine access, such as an access-proxy token pair, as opposed to one a person signs in with.",
+      "shortDefinition": "A credential for an agent's machine access.",
+      "identifiers": {
+        "values": [
+          "SERVICE_TOKEN"
+        ]
+      },
+      "source": [
+        "agent v2 §6.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "security"
+      ]
+    },
+    {
+      "id": "agent.channel",
+      "display_name": "channel",
+      "context": "agent",
+      "definition": "A place on one service where an agent is reached or posts, with its address, the direction work flows, how the agent engages with what arrives and who may instruct it there.",
+      "shortDefinition": "Where an agent is reached or posts.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "address",
+          "direction",
+          "mode",
+          "admits",
+          "channels"
+        ],
+        "values": [
+          "SLACK",
+          "EMAIL",
+          "GITHUB",
+          "TELEGRAM",
+          "DISCORD",
+          "MCP",
+          "A2A",
+          "CONSOLE",
+          "INBOUND",
+          "OUTBOUND",
+          "BOTH",
+          "MENTION",
+          "LISTEN",
+          "QUEUE"
+        ],
+        "defs": [
+          "AgentChannel",
+          "ContextChannel"
+        ],
+        "requirement_prefixes": [
+          "AGENT-CHAN"
+        ]
+      },
+      "confusables": [
+        "A connection, a component's named link to an outside service such as a model API or a chat bot, which a blueprint selects at deployment."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §7",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.principal",
+      "display_name": "principal",
+      "context": "agent",
+      "definition": "Who may do something to an agent, named by standing rather than by identity: its sponsor, the organization's members, one group of them, its other agents, or anyone who can reach an address.",
+      "shortDefinition": "Who, by standing, never by identity.",
+      "identifiers": {
+        "fields": [
+          "group",
+          "watch",
+          "control"
+        ],
+        "values": [
+          "MEMBERS",
+          "GROUP",
+          "AGENTS",
+          "ANYONE"
+        ],
+        "defs": [
+          "AgentPrincipal"
+        ]
+      },
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §7",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "security"
+      ]
+    },
+    {
+      "id": "agent.surface",
+      "display_name": "surface",
+      "context": "agent",
+      "definition": "Something an agent works on that people can watch, a computer, a browser or a canvas, with who may watch it there and who may take control.",
+      "shortDefinition": "A computer, browser or canvas people can watch.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "surfaces"
+        ],
+        "values": [
+          "COMPUTER",
+          "BROWSER",
+          "CANVAS"
+        ],
+        "defs": [
+          "AgentSurface",
+          "ContextSurface"
+        ]
+      },
+      "confusables": [
+        "A part: the computer an agent's work runs in is a part, and the same machine is a surface when people may watch it."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §7.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.part",
+      "display_name": "part",
+      "context": "agent",
+      "definition": "One piece an agent is built from, its harness, model, a memory store, a tool server or its computer, named by a catalog reference or by product name, except the model, which is named by protocol.",
+      "shortDefinition": "Harness, model, memory, tools or computer.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "name",
+          "model",
+          "memory",
+          "tools",
+          "computer"
+        ],
+        "defs": [
+          "AgentPart",
+          "AgentParts",
+          "AgentModel",
+          "AgentCatalogReference"
+        ],
+        "requirement_prefixes": [
+          "AGENT-PART"
+        ]
+      },
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §8",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.runs-on",
+      "display_name": "runs on",
+      "context": "agent",
+      "definition": "The section of an agent document naming what the agent is deployed from, a blueprint revision the platform runs or a host it does not, never the deployment itself.",
+      "shortDefinition": "HOSTED on a blueprint, or ELSEWHERE.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "blueprintRef"
+        ],
+        "values": [
+          "HOSTED",
+          "ELSEWHERE"
+        ],
+        "defs": [
+          "AgentRunsOn"
+        ],
+        "requirement_prefixes": [
+          "AGENT-RUN"
+        ]
+      },
+      "source": [
+        "agent v2 §9",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "deployment"
+      ]
+    },
+    {
+      "id": "agent.allowances",
+      "display_name": "allowances",
+      "context": "agent",
+      "definition": "The deployments an agent asks to be allowed to make, a ceiling and the blueprints it may deploy, as a request the organization decides.",
+      "shortDefinition": "A deployment ceiling and deployable blueprints.",
+      "part_of": [
+        "agent.agent-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "deploymentLimit",
+          "blueprintRefs"
+        ],
+        "defs": [
+          "AgentAllowances"
+        ]
+      },
+      "source": [
+        "agent v2 §9.1",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "deployment"
+      ]
+    },
+    {
+      "id": "agent.agent-context",
+      "display_name": "agent context",
+      "context": "agent",
+      "definition": "The payload a host hands a harness when it runs an agent, built from the agent document alone: its slug, profile, charter, placement, and the names of its channels and surfaces.",
+      "shortDefinition": "What a harness is handed about who it is.",
+      "identifiers": {
+        "fields": [
+          "slug"
+        ]
+      },
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §10",
+        "ADR 0065"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "interface"
       ]
     },
     {

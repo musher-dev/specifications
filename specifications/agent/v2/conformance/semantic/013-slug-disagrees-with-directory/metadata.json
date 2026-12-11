@@ -1,0 +1,11 @@
+{
+  "id": "semantic-013-slug-disagrees-with-directory",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "A slug that is not the item directory name is rejected.",
+  "document": "scout-two/agent.yaml"
+}

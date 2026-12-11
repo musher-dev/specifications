@@ -145,7 +145,7 @@ title is the subject that lands, and editing it re-runs the check.
 Types: `feat`, `fix`, `perf`, `docs`, `chore`, `refactor`, `test`, `ci`,
 `build`, `style`, `revert`.
 
-Scopes: `core`, `component`, `blueprint`, `listing`, `conformance`, `tools`,
+Scopes: `core`, `component`, `blueprint`, `listing`, `agent`, `conformance`, `tools`,
 `ci`, `devcontainer`, `docs`, `repo`, `release`, `deps`, `deps-dev`.
 
 Use the family's own scope, such as `component`, for a change under
@@ -167,11 +167,14 @@ with it.
 
 ### How a commit reaches a release
 
-[release-please](https://github.com/googleapis/release-please) keeps four
+[release-please](https://github.com/googleapis/release-please) keeps five
 packages, one per family version: `specifications/core/v2`,
-`specifications/component/v2`, `specifications/blueprint/v2` and
-`specifications/listing/v2`. v1 is a retired major and has no package
-([Publication → Retired majors](../docs/publication.md#retired-majors)). It
+`specifications/component/v2`, `specifications/blueprint/v2`,
+`specifications/listing/v2` and `specifications/agent/v2`. v1 is a retired
+major of the first four and has no package
+([Publication → Retired majors](../docs/publication.md#retired-majors)); the
+agent family starts at v2 and has no v1
+([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8). It
 assigns a commit to a package by the **paths the commit changes**, not by its
 scope. The scope only labels the area for a reader.
 A family version's conformance corpus sits inside its package, so a case change

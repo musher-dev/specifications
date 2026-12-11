@@ -1,0 +1,10 @@
+{
+  "id": "structural-015-group-without-a-name",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#channels",
+  "requirements": [
+    "AGENT-CHAN-002"
+  ],
+  "summary": "A GROUP principal must name its group."
+}

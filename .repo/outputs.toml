@@ -48,6 +48,15 @@ location = "https://github.com/musher-dev/specifications/releases"
 docs = "docs/publication.md#release-assets"
 
 [[outputs]]
+id = "agent-release"
+kind = "bundle"
+description = "The agent family's release archive: prose, schema, agent-context interface, examples, corpus and registries."
+source = "specifications/agent/v2/"
+publish_workflow = "release.yml"
+location = "https://github.com/musher-dev/specifications/releases"
+docs = "docs/publication.md#release-assets"
+
+[[outputs]]
 id = "site"
 kind = "site"
 description = "specifications.musher.dev: every released schema at its $id URL, with the prose and the catalog."
@@ -88,6 +97,28 @@ delivered_by = "listing-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
+
+[[interfaces]]
+id = "agent-schema"
+format = "json-schema"
+description = "The agent document's JSON Schema, for validators and editors."
+definitions = ["specifications/agent/v2/schemas/src/"]
+delivered_by = "agent-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/using-schemas.md#which-url"
+
+# The agent context (docs/adr/0065 §5): the payload a host hands a harness.
+# Authored, not generated.
+[[interfaces]]
+id = "agent-context"
+format = "json-schema"
+description = "The JSON Schema of the agent context, the payload a host hands a harness when it runs an agent."
+definitions = ["specifications/agent/v2/interfaces/agent-context.schema.json"]
+delivered_by = "agent-release"
+compatibility = "gated"
+audience = "public"
+docs = "specifications/agent/v2/spec.md#agent-context"
 
 # The validation result (docs/adr/0044): what one validation reports, the
 # shape the platform, the CLI and every SDK return, and the subset a
@@ -155,6 +186,17 @@ format = "data"
 description = "The listing family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/listing/v2/registry/"]
 delivered_by = "listing-release"
+compatibility = "gated"
+audience = "public"
+generated = true
+docs = "docs/using-schemas.md#registries"
+
+[[interfaces]]
+id = "agent-registry"
+format = "data"
+description = "The agent family's requirement IDs and every diagnostic code its documents may report, as JSON."
+definitions = ["specifications/agent/v2/registry/"]
+delivered_by = "agent-release"
 compatibility = "gated"
 audience = "public"
 generated = true
