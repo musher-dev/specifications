@@ -144,6 +144,15 @@
       },
       "tree": "aa89a67bab3ceadc4cc1a2275171dd84604755f7"
     },
+    "blueprint/v2.6.0": {
+      "bundleSha256": "f4af233a00d9bb25467dd13920f8ce07b6282e6cc40ec3a6eb4613e0e556e241",
+      "path": "specifications/blueprint/v2",
+      "requires": {
+        "component": "2.6.0",
+        "core": "2.6.0"
+      },
+      "tree": "7fd394da2636b270d2e42018dbb82190914a0f90"
+    },
     "component/v1.0.0": {
       "bundleSha256": "8bbbf9bbcb282991f5157732bfd92b3481692390e582f29c6e9f91c472ac124c",
       "path": "specifications/component/v1",
