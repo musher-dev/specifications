@@ -74,10 +74,15 @@ function partFiles(
  * rejects is refused as well, by `runCase` reporting a pass that failed, so a
  * relaxation cannot outlive the release that needed it.
  *
- * Empty. Every entry it held keyed a v1 release, and v1 is a retired major,
- * which `plan` never replays.
+ * Every entry it held for a v1 release went with v1's retirement, because a
+ * retired major is never replayed.
  */
-const RELAXED: ReadonlyMap<string, string> = new Map<string, string>()
+const RELAXED: ReadonlyMap<string, string> = new Map<string, string>([
+  [
+    'agent/v2.0.0:structural-005-profile-without-title',
+    'agent 2.1.0 makes profile.title optional: an agent that works for one person need not have a job title (docs/adr/0068).',
+  ],
+])
 
 /**
  * Apply a declared relaxation to the reconstructed case, in the scratch corpus.

@@ -158,6 +158,16 @@
       "path": "structural/030-avatar-outside-the-media-directory"
     },
     {
+      "id": "structural-031-hosted-without-a-revision",
+      "phase": "structural",
+      "path": "structural/031-hosted-without-a-revision"
+    },
+    {
+      "id": "structural-032-elsewhere-with-a-revision",
+      "phase": "structural",
+      "path": "structural/032-elsewhere-with-a-revision"
+    },
+    {
       "id": "semantic-001-references-resolve",
       "phase": "semantic",
       "path": "semantic/001-references-resolve"

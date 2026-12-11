@@ -1,0 +1,10 @@
+{
+  "id": "structural-031-hosted-without-a-revision",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#runs-on",
+  "requirements": [
+    "AGENT-RUN-001"
+  ],
+  "summary": "A hosted agent naming a blueprint without a revision validates, and asks for the current published revision."
+}
