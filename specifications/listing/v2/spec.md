@@ -53,14 +53,24 @@ nothing reads it to deploy anything.
 - **Overview**: `spec.overview`, the long Markdown body of a listing.
 - **Getting started**: `spec.gettingStarted`, the Markdown a person reads right
   after a deployment of the item is running.
-- **Overview Markdown profile**: the subset of CommonMark that `overview` and
-  `gettingStarted` are written in ([§4.1](#overview-markdown)).
+- **Overview Markdown profile**: the subset of CommonMark that `overview`,
+  `gettingStarted` and each FAQ answer are written in
+  ([§4.1](#overview-markdown)).
 - **Media path**: an item-relative path, beginning `media/`, naming one image
   the item ships ([§5](#media)).
-- **Overview image**: a Markdown image in `overview` or `gettingStarted`. It is
-  a media path, and it is not part of the screenshot gallery.
+- **Overview image**: a Markdown image in `overview`, `gettingStarted` or a FAQ
+  answer. It is a media path, and it is not part of the screenshot gallery.
 - **Published media set**: the mapping from each media path to the location a
   consumer serves its bytes from ([§5.1](#media-resolution)).
+- **Agent part**: one of the parts of an agent a listing's `agentParts` says
+  the item can be chosen as ([§4.3](#agent-parts)).
+- **Social preview image**: `spec.ogImage`, the media path of the image a link
+  to the item's storefront page previews as when it is shared ([§5](#media)).
+- **FAQ**: an entry of `spec.faqs`, one question a person asks about the item
+  with its answer ([§4.4](#questions-and-alternatives)).
+- **Alternative**: an entry of `spec.alternatives`, naming software a person
+  compares the item with: another listing in the catalog, by slug, or a project
+  the catalog does not hold, by name and URL ([§4.4](#questions-and-alternatives)).
 
 A `description`, in every Musher family, is short plain text. A listing has no
 `description` field: its long body is the overview, which is Markdown.
@@ -99,6 +109,9 @@ could not close without a new major:
 | Every `license` identifier is one SPDX publishes, at admission | [`LIST-LICENSE-002`](#LIST-LICENSE-002) |
 | An optional `gettingStarted` field | [§4](#presentation) |
 | A `license` expression may hold one level of parentheses | [`LIST-LICENSE-001`](#LIST-LICENSE-001) |
+| An optional `agentParts` field | [§4.3](#agent-parts) |
+| Optional `faqs` and `alternatives` fields | [§4.4](#questions-and-alternatives) |
+| An optional `ogImage` field | [§5](#media) |
 
 ## <a id="envelope"></a>2. Document envelope
 
@@ -252,7 +265,13 @@ catalog.
 URL.
 
 `category` and `lifecycleStage` are controlled vocabularies, described in
-[§4.2](#vocabularies).
+[§4.2](#vocabularies). `agentParts`, the parts of an agent the item can be
+chosen as, is a third, described in [§4.3](#agent-parts).
+
+`faqs`, the questions a person asks about the item, and `alternatives`, the
+software a person compares it with, are described in
+[§4.4](#questions-and-alternatives). `ogImage` is a media path
+([§5](#media)).
 
 `tags` are discovery keys the storefront groups listings by. The vocabulary is
 open: what a tag says is the author's, and only how it is spelled is this
@@ -336,7 +355,7 @@ listing.
 
 ### <a id="overview-markdown"></a><a id="description-markdown"></a>4.1 The overview Markdown profile
 
-`overview` and `gettingStarted` are
+`overview`, `gettingStarted` and each `faqs[].answer` are
 **[CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/)**, narrowed by the
 three rules below. Naming a grammar and a version is deliberate: "Markdown" is
 not one language, and a rule written against it is a rule each implementation
@@ -353,9 +372,9 @@ rules that make them safe to render. The reasoning is recorded in
 | <a id="LIST-MD-002"></a>`LIST-MD-002` | A link destination MUST use the `https`, `http`, or `mailto` scheme, in any case (the comparison is [§4](#presentation)'s), or be a fragment beginning `#`. | `semantic` | `ERR_DISALLOWED_SCHEME` | the field |
 | <a id="LIST-MD-003"></a>`LIST-MD-003` | An image destination MUST be a media path as defined by [§5](#media). | `semantic` | `ERR_IMAGE_NOT_LOCAL` | the field |
 
-"The field" is `/spec/overview` or `/spec/gettingStarted`, whichever holds the
-offending construct. Each field is one scalar, so there is no finer pointer to
-give. All three rules are `semantic`: finding a link destination means parsing
+"The field" is `/spec/overview`, `/spec/gettingStarted` or
+`/spec/faqs/<n>/answer`, whichever holds the offending construct. Each field
+is one scalar, so there is no finer pointer to give. All three rules are `semantic`: finding a link destination means parsing
 the document, which no JSON Schema pattern can do. That is the same line
 [§5](#media) draws between the media grammar it carries as a `pattern` and the
 rules it cannot.
@@ -368,11 +387,12 @@ lexical rule would reject the authors writing honest documentation, which is
 most of them. Character entity references, such as `&amp;` and `&#39;`, are
 likewise not raw HTML.
 
-**The rule reaches the renderer.** A consumer rendering `overview` or
-`gettingStarted` MUST NOT emit an HTML element, an attribute, or a URL that
-this profile forbids, whether or not it validated the document first. It is
-stated because an authoring rule alone would protect nobody: the document this
-profile exists to stop is written by someone who will not run the validator.
+**The rule reaches the renderer.** A consumer rendering `overview`,
+`gettingStarted` or a FAQ answer MUST NOT emit an HTML element, an attribute,
+or a URL that this profile forbids, whether or not it validated the document
+first. It is stated because an authoring rule alone would protect nobody: the
+document this profile exists to stop is written by someone who will not run the
+validator.
 
 This is the second of the three rules here that constrain an implementation's
 output rather than a document, after [§4](#presentation)'s on `summary` and
@@ -447,11 +467,110 @@ category admission test.
 and a second copy in prose is a copy that can disagree: the reasoning ADR 0003
 §2 applies to a vocabulary published elsewhere, applied to one published here.
 
+### <a id="agent-parts"></a>4.3 Agent parts
+
+`agentParts` lists the parts of an agent the item can be chosen as. Its values
+are a closed `enum` in the schema, the part names of the `agent` family less the
+model: `HARNESS`, `COMPUTER`, `MEMORY` and `TOOLS`. The schema's `description`
+says what each one is.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="LIST-AGENT-001"></a>`LIST-AGENT-001` | Each member of `agentParts` MUST be one of its schema's values, a member MUST NOT repeat, and the list, when present, holds at least one member. | `structural` | `ERR_INVALID_VALUE` | `/spec/agentParts`, or the member |
+
+**A listing without the field is not an agent part.** It makes no claim, and a
+consumer MUST NOT infer one from `category`, `tags` or the item's components.
+Every listing written before the field existed keeps its meaning. A builder that
+assembles agents, rather than serving as one of an agent's parts, carries no
+`agentParts`.
+
+**It is a list because one item can fill more than one part.** A sandbox that
+is a computer an agent acts on and a set of tools it calls lists both. A harness
+lists `HARNESS` whatever it ships with, and lists another part only when that
+part can be chosen on its own.
+
+**It is independent of `category`.** `category` is the shelf a buyer finds the
+item on; `agentParts` is what the item can be chosen as when an agent is
+assembled. No rule ties one to the other.
+
+**It classifies; it deploys nothing.** Like every field here, `agentParts` is
+presentation ([§1](#scope)): it adds no requirement to a blueprint, and leaves
+no part of one unbound.
+
+**The model is not a value.** An agent reaches its model through a connection
+the deployment supplies, not through a catalog item it deploys, and an item that
+serves models is on the `MODELS` shelf. Adding a value is a minor release that
+needs an accepted ADR
+([docs/governance.md](../../../docs/governance.md#changing-a-controlled-vocabulary));
+removing one is a new major.
+[ADR 0067](../../../docs/adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
+records the set, the list and the name.
+
+### <a id="questions-and-alternatives"></a>4.4 Questions and alternatives
+
+`faqs` is a short list of questions a person asks about the item, each with its
+answer: at most eight. A `question` is plain text of at most 200 characters,
+held to the rule [§4](#presentation) states for `summary`: it MUST NOT be
+rendered as Markdown. An `answer` is Markdown of at most 1 000 characters,
+written in the overview Markdown profile and held to its link, image and media
+rules, with the same diagnostics reported at `/spec/faqs/<n>/answer`
+([§4.1](#overview-markdown)). A storefront renders them as visible questions
+and answers, which is also the only honest source for question-and-answer
+markup on the page.
+
+`alternatives` names other software a person compares the item with, in
+display order: at most six. Each entry is exactly one of:
+
+- a catalog alternative, `listingRef`: the slug of another listing in the
+  catalog, in the DNS-label grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)).
+  The storefront links it to that listing's page;
+- an outside alternative, `name` and `url`: plain text of at most 100
+  characters naming a project the catalog does not hold, and its `https` or
+  `http` address, held to the characters and length of
+  [`LIST-URL-001`](#LIST-URL-001).
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="LIST-FAQ-001"></a>`LIST-FAQ-001` | `faqs` MUST hold at most eight entries, each with a `question` of 1 to 200 characters and an `answer` of 1 to 1 000 characters, and nothing else. | `structural` | `ERR_INVALID_VALUE`; a missing field is core's `ERR_MISSING_FIELD` | `/spec/faqs`, the entry, or its field |
+| <a id="LIST-ALT-001"></a>`LIST-ALT-001` | `alternatives` MUST hold at most six entries, none repeated, each either `listingRef` alone or `name` and `url` together, with nothing else; a `name` is 1 to 100 characters, and a `url` uses the `https` or `http` scheme, in any case, with `LIST-URL-001`'s characters and length. | `structural` | `ERR_INVALID_VALUE`; a `name` without its `url`, or a `url` without its `name`, is core's `ERR_MISSING_FIELD` | `/spec/alternatives`, the entry, or its field |
+| <a id="LIST-ALT-002"></a>`LIST-ALT-002` | A `listingRef` MUST be the slug of a listing in the catalog, as the platform holds it when the listing is published. | `admission` | `ERR_UNKNOWN_LISTING` | `/spec/alternatives/<n>/listingRef` |
+
+**The questions are a list, not a second overview.** Eight entries with
+plain-text questions keep each one a question a person searches for, such as
+whether the item needs a GPU or how to update it. A longer answer belongs in
+the overview, which has the room and the headings for it. The bound on an
+answer is a fifth of `gettingStarted`'s for the same reason.
+
+**An alternative is either kind, because both are what a person compares.** An
+outside name is what a searcher types; a catalog alternative is the link the
+storefront can follow. A list that admitted only one would drop the other, and
+each kind is a different key, so neither is mistaken for the other
+([ADR 0031](../../../docs/adr/0031-one-grammar-for-the-authored-documents.md)
+§1: the key present names where a value comes from).
+
+**Whether a slug names a listing is an `admission` rule.** It depends on which
+listings the catalog holds, which is the platform's state rather than this
+document's: the same placement [`LIST-LICENSE-002`](#LIST-LICENSE-002) gives
+SPDX membership. An offline validator checks the slug's grammar and nothing
+more. A catalog alternative that is later withdrawn from the catalog is the
+storefront's to omit; this specification does not make a published listing
+invalid after the fact.
+
+**Neither field is a fact.** An answer is the author's, and an alternative is
+the author's claim that two pieces of software are compared, not a ranking or
+Musher's assessment of either.
+
 ## <a id="media"></a>5. Media
 
-`icon`, `screenshots[].file` and every overview image are media paths, resolved
-inside the item root [core v2 §4.1](../../core/v2/spec.md#item-directory)
-defines.
+`icon`, `ogImage`, `screenshots[].file` and every overview image are media
+paths, resolved inside the item root
+[core v2 §4.1](../../core/v2/spec.md#item-directory) defines.
+
+`ogImage` is the social preview image: what a link to the item's storefront
+page previews as when it is shared, so that the preview shows the item rather
+than the storefront. It is 1200 by 630 pixels, the size the sites that preview
+links display, and at most 300 KiB, small enough for them to fetch. A listing
+without one previews as the storefront chooses.
 
 `screenshots` is the storefront gallery, in display order, and holds at most
 twelve entries. The bound is on the gallery a person scrolls rather than on the
@@ -486,11 +605,11 @@ The rules that need the file:
 | <a id="LIST-MEDIA-001"></a>`LIST-MEDIA-001` | A media path MUST resolve to a file that exists. | `semantic` | `ERR_MEDIA_NOT_FOUND` | the media path's field |
 | <a id="LIST-MEDIA-002"></a>`LIST-MEDIA-002` | The resolved target MUST lie inside the item root. | `semantic` | `ERR_PATH_ESCAPE` | the media path's field |
 | <a id="LIST-MEDIA-003"></a>`LIST-MEDIA-003` | Two screenshots MUST NOT share the same full item-relative path. | `semantic` | `ERR_DUPLICATE_MEDIA_PATH` | the later `/spec/screenshots/<n>/file` |
-| <a id="LIST-MEDIA-004"></a>`LIST-MEDIA-004` | The icon file MUST be at most 1 MiB (1 048 576 bytes), and each screenshot and overview image file at most 5 MiB (5 242 880 bytes). | `semantic` | `ERR_MEDIA_TOO_LARGE` | the media path's field |
-| <a id="LIST-MEDIA-005"></a>`LIST-MEDIA-005` | The icon MUST be square and at least 256 pixels per side, and each screenshot and overview image at most 4096 pixels per side, as the image header states them. | `admission` | `ERR_MEDIA_DIMENSIONS` | the media path's field |
+| <a id="LIST-MEDIA-004"></a>`LIST-MEDIA-004` | The icon file MUST be at most 1 MiB (1 048 576 bytes), the social preview image at most 300 KiB (307 200 bytes), and each screenshot and overview image file at most 5 MiB (5 242 880 bytes). | `semantic` | `ERR_MEDIA_TOO_LARGE` | the media path's field |
+| <a id="LIST-MEDIA-005"></a>`LIST-MEDIA-005` | The icon MUST be square and at least 256 pixels per side, the social preview image exactly 1200 pixels wide and 630 high, and each screenshot and overview image at most 4096 pixels per side, as the image header states them. | `admission` | `ERR_MEDIA_DIMENSIONS` | the media path's field |
 
-The media path's field is `/spec/icon`, `/spec/screenshots/<n>/file`, or the
-Markdown field holding an overview image.
+The media path's field is `/spec/icon`, `/spec/ogImage`,
+`/spec/screenshots/<n>/file`, or the Markdown field holding an overview image.
 
 **`ERR_PATH_ESCAPE` outlives the grammar.** The pattern above makes `..`
 unspellable, so no path can escape by traversal. One can still escape by
@@ -532,7 +651,9 @@ The rule is `admission` rather than `semantic` so that the phases a client runs
 never point an image parser at untrusted bytes ([§10](#security)); the platform
 reads the header once, where a publication is admitted. A square icon of at
 least 256 pixels is what the storefront can scale to every place it shows one;
-4096 pixels per side is past any display the gallery fills.
+4096 pixels per side is past any display the gallery fills. The social preview
+image is exact rather than bounded because the sites that preview a link crop
+any other size to theirs, and an author cannot see what the crop removes.
 
 ### <a id="media-resolution"></a>5.1 Resolution after ingest
 
@@ -540,9 +661,10 @@ A media path is authoring-time input. It is written against the item root, and
 the item root is a directory in the publisher's repository: a consumer that
 ingests an item and serves it from somewhere else does not have one.
 
-`icon` and `screenshots[].file` survive that move because they are fields. A
-consumer reads them, takes the bytes, and rewrites each field to whatever it
-serves them from; it knows exactly which properties hold a media path. An
+`icon`, `ogImage` and `screenshots[].file` survive that move because they are
+fields. A consumer reads them, takes the bytes, and rewrites each field to
+whatever it serves them from; it knows exactly which properties hold a media
+path. An
 overview image survives nothing, because it is inside a Markdown blob: nothing
 enumerates it, so nothing rewrites it, and `media/overview.png` resolves
 against a directory that is no longer there.
@@ -553,8 +675,9 @@ ships, the location it serves those bytes from. A consumer that rewrites `icon`
 already has this mapping, because it is what the rewrite is, and this section
 does no more than say an overview image is entitled to it.
 
-**A consumer that rewrites `icon` or `screenshots[].file` to a location it
-serves MUST resolve an overview image destination through the same mapping.**
+**A consumer that rewrites `icon`, `ogImage` or `screenshots[].file` to a
+location it serves MUST rewrite every other media path field the same way, and
+MUST resolve an overview image destination through the same mapping.**
 The obligation carries no requirement ID: no document can violate it, so an
 identifier on it would name a rule the corpus could never pin, which is what
 [docs/conformance.md](../../../docs/conformance.md#requirements) reserves prose
@@ -604,9 +727,9 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`LIST-URL-001`](#LIST-URL-001), [`LIST-TAG-001`](#LIST-TAG-001), [`LIST-TAG-002`](#LIST-TAG-002) and [`LIST-LICENSE-001`](#LIST-LICENSE-001) |
+| `structural` | The schema, including [`LIST-URL-001`](#LIST-URL-001), [`LIST-TAG-001`](#LIST-TAG-001), [`LIST-TAG-002`](#LIST-TAG-002), [`LIST-LICENSE-001`](#LIST-LICENSE-001), [`LIST-AGENT-001`](#LIST-AGENT-001), [`LIST-FAQ-001`](#LIST-FAQ-001) and [`LIST-ALT-001`](#LIST-ALT-001) |
 | `semantic` | [`LIST-ITEM-001`](#LIST-ITEM-001), [`LIST-ITEM-002`](#LIST-ITEM-002), [`LIST-MD-001`](#LIST-MD-001) to [`LIST-MD-003`](#LIST-MD-003), [`LIST-MEDIA-001`](#LIST-MEDIA-001) to [`LIST-MEDIA-004`](#LIST-MEDIA-004) |
-| `admission` | [`LIST-MEDIA-005`](#LIST-MEDIA-005) and [`LIST-LICENSE-002`](#LIST-LICENSE-002), when a listing is published |
+| `admission` | [`LIST-MEDIA-005`](#LIST-MEDIA-005), [`LIST-LICENSE-002`](#LIST-LICENSE-002) and [`LIST-ALT-002`](#LIST-ALT-002), when a listing is published |
 
 A listing is never deployed, so it has no `resolution` rules.
 
@@ -623,11 +746,12 @@ document in this family. This family adds:
 | `ERR_PATH_ESCAPE` | `semantic` | A media path resolves outside the item directory. |
 | `ERR_DUPLICATE_MEDIA_PATH` | `semantic` | Two screenshots share a full item-relative path. |
 | `ERR_MEDIA_TOO_LARGE` | `semantic` | A media file is larger than its bound. |
-| `ERR_RAW_HTML` | `semantic` | `overview` or `gettingStarted` contains raw HTML. |
-| `ERR_DISALLOWED_SCHEME` | `semantic` | A link in `overview` or `gettingStarted` uses a scheme outside the permitted set. |
-| `ERR_IMAGE_NOT_LOCAL` | `semantic` | An image in `overview` or `gettingStarted` is not an item media path. |
+| `ERR_RAW_HTML` | `semantic` | `overview`, `gettingStarted` or a FAQ answer contains raw HTML. |
+| `ERR_DISALLOWED_SCHEME` | `semantic` | A link in `overview`, `gettingStarted` or a FAQ answer uses a scheme outside the permitted set. |
+| `ERR_IMAGE_NOT_LOCAL` | `semantic` | An image in `overview`, `gettingStarted` or a FAQ answer is not an item media path. |
 | `ERR_MEDIA_DIMENSIONS` | `admission` | A media file's header states dimensions outside its bounds, or states none. |
 | `ERR_UNKNOWN_LICENSE` | `admission` | A `license` identifier is not on the pinned SPDX License List release. |
+| `ERR_UNKNOWN_LISTING` | `admission` | An alternative's `listingRef` is not the slug of a listing in the catalog. |
 
 ## <a id="conformance"></a>8. Conformance
 
@@ -655,7 +779,8 @@ minor release whenever someone needs it.
 | A `DocumentRef-<id>:LicenseRef-<id>` licence reference | The grammar's identifier excludes `:`, and a listing has no SPDX document to refer to | Admit `:` in an identifier, with the reference accepted without lookup like `LicenseRef-` |
 | Media formats other than PNG, JPEG and WebP, including SVG, GIF, AVIF and video | Each needs its own header rule, and SVG its own trust boundary, since it can carry script | Add the extension to the media path grammar, with its header rule in `LIST-MEDIA-005` |
 | Presentation in more than one language | One `displayName`, `summary`, `overview` and `gettingStarted` per listing | Add optional per-language fields beside the existing ones, which stay the default |
-| More than twelve screenshots, more than sixteen tags, or larger media | The bounds in [§4](#presentation) and [§5](#media) | Raise the bound |
+| More than twelve screenshots, more than sixteen tags, more than eight FAQ entries, more than six alternatives, or larger media | The bounds in [§4](#presentation), [§4.4](#questions-and-alternatives) and [§5](#media) | Raise the bound |
+| A social preview image of another size | [`LIST-MEDIA-005`](#LIST-MEDIA-005) fixes 1200 by 630 | Admit a range of sizes at the same aspect ratio |
 
 Three rules here bind what a consumer emits, and no fixture can watch any of
 them: [§4](#presentation)'s on `summary`, [§4.1](#overview-markdown)'s renderer
@@ -673,7 +798,8 @@ document is untrusted input. This section adds what is specific to listing:
 alone among the three kind families, its content is **rendered to other
 people**.
 
-**`overview` and `gettingStarted` are a stored-injection surface.**
+**`overview`, `gettingStarted` and each FAQ answer are a stored-injection
+surface.**
 [§4.1](#overview-markdown) is the trust boundary, and
 [ADR 0004](../../../docs/adr/0004-listing-description-trust-boundary.md)
 records why it is drawn where it is. Two things about it are security rules
@@ -689,7 +815,9 @@ existed. A renderer that trusts validation to have happened is a renderer that
 will emit whatever is in the database.
 
 The URL scheme rule covers `homepageURL`, `sourceRepositoryURL`, and
-`supportURL` as well as links inside Markdown ([§4](#presentation)).
+`supportURL`, and an outside alternative's `url` more narrowly still
+([§4.4](#questions-and-alternatives)), as well as links inside Markdown
+([§4](#presentation)).
 `javascript:` in a storefront field is the same stored injection as
 `javascript:` in an overview link, and a renderer treats both as a link.
 
@@ -727,8 +855,9 @@ decoder to be pointed at untrusted bytes, and the one phase that reads any of
 them runs on the platform, not on a client.
 
 **A checked shape is not a checked fact.** `license` is held to the SPDX
-expression grammar and the pinned SPDX list, and a `tags` member to the
-kebab-case grammar; none of them looks at whether the value is true. The
+expression grammar and the pinned SPDX list, a `tags` member to the
+kebab-case grammar, and an outside alternative's `url` to the URL rule; none of
+them looks at whether the value is true. The
 storefront MUST escape both on render and MUST NOT treat `license` as an
 assertion about licensing: a well-formed expression naming a real licence is
 still an author's claim about software this repository has never seen.

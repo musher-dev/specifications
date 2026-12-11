@@ -1,0 +1,15 @@
+# An image in a FAQ answer is an overview image, so it is a media path or it is
+# not spellable: a remote one would disclose every viewer to its host.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: open-webui
+spec:
+  itemType: COMPONENT
+  displayName: Open WebUI
+  summary: A self-hosted chat interface for the models you choose
+  category: MODELS
+  lifecycleStage: STABLE
+  faqs:
+    - question: What does the chat look like?
+      answer: "![The chat](https://tracker.example/chat.png)"

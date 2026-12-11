@@ -1,0 +1,10 @@
+{
+  "id": "structural-031-agent-part-repeated",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#agent-parts",
+  "requirements": [
+    "LIST-AGENT-001"
+  ],
+  "summary": "An agentParts member listed twice is rejected."
+}

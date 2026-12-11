@@ -7797,6 +7797,45 @@
       ]
     },
     {
+      "id": "listing.agent-part",
+      "display_name": "agent part",
+      "context": "listing",
+      "definition": "One of the parts of an agent, HARNESS, COMPUTER, MEMORY or TOOLS, that a listing claims its item can be chosen as, independent of the shelf it sits on and absent for an item that fills none.",
+      "shortDefinition": "A part of an agent the item can be chosen as.",
+      "part_of": [
+        "listing.listing"
+      ],
+      "identifiers": {
+        "fields": [
+          "agentParts"
+        ],
+        "values": [
+          "HARNESS",
+          "COMPUTER",
+          "MEMORY",
+          "TOOLS"
+        ],
+        "requirement_prefixes": [
+          "LIST-AGENT"
+        ]
+      },
+      "confusables": [
+        "A category, the one shelf a buyer finds the item on.",
+        "A part in an agent document, which an agent assembles rather than a listing claims."
+      ],
+      "source": [
+        "listing v2 §1.1",
+        "listing v2 §4.3",
+        "ADR 0067"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "presentation",
+        "vocabulary"
+      ]
+    },
+    {
       "id": "listing.tag",
       "display_name": "tag",
       "context": "listing",
@@ -8018,6 +8057,104 @@
       "status": "approved",
       "tags": [
         "media"
+      ]
+    },
+    {
+      "id": "listing.social-preview-image",
+      "display_name": "social preview image",
+      "context": "listing",
+      "definition": "The media file, exactly 1200 by 630 pixels and at most 300 KiB, that a shared link to an item's storefront page previews as.",
+      "shortDefinition": "The image a shared link to the item shows.",
+      "part_of": [
+        "listing.listing"
+      ],
+      "identifiers": {
+        "fields": [
+          "ogImage"
+        ]
+      },
+      "confusables": [
+        "The icon, which is square and stands for the item inside the storefront."
+      ],
+      "source": [
+        "listing v2 §1.1",
+        "listing v2 §5"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "media"
+      ]
+    },
+    {
+      "id": "listing.faq",
+      "display_name": "FAQ",
+      "context": "listing",
+      "definition": "One entry of a listing's bounded list of questions a person asks about the item: a plain-text question of at most 200 characters and its answer in the overview Markdown profile of at most 1 000.",
+      "shortDefinition": "A question about the item, with its answer.",
+      "part_of": [
+        "listing.listing"
+      ],
+      "identifiers": {
+        "fields": [
+          "faqs",
+          "question",
+          "answer"
+        ],
+        "defs": [
+          "ListingFAQ"
+        ],
+        "requirement_prefixes": [
+          "LIST-FAQ"
+        ]
+      },
+      "confusables": [
+        "The overview, the long Markdown body a longer answer belongs in."
+      ],
+      "source": [
+        "listing v2 §1.1",
+        "listing v2 §4.4"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "presentation"
+      ]
+    },
+    {
+      "id": "listing.alternative",
+      "display_name": "alternative",
+      "context": "listing",
+      "definition": "Software a listing names as compared with its item: another listing in the catalog by slug, checked against the catalog at admission, or a project the catalog does not hold, by name and https or http URL.",
+      "shortDefinition": "Software a person compares the item with.",
+      "part_of": [
+        "listing.listing"
+      ],
+      "identifiers": {
+        "fields": [
+          "alternatives",
+          "listingRef",
+          "name",
+          "url"
+        ],
+        "defs": [
+          "ListingAlternative"
+        ],
+        "requirement_prefixes": [
+          "LIST-ALT"
+        ],
+        "codes": [
+          "ERR_UNKNOWN_LISTING"
+        ]
+      },
+      "source": [
+        "listing v2 §1.1",
+        "listing v2 §4.4"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "presentation"
       ]
     },
     {

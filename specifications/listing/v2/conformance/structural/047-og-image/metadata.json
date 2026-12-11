@@ -1,0 +1,7 @@
+{
+  "id": "structural-047-og-image",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/listing/v2/spec.md#media",
+  "summary": "An ogImage media path validates."
+}

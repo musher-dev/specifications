@@ -1,11 +1,13 @@
 # yaml-language-server: $schema=https://specifications.musher.dev/listing/v2/listing.schema.json
 #
-# A component item's listing using the full descriptive surface. Media paths
-# begin at `media/` and resolve inside the item root (§5). The overview and the
-# getting-started text stay inside §4.1's profile: no raw HTML, links on
-# permitted schemes, and an image that is an item media path rather than a
-# remote one. §5.1 is what makes that image resolve for a consumer that does
-# not serve this directory itself.
+# A component item's listing using the full descriptive surface. Media paths,
+# the social preview image's among them, begin at `media/` and resolve inside
+# the item root (§5). The overview, the getting-started text and each FAQ answer
+# stay inside §4.1's profile: no raw HTML, links on permitted schemes, and an
+# image that is an item media path rather than a remote one. §5.1 is what makes
+# that image resolve for a consumer that does not serve this directory itself.
+# An alternative names another listing by slug, which admission checks against
+# the catalog (§4.4), or an outside project by name and URL.
 specVersion: v2
 kind: LISTING
 metadata:
@@ -60,6 +62,19 @@ spec:
   sourceRepositoryURL: https://github.com/postgres/postgres
   license: PostgreSQL
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/overview.png
       caption: Connection details after deployment
+  faqs:
+    - question: Does PostgreSQL need a GPU?
+      answer: No. It runs on CPU and memory; give it more memory before more cores.
+    - question: How do I upgrade to a new major version?
+      answer: |
+        A major upgrade changes the data directory format. Take a dump with
+        `pg_dump`, deploy the new revision on a fresh volume, and restore it.
+        See [Upgrading a cluster](https://www.postgresql.org/docs/current/upgrading.html).
+  alternatives:
+    - listingRef: mysql
+    - name: CockroachDB
+      url: https://www.cockroachlabs.com

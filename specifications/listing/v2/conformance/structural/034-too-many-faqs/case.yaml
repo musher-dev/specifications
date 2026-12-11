@@ -1,0 +1,22 @@
+# Nine entries is the first count refused. The questions stay a list a person
+# reads rather than a second overview (§4.4).
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: open-webui
+spec:
+  itemType: COMPONENT
+  displayName: Open WebUI
+  summary: A self-hosted chat interface for the models you choose
+  category: MODELS
+  lifecycleStage: STABLE
+  faqs:
+    - { question: Question one?, answer: Answer one. }
+    - { question: Question two?, answer: Answer two. }
+    - { question: Question three?, answer: Answer three. }
+    - { question: Question four?, answer: Answer four. }
+    - { question: Question five?, answer: Answer five. }
+    - { question: Question six?, answer: Answer six. }
+    - { question: Question seven?, answer: Answer seven. }
+    - { question: Question eight?, answer: Answer eight. }
+    - { question: Question nine?, answer: Answer nine. }

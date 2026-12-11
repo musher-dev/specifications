@@ -1,0 +1,10 @@
+{
+  "id": "structural-045-alternative-slug-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-ALT-001"
+  ],
+  "summary": "A listingRef outside the DNS-label grammar is rejected."
+}

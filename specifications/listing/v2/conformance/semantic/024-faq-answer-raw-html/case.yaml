@@ -1,0 +1,20 @@
+# A FAQ answer is written in the overview Markdown profile and held to its rules
+# (§4.4), reported at the answer that breaks one. The first answer is clean.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: open-webui
+spec:
+  itemType: COMPONENT
+  displayName: Open WebUI
+  summary: A self-hosted chat interface for the models you choose
+  category: MODELS
+  lifecycleStage: STABLE
+  faqs:
+    - question: Does Open WebUI need a GPU?
+      answer: No. The model runs wherever its connection points.
+    - question: How do I update it?
+      answer: |
+        Deploy the new revision.
+
+        <iframe src="https://tracker.example/embed"></iframe>

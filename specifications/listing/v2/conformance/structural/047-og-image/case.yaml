@@ -1,0 +1,14 @@
+# The social preview image is a media path like the icon (§5). Its size and
+# dimensions are read from the file, in later phases; this case measures the
+# spelling only.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: postgres
+spec:
+  itemType: COMPONENT
+  displayName: PostgreSQL
+  summary: The open-source relational database
+  category: DATABASES
+  lifecycleStage: STABLE
+  ogImage: media/og.png

@@ -1,0 +1,15 @@
+# A part is listed once. Two copies would count the item twice when a surface
+# offers memory to choose from.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: hindsight
+spec:
+  itemType: COMPONENT
+  displayName: Hindsight
+  summary: Long-term memory for agents
+  category: DATABASES
+  lifecycleStage: BETA
+  agentParts:
+    - MEMORY
+    - MEMORY

@@ -1,0 +1,10 @@
+{
+  "id": "structural-032-agent-parts-empty",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#agent-parts",
+  "requirements": [
+    "LIST-AGENT-001"
+  ],
+  "summary": "An empty agentParts list is rejected; a listing that fills no part omits the field."
+}

@@ -1,0 +1,14 @@
+# One alternative listed twice would show the same comparison twice.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: n8n
+spec:
+  itemType: COMPONENT
+  displayName: n8n
+  summary: Workflow automation you host yourself
+  category: AUTOMATION
+  lifecycleStage: STABLE
+  alternatives:
+    - listingRef: node-red
+    - listingRef: node-red

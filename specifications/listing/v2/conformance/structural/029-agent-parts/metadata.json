@@ -1,0 +1,10 @@
+{
+  "id": "structural-029-agent-parts",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/listing/v2/spec.md#agent-parts",
+  "requirements": [
+    "LIST-AGENT-001"
+  ],
+  "summary": "A sandbox listing both COMPUTER and TOOLS validates; agentParts is independent of category."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "admission-007-og-image-within-bounds",
+  "phase": "admission",
+  "expected": "pass",
+  "clause": "specifications/listing/v2/spec.md#media",
+  "requirements": [
+    "LIST-MEDIA-005"
+  ],
+  "summary": "An ogImage whose header states 1200x630 is admitted.",
+  "document": "pgvector/listing.yaml"
+}
