@@ -91,6 +91,7 @@ Pelorus
 servicebinding
 exemptible
 CONN
+ENVFROM
 sslmode
 rediss
 resolv
