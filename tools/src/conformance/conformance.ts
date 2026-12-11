@@ -49,7 +49,7 @@ import {
 import { enclosingSections, type Outline, REQUIREMENT_ID, readOutline } from '../lib/outline.ts'
 import { familyBundle } from '../schema/bundle.ts'
 import { effectiveValue, pointerSegments } from '../validation/effective.ts'
-import { resultSchema, schemaErrors } from '../validation/result-schema.ts'
+import { resultProblem, resultSchema, schemaErrors } from '../validation/result-schema.ts'
 import {
   type Diagnostic,
   type Phase,
@@ -1065,6 +1065,12 @@ export function runCase(
   /** Collects every requirement ID the corpus cites, for the same reason. */
   citedRequirements: Set<string>,
   log: Log,
+  /**
+   * Also hold each kind family result to core's validation result schema (core
+   * v2 §6.1 and §7). `check:conformance` asks for it; a historical replay does
+   * not, so `check:compat` proves what it always has.
+   */
+  options: { readonly checkResults?: boolean } = {},
 ): 'ran' | 'skipped' | 'failed' {
   const caseDir = join(family.conformanceDir, entry.path)
   const label = `${familyKey(family)}/${entry.id}`
@@ -1108,6 +1114,13 @@ export function runCase(
       return 'failed'
     }
     result = runValidation(family, caseDir, metadata)
+    if (options.checkResults) {
+      const problem = resultProblem(resultSchema(context.repoRoot, family.major), result)
+      if (problem !== null) {
+        failures.add(`${label}: the result is not one core's result schema accepts: ${problem}`)
+        return 'failed'
+      }
+    }
   }
 
   if (metadata.expected === 'incomplete') {
@@ -1647,11 +1660,13 @@ export function runConformance(
 
     const exercised = new Set<string>()
     for (const entry of entries) {
-      const outcome = runCase(context, family, entry, failures, exercised, cited, log)
+      const outcome = runCase(context, family, entry, failures, exercised, cited, log, {
+        checkResults: true,
+      })
       if (outcome === 'ran') ran += 1
       if (outcome === 'skipped') skipped += 1
     }
-    const behavior = runBehaviorCases(family, log)
+    const behavior = runBehaviorCases(family, log, { checkResults: true })
     ran += behavior.ran
     for (const failure of behavior.failures) failures.add(failure)
     for (const requirement of behavior.requirements) {

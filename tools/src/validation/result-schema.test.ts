@@ -1,29 +1,26 @@
 /**
- * Every result the runner produces across the corpus is a validation result
- * core's schema accepts (core v2 §6.1 and §7, docs/adr/0044), and the schema
- * holds the status rules it states.
+ * The runner holds every result it produces to core's validation result schema
+ * (core v2 §6.1 and §7, docs/adr/0044), and the schema holds the status rules
+ * it states.
  */
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { type BehaviorCase, observe } from '../conformance/behavior.ts'
+import type { BehaviorCase } from '../conformance/behavior.ts'
 import {
-  type CaseIndexEntry,
-  type CaseMetadata,
-  IMPLEMENTED_PHASES,
-  runValidation,
-} from '../conformance/conformance.ts'
-import {
-  CASE_INDEX_FILE,
-  CASE_METADATA_FILE,
   CORE_FAMILY,
   discoverFamilies,
   type Json,
   REPO_ROOT,
-  readJson,
   validationResultSchemaPath,
 } from '../lib/layout.ts'
-import { resultSchema, schemaErrors } from './result-schema.ts'
+import {
+  asResult,
+  observationProblems,
+  resultProblem,
+  resultSchema,
+  schemaErrors,
+} from './result-schema.ts'
 import { componentWarnings } from './semantic.ts'
 import { validateDocument } from './validator.ts'
 
@@ -33,64 +30,32 @@ const core = families.find((f) => f.name === CORE_FAMILY)
 if (core === undefined) throw new Error('no core family in this checkout')
 const schema = resultSchema(REPO_ROOT, core.major)
 
-/** A runner result without `ok`, the runner's own shorthand for `status === 'VALID'`. */
-function asResult(result: { ok?: boolean }): Json {
-  const { ok: _ok, ...rest } = result
-  return JSON.parse(JSON.stringify(rest)) as Json
-}
-
 describe('the validation result schema', () => {
   test('ships with core', () => {
     expect(existsSync(validationResultSchemaPath(REPO_ROOT, core.major))).toBe(true)
   })
 
-  test('accepts every result the runner produces for a document case', () => {
-    const rejected: string[] = []
-    let checked = 0
-    for (const family of kinds) {
-      const index = join(family.conformanceDir, CASE_INDEX_FILE)
-      if (!existsSync(index)) continue
-      for (const entry of (readJson(index) as unknown as { cases: CaseIndexEntry[] }).cases) {
-        const caseDir = join(family.conformanceDir, entry.path)
-        const metadata = readJson(join(caseDir, CASE_METADATA_FILE)) as unknown as CaseMetadata
-        if (!IMPLEMENTED_PHASES.has(metadata.phase)) continue
-        const result = asResult(runValidation(family, caseDir, metadata))
-        checked++
-        if (!schema.result(result))
-          rejected.push(`${family.name}/${entry.id}: ${schemaErrors(schema.result)}`)
-      }
-    }
-    expect(checked).toBeGreaterThan(0)
-    expect(rejected).toEqual([])
-  }, 60_000)
+  // Every result the runner produces across the corpus, and every behavioural
+  // observation, is held to the schema by `check:conformance` itself
+  // (runCase and runBehaviorCases with `checkResults`). These pin the checks.
+  test('a runner result is checked without its ok shorthand', () => {
+    const valid = { ok: true, ...(result('VALID', [warning]) as object) }
+    expect(asResult(valid)).toEqual(result('VALID', [warning]))
+    expect(resultProblem(schema, valid)).toBeNull()
+    expect(resultProblem(schema, { ok: false, ...(result('INVALID', []) as object) })).toContain(
+      '/',
+    )
+  })
 
-  test('accepts every validate observation, and every diagnostic of any other', () => {
-    const rejected: string[] = []
-    let checked = 0
-    for (const family of kinds) {
-      const path = join(family.conformanceDir, 'behavior.json')
-      if (!existsSync(path)) continue
-      for (const c of JSON.parse(readFileSync(path, 'utf8')) as BehaviorCase[]) {
-        const observed = observe(family, c)
-        checked++
-        if (c.operation === 'validate') {
-          const result = asResult(observed as { ok?: boolean })
-          if (!schema.result(result))
-            rejected.push(`${family.name}/${c.id}: ${schemaErrors(schema.result)}`)
-          continue
-        }
-        const diagnostics =
-          observed !== null && typeof observed === 'object' && !Array.isArray(observed)
-            ? observed.diagnostics
-            : undefined
-        for (const d of Array.isArray(diagnostics) ? diagnostics : [])
-          if (!schema.diagnostic(d))
-            rejected.push(`${family.name}/${c.id}: ${schemaErrors(schema.diagnostic)}`)
-      }
-    }
-    expect(checked).toBeGreaterThan(0)
-    expect(rejected).toEqual([])
-  }, 60_000)
+  test('a validate observation is a result; any other is checked diagnostic by diagnostic', () => {
+    expect(observationProblems(schema, 'validate', result('INVALID', [error]))).toEqual([])
+    expect(observationProblems(schema, 'validate', result('INVALID', []))).toHaveLength(1)
+    expect(observationProblems(schema, 'resolve', { diagnostics: [error, warning] })).toEqual([])
+    expect(
+      observationProblems(schema, 'resolve', { diagnostics: [error, { code: 'X' }] }),
+    ).toHaveLength(1)
+    expect(observationProblems(schema, 'resolve', { value: 1 })).toEqual([])
+  })
 
   test('accepts every fixture expectation', () => {
     const rejected: string[] = []

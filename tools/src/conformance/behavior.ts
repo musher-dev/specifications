@@ -21,7 +21,7 @@ import {
   resolutionRecord,
   resolveDeployment,
 } from '../validation/resolution.ts'
-import { resultSchema, schemaErrors } from '../validation/result-schema.ts'
+import { observationProblems, resultSchema, schemaErrors } from '../validation/result-schema.ts'
 import { at, record, semanticReport } from '../validation/semantic.ts'
 import { validateDocument } from '../validation/validator.ts'
 import { observeConnectionLifecycle } from './connection-lifecycle.ts'
@@ -238,7 +238,16 @@ function pointer(value: Json, path: string): Json | undefined {
   }
   return current
 }
-export function runBehaviorCases(family: Family, log: (line: string) => void) {
+export function runBehaviorCases(
+  family: Family,
+  log: (line: string) => void,
+  /**
+   * Also hold each observation to core's validation result schema: a `validate`
+   * observation is a whole result, any other's diagnostics are diagnostics.
+   * `check:conformance` asks for it; a historical replay does not.
+   */
+  options: { readonly checkResults?: boolean } = {},
+) {
   const path = join(family.conformanceDir, 'behavior.json')
   const result = {
     ran: 0,
@@ -276,6 +285,15 @@ export function runBehaviorCases(family: Family, log: (line: string) => void) {
               schemaErrors(expectedDiagnostic),
           )
       const observed = observe(family, c)
+      if (options.checkResults) {
+        const problems = observationProblems(
+          resultSchema(family.repoRoot, family.major),
+          c.operation,
+          observed,
+        )
+        if (problems.length > 0)
+          throw new Error(`the observation breaks core's result schema: ${problems.join('; ')}`)
+      }
       for (const expected of c.diagnostics ?? []) {
         // An expectation matches a produced diagnostic of its own severity,
         // ERROR when it names none, so a warning never satisfies one.
