@@ -1851,6 +1851,91 @@
       "id": "semantic-451-directory-at-the-root",
       "phase": "semantic",
       "path": "semantic/451-directory-at-the-root"
+    },
+    {
+      "id": "structural-515-entry-map-input",
+      "phase": "structural",
+      "path": "structural/515-entry-map-input"
+    },
+    {
+      "id": "structural-516-entry-map-with-string-constraints",
+      "phase": "structural",
+      "path": "structural/516-entry-map-with-string-constraints"
+    },
+    {
+      "id": "structural-517-target-with-env-var-and-env-from",
+      "phase": "structural",
+      "path": "structural/517-target-with-env-var-and-env-from"
+    },
+    {
+      "id": "structural-518-env-from-with-a-prefix",
+      "phase": "structural",
+      "path": "structural/518-env-from-with-a-prefix"
+    },
+    {
+      "id": "structural-519-target-naming-neither",
+      "phase": "structural",
+      "path": "structural/519-target-naming-neither"
+    },
+    {
+      "id": "structural-520-env-from-without-sensitive",
+      "phase": "structural",
+      "path": "structural/520-env-from-without-sensitive"
+    },
+    {
+      "id": "structural-521-env-from-not-sensitive",
+      "phase": "structural",
+      "path": "structural/521-env-from-not-sensitive"
+    },
+    {
+      "id": "structural-522-env-from-with-a-string-schema",
+      "phase": "structural",
+      "path": "structural/522-env-from-with-a-string-schema"
+    },
+    {
+      "id": "structural-523-env-from-with-a-closed-object",
+      "phase": "structural",
+      "path": "structural/523-env-from-with-a-closed-object"
+    },
+    {
+      "id": "structural-524-entry-map-of-integers",
+      "phase": "structural",
+      "path": "structural/524-entry-map-of-integers"
+    },
+    {
+      "id": "structural-525-entry-map-with-properties",
+      "phase": "structural",
+      "path": "structural/525-entry-map-with-properties"
+    },
+    {
+      "id": "structural-526-entry-map-written-to-one-variable",
+      "phase": "structural",
+      "path": "structural/526-entry-map-written-to-one-variable"
+    },
+    {
+      "id": "structural-527-entry-map-as-an-output-schema",
+      "phase": "structural",
+      "path": "structural/527-entry-map-as-an-output-schema"
+    },
+    {
+      "id": "structural-528-entry-map-nested-in-an-array",
+      "phase": "structural",
+      "path": "structural/528-entry-map-nested-in-an-array"
+    },
+    {
+      "id": "semantic-452-entry-map-with-a-default",
+      "phase": "semantic",
+      "path": "semantic/452-entry-map-with-a-default"
+    },
+    {
+      "id": "semantic-453-entry-map-with-a-pattern-outside-the-profile",
+      "phase": "semantic",
+      "path": "semantic/453-entry-map-with-a-pattern-outside-the-profile"
+    },
+    {
+      "id": "semantic-454-two-entry-maps-beside-a-variable",
+      "phase": "semantic",
+      "path": "semantic/454-two-entry-maps-beside-a-variable"
     }
   ]
 }

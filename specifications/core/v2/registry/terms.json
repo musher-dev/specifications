@@ -4145,6 +4145,49 @@
       ]
     },
     {
+      "id": "component.entry-map",
+      "display_name": "entry map",
+      "context": "component",
+      "definition": "A sensitive input's value of named strings, whose names the deployer chooses, which its envFrom target writes as one environment variable per entry, each named by the entry's name and holding its value.",
+      "shortDefinition": "Named strings an input writes as one variable each.",
+      "associated": [
+        {
+          "relation": "is-written-to",
+          "term": "component.environment-variable"
+        }
+      ],
+      "part_of": [
+        "component.input"
+      ],
+      "identifiers": {
+        "fields": [
+          "envFrom"
+        ],
+        "defs": [
+          "ComponentEntryMapSchema"
+        ],
+        "requirement_prefixes": [
+          "COMP-ENVFROM"
+        ]
+      },
+      "confusables": [
+        "An object value schema, which declares every property and is written as one JSON variable.",
+        "A connection, whose members its protocol fixes."
+      ],
+      "source": [
+        "component v2 §1.1",
+        "component v2 §5.3",
+        "ADR 0066"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "workload",
+        "values",
+        "sensitivity"
+      ]
+    },
+    {
       "id": "component.output",
       "display_name": "output",
       "context": "component",

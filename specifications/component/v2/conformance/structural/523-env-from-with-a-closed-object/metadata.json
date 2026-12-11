@@ -1,0 +1,10 @@
+{
+  "id": "structural-523-env-from-with-a-closed-object",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An envFrom input whose schema is a closed object is rejected."
+}

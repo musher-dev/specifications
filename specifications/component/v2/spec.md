@@ -87,6 +87,9 @@ relative, such as `from/input`, is relative to the object the rule is about.
   ([§6.2](#outputs)).
 - A **value schema** is the bounded JSON Schema subset an input or output
   declares for its logical value ([§6.3](#value-schema)).
+- An **entry map** is an input's value of named strings, whose names the
+  deployer chooses, which its `envFrom` target writes as one environment
+  variable per entry ([§5.3.1](#env-from)).
 - A **connection** is the members of one protocol, acquired together for one
   connection parameter of one deployment ([§6.4](#connection-requirements)).
   Each member is required, optional with a default, or optional without one,
@@ -898,8 +901,10 @@ not, `SYSTEM` being the only verifying mode that lets it be absent, with
 
 A workload's environment is its image's environment with its inputs' targets
 written over it. An input of a workload component may name, in
-`target.envVar`, the variable its value is written to ([§6.1](#inputs)), and
-nothing else in the document writes the environment.
+`target.envVar`, the variable its value is written to ([§6.1](#inputs)), or
+write each entry of an entry map as a variable of its own with
+`target.envFrom` ([§5.3.1](#env-from)), and nothing else in the document
+writes the environment.
 
 <a id="COMP-ENVVAR-004"></a>**`COMP-ENVVAR-004`**: An environment-variable
 name matches `^[A-Za-z_][A-Za-z0-9_]*$` and holds 1 to 128 characters.
@@ -910,8 +915,10 @@ variables, and every rule comparing names compares them exactly.
 
 <a id="COMP-ENVVAR-005"></a>**`COMP-ENVVAR-005`**: The environment a workload's
 process starts with is the image's configured environment, with every input
-target written over it: an input's target replaces an image variable of the
-same name, and every other image variable keeps its value. The platform MUST
+target written over it: an `envVar` target writes one variable and an
+`envFrom` target one per entry ([`COMP-ENVFROM-005`](#COMP-ENVFROM-005)), each
+replaces an image variable of the same name, and every other image variable
+keeps its value. The platform MUST
 NOT add any other variable, or change or remove one the image or an input
 sets, except that where neither sets `PATH`, `HOME` or `HOSTNAME` it MAY set
 it, as container runtimes do. Platform obligation; no document breaks it.
@@ -974,6 +981,100 @@ for an input the node leaves unbound.
 
 An absent optional input, and an input with no target, add no environment
 entry.
+
+#### <a id="env-from"></a>5.3.1 Variables from an entry map
+
+Some values are a set whose names only the deployer knows, such as the
+credentials an agent is given, each under the variable name its owner chose.
+An input carries such a set as an **entry map**, and its target `envFrom`
+writes each entry as an environment variable of its own, named by the entry's
+name and holding its value, as Kubernetes' `envFrom` writes each key of a
+Secret
+([ADR 0066](../../../docs/adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)):
+
+```yaml
+inputs:
+  access:
+    description: Credentials the agent is given, one environment variable each.
+    schema:
+      type: object
+      additionalProperties: { type: string }
+    sensitive: true
+    required: false
+    target: { envFrom: {} }
+```
+
+An entry map's value schema is an object schema whose `additionalProperties`
+is a string value schema, and which declares nothing else. Its value is a JSON
+object, each key an entry's name and each value a string. It is still one
+input with one value, bound and resolved as any other ([§6.1](#inputs)); only
+its target writes more than one variable.
+
+<a id="COMP-ENVFROM-001"></a>**`COMP-ENVFROM-001`**: A target names exactly one
+of `envVar` and `envFrom`, and `envFrom` is an empty object. Structural: a
+target naming neither is `ERR_MISSING_FIELD` at `target`, one naming both is
+`ERR_INVALID_VALUE` at `target/envVar`, and a member of `envFrom` is
+`ERR_UNKNOWN_FIELD` at `target/envFrom`.
+
+`envFrom` is an object so that a later minor release can add to it, as
+Kubernetes adds `prefix`, without a field beside it.
+
+<a id="COMP-ENVFROM-002"></a>**`COMP-ENVFROM-002`**: An input whose target is
+`envFrom` declares `sensitive: true` and an entry map, and an entry map is the
+schema of no other input or output and is never nested in a value schema.
+Structural:
+
+| Condition | Diagnostic |
+|---|---|
+| An `envFrom` input without `sensitive` | `ERR_MISSING_FIELD` at the input |
+| An `envFrom` input with `sensitive: false` | `ERR_INVALID_VALUE` at `sensitive` |
+| An `envFrom` input whose `schema.type` is not `object` | `ERR_INVALID_VALUE` at `schema/type` |
+| An `envFrom` input whose schema has no `additionalProperties` | `ERR_MISSING_FIELD` at `schema` |
+| An entry map with another keyword, such as `properties` | `ERR_UNKNOWN_FIELD` at `schema` |
+| An entry map whose `additionalProperties` is not a string value schema | `ERR_INVALID_VALUE` at `schema/additionalProperties/type` |
+| Any other value schema whose `additionalProperties` is not `false` | `ERR_INVALID_VALUE` at its `additionalProperties` |
+
+An entry map's string schema is a value schema like any other, so its
+`pattern` lies in the profile ([`COMP-VAL-007`](#COMP-VAL-007)), and, being
+sensitive, the input carries no `default` ([`COMP-VAL-005`](#COMP-VAL-005)).
+
+The entry names arrive with the value, when the deployment is made, so
+resolution checks them; no earlier phase can.
+
+<a id="COMP-ENVFROM-003"></a>**`COMP-ENVFROM-003`**: An entry map's value holds
+at most 64 entries, each name matches the environment-variable grammar of
+[`COMP-ENVVAR-004`](#COMP-ENVVAR-004), and each value is a string of at most
+16384 bytes of UTF-8 that satisfies the entry map's string schema. Resolution,
+in the `values` stage: otherwise `ERR_VALUE_CONSTRAINT` at the binding that
+supplies the input, `/spec/nodes/<node>/bindings/<input>`.
+
+64 entries of 16 KiB stay within 1 MiB, under the space Linux gives a
+process's environment beside its arguments, and 16 KiB holds a PEM private
+key.
+
+<a id="COMP-ENVFROM-004"></a>**`COMP-ENVFROM-004`**: No entry is named `PATH`,
+`HOME` or `HOSTNAME`, the names a runtime may set
+([`COMP-ENVVAR-005`](#COMP-ENVVAR-005)), or takes a name another input of the
+component targets with `envVar`, whether or not that input has a value, and no
+two `envFrom` inputs of one node write one name. Resolution, in the
+`environment` stage: `ERR_CONFLICTING_ENV_VAR` at the binding that supplies the
+`envFrom` input, and for two `envFrom` inputs at the binding of the later
+input, input names compared in UTF-8 order.
+
+[`COMP-ENVVAR-006`](#COMP-ENVVAR-006) reserves no name for an `envVar` target,
+whose author means the name. An entry's name is chosen by whoever deploys, who
+cannot see what the component relies on. A collision is therefore an error,
+not a precedence: an entry that silently replaced a variable the component
+declares would change its configuration without anyone writing that change.
+
+<a id="COMP-ENVFROM-005"></a>**`COMP-ENVFROM-005`**: Each entry of an entry map
+becomes one environment variable, named by the entry's name and holding its
+string unchanged, and is sensitive. An empty entry map, and an absent optional
+input, write no variable. Resolution, in the `environment` stage; each value
+is held to [`COMP-ENVVAR-003`](#COMP-ENVVAR-003).
+
+An agent that holds no credential is deployed with the input absent or empty,
+which is why such an input is typically optional.
 
 ### <a id="health"></a>5.4 Health probes
 
@@ -1831,8 +1932,10 @@ A value input declares `schema`, a `description` it needs before it is
 published ([`COMP-DESC-004`](#COMP-DESC-004)), and optionally `required`
 (default true), `default`, `sensitive` (default false), `presentationHint` and
 `target`. An input of a workload component may name `target.envVar`, the
-environment variable its value is written to ([§5.3](#env-vars)); an input of
-an `EXTERNAL` component never has a target ([`COMP-EXT-002`](#COMP-EXT-002)).
+environment variable its value is written to ([§5.3](#env-vars)), or
+`target.envFrom`, which writes each entry of an entry map as a variable of its
+own ([§5.3.1](#env-from)); an input of an `EXTERNAL` component never has a
+target ([`COMP-EXT-002`](#COMP-EXT-002)).
 
 ```yaml
 inputs:
@@ -1979,6 +2082,9 @@ members. Structural: `ERR_INVALID_VALUE` at the keyword.
 | boolean, null | none |
 | array | items (required), minItems, maxItems, uniqueItems |
 | object | properties (required), required, additionalProperties (required false) |
+
+The one other object form is an entry map, valid only as the schema of an
+`envFrom` input ([`COMP-ENVFROM-002`](#COMP-ENVFROM-002)).
 
 <a id="COMP-VAL-003"></a>**`COMP-VAL-003`**: A value schema MUST NOT use
 unknown or inapplicable keywords, schema references, composition or
@@ -2420,7 +2526,7 @@ Core diagnostics also apply.
 
 | Code | Phase | Meaning |
 |---|---|---|
-| `ERR_CONFLICTING_ENV_VAR` | `semantic` | Two inputs claim one environment variable, or a build secret ID is also a build argument. |
+| `ERR_CONFLICTING_ENV_VAR` | `semantic`, `resolution` | Two inputs claim one environment variable, a build secret ID is also a build argument, or an entry of an entry map takes a name another input or the runtime claims. |
 | `ERR_UNKNOWN_ENDPOINT` | `semantic` | A field names an endpoint that is not declared, or names none explicitly. |
 | `ERR_ENDPOINT_NOT_URL_ADDRESSED` | `semantic` | `publicURL` or `publicHostname` is read from an endpoint that is not URL-addressed. |
 | `ERR_ENDPOINT_NOT_PORT_ADDRESSED` | `semantic` | `publicAddress` or `publicPort` is read from an endpoint that is not port-addressed. |
@@ -2506,6 +2612,7 @@ evidence.
 | Git submodules and Git LFS content | A new optional field on `git` |
 | A Git credential named by the document; private repository access is the platform's source connection | A new optional field on `git` |
 | A build secret delivered as an environment variable of a Dockerfile step | A new optional field on a secret |
+| A prefix on the variables an entry map writes, an entry map written as files, and an entry map read by anything but its target | A new optional field on `envFrom`, a new target, or permitting the reader ([ADR 0066](../../../docs/adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)) |
 
 ## <a id="security"></a>11. Security considerations
 
@@ -2531,6 +2638,11 @@ whose certificate cannot be verified, and prefer `BUNDLE` wherever the
 certificate is known in advance. Probe credentials are sent on probes only
 ([`COMP-EP-011`](#COMP-EP-011)), so an endpoint's own authentication still
 guards the traffic the platform forwards to it.
+
+An entry map is sensitive whole: its names are part of its value, so public
+inspection, previews and diagnostics show neither a name nor a value
+([`COMP-SEC-003`](#COMP-SEC-003)), and a diagnostic about an entry names only
+the binding that supplies it.
 
 A file or probe header that reads a sensitive input is as sensitive as the
 input ([`COMP-FILE-004`](#COMP-FILE-004), [`COMP-PROBE-006`](#COMP-PROBE-006)).

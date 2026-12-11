@@ -1,0 +1,10 @@
+{
+  "id": "semantic-452-entry-map-with-a-default",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An entry map is sensitive, so an authored default is rejected."
+}

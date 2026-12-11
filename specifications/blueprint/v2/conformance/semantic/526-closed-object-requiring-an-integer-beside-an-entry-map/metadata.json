@@ -1,0 +1,11 @@
+{
+  "id": "semantic-526-closed-object-requiring-an-integer-beside-an-entry-map",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "requirements": [
+    "BP-PARAM-002"
+  ],
+  "summary": "A closed object requiring an integer property beside an entry map of strings leaves no value both accept.",
+  "document": "app/blueprint.yaml"
+}

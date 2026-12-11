@@ -1,0 +1,10 @@
+{
+  "id": "structural-525-entry-map-with-properties",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An entry map declares nothing beside type and additionalProperties."
+}

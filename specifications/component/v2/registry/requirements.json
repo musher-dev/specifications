@@ -233,6 +233,31 @@
       "section": "env-vars"
     },
     {
+      "id": "COMP-ENVFROM-001",
+      "anchor": "COMP-ENVFROM-001",
+      "section": "env-vars"
+    },
+    {
+      "id": "COMP-ENVFROM-002",
+      "anchor": "COMP-ENVFROM-002",
+      "section": "env-vars"
+    },
+    {
+      "id": "COMP-ENVFROM-003",
+      "anchor": "COMP-ENVFROM-003",
+      "section": "env-vars"
+    },
+    {
+      "id": "COMP-ENVFROM-004",
+      "anchor": "COMP-ENVFROM-004",
+      "section": "env-vars"
+    },
+    {
+      "id": "COMP-ENVFROM-005",
+      "anchor": "COMP-ENVFROM-005",
+      "section": "env-vars"
+    },
+    {
       "id": "COMP-HEALTH-001",
       "anchor": "COMP-HEALTH-001",
       "section": "health"
