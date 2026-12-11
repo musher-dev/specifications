@@ -256,6 +256,14 @@
       },
       "tree": "a4c3c0ac6c2f8cc9009c6c827a72f4c5d6eeebf1"
     },
+    "component/v2.6.0": {
+      "bundleSha256": "5f45ec281f31fb6e243463cff6be07e7ba1bc5712fc62bbb5d6703214d2482cf",
+      "path": "specifications/component/v2",
+      "requires": {
+        "core": "2.6.0"
+      },
+      "tree": "a46352dbcb45aa93f57e51c8353bfa1ed702f04d"
+    },
     "core/v1.0.0": {
       "bundleSha256": null,
       "path": "specifications/core/v1",
