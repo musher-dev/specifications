@@ -1,0 +1,11 @@
+{
+  "id": "semantic-531-provided-connection-lacks-structured-output",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/blueprint/v2/spec.md#connections",
+  "requirements": [
+    "BP-CONNECTION-004"
+  ],
+  "summary": "A provided chat connection that declares no STRUCTURED_OUTPUT cannot fill an input that requires it.",
+  "document": "app/blueprint.yaml"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-530-structured-output-on-anthropic-messages",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/component/v2/spec.md#connection-requirements",
+  "requirements": [
+    "COMP-CONNECTION-003"
+  ],
+  "summary": "An Anthropic Messages connection input may require STRUCTURED_OUTPUT beside STREAMING."
+}

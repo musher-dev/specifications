@@ -1,0 +1,10 @@
+{
+  "id": "structural-531-repeated-structured-output",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#connection-requirements",
+  "requirements": [
+    "COMP-CONNECTION-003"
+  ],
+  "summary": "A capability listed twice is rejected."
+}

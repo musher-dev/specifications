@@ -3849,8 +3849,8 @@
       "id": "component.connection-capability",
       "display_name": "connection capability",
       "context": "component",
-      "definition": "A feature a language-model connection input requires beyond plain conversation, STREAMING or TOOL_CALLS, permitted only for the LLM protocols.",
-      "shortDefinition": "STREAMING or TOOL_CALLS, LLM protocols only.",
+      "definition": "A feature a language-model connection input requires beyond plain conversation, STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, permitted only for the LLM protocols.",
+      "shortDefinition": "STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, LLM protocols only.",
       "part_of": [
         "component.connection-input"
       ],
@@ -3860,7 +3860,8 @@
         ],
         "values": [
           "STREAMING",
-          "TOOL_CALLS"
+          "TOOL_CALLS",
+          "STRUCTURED_OUTPUT"
         ]
       },
       "confusables": [

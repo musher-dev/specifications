@@ -2368,7 +2368,8 @@ and at a `protocol` the protocol registry does not define; `ERR_MISSING_FIELD` a
 `connection` without `protocol`.
 
 <a id="COMP-CONNECTION-003"></a>**`COMP-CONNECTION-003`**: `capabilities`, a
-unique list of `STREAMING` and `TOOL_CALLS`, is permitted only on a protocol
+unique list of `STREAMING`, `TOOL_CALLS` and `STRUCTURED_OUTPUT`, is
+permitted only on a protocol
 whose record lists capabilities: the conversational language-model
 protocols, `OPENAI_CHAT_COMPLETIONS` and `ANTHROPIC_MESSAGES`.
 Structural: `ERR_INVALID_VALUE` at `connection/capabilities` on another
@@ -2376,7 +2377,10 @@ protocol, and at an unknown or repeated capability.
 
 `STREAMING` requires incremental protocol-native response events and
 termination; `TOOL_CALLS` requires protocol-native tool requests and
-tool-result continuation. Omitting `capabilities` requests only ordinary
+tool-result continuation; `STRUCTURED_OUTPUT` requires that the endpoint
+enforce a JSON Schema the request supplies for the response, so every reply it
+returns is valid against that schema, however the protocol carries it, such as
+Chat Completions' `response_format` of type `json_schema`. Omitting `capabilities` requests only ordinary
 non-streaming text conversation. An unknown capability is rejected, not
 ignored.
 

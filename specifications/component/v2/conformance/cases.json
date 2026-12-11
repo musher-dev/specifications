@@ -1936,6 +1936,26 @@
       "id": "semantic-454-two-entry-maps-beside-a-variable",
       "phase": "semantic",
       "path": "semantic/454-two-entry-maps-beside-a-variable"
+    },
+    {
+      "id": "structural-529-structured-output-capability",
+      "phase": "structural",
+      "path": "structural/529-structured-output-capability"
+    },
+    {
+      "id": "structural-530-structured-output-on-anthropic-messages",
+      "phase": "structural",
+      "path": "structural/530-structured-output-on-anthropic-messages"
+    },
+    {
+      "id": "structural-531-repeated-structured-output",
+      "phase": "structural",
+      "path": "structural/531-repeated-structured-output"
+    },
+    {
+      "id": "structural-532-lowercase-structured-output",
+      "phase": "structural",
+      "path": "structural/532-lowercase-structured-output"
     }
   ]
 }

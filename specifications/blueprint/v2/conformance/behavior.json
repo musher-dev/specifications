@@ -9462,5 +9462,142 @@
       "/0/control": "secret",
       "/0/label": "Access"
     }
+  },
+  {
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-CONNECTION-002",
+      "COMP-CONNECTION-003"
+    ],
+    "tree": {
+      "connection-app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"connection-app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"primary\":{\"from\":\"${{ connections.llm.default }}\"}},\"nodes\":{\"app\":{\"componentRef\":\"./component.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"node\":\"app-llm\",\"output\":\"baseURL\"},\"key\":{\"node\":\"app-llm\",\"output\":\"apiKey\"},\"model\":{\"node\":\"app-llm\",\"output\":\"model\"}}},\"app-llm\":{\"componentRef\":\"./component-llm.yaml\",\"bindings\":{\"llm\":{\"parameter\":\"primary\"}}}}}}",
+      "connection-app/component.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker:1\"}},\"contract\":{\"inputs\":{\"url\":{\"description\":\"Connection input\",\"schema\":{\"type\":\"string\"},\"sensitive\":false,\"target\":{\"envVar\":\"URL\"}},\"key\":{\"description\":\"Connection input\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"KEY\"}},\"model\":{\"description\":\"Connection input\",\"schema\":{\"type\":\"string\"},\"sensitive\":false,\"target\":{\"envVar\":\"MODEL\"}}},\"outputs\":{}}}}",
+      "connection-app/component-llm.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture external connection.\"},\"spec\":{\"type\":\"EXTERNAL\",\"contract\":{\"inputs\":{\"llm\":{\"description\":\"Language-model connection\",\"connection\":{\"protocol\":\"OPENAI_CHAT_COMPLETIONS\",\"capabilities\":[\"STRUCTURED_OUTPUT\"]}}},\"outputs\":{\"baseURL\":{\"description\":\"Connection base URL\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"llm\",\"member\":\"baseURL\"}},\"apiKey\":{\"description\":\"Connection credential\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"from\":{\"input\":\"llm\",\"member\":\"apiKey\"}},\"model\":{\"description\":\"Connection model\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"llm\",\"member\":\"model\"}}}}}}"
+    },
+    "document": "connection-app/blueprint.yaml",
+    "context": {
+      "sources": {
+        "app": {
+          "imageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "connections": {
+        "deployment": "deploy-1",
+        "parameters": {
+          "primary": {
+            "status": "SELECTED",
+            "persisted": true,
+            "selection": {
+              "identity": "connection-1",
+              "version": "1",
+              "deployment": "deploy-1",
+              "parameter": "primary",
+              "request": {
+                "from": "${{ connections.llm.default }}",
+                "identity": "default-policy",
+                "version": "3"
+              },
+              "selectionKind": "MANAGED",
+              "costOwner": "org-1",
+              "credential": {
+                "identity": "credential-1",
+                "rotation": 0,
+                "value": "synthetic-only",
+                "permittedBaseURLs": [
+                  "https://gateway.example/openai/v1"
+                ]
+              },
+              "views": {
+                "OPENAI_CHAT_COMPLETIONS": {
+                  "baseURL": "https://gateway.example/openai/v1",
+                  "model": "model-a",
+                  "capabilities": [
+                    "STREAMING",
+                    "STRUCTURED_OUTPUT"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "id": "connection-structured-output-offered",
+    "expect": {
+      "/status": "VALID",
+      "/inputs/app:in:model/value": "model-a"
+    }
+  },
+  {
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-CONNECTION-002",
+      "COMP-CONNECTION-003"
+    ],
+    "tree": {
+      "connection-app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"connection-app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"primary\":{\"from\":\"${{ connections.llm.default }}\"}},\"nodes\":{\"app\":{\"componentRef\":\"./component.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"node\":\"app-llm\",\"output\":\"baseURL\"},\"key\":{\"node\":\"app-llm\",\"output\":\"apiKey\"},\"model\":{\"node\":\"app-llm\",\"output\":\"model\"}}},\"app-llm\":{\"componentRef\":\"./component-llm.yaml\",\"bindings\":{\"llm\":{\"parameter\":\"primary\"}}}}}}",
+      "connection-app/component.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker:1\"}},\"contract\":{\"inputs\":{\"url\":{\"description\":\"Connection input\",\"schema\":{\"type\":\"string\"},\"sensitive\":false,\"target\":{\"envVar\":\"URL\"}},\"key\":{\"description\":\"Connection input\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"KEY\"}},\"model\":{\"description\":\"Connection input\",\"schema\":{\"type\":\"string\"},\"sensitive\":false,\"target\":{\"envVar\":\"MODEL\"}}},\"outputs\":{}}}}",
+      "connection-app/component-llm.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture external connection.\"},\"spec\":{\"type\":\"EXTERNAL\",\"contract\":{\"inputs\":{\"llm\":{\"description\":\"Language-model connection\",\"connection\":{\"protocol\":\"OPENAI_CHAT_COMPLETIONS\",\"capabilities\":[\"STRUCTURED_OUTPUT\"]}}},\"outputs\":{\"baseURL\":{\"description\":\"Connection base URL\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"llm\",\"member\":\"baseURL\"}},\"apiKey\":{\"description\":\"Connection credential\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"from\":{\"input\":\"llm\",\"member\":\"apiKey\"}},\"model\":{\"description\":\"Connection model\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"llm\",\"member\":\"model\"}}}}}}"
+    },
+    "document": "connection-app/blueprint.yaml",
+    "context": {
+      "sources": {
+        "app": {
+          "imageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "connections": {
+        "deployment": "deploy-1",
+        "parameters": {
+          "primary": {
+            "status": "SELECTED",
+            "persisted": true,
+            "selection": {
+              "identity": "connection-1",
+              "version": "1",
+              "deployment": "deploy-1",
+              "parameter": "primary",
+              "request": {
+                "from": "${{ connections.llm.default }}",
+                "identity": "default-policy",
+                "version": "3"
+              },
+              "selectionKind": "MANAGED",
+              "costOwner": "org-1",
+              "credential": {
+                "identity": "credential-1",
+                "rotation": 0,
+                "value": "synthetic-only",
+                "permittedBaseURLs": [
+                  "https://gateway.example/openai/v1"
+                ]
+              },
+              "views": {
+                "OPENAI_CHAT_COMPLETIONS": {
+                  "baseURL": "https://gateway.example/openai/v1",
+                  "model": "model-a",
+                  "capabilities": [
+                    "STREAMING",
+                    "TOOL_CALLS"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "id": "connection-structured-output-missing",
+    "expect": {
+      "/status": "INVALID",
+      "/inputs": {}
+    },
+    "diagnostics": [
+      {
+        "code": "ERR_CONNECTION_INCOMPATIBLE"
+      }
+    ]
   }
 ]

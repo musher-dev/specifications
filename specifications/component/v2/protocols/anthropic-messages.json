@@ -13,7 +13,8 @@
   ],
   "capabilities": [
     "STREAMING",
-    "TOOL_CALLS"
+    "TOOL_CALLS",
+    "STRUCTURED_OUTPUT"
   ],
   "members": [
     {

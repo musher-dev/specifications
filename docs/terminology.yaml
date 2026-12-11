@@ -1869,11 +1869,11 @@ terms:
     context: component
     definition: >-
       A feature a language-model connection input requires beyond plain
-      conversation, STREAMING or TOOL_CALLS, permitted only for the LLM
-      protocols.
-    shortDefinition: STREAMING or TOOL_CALLS, LLM protocols only.
+      conversation, STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, permitted only
+      for the LLM protocols.
+    shortDefinition: STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, LLM protocols only.
     part_of: [component.connection-input]
-    identifiers: { fields: [capabilities], values: [STREAMING, TOOL_CALLS] }
+    identifiers: { fields: [capabilities], values: [STREAMING, TOOL_CALLS, STRUCTURED_OUTPUT] }
     confusables: ["A host privilege, such as binding a port below 1024."]
     source: [component v2 §6.4, ADR 0039]
     stability: stable

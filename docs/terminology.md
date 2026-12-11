@@ -59,7 +59,7 @@ and the words to avoid are enforced in prose by the generated
 | [conformance case](#repository-conformance-case) | repository | One fixture with a declared outcome. |
 | [conformance corpus](#repository-conformance-corpus) | repository | Every case one family version ships. |
 | [connection](#blueprint-connection) | blueprint | The members of one protocol, acquired together. |
-| [connection capability](#component-connection-capability) | component | STREAMING or TOOL_CALLS, LLM protocols only. |
+| [connection capability](#component-connection-capability) | component | STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, LLM protocols only. |
 | [connection evidence](#blueprint-connection-evidence) | blueprint | What acquisition reached, per connection parameter. |
 | [connection input](#component-connection-input) | component | An input filled by a whole connection. |
 | [connection member](#component-connection-member) | component | One value a protocol fixes, such as host or apiKey. |
@@ -1217,10 +1217,12 @@ and a recommendation a deploy form pre-selects, never a profile slug.
 #### <a id="component-connection-capability"></a>connection capability
 
 A feature a language-model connection input requires beyond plain conversation,
-STREAMING or TOOL_CALLS, permitted only for the LLM protocols.
+STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, permitted only for the LLM
+protocols.
 
 - **Part of:** [connection input](#component-connection-input)
-- **Identifiers:** fields: `capabilities`; values: `STREAMING`, `TOOL_CALLS`
+- **Identifiers:** fields: `capabilities`; values: `STREAMING`, `TOOL_CALLS`,
+  `STRUCTURED_OUTPUT`
 - **Not to be confused with:** A host privilege, such as binding a port below 1024.
 - **Source:** [component v2
   §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR

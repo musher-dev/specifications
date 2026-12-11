@@ -1401,6 +1401,16 @@
       "id": "semantic-530-entry-map-parameter-with-a-default",
       "phase": "semantic",
       "path": "semantic/530-entry-map-parameter-with-a-default"
+    },
+    {
+      "id": "semantic-531-provided-connection-lacks-structured-output",
+      "phase": "semantic",
+      "path": "semantic/531-provided-connection-lacks-structured-output"
+    },
+    {
+      "id": "semantic-532-provided-connection-declares-structured-output",
+      "phase": "semantic",
+      "path": "semantic/532-provided-connection-declares-structured-output"
     }
   ]
 }
