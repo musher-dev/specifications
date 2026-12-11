@@ -1,6 +1,7 @@
 # A product-engineering agent that runs elsewhere, in a workspace of the
 # organization's own, and acts as itself through its own GitHub and Slack
 # accounts. Every credential is a slot: a name and a purpose, never a value.
+# It asks to deploy databases from the catalog, named by listing.
 specVersion: v2
 kind: AGENT
 metadata:
@@ -180,3 +181,9 @@ spec:
   runsOn:
     type: ELSEWHERE
     description: A cloud development workspace the organization runs for its agents.
+
+  allowances:
+    deploymentLimit: 3
+    listingRefs:
+      - postgres
+      - redis

@@ -1,0 +1,10 @@
+{
+  "id": "structural-033-allowances-by-listing",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#allowances",
+  "requirements": [
+    "AGENT-ALLOW-001"
+  ],
+  "summary": "An agent asking to deploy catalog listings by slug validates."
+}

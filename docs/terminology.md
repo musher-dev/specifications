@@ -30,7 +30,7 @@ and the words to avoid are enforced in prose by the generated
 | [agent part](#listing-agent-part) | listing | A part of an agent the item can be chosen as. |
 | [allocation](#deployment-allocation) | deployment | A concrete resource assigned to a deployment. |
 | [allocation stage](#deployment-allocation-stage) | deployment | Selects compute and allocates addresses. |
-| [allowances](#agent-allowances) | agent | A deployment ceiling and deployable blueprints. |
+| [allowances](#agent-allowances) | agent | A deployment ceiling and the listings it asks to deploy. |
 | [alternative](#listing-alternative) | listing | Software a person compares the item with. |
 | [artifact digest](#deployment-artifact-digest) | deployment | SHA-256 of a resolved component document. |
 | [behaviour suite](#repository-behaviour-suite) | repository | A claimable group of behavioural cases. |
@@ -119,7 +119,7 @@ and the words to avoid are enforced in prose by the generated
 | [generated parameter](#blueprint-generated-parameter) | blueprint | A persisted random credential. |
 | [getting started](#listing-getting-started) | listing | What to do once the deployment is running. |
 | [git source](#component-git-source) | component | A repository the platform builds. |
-| [grant](#agent-grant) | agent | One declared request for access. |
+| [grant](#agent-grant) | agent | One request for access, never access granted. |
 | [granted](#blueprint-granted) | blueprint | An existing managed connection, scoped on acquisition. |
 | [grounding](#agent-grounding) | agent | Profile, charter and placement, as a harness reads them. |
 | [gRPC probe](#component-grpc-probe) | component | A gRPC health check of a named endpoint. |
@@ -3516,9 +3516,10 @@ channels and surfaces.
 #### <a id="agent-agent-document"></a>agent document
 
 The authored, portable item document, agent.yaml, describing one agent's
-profile, charter, placement, accounts, declared grants, credential slots,
-channels, surfaces, parts and host, and carrying no state the platform
-provisions, grants or observes.
+profile, charter, placement, accounts, requested access, credential slots,
+channels, surfaces, parts, the host it asks to run on and the deployments it
+asks to be allowed, and carrying no state the platform provisions, grants or
+observes.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **describes:** [agent](#agent-agent)
@@ -3529,19 +3530,22 @@ provisions, grants or observes.
   holds its id, phase, sponsor, granted access and sealed credential values.
 - **Source:** [agent v2 §1](../specifications/agent/v2/spec.md#scope), [agent v2
   §3](../specifications/agent/v2/spec.md#identity), [ADR
-  0065](adr/0065-an-agent-is-a-document-family.md)
+  0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, document.
 
 #### <a id="agent-allowances"></a>allowances
 
-The deployments an agent asks to be allowed to make, a ceiling and the
-blueprints it may deploy, as a request the organization decides.
+The deployments an agent asks to be allowed to make, a ceiling and the catalog
+listings it asks to deploy, or, in the deprecated form, the blueprints, as a
+request the organization decides.
 
 - **Part of:** [agent document](#agent-agent-document)
-- **Identifiers:** fields: `deploymentLimit`, `blueprintRefs`; defs:
-  `AgentAllowances`
+- **Identifiers:** fields: `deploymentLimit`, `listingRefs`, `blueprintRefs`;
+  requirement prefixes: `AGENT-ALLOW`; defs: `AgentAllowances`
 - **Source:** [agent v2 §9.1](../specifications/agent/v2/spec.md#allowances),
-  [ADR 0065](adr/0065-an-agent-is-a-document-family.md)
+  [ADR 0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, deployment.
 
 #### <a id="agent-channel"></a>channel
@@ -3595,9 +3599,11 @@ the credential's value.
 
 #### <a id="agent-grant"></a>grant
 
-One requested permission of an agent in the shape of an RFC 9396 authorization
-detail, a system, a resource, actions and privileges, with the slot it is
-exercised through, who enforces it and whether it needs approval each time.
+One entry of an agent's requested access, in the shape of an RFC 9396
+authorization detail, a system, a resource, actions and privileges, with the
+slot it is exercised through, who enforces it and whether it needs approval each
+time: a request only, which publishing the document does not fulfil, while what
+the organization issued is platform state.
 
 - **Part of:** [agent document](#agent-agent-document)
 - **Identifiers:** fields: `resource`, `actions`, `privileges`, `via`,
@@ -3609,7 +3615,8 @@ exercised through, who enforces it and whether it needs approval each time.
   state, never in a document.
 - **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
   v2 §6](../specifications/agent/v2/spec.md#access), [ADR
-  0065](adr/0065-an-agent-is-a-document-family.md)
+  0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, security.
 
 #### <a id="agent-grounding"></a>grounding
@@ -3681,27 +3688,30 @@ anyone who can reach an address.
 #### <a id="agent-profile"></a>profile
 
 The required section of an agent document naming who the agent is, its display
-name and one-line title, with an optional description, avatar, locale and time
-zone in the names SCIM gives a directory entry.
+name, with an optional one-line title, description, avatar, locale and time zone
+in the names SCIM gives a directory entry.
 
 - **Part of:** [agent document](#agent-agent-document)
 - **Identifiers:** fields: `title`, `avatar`, `locale`, `timezone`; requirement
   prefixes: `AGENT-PROFILE`; defs: `AgentProfile`, `ContextProfile`
 - **Source:** [agent v2 §4](../specifications/agent/v2/spec.md#profile), [ADR
-  0065](adr/0065-an-agent-is-a-document-family.md)
+  0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent.
 
 #### <a id="agent-runs-on"></a>runs on
 
-The section of an agent document naming what the agent is deployed from, a
-blueprint revision the platform runs or a host it does not, never the deployment
-itself.
+The section of an agent document naming what the agent asks to run on, a
+blueprint the platform runs, optionally at a requested revision the platform may
+move past, or a host it does not, never the deployment or the revision actually
+running.
 
 - **Part of:** [agent document](#agent-agent-document)
 - **Identifiers:** fields: `blueprintRef`; values: `HOSTED`, `ELSEWHERE`;
   requirement prefixes: `AGENT-RUN`; defs: `AgentRunsOn`
 - **Source:** [agent v2 §9](../specifications/agent/v2/spec.md#runs-on), [ADR
-  0065](adr/0065-an-agent-is-a-document-family.md)
+  0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, deployment.
 
 #### <a id="agent-service-token"></a>service token

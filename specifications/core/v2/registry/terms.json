@@ -8209,7 +8209,7 @@
       "id": "agent.agent-document",
       "display_name": "agent document",
       "context": "agent",
-      "definition": "The authored, portable item document, agent.yaml, describing one agent's profile, charter, placement, accounts, declared grants, credential slots, channels, surfaces, parts and host, and carrying no state the platform provisions, grants or observes.",
+      "definition": "The authored, portable item document, agent.yaml, describing one agent's profile, charter, placement, accounts, requested access, credential slots, channels, surfaces, parts, the host it asks to run on and the deployments it asks to be allowed, and carrying no state the platform provisions, grants or observes.",
       "shortDefinition": "agent.yaml, the authored half of one agent.",
       "kind_of": [
         "core.musher-document"
@@ -8241,7 +8241,8 @@
       "source": [
         "agent v2 §1",
         "agent v2 §3",
-        "ADR 0065"
+        "ADR 0065",
+        "ADR 0068"
       ],
       "stability": "provisional",
       "status": "approved",
@@ -8351,7 +8352,7 @@
       "id": "agent.profile",
       "display_name": "profile",
       "context": "agent",
-      "definition": "The required section of an agent document naming who the agent is, its display name and one-line title, with an optional description, avatar, locale and time zone in the names SCIM gives a directory entry.",
+      "definition": "The required section of an agent document naming who the agent is, its display name, with an optional one-line title, description, avatar, locale and time zone in the names SCIM gives a directory entry.",
       "shortDefinition": "Who the agent is.",
       "part_of": [
         "agent.agent-document"
@@ -8373,7 +8374,8 @@
       },
       "source": [
         "agent v2 §4",
-        "ADR 0065"
+        "ADR 0065",
+        "ADR 0068"
       ],
       "stability": "provisional",
       "status": "approved",
@@ -8489,8 +8491,8 @@
       "id": "agent.grant",
       "display_name": "grant",
       "context": "agent",
-      "definition": "One requested permission of an agent in the shape of an RFC 9396 authorization detail, a system, a resource, actions and privileges, with the slot it is exercised through, who enforces it and whether it needs approval each time.",
-      "shortDefinition": "One declared request for access.",
+      "definition": "One entry of an agent's requested access, in the shape of an RFC 9396 authorization detail, a system, a resource, actions and privileges, with the slot it is exercised through, who enforces it and whether it needs approval each time: a request only, which publishing the document does not fulfil, while what the organization issued is platform state.",
+      "shortDefinition": "One request for access, never access granted.",
       "part_of": [
         "agent.agent-document"
       ],
@@ -8526,7 +8528,8 @@
       "source": [
         "agent v2 §1.1",
         "agent v2 §6",
-        "ADR 0065"
+        "ADR 0065",
+        "ADR 0068"
       ],
       "stability": "provisional",
       "status": "approved",
@@ -8770,7 +8773,7 @@
       "id": "agent.runs-on",
       "display_name": "runs on",
       "context": "agent",
-      "definition": "The section of an agent document naming what the agent is deployed from, a blueprint revision the platform runs or a host it does not, never the deployment itself.",
+      "definition": "The section of an agent document naming what the agent asks to run on, a blueprint the platform runs, optionally at a requested revision the platform may move past, or a host it does not, never the deployment or the revision actually running.",
       "shortDefinition": "HOSTED on a blueprint, or ELSEWHERE.",
       "part_of": [
         "agent.agent-document"
@@ -8792,7 +8795,8 @@
       },
       "source": [
         "agent v2 §9",
-        "ADR 0065"
+        "ADR 0065",
+        "ADR 0068"
       ],
       "stability": "provisional",
       "status": "approved",
@@ -8805,23 +8809,28 @@
       "id": "agent.allowances",
       "display_name": "allowances",
       "context": "agent",
-      "definition": "The deployments an agent asks to be allowed to make, a ceiling and the blueprints it may deploy, as a request the organization decides.",
-      "shortDefinition": "A deployment ceiling and deployable blueprints.",
+      "definition": "The deployments an agent asks to be allowed to make, a ceiling and the catalog listings it asks to deploy, or, in the deprecated form, the blueprints, as a request the organization decides.",
+      "shortDefinition": "A deployment ceiling and the listings it asks to deploy.",
       "part_of": [
         "agent.agent-document"
       ],
       "identifiers": {
         "fields": [
           "deploymentLimit",
+          "listingRefs",
           "blueprintRefs"
         ],
         "defs": [
           "AgentAllowances"
+        ],
+        "requirement_prefixes": [
+          "AGENT-ALLOW"
         ]
       },
       "source": [
         "agent v2 §9.1",
-        "ADR 0065"
+        "ADR 0065",
+        "ADR 0068"
       ],
       "stability": "provisional",
       "status": "approved",

@@ -150,15 +150,14 @@
           "type": "string"
         },
         "title": {
-          "description": "The agent's role in one line.",
+          "description": "The agent's role in one line. Omitted when the document has none.",
           "maxLength": 200,
           "minLength": 1,
           "type": "string"
         }
       },
       "required": [
-        "displayName",
-        "title"
+        "displayName"
       ],
       "type": "object"
     },

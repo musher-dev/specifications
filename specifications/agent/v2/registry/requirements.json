@@ -61,6 +61,11 @@
       "id": "AGENT-RUN-001",
       "anchor": "AGENT-RUN-001",
       "section": "runs-on"
+    },
+    {
+      "id": "AGENT-ALLOW-001",
+      "anchor": "AGENT-ALLOW-001",
+      "section": "allowances"
     }
   ]
 }

@@ -158,6 +158,36 @@
       "path": "structural/030-avatar-outside-the-media-directory"
     },
     {
+      "id": "structural-031-hosted-without-a-revision",
+      "phase": "structural",
+      "path": "structural/031-hosted-without-a-revision"
+    },
+    {
+      "id": "structural-032-elsewhere-with-a-revision",
+      "phase": "structural",
+      "path": "structural/032-elsewhere-with-a-revision"
+    },
+    {
+      "id": "structural-033-allowances-by-listing",
+      "phase": "structural",
+      "path": "structural/033-allowances-by-listing"
+    },
+    {
+      "id": "structural-034-allowances-by-listing-and-blueprint",
+      "phase": "structural",
+      "path": "structural/034-allowances-by-listing-and-blueprint"
+    },
+    {
+      "id": "structural-035-listing-reference-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/035-listing-reference-outside-the-grammar"
+    },
+    {
+      "id": "structural-036-listing-reference-repeated",
+      "phase": "structural",
+      "path": "structural/036-listing-reference-repeated"
+    },
+    {
       "id": "semantic-001-references-resolve",
       "phase": "semantic",
       "path": "semantic/001-references-resolve"

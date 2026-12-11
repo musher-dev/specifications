@@ -35,7 +35,7 @@
   "$defs": {
     "AgentAccess": {
       "additionalProperties": false,
-      "description": "One declared grant: what the agent asks to be able to do on one resource of one system, in the shape of an RFC 9396 authorization detail. A request only; what is granted and what is enforced are platform state (spec.md §6).",
+      "description": "One grant of the agent's requested access: what the agent asks to be able to do on one resource of one system, in the shape of an RFC 9396 authorization detail. A request only; what is granted and what is enforced are platform state (spec.md §6).",
       "properties": {
         "actions": {
           "description": "What the agent asks to do on the resource, in the system's own words, such as contents:write or select. One to 32, unique.",
@@ -134,10 +134,10 @@
     },
     "AgentAllowances": {
       "additionalProperties": false,
-      "description": "The deployments the agent asks to be allowed: a ceiling and the blueprints it may deploy. A request, as a grant is; what the organization allows is platform state (spec.md §9.1).",
+      "description": "The deployments the agent asks to be allowed: a ceiling and the catalog listings it asks to deploy. A request, as a grant is; publishing the document allows nothing, and what the organization allows is platform state (spec.md §9.1).",
       "properties": {
         "blueprintRefs": {
-          "description": "Catalog references to the blueprints the agent may deploy, each a blueprint's UUID in lowercase hexadecimal. At most 256, unique. Omitted, it asks to deploy none.",
+          "description": "Deprecated: use listingRefs. Catalog references to the blueprints the agent asks to deploy, each a blueprint's UUID in lowercase hexadecimal. At most 256, unique. Omitted, it asks to deploy none of them. Beside listingRefs, the agent asks for both.",
           "items": {
             "$ref": "#/$defs/AgentCatalogReference"
           },
@@ -150,6 +150,17 @@
           "maximum": 1000,
           "minimum": 0,
           "type": "integer"
+        },
+        "listingRefs": {
+          "$comment": "spec.md §9.1 AGENT-ALLOW-001. Each entry has the shape of listing spec.md §4.4's listingRef: a listing slug in the DNS-label grammar.",
+          "description": "Slugs of the catalog listings whose items the agent asks to deploy, in the DNS-label grammar. At most 256, unique. Omitted, it asks to deploy none by listing.",
+          "items": {
+            "type": "string",
+            "x-musher-grammar": "dns-label"
+          },
+          "maxItems": 256,
+          "type": "array",
+          "uniqueItems": true
         }
       },
       "type": "object"
@@ -402,7 +413,7 @@
     },
     "AgentParts": {
       "additionalProperties": false,
-      "description": "What the agent is built from: its harness, its model, its memory, its tools and its computer (spec.md §8). Describes; the blueprint a hosted agent runs on is what deploys.",
+      "description": "What the agent is built from that can be swapped: its harness, its model, its memory, its tools and its computer (spec.md §8). Memory or tools built into the harness need not be listed. Describes; the blueprint a hosted agent runs on is what deploys.",
       "properties": {
         "computer": {
           "$ref": "#/$defs/AgentPart",
@@ -566,21 +577,20 @@
           "type": "string"
         },
         "title": {
-          "description": "The agent's role in one line, such as Product engineer, at most 200 characters.",
+          "description": "The agent's role in one line, such as Product engineer, at most 200 characters. Omitted for an agent with no job title, such as one that works for one person.",
           "maxLength": 200,
           "minLength": 1,
           "type": "string"
         }
       },
       "required": [
-        "displayName",
-        "title"
+        "displayName"
       ],
       "type": "object"
     },
     "AgentRunsOn": {
       "additionalProperties": false,
-      "description": "What the agent runs on (spec.md §9): HOSTED, a deployment of a blueprint the platform runs; ELSEWHERE, a host the platform does not run, such as a workspace or a machine of the organization's own.",
+      "description": "What the agent asks to run on (spec.md §9): HOSTED, a deployment of a blueprint the platform runs; ELSEWHERE, a host the platform does not run, such as a workspace or a machine of the organization's own. A request: what it actually runs on, and which revision, is platform state.",
       "properties": {
         "blueprintRef": {
           "$ref": "#/$defs/AgentCatalogReference",
@@ -593,7 +603,7 @@
           "type": "string"
         },
         "revision": {
-          "description": "The blueprint revision a hosted agent is deployed from. Required for HOSTED and forbidden for ELSEWHERE.",
+          "description": "The blueprint revision a hosted agent asks to be deployed from. The platform may run a later one, and the revision actually running is platform state. Omitted, the agent asks for the blueprint's current published revision. Optional for HOSTED and forbidden for ELSEWHERE.",
           "maximum": 2147483647,
           "minimum": 1,
           "type": "integer"
@@ -613,7 +623,7 @@
       "type": "object",
       "allOf": [
         {
-          "$comment": "spec.md §9 AGENT-RUN-001. A hosted agent names the blueprint revision it runs on; an agent that runs elsewhere names none.",
+          "$comment": "spec.md §9 AGENT-RUN-001. A hosted agent names the blueprint it asks to run on, and may name a revision; an agent that runs elsewhere names neither. Release 2.0.0 also required revision for HOSTED.",
           "if": {
             "properties": {
               "type": {
@@ -630,8 +640,7 @@
               "revision": true
             },
             "required": [
-              "blueprintRef",
-              "revision"
+              "blueprintRef"
             ]
           },
           "else": {
@@ -648,7 +657,7 @@
       "description": "The `spec` block of an agent document. Only `profile` is required, so a document that says who an agent is and nothing more is valid.",
       "properties": {
         "access": {
-          "description": "Declared grants, in the order an author reads them. At most 128.",
+          "description": "The access the agent requests, one grant per resource, in the order an author reads them. At most 128. A request: publishing the document grants nothing.",
           "items": {
             "$ref": "#/$defs/AgentAccess"
           },

@@ -1,0 +1,10 @@
+{
+  "id": "structural-036-listing-reference-repeated",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#allowances",
+  "requirements": [
+    "AGENT-ALLOW-001"
+  ],
+  "summary": "A listing reference named twice is rejected."
+}

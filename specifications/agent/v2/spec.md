@@ -31,9 +31,14 @@ appear in all capitals, as shown here.
 
 An **agent document** describes one agent: who it is, what it is responsible
 for, where it sits in its organization, where it is reached, what it should be
-given and what it runs on. It is written by a person, reviewed and versioned in
-a repository, and read by the platform, by a harness and by any tool that needs
-to know the agent.
+given and what it asks to run on. It is written by a person, reviewed and
+versioned in a repository, and read by the platform, by a harness and by any
+tool that needs to know the agent.
+
+**The document requests; the platform grants.** `access`, `allowances` and
+`runsOn` say what the agent's author asks for. Publishing a document grants
+none of it: what the organization granted, and what the platform observes the
+agent to have and to run, are platform state ([§1.2](#platform-state)).
 
 It describes the agent's authored half only. What exists because something was
 provisioned, granted or observed is the platform's, and
@@ -88,10 +93,11 @@ NOT carry any of them, and the schema defines no field that could:
 |---|---|
 | Profile, charter, placement | Id, phase (active or suspended), sponsor |
 | Accounts it should have, by system and handle | Whether each account exists and is verified |
-| Declared grants | Granted and observed access, including "not checked" |
+| Requested access | Granted and observed access, including "not checked" |
 | Credential slots by name and purpose | Sealed values, last four characters, expiry, last use |
 | Channels and who is admitted | Connection state |
 | Surfaces and parts | The deployments it has and runs on |
+| What it asks to run on, and the deployments it asks to be allowed | What it runs on, the revision running, and the deployments it is allowed |
 
 Suspending an agent is an action on the platform, not an edit to its document.
 A person's own AI client acting as that person is not an agent and is out of
@@ -103,7 +109,7 @@ scope for this version ([§14](#not-supported)).
 specVersion: v2
 kind: AGENT
 metadata: { slug: … }
-spec: { profile: { displayName: …, title: … }, … }
+spec: { profile: { displayName: … }, … }
 ```
 
 An agent document is a Musher document as the
@@ -174,14 +180,16 @@ no-directory rule of core v2 §4.1 applies to every rule here that reads one.
 
 ## <a id="profile"></a>4. Profile
 
-`profile` says who the agent is. It is REQUIRED, and so are two of its fields:
-`displayName`, the agent's name as people address it, and `title`, its role in
-one line. Both are plain text of at most 200 characters. An agent document
-holding only these is valid: an agent is its identity before it is anything
-else.
+`profile` says who the agent is. It is REQUIRED, and so is one of its fields:
+`displayName`, the agent's name as people address it, plain text of at most 200
+characters. An agent document holding only this is valid: an agent is its
+identity before it is anything else.
 
 The other fields are OPTIONAL:
 
+- `title` is the agent's role in one line, plain text of at most 200
+  characters. An agent that works for one person need not have a job title.
+  Release 2.0.0 required it.
 - `description` is plain text, at most 280 characters, and MUST NOT be rendered
   as Markdown, for the reason listing gives for its `summary`
   ([listing §4](../../listing/v2/spec.md#presentation)).
@@ -292,8 +300,8 @@ Channels and credential slots name the account they use, by its key:
 
 ## <a id="access"></a>6. Access
 
-`access` is the agent's declared grants, a list of at most 128. Access has three
-states, and they are three facts held in three places:
+`access` is the agent's requested access, a list of at most 128 grants. Access
+has three states, and they are three facts held in three places:
 
 1. **Requested**: what the agent's author says it should be able to do. This is
    `access`.
@@ -450,6 +458,10 @@ part: the computer an agent's work runs in is `parts.computer`
 - `tools`, the tool servers it calls, at most 64;
 - `computer`, the sandboxed machine it works in.
 
+Parts list what can be swapped apart from the harness. Memory or tools built
+into a harness are the harness's, and need not be listed: a part is named where
+another could take its place.
+
 Each part but `model` names either a catalog component, by `componentRef`, a
 catalog reference in [blueprint §4.1](../../blueprint/v2/spec.md#component-reference)'s
 grammar, with an OPTIONAL `revision`, or a product the catalog does not hold,
@@ -481,39 +493,74 @@ harness, computer, memory and tools.
 
 ## <a id="runs-on"></a>9. Runs on
 
-`runsOn` says what the agent runs on. It is OPTIONAL: an agent that runs on
-nothing yet is still an agent. Its `type` is:
+`runsOn` says what the agent asks to run on. It is OPTIONAL: an agent that runs
+on nothing yet is still an agent. Its `type` is:
 
-- `HOSTED`: the agent runs on a deployment of a blueprint the platform runs.
-  `blueprintRef` is a catalog reference to that blueprint, in blueprint §4.1's
-  grammar, and `revision` the blueprint revision it is deployed from.
+- `HOSTED`: the agent asks to run on a deployment of a blueprint the platform
+  runs. `blueprintRef` is a catalog reference to that blueprint, in blueprint
+  §4.1's grammar. `revision`, OPTIONAL, is the blueprint revision the author
+  asks for; left out, the agent asks for the blueprint's current published
+  revision.
 - `ELSEWHERE`: the agent runs on a host the platform does not run, such as a
   workspace or a machine of the organization's own, and acts as itself through
-  its own accounts.
+  its own accounts and credentials. It is still an agent, a teammate when it
+  has that standing, and its document describes it as fully as a hosted one's.
+  A person's own AI client acting as that person is not an `ELSEWHERE` agent:
+  no agent document describes it ([§1.2](#platform-state)).
 
 `description` is OPTIONAL plain text, at most 280 characters, saying where the
 agent runs. It MUST NOT carry an internal host name or address.
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
-| <a id="AGENT-RUN-001"></a>`AGENT-RUN-001` | A `HOSTED` agent MUST carry `blueprintRef` and `revision`, and an `ELSEWHERE` agent MUST carry neither. | `structural` | `ERR_MISSING_FIELD` at `/spec/runsOn`, or `ERR_INVALID_VALUE` at the field | `/spec/runsOn` |
+| <a id="AGENT-RUN-001"></a>`AGENT-RUN-001` | A `HOSTED` agent MUST carry `blueprintRef` and MAY carry `revision`, and an `ELSEWHERE` agent MUST carry neither. | `structural` | `ERR_MISSING_FIELD` at `/spec/runsOn`, or `ERR_INVALID_VALUE` at the field | `/spec/runsOn` |
+
+Release 2.0.0 required `revision` of a `HOSTED` agent. A document that carries
+one means what it meant then, with one clarification: it is the revision the
+author asks for, not a promise of what runs. A platform MAY run a later
+revision of the same blueprint, as when it upgrades a hosted agent, and the
+revision actually running is platform state.
 
 Which blueprints a catalog reference can name is platform policy, as it is for
 a blueprint's component reference
 ([blueprint §4.1](../../blueprint/v2/spec.md#component-reference)). The
 deployments an agent has, and which one it runs on now, are platform state
-([§1.2](#platform-state)): the document names what the agent is deployed from,
-not where it is.
+([§1.2](#platform-state)): the document names what the agent asks to be
+deployed from, not where it is.
 
 ### <a id="allowances"></a>9.1 Allowances
 
 `allowances` says which deployments the agent asks to be allowed to make. Like a
-grant, it is a request; what the organization allows is platform state.
+grant, it is a request: publishing the document allows nothing, and what the
+organization allows is platform state.
 
 - `deploymentLimit` is the most deployments the agent asks to have at once, 0
   to 1000.
-- `blueprintRefs` is the blueprints it may deploy, as catalog references, at
-  most 256, unique. Left out, the agent asks to deploy none.
+- `listingRefs` is the catalog listings whose items it asks to deploy, each a
+  listing's slug, the shape a catalog alternative's `listingRef` has
+  ([listing §4.4](../../listing/v2/spec.md#questions-and-alternatives)).
+  People and the platform's deployment limits think in catalog listings, not
+  in blueprint identifiers.
+- `blueprintRefs` is the blueprints it asks to deploy, as catalog references.
+  It is deprecated in favour of `listingRefs`: it stays valid and keeps its
+  meaning in v2, and a new document SHOULD use `listingRefs`.
+
+Each list holds at most 256 entries, none repeated. A list left out asks for
+nothing, so an agent with neither asks to deploy nothing.
+
+**Both lists together ask for the union.** A reader that finds both reads the
+request as every item either names. Neither list narrows the other. A platform
+MAY grant by listing only, and then reads a `blueprintRefs` entry as a request
+for the listing of that blueprint where the catalog holds one; what it grants is
+platform state either way.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="AGENT-ALLOW-001"></a>`AGENT-ALLOW-001` | Each entry of `listingRefs` MUST be a slug in the DNS-label grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)), and `listingRefs` MUST hold at most 256 entries, none repeated. | `structural` | `ERR_INVALID_VALUE` | the entry, or `/spec/allowances/listingRefs` |
+
+Which listings an agent may name, and whether a slug names a listing in the
+catalog, is platform policy decided when the request is granted, as it is for
+`blueprintRefs`; no rule here rejects a document for it.
 
 ## <a id="agent-context"></a>10. The agent context
 
@@ -529,7 +576,7 @@ A host builds it from an agent document:
 | Member | From |
 |---|---|
 | `slug` | `metadata.slug` |
-| `profile` | `spec.profile`, without `avatar` |
+| `profile` | `spec.profile`, without `avatar`, and without `title` when the document has none |
 | `charter` | `spec.charter`, when present |
 | `placement` | `spec.placement`, when present |
 | `channels` | Each key of `spec.channels`, with its `type` and `direction` |
@@ -541,6 +588,10 @@ what the agent can reach comes from the credentials its environment holds.
 Any harness that reads this payload can run any agent document, which is what
 makes the document a deployable unit rather than one product's configuration.
 
+`profile.title` is optional in the agent context as it is in the document.
+Release 2.0.0 required it in both, so a harness written against that release
+has to read a context without one.
+
 ### <a id="projections"></a>10.1 Projections
 
 This section is informative. Two outside formats describe a face of an agent,
@@ -551,7 +602,7 @@ document, and the projection runs one way.
 | Target | From |
 |---|---|
 | [A2A](https://a2a-protocol.org/) Agent Card `name` | `spec.profile.displayName` |
-| Agent Card `description` | `spec.profile.description`, or else `spec.profile.title` |
+| Agent Card `description` | `spec.profile.description`, or else `spec.profile.title`, or else `spec.profile.displayName` |
 | Agent Card `provider.organization` | The organization the agent works for, from the platform |
 | Agent Card `skills` | The responsibilities `spec.charter` states, one per skill, at the author's discretion |
 | OpenTelemetry `gen_ai.agent.id` | `metadata.slug`, or the platform's id for the agent |
@@ -568,7 +619,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002) and [`AGENT-RUN-001`](#AGENT-RUN-001) |
+| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-RUN-001`](#AGENT-RUN-001) and [`AGENT-ALLOW-001`](#AGENT-ALLOW-001) |
 | `semantic` | [`AGENT-PLACE-001`](#AGENT-PLACE-001), [`AGENT-PLACE-002`](#AGENT-PLACE-002), [`AGENT-ACCOUNT-001`](#AGENT-ACCOUNT-001), [`AGENT-ACCESS-001`](#AGENT-ACCESS-001), and the listing rules [§4](#profile) and [§4.1](#charter) apply: [`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) to [`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005), for the avatar and the charter's images, when an agent document is published |
 

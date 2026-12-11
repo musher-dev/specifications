@@ -62,6 +62,7 @@ registry). The authoritative list is the "Normative dependencies" table in
 | `AGENT-CHAN` | What an inbound or outbound channel carries, and principals | [§7](v2/spec.md#channels) |
 | `AGENT-PART` | Parts and the model part | [§8](v2/spec.md#parts) |
 | `AGENT-RUN` | What a hosted or an elsewhere agent names | [§9](v2/spec.md#runs-on) |
+| `AGENT-ALLOW` | The catalog listings an agent asks to deploy | [§9.1](v2/spec.md#allowances) |
 
 Every ID, the clause stating it, and the cases pinning it:
 [agent/v2 in docs/traceability.md](../../docs/traceability.md#agentv2).
