@@ -409,6 +409,14 @@
         "core": "2.6.0"
       },
       "tree": "2f70b088cc301dbe62821db4d8c1f2d31260bbcc"
+    },
+    "listing/v2.2.1": {
+      "bundleSha256": "7e8c4fde740c836042f033450f6f114fef2cb22c6a6316d4e0ff09a97174cc8f",
+      "path": "specifications/listing/v2",
+      "requires": {
+        "core": "2.7.0"
+      },
+      "tree": "7add52e52e334f3c53d19bc196073622d13e046f"
     }
   },
   "version": 2
