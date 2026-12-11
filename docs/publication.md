@@ -46,6 +46,13 @@ whatever version is proposed.
    the App. The App token matters here, because a push made with `GITHUB_TOKEN`
    triggers no workflow, and a release pull request would then never report its
    required checks.
+   Every run also rebuilds each release pull request that is still open, as one
+   commit on the new `main`, even when its notes are unchanged (`always-update`
+   in `.github/release-please/config.json`). Any push to `main` leaves the open
+   ones behind it, the strict status policy merges no branch that is behind,
+   and only the App may write `release-please--*` branches, so nobody else could
+   bring them up to date. The rebuild drops the branch's ledger commit, and step
+   2 records the entry again on the new tree.
 2. **Ledger entry.** Until its version is recorded, the release pull request is
    red: `task check:published` fails on a manifest version, other than `0.0.0`,
    that is neither tagged nor in `published.json`. `release-ledger.yml` runs
@@ -376,8 +383,12 @@ pins and ancestry without reclassifying history. Archives carry the full
 closure, so publishing component 1.1.0 cannot change blueprint 1.0.0's component
 1.0.0 schema, specification or corpus.
 
-The release order is core, then component, then blueprint and listing.
-Refresh and record each dependent release branch after its dependencies publish.
+The release order is core, then component, then blueprint and listing, then
+agent. A dependent's release pull request cannot be recorded, and stays red,
+until its dependencies are tagged. Nobody refreshes it by hand: the run that tags a
+dependency rebuilds every open release pull request on the new `main`
+([step 1](#from-commit-to-release)), and recording it again then pins the new
+tag.
 
 <a id="core-release-alignment"></a>**Every core release re-releases every
 dependent family in the same release set.** A core release is followed, before
