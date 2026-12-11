@@ -1,0 +1,10 @@
+{
+  "id": "semantic-453-entry-map-with-a-pattern-outside-the-profile",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An entry map's string schema keeps to the pattern profile."
+}

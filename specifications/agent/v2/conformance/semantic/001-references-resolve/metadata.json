@@ -1,0 +1,10 @@
+{
+  "id": "semantic-001-references-resolve",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/agent/v2/spec.md#accounts",
+  "requirements": [
+    "AGENT-ACCOUNT-001"
+  ],
+  "summary": "Every account, slot and channel a document names is one it declares; with no item root the slug is left undecided."
+}

@@ -95,6 +95,7 @@ jobs:
             component
             blueprint
             listing
+            agent
             conformance
             tools
             ci

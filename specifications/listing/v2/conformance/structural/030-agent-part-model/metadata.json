@@ -1,0 +1,10 @@
+{
+  "id": "structural-030-agent-part-model",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#agent-parts",
+  "requirements": [
+    "LIST-AGENT-001"
+  ],
+  "summary": "MODEL is not an agent part a listing can claim; the model is reached through a connection."
+}

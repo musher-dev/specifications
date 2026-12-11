@@ -1,0 +1,31 @@
+# Eight entries is the bound, so this list is the longest that validates. Each
+# question is plain text a person searches for; each answer is Markdown in the
+# overview profile (§4.4). The semantic rules of that profile are pinned in the
+# semantic corpus; this case measures only the structure.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: open-webui
+spec:
+  itemType: COMPONENT
+  displayName: Open WebUI
+  summary: A self-hosted chat interface for the models you choose
+  category: MODELS
+  lifecycleStage: STABLE
+  faqs:
+    - question: Does Open WebUI need a GPU?
+      answer: No. It is an interface; the model runs wherever its connection points.
+    - question: How do I update Open WebUI?
+      answer: Deploy the new revision. Your chats are kept on the data volume.
+    - question: Which models can it talk to?
+      answer: Any model behind an OpenAI-compatible API, or an **Ollama** server.
+    - question: Can several people share one deployment?
+      answer: Yes. Each person signs in with their own account.
+    - question: Where are chats stored?
+      answer: In the deployment's database, on its own volume.
+    - question: Can I turn off sign-up?
+      answer: Yes, under *Admin settings*, once the first account exists.
+    - question: Does it send data anywhere else?
+      answer: Only to the model connections you configure.
+    - question: Where do I report a problem?
+      answer: Read the [upstream documentation](https://docs.openwebui.com) first.

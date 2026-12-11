@@ -1,0 +1,10 @@
+{
+  "id": "structural-011-credential-name-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#credentials",
+  "requirements": [
+    "AGENT-CRED-001"
+  ],
+  "summary": "A slot name outside the environment-variable grammar is rejected."
+}

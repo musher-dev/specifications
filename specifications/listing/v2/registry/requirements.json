@@ -53,6 +53,26 @@
       "section": "overview-markdown"
     },
     {
+      "id": "LIST-AGENT-001",
+      "anchor": "LIST-AGENT-001",
+      "section": "agent-parts"
+    },
+    {
+      "id": "LIST-FAQ-001",
+      "anchor": "LIST-FAQ-001",
+      "section": "questions-and-alternatives"
+    },
+    {
+      "id": "LIST-ALT-001",
+      "anchor": "LIST-ALT-001",
+      "section": "questions-and-alternatives"
+    },
+    {
+      "id": "LIST-ALT-002",
+      "anchor": "LIST-ALT-002",
+      "section": "questions-and-alternatives"
+    },
+    {
       "id": "LIST-MEDIA-001",
       "anchor": "LIST-MEDIA-001",
       "section": "media"

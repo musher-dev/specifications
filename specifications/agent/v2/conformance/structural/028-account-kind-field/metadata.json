@@ -1,0 +1,7 @@
+{
+  "id": "structural-028-account-kind-field",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#accounts",
+  "summary": "An account's category is type: kind names the document format alone."
+}

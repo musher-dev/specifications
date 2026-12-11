@@ -1,0 +1,11 @@
+{
+  "id": "semantic-527-closed-object-requiring-a-name-no-entry-takes",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "requirements": [
+    "BP-PARAM-002"
+  ],
+  "summary": "A closed object requiring a property whose name is outside the environment-variable grammar cannot share a parameter with an entry map.",
+  "document": "app/blueprint.yaml"
+}

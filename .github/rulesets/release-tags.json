@@ -8,7 +8,8 @@
         "refs/tags/core/**",
         "refs/tags/component/**",
         "refs/tags/blueprint/**",
-        "refs/tags/listing/**"
+        "refs/tags/listing/**",
+        "refs/tags/agent/**"
       ],
       "exclude": []
     }

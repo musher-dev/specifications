@@ -1,0 +1,10 @@
+{
+  "id": "structural-528-entry-map-nested-in-an-array",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An entry map is never nested in another value schema."
+}

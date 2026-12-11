@@ -1,0 +1,12 @@
+{
+  "id": "semantic-012-well-formed-item",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#item-directory",
+  "requirements": [
+    "CORE-ITEM-001",
+    "LIST-MEDIA-001"
+  ],
+  "summary": "An agent item whose slug matches its directory and whose avatar exists validates.",
+  "document": "scout/agent.yaml"
+}

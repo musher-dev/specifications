@@ -1,0 +1,10 @@
+{
+  "id": "structural-014-outbound-channel-with-a-mode",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#channels",
+  "requirements": [
+    "AGENT-CHAN-001"
+  ],
+  "summary": "A channel the agent only posts to carries no mode."
+}

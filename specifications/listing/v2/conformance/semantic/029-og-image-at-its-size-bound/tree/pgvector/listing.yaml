@@ -1,0 +1,14 @@
+# The other side of semantic-028: 307 200 zero bytes is exactly the bound, and
+# the bound is inclusive. The file's dimensions are an admission rule, which a
+# semantic case does not reach.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: pgvector
+spec:
+  itemType: COMPONENT
+  displayName: pgvector
+  summary: Vector similarity search for PostgreSQL
+  category: DATABASES
+  lifecycleStage: STABLE
+  ogImage: media/og.png

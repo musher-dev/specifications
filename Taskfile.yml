@@ -96,9 +96,10 @@ tasks:
   # ===========================================================================
 
   setup:
-    desc: Install tooling dependencies and git hooks
+    desc: Install tooling dependencies, the Vale styles and git hooks
     cmds:
       - task: setup:tools
+      - task: setup:prose
       - task: setup:hooks
 
   # Every check reads the tree and writes only to its own scratch directory, so

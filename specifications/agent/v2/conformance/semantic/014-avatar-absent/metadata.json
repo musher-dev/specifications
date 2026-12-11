@@ -1,0 +1,11 @@
+{
+  "id": "semantic-014-avatar-absent",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#profile",
+  "requirements": [
+    "LIST-MEDIA-001"
+  ],
+  "summary": "An avatar naming a file the item does not ship is rejected.",
+  "document": "scout/agent.yaml"
+}

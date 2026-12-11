@@ -34,6 +34,7 @@ CNAB
 Consolas
 Heroku
 Pydantic
+SCIM
 Segoe
 SLSA
 SPDX
@@ -90,6 +91,7 @@ Pelorus
 servicebinding
 exemptible
 CONN
+ENVFROM
 sslmode
 rediss
 resolv

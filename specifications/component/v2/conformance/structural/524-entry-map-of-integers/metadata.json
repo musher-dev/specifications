@@ -1,0 +1,10 @@
+{
+  "id": "structural-524-entry-map-of-integers",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An entry map whose values are integers is rejected."
+}

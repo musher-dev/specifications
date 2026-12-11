@@ -1,0 +1,11 @@
+{
+  "id": "semantic-029-og-image-at-its-size-bound",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/listing/v2/spec.md#media",
+  "requirements": [
+    "LIST-MEDIA-004"
+  ],
+  "summary": "An ogImage file of exactly 300 KiB is accepted by the size rule.",
+  "document": "pgvector/listing.yaml"
+}

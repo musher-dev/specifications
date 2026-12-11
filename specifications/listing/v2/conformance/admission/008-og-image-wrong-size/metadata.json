@@ -1,0 +1,11 @@
+{
+  "id": "admission-008-og-image-wrong-size",
+  "phase": "admission",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#media",
+  "requirements": [
+    "LIST-MEDIA-005"
+  ],
+  "summary": "An ogImage of 1200x600 is rejected at admission; it must be exactly 1200x630.",
+  "document": "pgvector/listing.yaml"
+}

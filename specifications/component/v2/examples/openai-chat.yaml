@@ -14,6 +14,7 @@ spec:
           capabilities:
             - STREAMING
             - TOOL_CALLS
+            - STRUCTURED_OUTPUT
     outputs:
       baseURL:
         description: Base URL of the language-model API.

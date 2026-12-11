@@ -1,0 +1,66 @@
+{
+  "family": "agent",
+  "major": "v2",
+  "requirements": [
+    {
+      "id": "AGENT-PROFILE-001",
+      "anchor": "AGENT-PROFILE-001",
+      "section": "profile"
+    },
+    {
+      "id": "AGENT-PLACE-001",
+      "anchor": "AGENT-PLACE-001",
+      "section": "placement"
+    },
+    {
+      "id": "AGENT-PLACE-002",
+      "anchor": "AGENT-PLACE-002",
+      "section": "placement"
+    },
+    {
+      "id": "AGENT-ACCOUNT-001",
+      "anchor": "AGENT-ACCOUNT-001",
+      "section": "accounts"
+    },
+    {
+      "id": "AGENT-ACCESS-001",
+      "anchor": "AGENT-ACCESS-001",
+      "section": "access"
+    },
+    {
+      "id": "AGENT-CRED-001",
+      "anchor": "AGENT-CRED-001",
+      "section": "credentials"
+    },
+    {
+      "id": "AGENT-CRED-002",
+      "anchor": "AGENT-CRED-002",
+      "section": "credentials"
+    },
+    {
+      "id": "AGENT-CHAN-001",
+      "anchor": "AGENT-CHAN-001",
+      "section": "channels"
+    },
+    {
+      "id": "AGENT-CHAN-002",
+      "anchor": "AGENT-CHAN-002",
+      "section": "channels"
+    },
+    {
+      "id": "AGENT-PART-001",
+      "anchor": "AGENT-PART-001",
+      "section": "parts"
+    },
+    {
+      "id": "AGENT-PART-002",
+      "anchor": "AGENT-PART-002",
+      "section": "parts"
+    },
+    {
+      "id": "AGENT-RUN-001",
+      "anchor": "AGENT-RUN-001",
+      "section": "runs-on"
+    }
+  ]
+}

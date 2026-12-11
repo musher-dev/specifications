@@ -1,0 +1,7 @@
+{
+  "id": "structural-005-profile-without-title",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#profile",
+  "summary": "A profile without a title is rejected."
+}

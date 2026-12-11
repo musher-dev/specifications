@@ -1,0 +1,17 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: app
+  revision: 1
+  description: Synthetic conformance fixture blueprint.
+spec:
+  parameters: {}
+  nodes:
+    agent:
+      componentRef: ./components/agent.yaml
+      compute:
+        profile: general.standard.small
+      bindings:
+        access:
+          value:
+            GITHUB_TOKEN: synthetic

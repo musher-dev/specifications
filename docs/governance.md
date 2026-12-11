@@ -181,6 +181,17 @@ Adding a stage therefore changes what the storefront *means*, not how it sorts,
 and needs an **accepted ADR** rather than the admission test. The same is true
 of any other vocabulary of this shape.
 
+### A closed set of parts: listing `agentParts`
+
+`agentParts` is of that shape. Each value says which part of an agent an item
+can be chosen as, and a surface offering a harness's parts acts on it: a value
+decides which items are offered. Its values are the part names of the `agent`
+family, less the model, which a connection supplies rather than a listing.
+Adding one needs an **accepted ADR**, and follows a part the `agent` family
+has admitted; it is never admitted by the category test.
+[ADR 0067](adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
+records the set and why it is a list.
+
 ## Release process
 
 Releases are automated, one release-please package per family version, core

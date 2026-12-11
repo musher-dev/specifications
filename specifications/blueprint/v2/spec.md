@@ -1346,7 +1346,8 @@ inputs could differ.
 | The greatest lower bound exceeds the least upper bound, meets it where either is exclusive, or, for `integer`, leaves no integer between them | The two bounds |
 | The greatest `minLength` exceeds the least `maxLength` | `minLength`, `maxLength` |
 | The greatest `minItems` exceeds the least `maxItems`, or the arrays must hold an item and their `items` intersect to nothing | `minItems`, `maxItems`, or the item's keywords |
-| An input requires a property another does not declare, which no closed object can hold, or a required property's schemas intersect to nothing | `required`, `properties`, or the property's keywords |
+| An input requires a property another closed object does not declare, which no closed object can hold, or a required property's schemas intersect to nothing | `required`, `properties`, or the property's keywords |
+| An input requires a property beside an [entry map](../../component/v2/spec.md#env-from), which holds any property its grammar names and its string schema admits, and the name is outside that grammar, or the property's schemas and the entry map's string schema intersect to nothing | `required` and `additionalProperties`, or the property's keywords |
 | A generated parameter whose inputs declare different schemas can produce a value, among those [`BP-PARAM-004`](#BP-PARAM-004)'s output language holds, that fails one of them | The keywords that value fails |
 
 `pattern` is compared with nothing but the members of an `enum` and a
@@ -1359,11 +1360,26 @@ that node's `componentRef` and whose `path` is
 keywords whose constraints cannot hold together, such as `minLength` and
 `maxLength`.
 
+Two entry maps always share the empty map, so they never conflict, whatever
+their string schemas; a resolved entry one of them rejects is
+`ERR_VALUE_CONSTRAINT`.
+
 Two value schemas are the same schema when they differ only in mapping order or
 in the order of a set: `required` and `enum` are sets. Descriptions, targets and
 input defaults are not part of a value schema, and do not make inputs
 different. Sensitivity is the union of the receiving inputs and the value
-supplied. An import parameter has no single value: each binding names one of
+supplied.
+
+An entry-map input ([component §5.3.1](../../component/v2/spec.md#env-from))
+is bound like any other input, and is always sensitive, so no `value` binding
+([`BP-BIND-008`](#BP-BIND-008)) and no parameter `default`
+([`BP-PARAM-014`](#BP-PARAM-014)) supplies it, and a template's string never
+fits it. Its entries therefore come from outside the documents, typically
+through a submitted parameter the platform API fills, and an optional
+entry-map input bound to a submitted parameter without `ui` or `default` is
+left absent by a form deployment ([`BP-UI-005`](#BP-UI-005)).
+
+An import parameter has no single value: each binding names one of
 its facts, so its inputs are not intersected, and
 [`BP-EXPORT-004`](#BP-EXPORT-004) checks each fact against its input instead.
 
@@ -1587,7 +1603,7 @@ before any workload starts:
 | `connections` | Acquires each connection parameter's selection ([§5.3](#connections)) and each import parameter's grant ([§5.5](#exports)) |
 | `values` | Evaluates value dependencies, and validates every input and output against its value schema |
 | `build` | Builds each `git` or `upload` source, from exactly the content the `sources` stage pinned, with its build recipe and the pinned builder, into one image digest. Its build secrets are read from the values the `values` stage resolved |
-| `environment` | Encodes each node's environment variables |
+| `environment` | Encodes each node's environment variables, one for each entry of an entry map, and refuses an entry whose name another variable claims ([`COMP-ENVFROM-004`](../../component/v2/spec.md#COMP-ENVFROM-004)) |
 | `record` | Produces the resolution record and the deployment snapshot |
 
 Incomplete or invalid resolution forbids execution. A missing required
@@ -2040,7 +2056,9 @@ For any other parameter, a form conceals sensitive values first; then offers
 enum choices, string-array item choices, boolean controls, structured JSON
 editing, or scalar text entry, in that order. A parameter is sensitive when an
 input it reaches, through a `parameter` binding or a template, is
-([`BP-BIND-011`](#BP-BIND-011)). UI examples are never submitted.
+([`BP-BIND-011`](#BP-BIND-011)). UI examples are never submitted. A parameter
+that binds an entry-map input is concealed: a form offers it as a list of
+entries, each a name in clear text and a concealed value.
 
 <a id="BP-UI-005"></a>**`BP-UI-005`**: A submitted parameter that declares
 neither `ui` nor `default` MUST NOT bind a required input. The form never offers

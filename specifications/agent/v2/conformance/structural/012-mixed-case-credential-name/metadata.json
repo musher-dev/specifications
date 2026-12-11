@@ -1,0 +1,10 @@
+{
+  "id": "structural-012-mixed-case-credential-name",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#credentials",
+  "requirements": [
+    "AGENT-CRED-001"
+  ],
+  "summary": "A mixed-case slot name is in the environment-variable grammar and validates."
+}

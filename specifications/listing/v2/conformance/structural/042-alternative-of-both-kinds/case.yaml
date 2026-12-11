@@ -1,0 +1,16 @@
+# An entry is exactly one kind. One naming a listing and an outside URL at once
+# leaves the storefront two links and no way to choose (§4.4).
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: n8n
+spec:
+  itemType: COMPONENT
+  displayName: n8n
+  summary: Workflow automation you host yourself
+  category: AUTOMATION
+  lifecycleStage: STABLE
+  alternatives:
+    - listingRef: activepieces
+      name: Activepieces
+      url: https://www.activepieces.com

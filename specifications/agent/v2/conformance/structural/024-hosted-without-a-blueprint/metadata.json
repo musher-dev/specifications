@@ -1,0 +1,10 @@
+{
+  "id": "structural-024-hosted-without-a-blueprint",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#runs-on",
+  "requirements": [
+    "AGENT-RUN-001"
+  ],
+  "summary": "A hosted agent names the blueprint revision it runs on."
+}

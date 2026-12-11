@@ -1,0 +1,14 @@
+# A listingRef is a slug, and a slug is a DNS label. Its grammar is checked
+# offline; whether the catalog holds it is LIST-ALT-002, at admission.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: n8n
+spec:
+  itemType: COMPONENT
+  displayName: n8n
+  summary: Workflow automation you host yourself
+  category: AUTOMATION
+  lifecycleStage: STABLE
+  alternatives:
+    - listingRef: Node_RED

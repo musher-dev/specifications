@@ -1,0 +1,6 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  charter: Finds things out.

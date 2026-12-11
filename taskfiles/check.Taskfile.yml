@@ -213,11 +213,11 @@ tasks:
   check:prose:
     desc: Lint the published prose with Vale against .config/prose/vale.ini (COPY-01..COPY-04)
     dir: '{{.ROOT_DIR}}'
+    # The style packages, synced only when vale.ini changed since the last
+    # sync, and retried when a download fails (setup:prose).
+    deps:
+      - task: setup:prose
     cmds:
-      # `vale sync` installs the MusherProse package, at the release the
-      # conventions pin names, into the config's StylesPath, which .gitignore
-      # ignores except for this repository's own style.
-      - vale --config .config/prose/vale.ini sync
       # The files are the ones the config's styled section matches: every
       # README, the guides under docs/ and the v2 specifications, without the
       # decision records, release-please's CHANGELOGs or the two generated

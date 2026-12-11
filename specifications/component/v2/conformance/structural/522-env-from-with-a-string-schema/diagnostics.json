@@ -1,0 +1,10 @@
+[
+  {
+    "code": "ERR_INVALID_VALUE",
+    "path": "/spec/contract/inputs/access/schema/type"
+  },
+  {
+    "code": "ERR_MISSING_FIELD",
+    "path": "/spec/contract/inputs/access/schema"
+  }
+]
