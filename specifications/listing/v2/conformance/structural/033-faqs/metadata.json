@@ -1,0 +1,10 @@
+{
+  "id": "structural-033-faqs",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-FAQ-001"
+  ],
+  "summary": "Eight questions with plain-text questions and Markdown answers validate."
+}

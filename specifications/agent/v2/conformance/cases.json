@@ -1,0 +1,241 @@
+{
+  "family": "agent",
+  "specVersion": "v2",
+  "cases": [
+    {
+      "id": "parser-001-reject-duplicate-keys",
+      "phase": "parser",
+      "path": "parser/001-reject-duplicate-keys"
+    },
+    {
+      "id": "structural-001-minimal-valid",
+      "phase": "structural",
+      "path": "structural/001-minimal-valid"
+    },
+    {
+      "id": "structural-002-wrong-kind",
+      "phase": "structural",
+      "path": "structural/002-wrong-kind"
+    },
+    {
+      "id": "structural-003-unknown-field",
+      "phase": "structural",
+      "path": "structural/003-unknown-field"
+    },
+    {
+      "id": "structural-004-unsupported-spec-version",
+      "phase": "structural",
+      "path": "structural/004-unsupported-spec-version"
+    },
+    {
+      "id": "structural-005-profile-without-title",
+      "phase": "structural",
+      "path": "structural/005-profile-without-title"
+    },
+    {
+      "id": "structural-006-missing-profile",
+      "phase": "structural",
+      "path": "structural/006-missing-profile"
+    },
+    {
+      "id": "structural-007-locale-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/007-locale-outside-the-grammar"
+    },
+    {
+      "id": "structural-008-timezone-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/008-timezone-outside-the-grammar"
+    },
+    {
+      "id": "structural-009-locale-and-timezone",
+      "phase": "structural",
+      "path": "structural/009-locale-and-timezone"
+    },
+    {
+      "id": "structural-010-credential-with-a-value",
+      "phase": "structural",
+      "path": "structural/010-credential-with-a-value"
+    },
+    {
+      "id": "structural-011-credential-name-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/011-credential-name-outside-the-grammar"
+    },
+    {
+      "id": "structural-012-mixed-case-credential-name",
+      "phase": "structural",
+      "path": "structural/012-mixed-case-credential-name"
+    },
+    {
+      "id": "structural-013-inbound-channel-without-admits",
+      "phase": "structural",
+      "path": "structural/013-inbound-channel-without-admits"
+    },
+    {
+      "id": "structural-014-outbound-channel-with-a-mode",
+      "phase": "structural",
+      "path": "structural/014-outbound-channel-with-a-mode"
+    },
+    {
+      "id": "structural-015-group-without-a-name",
+      "phase": "structural",
+      "path": "structural/015-group-without-a-name"
+    },
+    {
+      "id": "structural-016-sponsor-with-a-group",
+      "phase": "structural",
+      "path": "structural/016-sponsor-with-a-group"
+    },
+    {
+      "id": "structural-017-unknown-surface-type",
+      "phase": "structural",
+      "path": "structural/017-unknown-surface-type"
+    },
+    {
+      "id": "structural-018-unknown-channel-type",
+      "phase": "structural",
+      "path": "structural/018-unknown-channel-type"
+    },
+    {
+      "id": "structural-019-part-with-a-reference-and-a-name",
+      "phase": "structural",
+      "path": "structural/019-part-with-a-reference-and-a-name"
+    },
+    {
+      "id": "structural-020-part-revision-without-a-reference",
+      "phase": "structural",
+      "path": "structural/020-part-revision-without-a-reference"
+    },
+    {
+      "id": "structural-021-uppercase-catalog-reference",
+      "phase": "structural",
+      "path": "structural/021-uppercase-catalog-reference"
+    },
+    {
+      "id": "structural-022-model-protocol-not-conversational",
+      "phase": "structural",
+      "path": "structural/022-model-protocol-not-conversational"
+    },
+    {
+      "id": "structural-023-model-capability-repeated",
+      "phase": "structural",
+      "path": "structural/023-model-capability-repeated"
+    },
+    {
+      "id": "structural-024-hosted-without-a-blueprint",
+      "phase": "structural",
+      "path": "structural/024-hosted-without-a-blueprint"
+    },
+    {
+      "id": "structural-025-elsewhere-with-a-blueprint",
+      "phase": "structural",
+      "path": "structural/025-elsewhere-with-a-blueprint"
+    },
+    {
+      "id": "structural-026-hosted-on-a-blueprint-revision",
+      "phase": "structural",
+      "path": "structural/026-hosted-on-a-blueprint-revision"
+    },
+    {
+      "id": "structural-027-grant-without-enforcement",
+      "phase": "structural",
+      "path": "structural/027-grant-without-enforcement"
+    },
+    {
+      "id": "structural-028-account-kind-field",
+      "phase": "structural",
+      "path": "structural/028-account-kind-field"
+    },
+    {
+      "id": "structural-029-system-in-upper-case",
+      "phase": "structural",
+      "path": "structural/029-system-in-upper-case"
+    },
+    {
+      "id": "structural-030-avatar-outside-the-media-directory",
+      "phase": "structural",
+      "path": "structural/030-avatar-outside-the-media-directory"
+    },
+    {
+      "id": "semantic-001-references-resolve",
+      "phase": "semantic",
+      "path": "semantic/001-references-resolve"
+    },
+    {
+      "id": "semantic-002-grant-via-an-unknown-slot",
+      "phase": "semantic",
+      "path": "semantic/002-grant-via-an-unknown-slot"
+    },
+    {
+      "id": "semantic-003-slot-acts-as-an-unknown-account",
+      "phase": "semantic",
+      "path": "semantic/003-slot-acts-as-an-unknown-account"
+    },
+    {
+      "id": "semantic-004-channel-uses-an-unknown-account",
+      "phase": "semantic",
+      "path": "semantic/004-channel-uses-an-unknown-account"
+    },
+    {
+      "id": "semantic-005-home-names-an-unknown-channel",
+      "phase": "semantic",
+      "path": "semantic/005-home-names-an-unknown-channel"
+    },
+    {
+      "id": "semantic-006-front-door-names-an-unknown-channel",
+      "phase": "semantic",
+      "path": "semantic/006-front-door-names-an-unknown-channel"
+    },
+    {
+      "id": "semantic-007-front-door-the-agent-never-reads",
+      "phase": "semantic",
+      "path": "semantic/007-front-door-the-agent-never-reads"
+    },
+    {
+      "id": "semantic-008-charter-raw-html",
+      "phase": "semantic",
+      "path": "semantic/008-charter-raw-html"
+    },
+    {
+      "id": "semantic-009-charter-disallowed-scheme",
+      "phase": "semantic",
+      "path": "semantic/009-charter-disallowed-scheme"
+    },
+    {
+      "id": "semantic-010-charter-remote-image",
+      "phase": "semantic",
+      "path": "semantic/010-charter-remote-image"
+    },
+    {
+      "id": "semantic-011-charter-html-in-a-code-fence",
+      "phase": "semantic",
+      "path": "semantic/011-charter-html-in-a-code-fence"
+    },
+    {
+      "id": "semantic-012-well-formed-item",
+      "phase": "semantic",
+      "path": "semantic/012-well-formed-item"
+    },
+    {
+      "id": "semantic-013-slug-disagrees-with-directory",
+      "phase": "semantic",
+      "path": "semantic/013-slug-disagrees-with-directory"
+    },
+    {
+      "id": "semantic-014-avatar-absent",
+      "phase": "semantic",
+      "path": "semantic/014-avatar-absent"
+    },
+    {
+      "id": "semantic-015-avatar-symlink-escaping-the-item",
+      "phase": "semantic",
+      "path": "semantic/015-avatar-symlink-escaping-the-item"
+    },
+    {
+      "id": "admission-001-avatar-not-square",
+      "phase": "admission",
+      "path": "admission/001-avatar-not-square"
+    }
+  ]
+}

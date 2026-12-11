@@ -1,0 +1,6 @@
+[
+  {
+    "code": "ERR_CHANNEL_NOT_INBOUND",
+    "path": "/spec/placement/frontDoor"
+  }
+]

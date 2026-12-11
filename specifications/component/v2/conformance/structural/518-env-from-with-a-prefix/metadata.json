@@ -1,0 +1,10 @@
+{
+  "id": "structural-518-env-from-with-a-prefix",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-001"
+  ],
+  "summary": "envFrom is an empty object; a prefix is not supported."
+}

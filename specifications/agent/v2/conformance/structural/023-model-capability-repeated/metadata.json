@@ -1,0 +1,10 @@
+{
+  "id": "structural-023-model-capability-repeated",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#parts",
+  "requirements": [
+    "AGENT-PART-002"
+  ],
+  "summary": "A model capability is listed at most once."
+}

@@ -1,0 +1,26 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: Synthetic conformance fixture component.
+spec:
+  type: WORKER
+  workload:
+    source:
+      image: example/agent:1
+  contract:
+    inputs:
+      access:
+        description: Credentials the store reads as one JSON value.
+        schema:
+          type: object
+          properties:
+            PORT:
+              type: integer
+          required:
+          - PORT
+          additionalProperties: false
+        sensitive: true
+        target:
+          envVar: STORE_ACCESS
+    outputs: {}

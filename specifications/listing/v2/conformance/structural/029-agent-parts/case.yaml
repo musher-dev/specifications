@@ -1,0 +1,17 @@
+# One item can fill more than one part of an agent: this sandbox is a computer
+# an agent acts on and a set of tools it calls through MCP, so it lists both
+# (§4.3, ADR 0067). Its shelf is DEVELOPER_TOOLS, not AGENTS: no rule ties a
+# part to a category.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: aio-sandbox
+spec:
+  itemType: COMPONENT
+  displayName: AIO Sandbox
+  summary: A browser, a shell and a file system in one container, for agents to act on
+  category: DEVELOPER_TOOLS
+  lifecycleStage: BETA
+  agentParts:
+    - COMPUTER
+    - TOOLS

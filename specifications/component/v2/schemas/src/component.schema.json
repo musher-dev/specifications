@@ -292,7 +292,8 @@
             "type": "string",
             "enum": [
               "STREAMING",
-              "TOOL_CALLS"
+              "TOOL_CALLS",
+              "STRUCTURED_OUTPUT"
             ]
           },
           "uniqueItems": true,
@@ -604,6 +605,31 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "ComponentEntryMapSchema": {
+      "$comment": "spec.md §5.3.1 COMP-ENVFROM-002 / ADR 0066 §1. The one open object form: names arrive with the value, at deployment, and resolution checks them (COMP-ENVFROM-003). Valid only as the schema of an input whose target is envFrom.",
+      "additionalProperties": false,
+      "description": "An entry map: an object whose keys are environment-variable names chosen at deployment and whose values are strings.",
+      "properties": {
+        "type": {
+          "const": "object",
+          "type": "string"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/ComponentValueSchema",
+          "description": "Value schema of every entry's value: a string value schema.",
+          "properties": {
+            "type": {
+              "const": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "type",
+        "additionalProperties"
+      ],
       "type": "object"
     },
     "ComponentExecProbe": {
@@ -946,6 +972,44 @@
               "target": false
             }
           }
+        },
+        {
+          "$comment": "spec.md §5.3.1 COMP-ENVFROM-002 / ADR 0066 §1. An input whose target is envFrom is sensitive and declares an entry map; every other input declares an ordinary value schema, so an entry map is valid nowhere else.",
+          "if": {
+            "properties": {
+              "target": {
+                "properties": {
+                  "envFrom": true
+                },
+                "required": [
+                  "envFrom"
+                ]
+              }
+            },
+            "required": [
+              "target"
+            ]
+          },
+          "then": {
+            "properties": {
+              "schema": {
+                "$ref": "#/$defs/ComponentEntryMapSchema"
+              },
+              "sensitive": {
+                "const": true
+              }
+            },
+            "required": [
+              "sensitive"
+            ]
+          },
+          "else": {
+            "properties": {
+              "schema": {
+                "$ref": "#/$defs/ComponentValueSchema"
+              }
+            }
+          }
         }
       ],
       "properties": {
@@ -961,11 +1025,10 @@
           "type": "boolean"
         },
         "schema": {
-          "$ref": "#/$defs/ComponentValueSchema",
-          "description": "Value schema of the input."
+          "description": "Value schema of the input: an entry map when its target is envFrom, otherwise a value schema of §6.3."
         },
         "target": {
-          "description": "Environment variable the value is written to. Optional on a workload input, which with no target is never in the environment and must be read by a build secret, probe credential, trust bundle or output; forbidden on an EXTERNAL input.",
+          "description": "Where the value is written: envVar names one environment variable, and envFrom writes each entry of an entry map as a variable of its own. Optional on a workload input, which with no target is never in the environment and must be read by a build secret, probe credential, trust bundle or output; forbidden on an EXTERNAL input.",
           "$ref": "#/$defs/ComponentInputTarget"
         },
         "sensitive": {
@@ -1013,6 +1076,7 @@
       "type": "object"
     },
     "ComponentInputTarget": {
+      "$comment": "spec.md §5.3 and §5.3.1 COMP-ENVFROM-001 / ADR 0066 §1. Exactly one of envVar and envFrom; envFrom is an object so a later minor can add to it, as Kubernetes adds prefix.",
       "additionalProperties": false,
       "properties": {
         "envVar": {
@@ -1021,10 +1085,37 @@
           "minLength": 1,
           "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
           "type": "string"
+        },
+        "envFrom": {
+          "additionalProperties": false,
+          "description": "Write each entry of the input's entry map as an environment variable of its own, named by the entry's name and holding its value, as Kubernetes envFrom does. The input is sensitive.",
+          "type": "object"
         }
       },
-      "required": [
-        "envVar"
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "envFrom": true
+            },
+            "required": [
+              "envFrom"
+            ]
+          },
+          "then": {
+            "properties": {
+              "envVar": false
+            }
+          },
+          "else": {
+            "properties": {
+              "envVar": true
+            },
+            "required": [
+              "envVar"
+            ]
+          }
+        }
       ],
       "type": "object"
     },

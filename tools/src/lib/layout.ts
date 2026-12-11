@@ -353,11 +353,11 @@ const ABSENT_BY_ROLE: { readonly [role in FamilyRole]: readonly FamilyPart[] } =
  * Parts only some families carry, with the families that do. A part not named
  * here is carried by every family its role allows. `interfaces/` holds the
  * schemas of what is not an authored document: core's registry and result
- * schemas and blueprint's connection evidence. `protocols/` is component's
+ * schemas, blueprint's connection evidence and agent's agent context. `protocols/` is component's
  * connection protocol registry (docs/adr/0043, docs/adr/0045).
  */
 const PART_FAMILIES: { readonly [part in FamilyPart]?: readonly string[] } = {
-  interfaces: [CORE_FAMILY, 'blueprint'],
+  interfaces: [CORE_FAMILY, 'blueprint', 'agent'],
   protocols: ['component'],
 }
 
@@ -374,6 +374,14 @@ export const PART_SINCE: { readonly [part in FamilyPart]?: string } = {
   interfaces: '2.1.0',
   protocols: '2.1.0',
 }
+
+/**
+ * The families whose releases predate the part floors: the four that released
+ * `2.0.0` together (docs/adr/0038 §18). A family first released after the
+ * floors, such as `agent` (docs/adr/0065 §8), carries every part from its
+ * first release, so `PART_SINCE` does not apply to it.
+ */
+const FLOORED_FAMILIES: readonly string[] = [CORE_FAMILY, 'component', 'blueprint', 'listing']
 
 /**
  * Family versions that legitimately lack a part beyond their role, keyed
@@ -433,7 +441,7 @@ export function hasPart(name: string, major: string, part: FamilyPart, version?:
   if (ABSENT_BY_ROLE[familyRole(name)].includes(part)) return false
   const carriers = PART_FAMILIES[part]
   if (carriers !== undefined && !carriers.includes(name)) return false
-  const since = PART_SINCE[part]
+  const since = FLOORED_FAMILIES.includes(name) ? PART_SINCE[part] : undefined
   if (version !== undefined && since !== undefined && !versionAtLeast(version, since)) return false
   return !(ABSENT_PARTS[`${name}/${major}`] ?? []).includes(part)
 }

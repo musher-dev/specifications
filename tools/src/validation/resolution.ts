@@ -838,30 +838,43 @@ export function resolveDeployment(
   for (const node of Object.keys(nodes).sort()) {
     const envVars: Record<string, ResolvedValue> = Object.create(null)
     environment[node] = envVars
-    for (const name of Object.keys(
-      record(at(report.components.get(node), 'spec', 'contract', 'inputs')),
-    ).sort()) {
+    const declared = record(at(report.components.get(node), 'spec', 'contract', 'inputs'))
+    const bindingPath = (name: string) =>
+      Object.hasOwn(record(at(nodes[node], 'bindings')), name)
+        ? `/spec/nodes/${token(node)}/bindings/${token(name)}`
+        : `/spec/nodes/${token(node)}/componentRef`
+    // Component COMP-ENVFROM-004: the names an entry may not take. The names the
+    // platform may set, and every name an input targets, whether or not that
+    // input has a value at this deployment.
+    const claimed = new Set(['PATH', 'HOME', 'HOSTNAME'])
+    for (const definition of Object.values(declared)) {
+      const name = at(definition, 'target', 'envVar')
+      if (typeof name === 'string') claimed.add(name)
+    }
+    for (const name of Object.keys(declared).sort()) {
       const value = input(node, name),
-        target = at(
-          report.components.get(node),
-          'spec',
-          'contract',
-          'inputs',
-          name,
-          'target',
-          'envVar',
-        )
-      if (value && typeof target === 'string') {
+        target = record(at(declared[name], 'target'))
+      if (value && typeof target.envVar === 'string') {
         try {
-          envVars[target] = { ...value, value: encodeEnvironment(value.value) }
+          envVars[target.envVar] = { ...value, value: encodeEnvironment(value.value) }
         } catch {
-          fail(
-            'ERR_ENV_ENCODING',
-            Object.hasOwn(record(at(nodes[node], 'bindings')), name)
-              ? `/spec/nodes/${token(node)}/bindings/${token(name)}`
-              : `/spec/nodes/${token(node)}/componentRef`,
-            'environment',
-          )
+          fail('ERR_ENV_ENCODING', bindingPath(name), 'environment')
+        }
+      } else if (value && isObject(target.envFrom) && isObject(value.value)) {
+        // Component COMP-ENVFROM-005: each entry is a variable of its own.
+        const entries = Object.entries(value.value)
+        if (entries.some(([entry]) => claimed.has(entry))) {
+          fail('ERR_CONFLICTING_ENV_VAR', bindingPath(name), 'environment')
+          continue
+        }
+        for (const [entry, v] of entries) {
+          claimed.add(entry)
+          try {
+            envVars[entry] = { value: encodeEnvironment(v), sensitive: true }
+          } catch {
+            fail('ERR_ENV_ENCODING', bindingPath(name), 'environment')
+            break
+          }
         }
       }
     }

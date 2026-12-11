@@ -4,7 +4,7 @@ Each directory here is one **family**: an independently versioned specification
 of one kind of Musher document, or, for `core`, of the rules every kind shares.
 
 <a id="kind-family"></a>A **kind family** is a family whose documents declare a
-`kind`: today `component`, `blueprint` and `listing`. Each publishes a JSON
+`kind`: today `component`, `blueprint`, `listing` and `agent`. Each publishes a JSON
 Schema bundle and example documents. Core is the one family that is not a kind
 family, as [How the families relate](#how-the-families-relate) explains.
 
@@ -16,6 +16,7 @@ family, as [How the families relate](#how-the-families-relate) explains.
 | [component](component/v2/spec.md) | `COMPONENT` | [`COMP-*`](component/README.md#requirement-ids) | A reusable, versioned definition that a blueprint node deploys: a workload Musher runs, or an external node, plus the component contract it exposes. | [README](component/README.md) |
 | [blueprint](blueprint/v2/spec.md) | `BLUEPRINT` | [`BP-*`](blueprint/README.md#requirement-ids) | A graph of nodes, each deploying a component, that deploys as one unit, and the deployment parameters it asks for. | [README](blueprint/README.md) |
 | [listing](listing/v2/spec.md) | `LISTING` | [`LIST-*`](listing/README.md#requirement-ids) | The catalog entry for a blueprint or component item. | [README](listing/README.md) |
+| [agent](agent/v2/spec.md) | `AGENT` | [`AGENT-*`](agent/README.md#requirement-ids) | An agent: who it is, where it is reached, what it should be given and what it runs on. | [README](agent/README.md) |
 
 Families version independently. Each major version is a directory, `v<MAJOR>`,
 and the exact releases within it are git tags of the form
@@ -25,16 +26,18 @@ the family's table of its full prefixes.
 v2 is the current major of every family. v1 is a
 [retired major](../docs/publication.md#retired-majors): its directories are gone
 from `main`, and its releases keep serving at their pinned URLs
-([ADR 0038](../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). Each v2
-`spec.md` maps every renamed v1 field, value, code and requirement ID in its
-"Migration from v1" section.
+([ADR 0038](../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). The agent
+family started at v2 and never had a v1
+([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8). Each
+other v2 `spec.md` maps every renamed v1 field, value, code and requirement ID
+in its "Migration from v1" section.
 
 ## <a id="how-the-families-relate"></a>How the families relate
 
 ```
-core ◄── component ◄── blueprint
-  ▲
-  └───── listing
+core ◄─┬── component ◄── blueprint
+       ├── listing
+       └── agent ──► listing, component
 ```
 
 - **Core defines no kind.** No document declares it and none is validated
@@ -53,6 +56,12 @@ core ◄── component ◄── blueprint
   admitted revision into one deployment's values.
 - **Listing applies core only.** It presents an item in the catalog without
   influencing how anything in it runs.
+- **Agent applies listing and component** as well as core: its charter is
+  written in listing's overview Markdown profile and its avatar is held to
+  listing's media rules, and its credential slots and model part use
+  component's environment-variable grammar and connection protocol registry. It
+  names a blueprint only by a catalog reference, and applies no blueprint
+  rule.
 - **All of them share core's item directory**
   ([core v2 §4.1](core/v2/spec.md#item-directory)): a catalog item is one
   directory, whose `blueprint.yaml` and `listing.yaml` are its item documents

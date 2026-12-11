@@ -1,0 +1,7 @@
+{
+  "id": "structural-030-avatar-outside-the-media-directory",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#media",
+  "summary": "An avatar is a media path below media/."
+}

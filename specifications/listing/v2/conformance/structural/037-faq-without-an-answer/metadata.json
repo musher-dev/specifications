@@ -1,0 +1,10 @@
+{
+  "id": "structural-037-faq-without-an-answer",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-FAQ-001"
+  ],
+  "summary": "A FAQ entry without an answer is rejected."
+}

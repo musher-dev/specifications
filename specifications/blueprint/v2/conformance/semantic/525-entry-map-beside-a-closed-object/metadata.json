@@ -1,0 +1,11 @@
+{
+  "id": "semantic-525-entry-map-beside-a-closed-object",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "requirements": [
+    "BP-PARAM-002"
+  ],
+  "summary": "An entry map and a closed object requiring a string property it can hold share a parameter.",
+  "document": "app/blueprint.yaml"
+}

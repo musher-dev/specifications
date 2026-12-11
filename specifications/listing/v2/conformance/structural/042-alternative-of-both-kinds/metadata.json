@@ -1,0 +1,10 @@
+{
+  "id": "structural-042-alternative-of-both-kinds",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-ALT-001"
+  ],
+  "summary": "An alternative naming both a listing and an outside project is rejected."
+}

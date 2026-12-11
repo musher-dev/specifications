@@ -54,6 +54,7 @@ const CONTEXT_TITLES: { readonly [context in Context]: string } = {
   blueprint: 'Blueprint: nodes, bindings and parameters',
   deployment: 'Deployment: what a blueprint becomes when it runs',
   listing: 'Listing: how an item is presented',
+  agent: 'Agent: who an agent is and what it is given',
   catalog: 'Catalog: where items are published',
   repository: 'Repository: how the specifications are made',
 }
@@ -116,7 +117,9 @@ function cell(text: string): string {
 
 /** A source entry as a link where it resolves, and as text where it does not. */
 function sourceLink(source: string, repoRoot: string): string {
-  const spec = /^(core|component|blueprint|listing) (v[0-9]+) §([0-9]+(?:\.[0-9]+)*)$/.exec(source)
+  const spec = /^(core|component|blueprint|listing|agent) (v[0-9]+) §([0-9]+(?:\.[0-9]+)*)$/.exec(
+    source,
+  )
   if (spec !== null) {
     const [, name = '', major = '', number = ''] = spec
     const path = familyPaths(name, major).spec

@@ -49,18 +49,22 @@ const FILE_MATCH: Record<string, string[]> = {
   ],
   blueprint: ['**/blueprint.yaml', '**/blueprint.yml'],
   listing: ['**/listing.yaml', '**/listing.yml'],
+  agent: ['**/agent.yaml', '**/agent.yml'],
 }
 
 const DESCRIPTION: Record<string, string> = {
   component: 'Musher component document: one reusable, versioned workload definition.',
   blueprint: 'Musher blueprint document: a graph of nodes deployed together.',
   listing: 'Musher listing document: the catalog entry for a blueprint or component.',
+  agent:
+    'Musher agent document: who one agent is, where it is reached and what it should be given.',
 }
 
 const TITLE: Record<string, string> = {
   component: 'Musher Component Document',
   blueprint: 'Musher Blueprint Document',
   listing: 'Musher Listing Document',
+  agent: 'Musher Agent Document',
 }
 
 const RELEASE_TAG = /^([a-z][a-z0-9-]*)\/v(\d+)\.\d+\.\d+$/

@@ -1,0 +1,10 @@
+{
+  "id": "structural-019-part-with-a-reference-and-a-name",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#parts",
+  "requirements": [
+    "AGENT-PART-001"
+  ],
+  "summary": "A part names a catalog component or a product, never both."
+}

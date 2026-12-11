@@ -119,6 +119,19 @@ jobs:
         with:
           install-args: aqua:oven-sh/bun node aqua:go-task/task aqua:rhysd/actionlint aqua:vale-cli/vale aqua:zizmorcore/zizmor aqua:gitleaks/gitleaks
 
+      # Keyed on vale.ini, which names every style package and its release.
+      # check:prose syncs only when the stamp the cache carries does not match
+      # vale.ini (setup:prose), so a hit downloads nothing (#262). The paths
+      # leave out MusherSpecifications/, the one tracked style, so a restore
+      # never writes over the checkout.
+      - name: Cache the Vale style packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            .config/prose/styles/*
+            !.config/prose/styles/MusherSpecifications
+          key: vale-styles-${{ hashFiles('.config/prose/vale.ini') }}
+
       # BASE_REF is empty on a push, where check:adr falls back to origin/main.
       # The suite includes check:docs, which fails when docs/traceability.md,
       # the ADR index, or docs/terminology.md and its Vale styles are stale;

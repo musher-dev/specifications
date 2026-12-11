@@ -1,0 +1,10 @@
+{
+  "id": "structural-026-hosted-on-a-blueprint-revision",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#runs-on",
+  "requirements": [
+    "AGENT-RUN-001"
+  ],
+  "summary": "A hosted agent naming a blueprint by catalog reference and revision validates."
+}

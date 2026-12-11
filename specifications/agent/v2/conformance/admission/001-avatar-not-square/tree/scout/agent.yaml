@@ -1,0 +1,11 @@
+# The avatar is a real PNG, because LIST-MEDIA-005 reads its header. It is
+# 300x200: small enough in bytes, and not square.
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+    avatar: media/avatar.png

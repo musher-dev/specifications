@@ -287,7 +287,8 @@
             "type": "string",
             "enum": [
               "STREAMING",
-              "TOOL_CALLS"
+              "TOOL_CALLS",
+              "STRUCTURED_OUTPUT"
             ]
           },
           "description": "The capabilities the selected service supports."
@@ -320,7 +321,8 @@
             "type": "string",
             "enum": [
               "STREAMING",
-              "TOOL_CALLS"
+              "TOOL_CALLS",
+              "STRUCTURED_OUTPUT"
             ]
           },
           "description": "The capabilities the selected service supports."

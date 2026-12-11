@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-245 record(s). A record marked *proposed* is an open item, not yet a decision.
+270 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -19,12 +19,19 @@ and the words to avoid are enforced in prose by the generated
 | [access](#blueprint-access) | blueprint | OPEN or RESTRICTED. |
 | [access exemption](#blueprint-access-exemption) | blueprint | The grant of an endpoint's exemptible requests. |
 | [access policy](#blueprint-access-policy) | blueprint | Which viewers a RESTRICTED endpoint admits. |
+| [account](#agent-account) | agent | An identity of the agent on another system. |
 | [acquisition](#deployment-acquisition) | deployment | Obtaining external context, with authority. |
 | [acquisition status](#blueprint-acquisition-status) | blueprint | NOT_ACQUIRED, NOT_FOUND, DENIED, INCOMPATIBLE or SELECTED. |
 | [active](#blueprint-active) | blueprint | A rollout that has finished starting. |
 | [admission phase](#core-admission-phase) | core | Publisher and platform checks that need published documents or policy. |
+| [agent](#agent-agent) | agent | A durable actor working for an organization as itself. |
+| [agent context](#agent-agent-context) | agent | What a harness is handed about who it is. |
+| [agent document](#agent-agent-document) | agent | agent.yaml, the authored half of one agent. |
+| [agent part](#listing-agent-part) | listing | A part of an agent the item can be chosen as. |
 | [allocation](#deployment-allocation) | deployment | A concrete resource assigned to a deployment. |
 | [allocation stage](#deployment-allocation-stage) | deployment | Selects compute and allocates addresses. |
+| [allowances](#agent-allowances) | agent | A deployment ceiling and deployable blueprints. |
+| [alternative](#listing-alternative) | listing | Software a person compares the item with. |
 | [artifact digest](#deployment-artifact-digest) | deployment | SHA-256 of a resolved component document. |
 | [behaviour suite](#repository-behaviour-suite) | repository | A claimable group of behavioural cases. |
 | [binding](#blueprint-binding) | blueprint | Supplies one input of one node from one origin. |
@@ -41,6 +48,8 @@ and the words to avoid are enforced in prose by the generated
 | [catalog reference](#blueprint-catalog-reference) | blueprint | A UUID and a revision naming a published component. |
 | [catalog value](#blueprint-catalog-value) | blueprint | A value from a catalog-versioned vocabulary. |
 | [category](#listing-category) | listing | The closed-vocabulary shelf of a listing. |
+| [channel](#agent-channel) | agent | Where an agent is reached or posts. |
+| [charter](#agent-charter) | agent | Responsibilities and hard lines, in Markdown. |
 | [checked API key](#blueprint-checked-api-key) | blueprint | A generated key the platform checks for machine clients. |
 | [command](#component-command) | component | Exec-form CMD replacement. |
 | [completed](#blueprint-completed) | blueprint | A rollout that is active or has failed. |
@@ -59,7 +68,7 @@ and the words to avoid are enforced in prose by the generated
 | [conformance case](#repository-conformance-case) | repository | One fixture with a declared outcome. |
 | [conformance corpus](#repository-conformance-corpus) | repository | Every case one family version ships. |
 | [connection](#blueprint-connection) | blueprint | The members of one protocol, acquired together. |
-| [connection capability](#component-connection-capability) | component | STREAMING or TOOL_CALLS, LLM protocols only. |
+| [connection capability](#component-connection-capability) | component | STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, LLM protocols only. |
 | [connection evidence](#blueprint-connection-evidence) | blueprint | What acquisition reached, per connection parameter. |
 | [connection input](#component-connection-input) | component | An input filled by a whole connection. |
 | [connection member](#component-connection-member) | component | One value a protocol fixes, such as host or apiKey. |
@@ -69,6 +78,7 @@ and the words to avoid are enforced in prose by the generated
 | [core release](#core-core-release) | core | One release of core, recorded by every dependent release. |
 | [creator](#deployment-creator) | deployment | The deployer who created the deployment. |
 | [credential secret](#blueprint-credential-secret) | blueprint | A secret member the credential carries, never a view. |
+| [credential slot](#agent-credential-slot) | agent | A credential the agent needs, by name, never its value. |
 | [deferred obligation](#core-deferred-obligation) | core | A rule left undecided for lack of context. |
 | [deploy form](#blueprint-deploy-form) | blueprint | The form a deployer fills in. |
 | [deployer](#deployment-deployer) | deployment | Who creates or changes a deployment. |
@@ -88,6 +98,7 @@ and the words to avoid are enforced in prose by the generated
 | [endpoint](#component-endpoint) | component | A named port and protocol a workload serves. |
 | [endpoint path](#component-endpoint-path) | component | A literal request path, matched by segment. |
 | [endpoint property](#component-endpoint-property) | component | An allocated fact about one endpoint. |
+| [entry map](#component-entry-map) | component | Named strings an input writes as one variable each. |
 | [entrypoint](#component-entrypoint) | component | Exec-form replacement for the image's program. |
 | [envelope](#core-envelope) | core | specVersion, kind, metadata and spec. |
 | [environment namespace](#core-environment-namespace) | core | Reserved, for the environment a deployment reads from. |
@@ -103,13 +114,17 @@ and the words to avoid are enforced in prose by the generated
 | [exposure](#blueprint-exposure) | blueprint | Who reaches an endpoint, and how. |
 | [EXTERNAL](#component-external) | component | Runs nothing; stands in for something outside the graph. |
 | [family](#core-family) | core | One specification, released under its own tag prefix. |
+| [FAQ](#listing-faq) | listing | A question about the item, with its answer. |
 | [file](#component-file) | component | A file written into the container before start. |
 | [generated parameter](#blueprint-generated-parameter) | blueprint | A persisted random credential. |
 | [getting started](#listing-getting-started) | listing | What to do once the deployment is running. |
 | [git source](#component-git-source) | component | A repository the platform builds. |
+| [grant](#agent-grant) | agent | One declared request for access. |
 | [granted](#blueprint-granted) | blueprint | An existing managed connection, scoped on acquisition. |
+| [grounding](#agent-grounding) | agent | Profile, charter and placement, as a harness reads them. |
 | [gRPC probe](#component-grpc-probe) | component | A gRPC health check of a named endpoint. |
 | [guaranteed input](#component-guaranteed-input) | component | Required, or with a default. |
+| [harness](#agent-harness) | agent | The software that drives the model for an agent. |
 | [hash parameter](#blueprint-hash-parameter) | blueprint | A persisted hash of a generated parameter. |
 | [HTTP-based](#component-http-based) | component | A connection protocol with a locator. |
 | [HTTP-routed](#component-http-routed) | component | HTTP, HTTPS, WS. |
@@ -164,16 +179,20 @@ and the words to avoid are enforced in prose by the generated
 | [parameter origin](#blueprint-parameter-origin) | blueprint | How a parameter's value is obtained. |
 | [parameters stage](#deployment-parameters-stage) | deployment | Obtains every parameter's value. |
 | [parser phase](#core-parser-phase) | core | Reads bytes under the YAML profile. |
+| [part](#agent-part) | agent | Harness, model, memory, tools or computer. |
 | [period](#component-period) | component | The shortest interval between two times a schedule falls due. |
 | [placeholder](#core-placeholder) | core | `${{ namespace.path }}`: a value named, not written. |
 | [placeholder grammar](#core-placeholder-grammar) | core | The syntax and escape of `${{ }}`. |
+| [placement](#agent-placement) | agent | Function, reporting role, home and front door. |
 | [placement constraint](#blueprint-placement-constraint) | blueprint | Narrows the hosts eligible for a profile. |
 | [port-addressed](#component-port-addressed) | component | TCP, UDP. |
 | [presentation hint](#component-presentation-hint) | component | A UI annotation that asserts nothing. |
+| [principal](#agent-principal) | agent | Who, by standing, never by identity. |
 | [privilege](#repository-privilege) | repository | A runtime permission beyond the ordinary. |
 | [probe](#component-probe) | component | A periodic check of a workload. |
 | [probe credential](#component-probe-credential) | component | Basic or bearer credentials sent on the probe only. |
 | [probe header](#component-probe-header) | component | A header an HTTP probe sends. |
+| [profile](#agent-profile) | agent | Who the agent is. |
 | [protocol](#component-protocol) | component | The vendor-neutral wire contract a client speaks. |
 | [protocol category](#component-protocol-category) | component | LANGUAGE_MODEL, DATABASE, CACHE, OBJECT_STORAGE or MESSAGING. |
 | [protocol registry](#component-protocol-registry) | component | One normative JSON record per connection protocol. |
@@ -197,6 +216,7 @@ and the words to avoid are enforced in prose by the generated
 | [RESTRICTED](#blueprint-restricted-access) | blueprint | Only signed-in viewers the access policy admits. |
 | [retired major](#core-retired-major) | core | A recorded, tagged major with no directory. |
 | [rollout](#deployment-rollout) | deployment | One applied generation of a deployment. |
+| [runs on](#agent-runs-on) | agent | HOSTED on a blueprint, or ELSEWHERE. |
 | [schedule](#component-schedule) | component | A UTC cron expression for a recurring JOB. |
 | [scoped credential](#blueprint-scoped-credential) | blueprint | A selection's one credential, scoped to its deployment. |
 | [screenshot](#listing-screenshot) | listing | One gallery image. |
@@ -207,8 +227,10 @@ and the words to avoid are enforced in prose by the generated
 | [semantic phase](#core-semantic-phase) | core | Offline rules no schema can express. |
 | [sensitive](#component-sensitive) | component | Never authored as a literal, never disclosed. |
 | [SERVICE](#component-service) | component | Long-running, request-driven. |
+| [service token](#agent-service-token) | agent | A credential for an agent's machine access. |
 | [severity](#core-severity) | core | ERROR or WARNING. |
 | [slug](#core-slug) | core | An item's name, equal to its directory name. |
+| [social preview image](#listing-social-preview-image) | listing | The image a shared link to the item shows. |
 | [source](#component-source) | component | image, git or upload. |
 | [source content key](#component-source-content-key) | component | The commit or upload digest a build reads. |
 | [source root](#component-source-root) | component | The top of a git commit or an upload. |
@@ -217,6 +239,7 @@ and the words to avoid are enforced in prose by the generated
 | [specification](#repository-specification) | repository | A family version's normative spec.md. |
 | [specification releases](#deployment-specification-releases) | deployment | The exact family releases a resolution used. |
 | [specVersion](#core-spec-version) | core | The major version a document declares. |
+| [sponsor](#agent-sponsor) | agent | The person accountable for an agent. |
 | [stage](#deployment-resolution-stage) | deployment | One ordered step of resolution. |
 | [start order](#blueprint-start-order) | blueprint | What a node waits for before it starts. |
 | [startup probe](#component-startup-probe) | component | Gates initialization. |
@@ -225,9 +248,11 @@ and the words to avoid are enforced in prose by the generated
 | [structural phase](#core-structural-phase) | core | Checks the document against its family's schema. |
 | [submitted parameter](#blueprint-submitted-parameter) | blueprint | Submitted by the deployer, or its default. |
 | [summary](#listing-summary) | listing | A one-line plain-text tagline. |
+| [surface](#agent-surface) | agent | A computer, browser or canvas people can watch. |
 | [tag](#listing-tag) | listing | An open, kebab-case discovery key. |
 | [target port](#component-target-port) | component | The port the workload listens on. |
 | [TCP probe](#component-tcp-probe) | component | A connection check of a named endpoint. |
+| [teammate](#agent-teammate) | agent | An agent that belongs, acts as itself and has a sponsor. |
 | [template](#blueprint-template-binding) | blueprint | Binds { template, format }. |
 | [template](#component-template) | component | A string with self placeholders substituted. |
 | [term record](#repository-term-record) | repository | One concept in one context, in docs/terminology.yaml. |
@@ -268,6 +293,19 @@ Each concept under the whole it is part of, with the concept it is a kind of
 in brackets. A concept that is part of two wholes appears under both.
 
 ```text
+agent document [agent.agent-document] (a kind of core.musher-document)
+  - account [agent.account]
+  - allowances [agent.allowances]
+  - channel [agent.channel]
+  - charter [agent.charter]
+  - credential slot [agent.credential-slot]
+  - grant [agent.grant]
+  - part [agent.part]
+  - placement [agent.placement]
+  - profile [agent.profile]
+  - runs on [agent.runs-on]
+  - surface [agent.surface]
+
 blueprint [blueprint.blueprint] (a kind of core.musher-document)
   - deployment parameter [blueprint.deployment-parameter]
     - parameter from [blueprint.parameter-from]
@@ -303,8 +341,11 @@ catalog item [catalog.catalog-item]
   - item document [core.item-document] (a kind of core.musher-document)
   - item root [core.item-root]
   - listing [listing.listing] (a kind of core.musher-document)
+    - agent part [listing.agent-part]
+    - alternative [listing.alternative]
     - category [listing.category]
     - display name [listing.display-name]
+    - FAQ [listing.faq]
     - getting started [listing.getting-started]
     - icon [listing.icon]
     - item type [listing.item-type]
@@ -316,12 +357,14 @@ catalog item [catalog.catalog-item]
       - overview Markdown profile [listing.overview-markdown-profile]
     - published media set [listing.published-media-set]
     - screenshot [listing.screenshot]
+    - social preview image [listing.social-preview-image]
     - summary [listing.summary]
     - tag [listing.tag]
 
 component [component.component] (a kind of core.musher-document)
   - component contract [component.component-contract]
     - input [component.input]
+      - entry map [component.entry-map]
     - output [component.output]
       - output origin [component.output-origin]
   - component type [component.type]
@@ -628,18 +671,19 @@ containment and media rules are measured.
 #### <a id="core-kind"></a>kind
 
 The envelope member naming which family's format a document is written in:
-COMPONENT, BLUEPRINT or LISTING.
+COMPONENT, BLUEPRINT, LISTING or AGENT.
 
 - **Part of:** [envelope](#core-envelope)
-- **Identifiers:** fields: `/kind`; values: `COMPONENT`, `BLUEPRINT`, `LISTING`;
-  codes: `ERR_WRONG_KIND`
+- **Identifiers:** fields: `/kind`; values: `COMPONENT`, `BLUEPRINT`, `LISTING`,
+  `AGENT`; codes: `ERR_WRONG_KIND`
 - **Not to be confused with:** A component's type, which says what the platform
   runs; ADR 0007 §1 reserves kind for the document format.
 - **Not to be confused with:** A listing's itemType, which says what shape of
   catalog item is presented.
 - **Not to be confused with:** Kubernetes kind, which names an API object type.
 - **Source:** [core v2 §2](../specifications/core/v2/spec.md#envelope), [ADR
-  0007](adr/0007-naming-conventions.md)
+  0007](adr/0007-naming-conventions.md), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-logical-value"></a>logical value
@@ -1215,10 +1259,12 @@ and a recommendation a deploy form pre-selects, never a profile slug.
 #### <a id="component-connection-capability"></a>connection capability
 
 A feature a language-model connection input requires beyond plain conversation,
-STREAMING or TOOL_CALLS, permitted only for the LLM protocols.
+STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, permitted only for the LLM
+protocols.
 
 - **Part of:** [connection input](#component-connection-input)
-- **Identifiers:** fields: `capabilities`; values: `STREAMING`, `TOOL_CALLS`
+- **Identifiers:** fields: `capabilities`; values: `STREAMING`, `TOOL_CALLS`,
+  `STRUCTURED_OUTPUT`
 - **Not to be confused with:** A host privilege, such as binding a port below 1024.
 - **Source:** [component v2
   §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
@@ -1342,6 +1388,24 @@ such as privateAddress or publicURL, that an output or a template may read.
 - **Source:** [component v2
   §5.2](../specifications/component/v2/spec.md#endpoints)
 - **Status:** approved, stable. Tags: networking.
+
+#### <a id="component-entry-map"></a>entry map
+
+A sensitive input's value of named strings, whose names the deployer chooses,
+which its envFrom target writes as one environment variable per entry, each
+named by the entry's name and holding its value.
+
+- **Part of:** [input](#component-input)
+- **is written to:** [environment variable](#component-environment-variable)
+- **Identifiers:** fields: `envFrom`; requirement prefixes: `COMP-ENVFROM`;
+  defs: `ComponentEntryMapSchema`
+- **Not to be confused with:** An object value schema, which declares every
+  property and is written as one JSON variable.
+- **Not to be confused with:** A connection, whose members its protocol fixes.
+- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
+  [component v2 §5.3](../specifications/component/v2/spec.md#env-vars), [ADR
+  0066](adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)
+- **Status:** approved, provisional. Tags: workload, values, sensitivity.
 
 #### <a id="component-entrypoint"></a>entrypoint
 
@@ -3115,6 +3179,39 @@ the volume's minimum, and optionally a storage class and an IOPS floor.
 
 ### Listing: how an item is presented
 
+#### <a id="listing-agent-part"></a>agent part
+
+One of the parts of an agent, HARNESS, COMPUTER, MEMORY or TOOLS, that a listing
+claims its item can be chosen as, independent of the shelf it sits on and absent
+for an item that fills none.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `agentParts`; values: `HARNESS`, `COMPUTER`,
+  `MEMORY`, `TOOLS`; requirement prefixes: `LIST-AGENT`
+- **Not to be confused with:** A category, the one shelf a buyer finds the item
+  on.
+- **Not to be confused with:** A part in an agent document, which an agent
+  assembles rather than a listing claims.
+- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+  [listing v2 §4.3](../specifications/listing/v2/spec.md#agent-parts), [ADR
+  0067](adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
+- **Status:** approved, provisional. Tags: presentation, vocabulary.
+
+#### <a id="listing-alternative"></a>alternative
+
+Software a listing names as compared with its item: another listing in the
+catalog by slug, checked against the catalog at admission, or a project the
+catalog does not hold, by name and https or http URL.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `alternatives`, `listingRef`, `name`, `url`; codes:
+  `ERR_UNKNOWN_LISTING`; requirement prefixes: `LIST-ALT`; defs:
+  `ListingAlternative`
+- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+  [listing v2
+  §4.4](../specifications/listing/v2/spec.md#questions-and-alternatives)
+- **Status:** approved, provisional. Tags: presentation.
+
 #### <a id="listing-category"></a>category
 
 The one closed-vocabulary value a storefront shelves a listing under, which
@@ -3144,6 +3241,22 @@ The item's title on the storefront, at most 200 characters.
 - **Identifiers:** fields: `displayName`
 - **Source:** [listing v2 §4](../specifications/listing/v2/spec.md#presentation)
 - **Status:** approved, stable. Tags: presentation.
+
+#### <a id="listing-faq"></a>FAQ
+
+One entry of a listing's bounded list of questions a person asks about the item:
+a plain-text question of at most 200 characters and its answer in the overview
+Markdown profile of at most 1 000.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `faqs`, `question`, `answer`; requirement prefixes:
+  `LIST-FAQ`; defs: `ListingFAQ`
+- **Not to be confused with:** The overview, the long Markdown body a longer
+  answer belongs in.
+- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+  [listing v2
+  §4.4](../specifications/listing/v2/spec.md#questions-and-alternatives)
+- **Status:** approved, provisional. Tags: presentation.
 
 #### <a id="listing-getting-started"></a>getting started
 
@@ -3313,6 +3426,19 @@ with an optional caption and a basename unique in the gallery.
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: media.
 
+#### <a id="listing-social-preview-image"></a>social preview image
+
+The media file, exactly 1200 by 630 pixels and at most 300 KiB, that a shared
+link to an item's storefront page previews as.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `ogImage`
+- **Not to be confused with:** The icon, which is square and stands for the item
+  inside the storefront.
+- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+  [listing v2 §5](../specifications/listing/v2/spec.md#media)
+- **Status:** approved, provisional. Tags: media.
+
 #### <a id="listing-summary"></a>summary
 
 The plain-text tagline of a listing, at most 280 characters, never rendered as
@@ -3334,6 +3460,301 @@ whose vocabulary stays open.
 - **Not to be confused with:** A release tag.
 - **Source:** [listing v2 §4](../specifications/listing/v2/spec.md#presentation)
 - **Status:** approved, stable. Tags: presentation.
+
+### Agent: who an agent is and what it is given
+
+#### <a id="agent-account"></a>account
+
+One identity an agent should have on another system, named by the system, the
+sort of identity it is and the agent's own handle there, whose existence and
+verification are platform state.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `system`, `handle`, `account`; values: `USER`, `BOT`,
+  `APP`, `SERVICE`; codes: `ERR_UNKNOWN_ACCOUNT`; requirement prefixes:
+  `AGENT-ACCOUNT`; defs: `AgentAccount`, `AgentSystem`
+- **Source:** [agent v2 §5](../specifications/agent/v2/spec.md#accounts), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, identity.
+
+#### <a id="agent-agent"></a>agent
+
+A durable actor that works for an organization under its own name, valid with no
+harness, deployment or credential, and the same actor across a change of model,
+harness, host or channel.
+
+- **Kind of:** [Musher document](#core-musher-document)
+- **has:** [sponsor](#agent-sponsor)
+- **runs on:** [deployment](#deployment-deployment)
+- **Identifiers:** values: `AGENT`; defs: `AgentSpec`, `AgentMetadata`
+- **Example:** Dagger II, a product engineer that opens pull requests as its own
+  GitHub account, is an agent.
+- **Not to be confused with:** A host agent, the platform process on a host that
+  runs workloads: an unrelated sense, which an agent document never describes.
+- **Not to be confused with:** A session or worker started for one task, which
+  is work an agent does, not a second agent.
+- **Not to be confused with:** A person's own AI client acting as that person,
+  which has no name of its own and is out of scope for agent v2.
+- **Not to be confused with:** The listing category AGENTS, which classifies
+  agent software such as a harness, not an agent.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, document.
+
+#### <a id="agent-agent-context"></a>agent context
+
+The payload a host hands a harness when it runs an agent, built from the agent
+document alone: its slug, profile, charter, placement, and the names of its
+channels and surfaces.
+
+- **Identifiers:** fields: `slug`
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §10](../specifications/agent/v2/spec.md#agent-context), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, interface.
+
+#### <a id="agent-agent-document"></a>agent document
+
+The authored, portable item document, agent.yaml, describing one agent's
+profile, charter, placement, accounts, declared grants, credential slots,
+channels, surfaces, parts and host, and carrying no state the platform
+provisions, grants or observes.
+
+- **Kind of:** [Musher document](#core-musher-document)
+- **describes:** [agent](#agent-agent)
+- **Identifiers:** fields: `profile`, `charter`, `placement`, `accounts`,
+  `access`, `credentials`, `channels`, `surfaces`, `parts`, `runsOn`,
+  `allowances`
+- **Not to be confused with:** The agent's record on the platform's API, which
+  holds its id, phase, sponsor, granted access and sealed credential values.
+- **Source:** [agent v2 §1](../specifications/agent/v2/spec.md#scope), [agent v2
+  §3](../specifications/agent/v2/spec.md#identity), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, document.
+
+#### <a id="agent-allowances"></a>allowances
+
+The deployments an agent asks to be allowed to make, a ceiling and the
+blueprints it may deploy, as a request the organization decides.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `deploymentLimit`, `blueprintRefs`; defs:
+  `AgentAllowances`
+- **Source:** [agent v2 §9.1](../specifications/agent/v2/spec.md#allowances),
+  [ADR 0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, deployment.
+
+#### <a id="agent-channel"></a>channel
+
+A place on one service where an agent is reached or posts, with its address, the
+direction work flows, how the agent engages with what arrives and who may
+instruct it there.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `address`, `direction`, `mode`, `admits`, `channels`;
+  values: `SLACK`, `EMAIL`, `GITHUB`, `TELEGRAM`, `DISCORD`, `MCP`, `A2A`,
+  `CONSOLE`, `INBOUND`, `OUTBOUND`, `BOTH`, `MENTION`, `LISTEN`, `QUEUE`;
+  requirement prefixes: `AGENT-CHAN`; defs: `AgentChannel`, `ContextChannel`
+- **Not to be confused with:** A connection, a component's named link to an
+  outside service such as a model API or a chat bot, which a blueprint selects
+  at deployment.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §7](../specifications/agent/v2/spec.md#channels), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-charter"></a>charter
+
+Markdown in listing's overview Markdown profile stating what an agent is
+responsible for and its hard lines, without prompts, schedules or other
+behaviour.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Source:** [agent v2 §4.1](../specifications/agent/v2/spec.md#charter), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, presentation.
+
+#### <a id="agent-credential-slot"></a>credential slot
+
+One named place for a credential an agent needs, with the issuing system, the
+sort of credential, the account it acts as and its purpose, which never holds
+the credential's value.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `purpose`; values: `API_KEY`, `TOKEN`,
+  `SERVICE_TOKEN`, `PASSWORD`, `PRIVATE_KEY`, `CLIENT_SECRET`, `CONNECTION_URL`;
+  requirement prefixes: `AGENT-CRED`; defs: `AgentCredential`
+- **Not to be confused with:** A credential secret, the sensitive value itself,
+  which the platform seals or a vault holds.
+- **Not to be confused with:** A service token, one type of credential a slot
+  may name.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §6.1](../specifications/agent/v2/spec.md#credentials), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, security.
+
+#### <a id="agent-grant"></a>grant
+
+One requested permission of an agent in the shape of an RFC 9396 authorization
+detail, a system, a resource, actions and privileges, with the slot it is
+exercised through, who enforces it and whether it needs approval each time.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `resource`, `actions`, `privileges`, `via`,
+  `enforcedBy`, `approval`; values: `ISSUER`, `WRAPPER`, `STANDING`,
+  `ASK_FIRST`; codes: `ERR_UNKNOWN_CREDENTIAL`; requirement prefixes:
+  `AGENT-ACCESS`; defs: `AgentAccess`, `AgentPermission`
+- **Not to be confused with:** Granted access, what the organization actually
+  issued, and effective access, what the issuing system enforces: both platform
+  state, never in a document.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §6](../specifications/agent/v2/spec.md#access), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, security.
+
+#### <a id="agent-grounding"></a>grounding
+
+The identity-level inputs a harness consumes to know who an agent is and where
+it stands, its profile, charter and placement, and never any behaviour.
+
+- **carried by:** [agent context](#agent-agent-context)
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-harness"></a>harness
+
+The agent software that drives a model on an agent's behalf: it reads the agent
+context, holds the conversation and calls the tools.
+
+- **Kind of:** [part](#agent-part)
+- **Identifiers:** fields: `harness`
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §8](../specifications/agent/v2/spec.md#parts), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-part"></a>part
+
+One piece an agent is built from, its harness, model, a memory store, a tool
+server or its computer, named by a catalog reference or by product name, except
+the model, which is named by protocol.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `name`, `model`, `memory`, `tools`, `computer`;
+  requirement prefixes: `AGENT-PART`; defs: `AgentPart`, `AgentParts`,
+  `AgentModel`, `AgentCatalogReference`
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §8](../specifications/agent/v2/spec.md#parts), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-placement"></a>placement
+
+The section of an agent document saying where the agent sits in its
+organization: its function, the role it reports to, its home channel and its
+front door, never a person.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `function`, `reportsTo`, `home`, `frontDoor`; codes:
+  `ERR_UNKNOWN_CHANNEL`, `ERR_CHANNEL_NOT_INBOUND`; requirement prefixes:
+  `AGENT-PLACE`; defs: `AgentPlacement`, `ContextPlacement`
+- **Not to be confused with:** A placement constraint, which narrows the hosts a
+  blueprint node may run on.
+- **Source:** [agent v2 §4.2](../specifications/agent/v2/spec.md#placement),
+  [ADR 0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-principal"></a>principal
+
+Who may do something to an agent, named by standing rather than by identity: its
+sponsor, the organization's members, one group of them, its other agents, or
+anyone who can reach an address.
+
+- **Identifiers:** fields: `group`, `watch`, `control`; values: `MEMBERS`,
+  `GROUP`, `AGENTS`, `ANYONE`; defs: `AgentPrincipal`
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §7](../specifications/agent/v2/spec.md#channels), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, security.
+
+#### <a id="agent-profile"></a>profile
+
+The required section of an agent document naming who the agent is, its display
+name and one-line title, with an optional description, avatar, locale and time
+zone in the names SCIM gives a directory entry.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `title`, `avatar`, `locale`, `timezone`; requirement
+  prefixes: `AGENT-PROFILE`; defs: `AgentProfile`, `ContextProfile`
+- **Source:** [agent v2 §4](../specifications/agent/v2/spec.md#profile), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-runs-on"></a>runs on
+
+The section of an agent document naming what the agent is deployed from, a
+blueprint revision the platform runs or a host it does not, never the deployment
+itself.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `blueprintRef`; values: `HOSTED`, `ELSEWHERE`;
+  requirement prefixes: `AGENT-RUN`; defs: `AgentRunsOn`
+- **Source:** [agent v2 §9](../specifications/agent/v2/spec.md#runs-on), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, deployment.
+
+#### <a id="agent-service-token"></a>service token
+
+A credential a service issues to an agent for machine access, such as an
+access-proxy token pair, as opposed to one a person signs in with.
+
+- **Identifiers:** values: `SERVICE_TOKEN`
+- **Source:** [agent v2 §6.1](../specifications/agent/v2/spec.md#credentials),
+  [ADR 0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, security.
+
+#### <a id="agent-sponsor"></a>sponsor
+
+The person accountable for an agent, held by the platform as organization state
+and never written in an agent document.
+
+- **Identifiers:** values: `SPONSOR`
+- **Not to be confused with:** An owner: the platform's wording is sponsor,
+  because an organization does not own an agent, and an agent has deployments
+  rather than owning them.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-surface"></a>surface
+
+Something an agent works on that people can watch, a computer, a browser or a
+canvas, with who may watch it there and who may take control.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `surfaces`; values: `COMPUTER`, `BROWSER`, `CANVAS`;
+  defs: `AgentSurface`, `ContextSurface`
+- **Not to be confused with:** A part: the computer an agent's work runs in is a
+  part, and the same machine is a surface when people may watch it.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §7.1](../specifications/agent/v2/spec.md#surfaces), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-teammate"></a>teammate
+
+The standing of an agent that belongs to an organization, acts as itself and has
+one sponsor, held by an agent rather than being a second kind of document.
+
+- **held by:** [agent](#agent-agent)
+- **Not to be confused with:** A kind: the kind is AGENT, and teammate is never
+  a field.
+- **Not to be confused with:** A personal agent acting as one member, which is
+  an agent but not a teammate.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent.
 
 ### Catalog: where items are published
 

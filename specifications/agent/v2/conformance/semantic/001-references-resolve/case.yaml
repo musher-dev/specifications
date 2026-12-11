@@ -1,0 +1,44 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  accounts:
+    github:
+      system: github
+      type: USER
+      handle: example-agent
+  credentials:
+    GH_TOKEN:
+      system: github
+      type: TOKEN
+      account: github
+      purpose: Acting on GitHub as its own account.
+  access:
+    - system: github
+      resource: example-org/*
+      actions: [contents:write]
+      via: GH_TOKEN
+      enforcedBy: ISSUER
+      approval: STANDING
+  channels:
+    issues:
+      type: GITHUB
+      address: example-org/tracker
+      direction: BOTH
+      account: github
+      mode: QUEUE
+      admits:
+        - type: MEMBERS
+    updates:
+      type: EMAIL
+      address: updates@example.com
+      direction: OUTBOUND
+  placement:
+    function: Research
+    reportsTo: Head of research
+    home: updates
+    frontDoor: issues

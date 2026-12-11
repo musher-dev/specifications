@@ -1,0 +1,14 @@
+# An outside alternative is a name and the page it points at, together. A name
+# alone gives the storefront nothing to link.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: n8n
+spec:
+  itemType: COMPONENT
+  displayName: n8n
+  summary: Workflow automation you host yourself
+  category: AUTOMATION
+  lifecycleStage: STABLE
+  alternatives:
+    - name: Zapier

@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://specifications.musher.dev/listing/v2/listing.schema.json
+#
+# A listing for an agent harness. `agentParts` says which parts of an agent the
+# item can be chosen as (§4.3): a surface offering a harness's parts finds it
+# here rather than in a list of slugs it keeps itself. The harness is on the
+# AGENTS shelf, but no rule ties a part to a category. A builder that assembles
+# agents would carry no `agentParts`, and an item that fills no part omits it.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: openclaw
+spec:
+  itemType: COMPONENT
+  displayName: OpenClaw
+  summary: A self-hosted assistant that runs scheduled tasks and tools on your own infrastructure
+  category: AGENTS
+  lifecycleStage: BETA
+  agentParts:
+    - HARNESS
+  tags:
+    - agents
+    - self-hosted

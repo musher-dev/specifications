@@ -1,0 +1,10 @@
+{
+  "id": "structural-046-duplicate-alternative",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-ALT-001"
+  ],
+  "summary": "An alternative listed twice is rejected."
+}

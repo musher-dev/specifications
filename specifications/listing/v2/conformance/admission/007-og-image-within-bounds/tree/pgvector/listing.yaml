@@ -1,0 +1,13 @@
+# The media here is a real image, because LIST-MEDIA-005 reads its header: a PNG
+# of exactly 1200 by 630 pixels, the size a shared link previews at.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: pgvector
+spec:
+  itemType: COMPONENT
+  displayName: pgvector
+  summary: Vector similarity search for PostgreSQL
+  category: DATABASES
+  lifecycleStage: STABLE
+  ogImage: media/og.png

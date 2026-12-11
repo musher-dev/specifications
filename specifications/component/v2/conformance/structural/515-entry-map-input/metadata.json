@@ -1,0 +1,11 @@
+{
+  "id": "structural-515-entry-map-input",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/component/v2/spec.md#env-vars",
+  "requirements": [
+    "COMP-ENVFROM-001",
+    "COMP-ENVFROM-002"
+  ],
+  "summary": "An optional sensitive input whose target is envFrom declares an entry map of strings."
+}

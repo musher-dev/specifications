@@ -1,0 +1,10 @@
+{
+  "id": "structural-022-model-protocol-not-conversational",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#parts",
+  "requirements": [
+    "AGENT-PART-002"
+  ],
+  "summary": "A model part names a conversational language-model protocol; an embeddings protocol is not one."
+}

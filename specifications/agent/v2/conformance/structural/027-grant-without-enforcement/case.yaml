@@ -1,0 +1,13 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  access:
+    - system: github
+      resource: musher-dev/*
+      actions: [contents:read]
+      approval: STANDING

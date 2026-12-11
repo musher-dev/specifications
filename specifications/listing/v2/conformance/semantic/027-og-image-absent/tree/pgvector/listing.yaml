@@ -1,0 +1,13 @@
+# The social preview image is a media path, so LIST-MEDIA-001 reaches it: the
+# item ships no media/og.png.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: pgvector
+spec:
+  itemType: COMPONENT
+  displayName: pgvector
+  summary: Vector similarity search for PostgreSQL
+  category: DATABASES
+  lifecycleStage: STABLE
+  ogImage: media/og.png

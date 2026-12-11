@@ -63,7 +63,7 @@ published.json    append-only ledger of every release (docs/publication.md#the-l
 ## Contributing
 
 ```sh
-task setup   # install tooling and git hooks
+task setup   # install tooling, the Vale styles and git hooks
 task check   # run every check CI runs, except the CI-only steps
 ```
 

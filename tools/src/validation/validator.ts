@@ -398,8 +398,10 @@ export function validateDocument(
       diagnostics.push(...decided.diagnostics)
       report.deferred.push(...decided.deferred)
       // Listing §4 and §5: media dimensions and SPDX membership, each deferred
-      // when the item root or the pinned SPDX release it reads is absent.
-      if (family.name === 'listing') {
+      // when the item root or the pinned SPDX release it reads is absent. The
+      // agent family holds its avatar and charter images to the same media
+      // rules (agent §4), and has no licence.
+      if (family.name === 'listing' || family.name === 'agent') {
         const listing = listingObligations(parsed.value, context)
         diagnostics.push(...listing.diagnostics)
         report.deferred.push(...listing.deferred)

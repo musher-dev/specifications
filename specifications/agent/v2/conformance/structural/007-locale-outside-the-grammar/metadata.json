@@ -1,0 +1,10 @@
+{
+  "id": "structural-007-locale-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#profile",
+  "requirements": [
+    "AGENT-PROFILE-001"
+  ],
+  "summary": "A locale that is not shaped as a BCP 47 language tag is rejected."
+}

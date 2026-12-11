@@ -1,0 +1,10 @@
+{
+  "id": "structural-529-structured-output-capability",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/component/v2/spec.md#connection-requirements",
+  "requirements": [
+    "COMP-CONNECTION-003"
+  ],
+  "summary": "A language-model connection input may require STRUCTURED_OUTPUT."
+}

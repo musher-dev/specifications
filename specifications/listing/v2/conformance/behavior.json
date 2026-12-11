@@ -357,5 +357,99 @@
       "/status": "INCOMPLETE",
       "/diagnostics": []
     }
+  },
+  {
+    "id": "publication-rejects-an-alternative-the-catalog-lacks",
+    "suite": "resolution",
+    "operation": "validate",
+    "requirements": [
+      "LIST-ALT-002"
+    ],
+    "input": {
+      "specVersion": "v2",
+      "kind": "LISTING",
+      "metadata": {
+        "slug": "n8n"
+      },
+      "spec": {
+        "itemType": "COMPONENT",
+        "displayName": "n8n",
+        "summary": "Workflow automation you host yourself",
+        "category": "AUTOMATION",
+        "lifecycleStage": "STABLE",
+        "alternatives": [
+          {
+            "listingRef": "windmill"
+          },
+          {
+            "listingRef": "node-red"
+          },
+          {
+            "name": "Zapier",
+            "url": "https://zapier.com"
+          }
+        ]
+      }
+    },
+    "context": {
+      "validationScope": "publication",
+      "catalogListings": [
+        "n8n",
+        "node-red"
+      ]
+    },
+    "expect": {
+      "/status": "INVALID",
+      "/phase": "admission"
+    },
+    "diagnostics": [
+      {
+        "code": "ERR_UNKNOWN_LISTING",
+        "path": "/spec/alternatives/0/listingRef",
+        "phase": "admission"
+      }
+    ]
+  },
+  {
+    "id": "publication-admits-an-alternative-the-catalog-holds",
+    "suite": "resolution",
+    "operation": "validate",
+    "requirements": [
+      "LIST-ALT-002"
+    ],
+    "input": {
+      "specVersion": "v2",
+      "kind": "LISTING",
+      "metadata": {
+        "slug": "n8n"
+      },
+      "spec": {
+        "itemType": "COMPONENT",
+        "displayName": "n8n",
+        "summary": "Workflow automation you host yourself",
+        "category": "AUTOMATION",
+        "lifecycleStage": "STABLE",
+        "alternatives": [
+          {
+            "listingRef": "node-red"
+          },
+          {
+            "name": "Zapier",
+            "url": "https://zapier.com"
+          }
+        ]
+      }
+    },
+    "context": {
+      "validationScope": "publication",
+      "catalogListings": [
+        "n8n",
+        "node-red"
+      ]
+    },
+    "expect": {
+      "/status": "INCOMPLETE",
+      "/diagnostics": []
+    }
   }
 ]

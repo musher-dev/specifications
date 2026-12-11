@@ -1,0 +1,15 @@
+# LIST-URL-001 admits mailto for supportURL, where an address is plausible. A
+# project is a page to visit, so an alternative's url is https or http only.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: n8n
+spec:
+  itemType: COMPONENT
+  displayName: n8n
+  summary: Workflow automation you host yourself
+  category: AUTOMATION
+  lifecycleStage: STABLE
+  alternatives:
+    - name: Zapier
+      url: mailto:sales@zapier.example

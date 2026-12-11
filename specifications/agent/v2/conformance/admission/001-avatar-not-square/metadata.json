@@ -1,0 +1,11 @@
+{
+  "id": "admission-001-avatar-not-square",
+  "phase": "admission",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#profile",
+  "requirements": [
+    "LIST-MEDIA-005"
+  ],
+  "summary": "An avatar whose image header states 300x200 is rejected at admission, as a listing icon would be.",
+  "document": "scout/agent.yaml"
+}

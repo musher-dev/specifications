@@ -34,7 +34,7 @@
     },
     "context": {
       "description": "The bounded context a record belongs to. A homonym across contexts is two records.",
-      "enum": ["core", "component", "blueprint", "listing", "catalog", "deployment", "repository"]
+      "enum": ["core", "component", "blueprint", "listing", "agent", "catalog", "deployment", "repository"]
     },
     "identifierList": {
       "type": "array",
@@ -203,7 +203,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^((core|component|blueprint|listing) v[0-9]+ §[0-9]+(\\.[0-9]+)*|ADR [0-9]{4}( §[0-9]+)?|docs/[a-z0-9./-]+\\.md(#[a-z0-9-]+)?)$"
+            "pattern": "^((core|component|blueprint|listing) v[0-9]+ §[0-9]+(\\.[0-9]+)*|ADR [0-9]{4}( §[0-9]+)?|docs/[a-z0-9./-]+\\.md(#[a-z0-9-]+)?)$|^agent v[0-9]+ §[0-9]+(\\.[0-9]+)*$"
           }
         },
         "aliases": {

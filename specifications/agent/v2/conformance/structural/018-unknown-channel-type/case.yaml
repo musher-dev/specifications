@@ -1,0 +1,13 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+    title: Research assistant
+  channels:
+    sms:
+      type: SMS
+      address: "+15550100"
+      direction: OUTBOUND

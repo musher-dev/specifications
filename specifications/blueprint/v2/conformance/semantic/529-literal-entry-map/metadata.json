@@ -1,0 +1,11 @@
+{
+  "id": "semantic-529-literal-entry-map",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "requirements": [
+    "BP-BIND-008"
+  ],
+  "summary": "An entry map is sensitive, so a value binding cannot supply it.",
+  "document": "app/blueprint.yaml"
+}

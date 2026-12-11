@@ -15,6 +15,7 @@ import {
   compareRequirements,
   compareTerms,
   compareVocabulary,
+  widensPattern,
 } from './compat-registry.ts'
 
 let repo: FixtureRepo | null = null
@@ -286,6 +287,18 @@ describe('the comparisons', () => {
       '/properties/a gained a pattern',
       '/properties/a gained a const',
     ])
+  })
+
+  test('a pattern widened by a top-level alternation is not a narrowing', () => {
+    expect(widensPattern('^(a|b)$', '^(a|b)$|^c$')).toBe(true)
+    expect(widensPattern('^(a|b)$', '^(a|b|c)$')).toBe(false)
+    expect(widensPattern('^(a|b)$', '^(a|b)$|')).toBe(false)
+    expect(widensPattern('^a\\', '^a\\|b')).toBe(false)
+    expect(widensPattern('^a\\\\', '^a\\\\|b')).toBe(true)
+    expect(widensPattern(undefined, 'x')).toBe(false)
+    const base = { type: 'object', properties: { s: { type: 'string', pattern: '^a$' } } }
+    const widened = { type: 'object', properties: { s: { type: 'string', pattern: '^a$|^b$' } } }
+    expect(compareInterfaceSchema(base, widened)).toEqual([])
   })
 })
 

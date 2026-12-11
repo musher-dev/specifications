@@ -1,0 +1,7 @@
+{
+  "id": "structural-029-system-in-upper-case",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#accounts",
+  "summary": "A system is spelled in lowercase kebab-case."
+}

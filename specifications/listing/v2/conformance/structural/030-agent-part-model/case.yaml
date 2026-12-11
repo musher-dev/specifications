@@ -1,0 +1,16 @@
+# The agent family names five parts, and a listing claims four of them. The
+# model is reached through a connection the deployment supplies, not through a
+# catalog item, so MODEL is not a value (§4.3, ADR 0067 §2). An inference
+# server is found on the MODELS shelf instead.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: ollama
+spec:
+  itemType: COMPONENT
+  displayName: Ollama
+  summary: Run open models on your own hardware
+  category: MODELS
+  lifecycleStage: STABLE
+  agentParts:
+    - MODEL

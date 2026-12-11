@@ -1,0 +1,10 @@
+{
+  "id": "structural-034-too-many-faqs",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-FAQ-001"
+  ],
+  "summary": "Nine FAQ entries are rejected; the bound is eight."
+}

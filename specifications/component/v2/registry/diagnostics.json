@@ -226,7 +226,8 @@
     {
       "code": "ERR_CONFLICTING_ENV_VAR",
       "phases": [
-        "semantic"
+        "semantic",
+        "resolution"
       ],
       "severities": [
         "ERROR"

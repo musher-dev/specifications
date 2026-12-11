@@ -1,0 +1,10 @@
+{
+  "id": "structural-038-alternatives",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "requirements": [
+    "LIST-ALT-001"
+  ],
+  "summary": "Six alternatives, catalog and outside, validate."
+}

@@ -298,6 +298,20 @@ function typesOf(value: Json | undefined): string[] | undefined {
 }
 
 /**
+ * Whether a changed pattern provably matches everything the released one did:
+ * it is the released pattern, verbatim, followed by a top-level alternation
+ * (`released|added`). `|` binds loosest, so every string the released pattern
+ * matches still matches. A released pattern ending in an unescaped backslash
+ * would escape that `|`, so it never counts. Any other change is a narrowing,
+ * because no general test tells a widening from one.
+ */
+export function widensPattern(released: Json | undefined, now: Json | undefined): boolean {
+  if (typeof released !== 'string' || released === '' || typeof now !== 'string') return false
+  const trailing = /\\*$/.exec(released)?.[0].length ?? 0
+  return trailing % 2 === 0 && now.startsWith(`${released}|`) && now.length > released.length + 1
+}
+
+/**
  * The narrowing changes to one subschema's own constraints: a `type` that
  * drops a type or appears, a `pattern` that changes or appears, a bound that
  * tightens or appears, a `const` that changes or appears, an `enum` that
@@ -314,7 +328,11 @@ function narrowedConstraints(where: string, node: Obj, now: Obj): string[] {
       if (lost.length > 0) problems.push(`${where} type lost ${lost.join(', ')}`)
     }
   }
-  if (now.pattern !== undefined && now.pattern !== node.pattern) {
+  if (
+    now.pattern !== undefined &&
+    now.pattern !== node.pattern &&
+    !widensPattern(node.pattern, now.pattern)
+  ) {
     problems.push(
       node.pattern === undefined ? `${where} gained a pattern` : `${where} pattern changed`,
     )

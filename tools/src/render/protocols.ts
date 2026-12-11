@@ -9,13 +9,15 @@
  *   sentence, and in blueprint's, the §5.3 view table, each between a pair of
  *   `BEGIN GENERATED` and `END GENERATED` comments;
  * - blueprint's connection-evidence schema, the shape of a `connections`
- *   resolution context.
+ *   resolution context;
+ * - in agent's schema source, the protocol and capability enums of a model
+ *   part (agent §8).
  *
  * `task docs` writes them, and `task check:docs` fails when any is stale.
  *
  * NON-NORMATIVE, like everything under tools/. The records are normative.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import {
   CONNECTION_EVIDENCE_SCHEMA_FILE,
@@ -234,6 +236,21 @@ export function componentSchema(registry: ProtocolRegistry, source: string): str
     'members',
     'propertyNames',
   ).enum = members
+  return `${JSON.stringify(schema, null, 2)}\n`
+}
+
+/**
+ * The agent schema source with its model part's enums replaced (agent §8,
+ * AGENT-PART-002): the protocols whose record lists capabilities, which are
+ * the conversational language-model protocols, and those capabilities.
+ */
+export function agentSchema(registry: ProtocolRegistry, source: string): string {
+  const schema = JSON.parse(source) as JsonObject
+  const model = child(schema, '$defs', 'AgentModel')
+  child(model, 'properties', 'protocol').enum = registry.protocols
+    .filter((p) => p.capabilities.length)
+    .map((p) => p.id)
+  child(model, 'properties', 'capabilities', 'items').enum = capabilitySet(registry)
   return `${JSON.stringify(schema, null, 2)}\n`
 }
 
@@ -500,7 +517,21 @@ export function protocolOutputs(repoRoot: string = REPO_ROOT): [string, () => st
       `${blueprint.interfaces}/${CONNECTION_EVIDENCE_SCHEMA_FILE}`,
       () => evidenceSchema(registry()),
     ],
+    // Agent §8: a model part names a protocol of the registry. Only where the
+    // agent family exists at the registry's major.
+    ...agentOutputs(repoRoot, major, registry, read),
   ]
+}
+
+function agentOutputs(
+  repoRoot: string,
+  major: string,
+  registry: () => ProtocolRegistry,
+  read: (path: string) => string,
+): [string, () => string][] {
+  const path = `${familyPaths('agent', major).src}/agent.schema.json`
+  if (!existsSync(inRepo(repoRoot, path))) return []
+  return [[path, () => agentSchema(registry(), read(path))]]
 }
 
 function main(): void {

@@ -1,0 +1,10 @@
+{
+  "id": "semantic-009-charter-disallowed-scheme",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#charter",
+  "requirements": [
+    "LIST-MD-002"
+  ],
+  "summary": "A charter link on a scheme outside the profile's set is rejected."
+}

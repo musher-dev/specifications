@@ -1,0 +1,14 @@
+# A question with no answer is not something a storefront can render as a
+# question and its answer, so both are required.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: open-webui
+spec:
+  itemType: COMPONENT
+  displayName: Open WebUI
+  summary: A self-hosted chat interface for the models you choose
+  category: MODELS
+  lifecycleStage: STABLE
+  faqs:
+    - question: Does Open WebUI need a GPU?
