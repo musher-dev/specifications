@@ -14,7 +14,7 @@
  * NON-NORMATIVE, like everything under tools/.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { listTreeChildren, readBlobAtRef } from '../lib/git.ts'
+import { readBlobAtRef, readTreeAtRef } from '../lib/git.ts'
 import { inRepo } from '../lib/layout.ts'
 
 export interface ModuleReader {
@@ -50,10 +50,29 @@ export function fsReader(repoRoot: string): ModuleReader {
   }
 }
 
-/** Read the tree a git ref names, through `git ls-tree` and `git cat-file`. */
+/**
+ * Read the tree a git ref names, through `git ls-tree` and `git cat-file`.
+ *
+ * The bundler lists a directory and then reads every module in it, so listing
+ * a directory reads all of its files in one batch (`readTreeAtRef`), and a
+ * read of one of them is answered from that batch. The batch belongs to this
+ * reader and to the one commit the ref named when the directory was listed; a
+ * path no listing covered is read from git directly.
+ */
 export function gitReader(repoRoot: string, ref: string): ModuleReader {
+  const listed = new Map<string, Buffer>()
   return {
-    list: (dir) => listTreeChildren(repoRoot, ref, dir),
-    read: (path) => readBlobAtRef(repoRoot, ref, path),
+    list(dir) {
+      const names: string[] = []
+      for (const [path, bytes] of readTreeAtRef(repoRoot, ref, dir)) {
+        if (!path.startsWith(`${dir}/`)) continue
+        const name = path.slice(dir.length + 1)
+        if (name.includes('/')) continue
+        listed.set(path, bytes)
+        names.push(name)
+      }
+      return names
+    },
+    read: (path) => listed.get(path) ?? readBlobAtRef(repoRoot, ref, path),
   }
 }

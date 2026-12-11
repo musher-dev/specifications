@@ -32,7 +32,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { BindingsError, readBindings } from '../lib/bindings.ts'
-import { archiveAtRef, gitEnvironment, listTreeFiles, readBlobAtRef } from '../lib/git.ts'
+import { archiveAtRef, gitEnvironment, readBlobAtRef, readTreeAtRef } from '../lib/git.ts'
 import {
   BUNDLER_ENTRY,
   CASE_METADATA_FILE,
@@ -336,9 +336,9 @@ function citationsAt(repoRoot: string, ref: string, family: Family): Map<string,
   const dir = familyPaths(family.name, family.major).conformance
   const suffix = `/${CASE_METADATA_FILE}`
   const cases = new Map<string, Set<string>>()
-  for (const path of listTreeFiles(repoRoot, ref, dir)) {
+  for (const [path, bytes] of readTreeAtRef(repoRoot, ref, dir)) {
     if (!path.endsWith(suffix)) continue
-    const cited = requirementsOfMetadata(readBlobAtRef(repoRoot, ref, path)?.toString('utf8'))
+    const cited = requirementsOfMetadata(bytes.toString('utf8'))
     cases.set(path.slice(dir.length + 1, -suffix.length), cited)
   }
   return cases

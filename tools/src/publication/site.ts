@@ -29,7 +29,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { isShallow, listTreeFiles, readBlobAtRef } from '../lib/git.ts'
+import { isShallow, listTreeFiles, readBlobAtRef, readTreeAtRef } from '../lib/git.ts'
 import {
   CATALOG_NAME,
   canonicalJson,
@@ -423,14 +423,16 @@ export function assembleSite(options: SiteOptions): SiteResult {
     const files = hasPart(family, major, 'examples')
       ? requireTreeAtRef(repoRoot, ref, examples, `${family}/${major} examples`)
       : listTreeFiles(repoRoot, ref, examples)
+    const snapshot =
+      files.length === 0 ? new Map<string, Buffer>() : readTreeAtRef(repoRoot, ref, examples)
     return files
       .filter(isExampleFile)
       .sort()
       .map((path) => {
-        const blob = readBlobAtRef(repoRoot, ref, path)
+        const blob = snapshot.get(path)
         return {
           name: path.slice(examples.length + 1),
-          body: blob === null ? '' : blob.toString('utf8'),
+          body: blob === undefined ? '' : blob.toString('utf8'),
         }
       })
       .filter((example) => example.body !== '')

@@ -9,6 +9,7 @@
  * NON-NORMATIVE, like everything under tools/.
  */
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 
 /**
@@ -82,11 +83,13 @@ function run(
   repoRoot: string,
   args: string[],
   maxBuffer = 64 * 1024 * 1024,
+  input?: Buffer,
 ): { status: number; stdout: Buffer; stderr: string } {
   const result = spawnSync('git', args, {
     cwd: repoRoot,
     env: gitEnvironment(repoRoot),
     maxBuffer,
+    ...(input === undefined ? {} : { input }),
   })
   if (result.error !== undefined) {
     throw new Error(`git ${args.join(' ')} could not be run: ${result.error.message}`)
@@ -189,34 +192,194 @@ export function archiveAtRef(
 /** How many times a short blob read is retried before it is reported. */
 const BLOB_READ_ATTEMPTS = 3
 
+/** Big enough for every blob of a release's corpus in one batch answer. */
+const BATCH_BUFFER = 512 * 1024 * 1024
+
+/** One name `git cat-file` answered for: an object, or that it has none. */
+export type BatchAnswer =
+  | {
+      readonly found: true
+      readonly oid: string
+      readonly type: string
+      readonly size: number
+      /** The object's contents; empty under `--batch-check`. */
+      readonly bytes: Buffer
+    }
+  | { readonly found: false; readonly answer: string }
+
+/** A batch answer that ended before the sizes in its own headers said it would. */
+export class ShortBatchRead extends Error {
+  constructor(
+    readonly got: number,
+    readonly expected: number,
+  ) {
+    super(`git cat-file returned ${got} of ${expected} bytes`)
+    this.name = 'ShortBatchRead'
+  }
+}
+
 /**
- * A file's bytes as of a ref, or null when the ref does not carry that path.
+ * Split what `git cat-file -Z --batch` (or `--batch-check`) printed into one
+ * answer per name it was asked about, in order.
+ *
+ * Under `-Z` an answer is `<oid> SP <type> SP <size> NUL`, followed under
+ * `--batch` by exactly `<size>` bytes of contents and a NUL. A name git cannot
+ * resolve answers `<name> SP missing NUL` (or `ambiguous`) alone. Every byte is
+ * accounted for: output that ends early throws `ShortBatchRead`, so a pipe read
+ * that stopped short can be retried, and output that frames any other way
+ * throws, so a misread can never pass as an object's contents.
+ */
+export function parseBatch(output: Buffer, count: number, contents: boolean): BatchAnswer[] {
+  const answers: BatchAnswer[] = []
+  let at = 0
+  for (let i = 0; i < count; i++) {
+    const stop = output.indexOf(0, at)
+    if (stop === -1) throw new ShortBatchRead(output.length, output.length + 1)
+    const header = output.subarray(at, stop).toString('utf8')
+    at = stop + 1
+    const match = /^([0-9a-f]{40}|[0-9a-f]{64}) ([a-z]+) (\d+)$/.exec(header)
+    if (match === null) {
+      if (!/ (missing|ambiguous)$/.test(header))
+        throw new Error(`git cat-file printed an unexpected header: ${JSON.stringify(header)}`)
+      answers.push({ found: false, answer: header })
+      continue
+    }
+    const [, oid = '', type = '', digits = ''] = match
+    const size = Number(digits)
+    if (!contents) {
+      answers.push({ found: true, oid, type, size, bytes: Buffer.alloc(0) })
+      continue
+    }
+    if (at + size + 1 > output.length) throw new ShortBatchRead(output.length, at + size + 1)
+    if (output[at + size] !== 0)
+      throw new Error(`git cat-file framed ${oid} wrongly: no NUL after its ${size} bytes`)
+    answers.push({ found: true, oid, type, size, bytes: output.subarray(at, at + size) })
+    at += size + 1
+  }
+  if (at !== output.length)
+    throw new Error(`git cat-file printed ${output.length - at} byte(s) beyond its last answer`)
+  return answers
+}
+
+/**
+ * Ask `git cat-file` about every name in one spawn, NUL-delimited both ways
+ * (`-Z`) so a path holding a newline or a space is read as itself. The names go
+ * in on stdin, which `spawnSync` closes once written, so git flushes every
+ * answer and exits; there is no `--buffer` to forget to flush.
+ *
+ * Null when git itself fails (no repository there), as distinct from a name it
+ * cannot resolve, which is a `found: false` answer. A short answer is retried,
+ * and then fails loudly.
+ */
+function catFile(
+  repoRoot: string,
+  names: readonly string[],
+  mode: '--batch' | '--batch-check',
+): BatchAnswer[] | null {
+  if (names.length === 0) return []
+  for (const name of names)
+    if (name.includes('\0'))
+      throw new Error(`a git object name holds a NUL: ${JSON.stringify(name)}`)
+  const input = Buffer.from(names.map((name) => `${name}\0`).join(''), 'utf8')
+  let short: ShortBatchRead | undefined
+  for (let attempt = 0; attempt < BLOB_READ_ATTEMPTS; attempt++) {
+    const { status, stdout } = run(repoRoot, ['cat-file', '-Z', mode], BATCH_BUFFER, input)
+    if (status !== 0) return null
+    try {
+      return parseBatch(stdout, names.length, mode === '--batch')
+    } catch (error) {
+      if (!(error instanceof ShortBatchRead)) throw error
+      short = error
+    }
+  }
+  const what = names.length === 1 ? names[0] : `${names.length} objects`
+  throw new Error(
+    `git cat-file ${mode} ${what} returned ${short?.got} of ${short?.expected} bytes in each of ` +
+      `${BLOB_READ_ATTEMPTS} attempts`,
+  )
+}
+
+/**
+ * A file's bytes as of a ref, or null when the ref does not carry that path as
+ * a file: a ref or path git cannot resolve, or a directory.
  *
  * Returned as a Buffer and never decoded here. The published checksum has to be
  * of the bytes git stored, so anything that re-encodes on the way through would
  * make the hash describe a different artifact than the one it names.
  *
- * The length is checked against the size git records for the blob. A pipe read
+ * One `git cat-file --batch`, whose header records the blob's size. A pipe read
  * that ends early (seen once in CI: ADR-04 reported an accepted ADR as edited at
  * the line spanning byte 16,384, and a re-read found it intact) must never pass
- * as the blob's content, so a short read is retried and then fails loudly.
+ * as the blob's content, so `parseBatch` holds the read to that size, and a
+ * short read is retried and then fails loudly.
  */
 export function readBlobAtRef(repoRoot: string, ref: string, path: string): Buffer | null {
-  const object = `${ref}:${path}`
-  const size = run(repoRoot, ['cat-file', '-s', object])
-  if (size.status !== 0) return null
-  const expected = Number(size.stdout.toString('utf8').trim())
-  let got = 0
-  for (let attempt = 0; attempt < BLOB_READ_ATTEMPTS; attempt++) {
-    const { status, stdout } = run(repoRoot, ['cat-file', 'blob', object])
-    if (status !== 0) return null
-    if (stdout.length === expected) return stdout
-    got = stdout.length
+  const [answer] = catFile(repoRoot, [`${ref}:${path}`], '--batch') ?? []
+  return answer?.found === true && answer.type === 'blob' ? answer.bytes : null
+}
+
+/**
+ * Every file under `path` as of a ref, with its bytes: what `listTreeFiles`
+ * lists, keyed the same way and in the same order. Empty when the ref or the
+ * path does not exist; a path that is a file maps to itself.
+ *
+ * Three spawns however many files: the ref is resolved to a commit once, so
+ * every read is of the same tree; one `ls-tree -r -z` gives each file's object
+ * id; and one `cat-file --batch` reads each distinct object once. Each object's
+ * id is recomputed from the bytes read, so a framing fault fails here rather
+ * than handing back the wrong file's contents. Nothing is cached between calls.
+ */
+export function readTreeAtRef(repoRoot: string, ref: string, path: string): Map<string, Buffer> {
+  const files = new Map<string, Buffer>()
+  const resolved = run(repoRoot, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])
+  if (resolved.status !== 0) return files
+  const commit = resolved.stdout.toString('utf8').trim()
+  const listing = run(repoRoot, ['ls-tree', '-r', '-z', commit, '--', path], BATCH_BUFFER)
+  if (listing.status !== 0)
+    throw new Error(
+      `git ls-tree -r ${commit} -- ${path} failed (${listing.status}): ${listing.stderr.trim()}`,
+    )
+  const idsByPath = new Map<string, string>()
+  for (const record of listing.stdout.toString('utf8').split('\0')) {
+    if (record === '') continue
+    // `<mode> SP <type> SP <object> TAB <path>`
+    const tab = record.indexOf('\t')
+    const [, type, oid = ''] = record.slice(0, tab).split(' ')
+    const file = record.slice(tab + 1)
+    if (type !== 'blob')
+      throw new Error(`${ref}: ${file} is a ${type}, not a file, and cannot be read from the tree`)
+    idsByPath.set(file, oid)
   }
-  throw new Error(
-    `git cat-file blob ${object} returned ${got} of ${expected} bytes in each of ` +
-      `${BLOB_READ_ATTEMPTS} attempts`,
-  )
+  const distinct = [...new Set(idsByPath.values())]
+  const answers = catFile(repoRoot, distinct, '--batch')
+  if (answers === null) throw new Error(`git cat-file --batch failed reading ${ref}:${path}`)
+  const algorithm = objectHash(commit)
+  const blobs = new Map<string, Buffer>()
+  distinct.forEach((oid, i) => {
+    const answer = answers[i]
+    if (answer?.found !== true || answer.type !== 'blob' || answer.oid !== oid)
+      throw new Error(`${ref}: git cat-file did not answer blob ${oid} as asked`)
+    const computed = createHash(algorithm)
+      .update(`blob ${answer.bytes.length}\0`)
+      .update(answer.bytes)
+      .digest('hex')
+    if (computed !== oid)
+      throw new Error(`${ref}: the bytes read for blob ${oid} hash to ${computed}`)
+    blobs.set(oid, answer.bytes)
+  })
+  for (const [file, oid] of idsByPath) files.set(file, blobs.get(oid) as Buffer)
+  return files
+}
+
+/**
+ * The hash a repository names its objects with, from the length of one id:
+ * 40 hex digits for SHA-1, 64 for SHA-256. Anything else is refused rather than
+ * guessed, because every blob read is verified against it.
+ */
+function objectHash(oid: string): 'sha1' | 'sha256' {
+  if (/^[0-9a-f]{40}$/.test(oid)) return 'sha1'
+  if (/^[0-9a-f]{64}$/.test(oid)) return 'sha256'
+  throw new Error(`${oid} is not a SHA-1 or SHA-256 object id`)
 }
 
 /** True when `tag` names a tag in this repository. */
@@ -252,17 +415,18 @@ export function isAncestor(repoRoot: string, a: string, b: string): boolean {
  * The ref must exist: a missing ref throws rather than reading as "no tree",
  * because the caller would otherwise report a moved directory for what is a
  * tag that was never fetched.
+ *
+ * One `cat-file --batch-check` answers both: whether the ref peels to a commit,
+ * and what the path names at it.
  */
 export function treeId(repoRoot: string, ref: string, path: string): string | null {
-  assertCommit(repoRoot, ref)
   const spec = `${ref}:${path}`
-  const { status, stdout, stderr } = run(repoRoot, ['rev-parse', '--verify', '--quiet', spec])
-  if (status === 1) return null
-  if (status !== 0) {
-    throw new Error(`git rev-parse ${spec} failed (${status}): ${stderr.trim()}`)
-  }
-  const id = stdout.toString('utf8').trim()
-  return git(repoRoot, ['cat-file', '-t', id]) === 'tree' ? id : null
+  const answers = catFile(repoRoot, [`${ref}^{commit}`, spec], '--batch-check')
+  if (answers === null) throw new Error(`git cat-file --batch-check ${spec} could not be run here`)
+  const [commit, tree] = answers
+  if (commit?.found !== true || commit.type !== 'commit')
+    throw new Error(`git rev-parse --verify ${ref}^{commit} failed: ${ref} is not a commit here`)
+  return tree?.found === true && tree.type === 'tree' ? tree.oid : null
 }
 
 /** Whether the working tree or the index differs from HEAD anywhere under `path`. */

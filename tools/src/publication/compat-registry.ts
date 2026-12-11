@@ -42,7 +42,7 @@
  * NON-NORMATIVE, like everything under tools/.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { listTreeFiles, readBlobAtRef } from '../lib/git.ts'
+import { listTreeFiles, readTreeAtRef } from '../lib/git.ts'
 import {
   DIAGNOSTICS_REGISTRY_FILE,
   discoverFamilies,
@@ -468,12 +468,16 @@ export function compareFamily(
     const files = hasPart(release.family, release.major, part, release.version)
       ? requireTreeAtRef(repoRoot, release.tag, released[part], `${release.tag} ${part}`)
       : listTreeFiles(repoRoot, release.tag, released[part])
+    const snapshot =
+      files.length === 0
+        ? new Map<string, Buffer>()
+        : readTreeAtRef(repoRoot, release.tag, released[part])
     const delivered = new Set<string>()
     for (const file of files.filter((f) => f.endsWith('.json'))) {
       const rel = file.slice(released[part].length + 1)
       delivered.add(rel)
-      const bytes = readBlobAtRef(repoRoot, release.tag, file)
-      if (bytes === null)
+      const bytes = snapshot.get(file)
+      if (bytes === undefined)
         throw new LayoutError(`${release.tag}: listed ${file} but could not read it`)
       const now = inRepo(repoRoot, `${working[part]}/${rel}`)
       const label = `${working[part]}/${rel}`
