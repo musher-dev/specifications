@@ -61,6 +61,8 @@ nothing reads it to deploy anything.
   a media path, and it is not part of the screenshot gallery.
 - **Published media set**: the mapping from each media path to the location a
   consumer serves its bytes from ([§5.1](#media-resolution)).
+- **Agent part**: one of the parts of an agent a listing's `agentParts` says
+  the item can be chosen as ([§4.3](#agent-parts)).
 
 A `description`, in every Musher family, is short plain text. A listing has no
 `description` field: its long body is the overview, which is Markdown.
@@ -99,6 +101,7 @@ could not close without a new major:
 | Every `license` identifier is one SPDX publishes, at admission | [`LIST-LICENSE-002`](#LIST-LICENSE-002) |
 | An optional `gettingStarted` field | [§4](#presentation) |
 | A `license` expression may hold one level of parentheses | [`LIST-LICENSE-001`](#LIST-LICENSE-001) |
+| An optional `agentParts` field | [§4.3](#agent-parts) |
 
 ## <a id="envelope"></a>2. Document envelope
 
@@ -252,7 +255,8 @@ catalog.
 URL.
 
 `category` and `lifecycleStage` are controlled vocabularies, described in
-[§4.2](#vocabularies).
+[§4.2](#vocabularies). `agentParts`, the parts of an agent the item can be
+chosen as, is a third, described in [§4.3](#agent-parts).
 
 `tags` are discovery keys the storefront groups listings by. The vocabulary is
 open: what a tag says is the author's, and only how it is spelled is this
@@ -447,6 +451,45 @@ category admission test.
 and a second copy in prose is a copy that can disagree: the reasoning ADR 0003
 §2 applies to a vocabulary published elsewhere, applied to one published here.
 
+### <a id="agent-parts"></a>4.3 Agent parts
+
+`agentParts` lists the parts of an agent the item can be chosen as. Its values
+are a closed `enum` in the schema, the part names of the `agent` family less the
+model: `HARNESS`, `COMPUTER`, `MEMORY` and `TOOLS`. The schema's `description`
+says what each one is.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="LIST-AGENT-001"></a>`LIST-AGENT-001` | Each member of `agentParts` MUST be one of its schema's values, a member MUST NOT repeat, and the list, when present, holds at least one member. | `structural` | `ERR_INVALID_VALUE` | `/spec/agentParts`, or the member |
+
+**A listing without the field is not an agent part.** It makes no claim, and a
+consumer MUST NOT infer one from `category`, `tags` or the item's components.
+Every listing written before the field existed keeps its meaning. A builder that
+assembles agents, rather than serving as one of an agent's parts, carries no
+`agentParts`.
+
+**It is a list because one item can fill more than one part.** A sandbox that
+is a computer an agent acts on and a set of tools it calls lists both. A harness
+lists `HARNESS` whatever it ships with, and lists another part only when that
+part can be chosen on its own.
+
+**It is independent of `category`.** `category` is the shelf a buyer finds the
+item on; `agentParts` is what the item can be chosen as when an agent is
+assembled. No rule ties one to the other.
+
+**It classifies; it deploys nothing.** Like every field here, `agentParts` is
+presentation ([§1](#scope)): it adds no requirement to a blueprint, and leaves
+no part of one unbound.
+
+**The model is not a value.** An agent reaches its model through a connection
+the deployment supplies, not through a catalog item it deploys, and an item that
+serves models is on the `MODELS` shelf. Adding a value is a minor release that
+needs an accepted ADR
+([docs/governance.md](../../../docs/governance.md#changing-a-controlled-vocabulary));
+removing one is a new major.
+[ADR 0067](../../../docs/adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
+records the set, the list and the name.
+
 ## <a id="media"></a>5. Media
 
 `icon`, `screenshots[].file` and every overview image are media paths, resolved
@@ -604,7 +647,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`LIST-URL-001`](#LIST-URL-001), [`LIST-TAG-001`](#LIST-TAG-001), [`LIST-TAG-002`](#LIST-TAG-002) and [`LIST-LICENSE-001`](#LIST-LICENSE-001) |
+| `structural` | The schema, including [`LIST-URL-001`](#LIST-URL-001), [`LIST-TAG-001`](#LIST-TAG-001), [`LIST-TAG-002`](#LIST-TAG-002), [`LIST-LICENSE-001`](#LIST-LICENSE-001) and [`LIST-AGENT-001`](#LIST-AGENT-001) |
 | `semantic` | [`LIST-ITEM-001`](#LIST-ITEM-001), [`LIST-ITEM-002`](#LIST-ITEM-002), [`LIST-MD-001`](#LIST-MD-001) to [`LIST-MD-003`](#LIST-MD-003), [`LIST-MEDIA-001`](#LIST-MEDIA-001) to [`LIST-MEDIA-004`](#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](#LIST-MEDIA-005) and [`LIST-LICENSE-002`](#LIST-LICENSE-002), when a listing is published |
 

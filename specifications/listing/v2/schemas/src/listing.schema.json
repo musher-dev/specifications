@@ -75,6 +75,23 @@
       "additionalProperties": false,
       "description": "The `spec` block of a listing document: how the catalog item is presented,\ncategorised, and found in the storefront.\n\nIdentity lives in `metadata`, not here. `icon`, `screenshots[].file` and every\nimage in `overview` and `gettingStarted` are media paths, resolved inside the\nitem root and required to begin with `media/`.",
       "properties": {
+        "agentParts": {
+          "$comment": "spec.md §4.3 (LIST-AGENT-001) and ADR 0067. The values are the agent family's part names less the model, which a connection supplies. A new value needs an accepted ADR (docs/governance.md). No rule ties a part to category.",
+          "description": "Parts of an agent the item can be chosen as, one to four, none repeated (spec.md §4.3). HARNESS: the process that runs an agent's loop. COMPUTER: a machine or sandbox an agent acts on. MEMORY: a store an agent writes to and recalls from across runs. TOOLS: capabilities an agent calls, such as an MCP server. Omitted when the item is not a part of an agent.",
+          "items": {
+            "enum": [
+              "HARNESS",
+              "COMPUTER",
+              "MEMORY",
+              "TOOLS"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
         "category": {
           "$comment": "spec.md §4.2 and docs/governance.md, Changing a controlled vocabulary. Adding a value is a minor release and removing one is a new major. spec.md §1.2 maps the v1 values v2 dropped (AI_ML, GAMING).",
           "description": "Storefront category the listing is browsed under. AGENTS: agents, agent gateways and orchestrators, and builders that assemble agents. AUTOMATION: workflow engines, schedulers and integration tools. COMMUNICATION: messaging, chat and email between people. DATABASES: relational, key-value, document, vector and search stores, and caches. DEVELOPER_TOOLS: editors, workspaces, source hosting, CI and other tools for writing software. INFRASTRUCTURE: building blocks no other category holds, such as message brokers, registries and runners. MEDIA: media servers, streaming, publishing and entertainment, games included. MODELS: reaching, serving and improving models, such as model gateways, inference servers, chat frontends over models, model registries, experiment tracking and training-data tools. NETWORKING: proxies, tunnels, VPNs and DNS. OBSERVABILITY: metrics, logs and traces, including the tracing and evaluation of model and agent calls. PRODUCTIVITY: documents, wikis, notes and project management. SECURITY: identity, single sign-on, secret stores and scanners. STORAGE: object storage, file storage and backups.",

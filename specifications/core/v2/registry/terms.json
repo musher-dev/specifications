@@ -7753,6 +7753,45 @@
       ]
     },
     {
+      "id": "listing.agent-part",
+      "display_name": "agent part",
+      "context": "listing",
+      "definition": "One of the parts of an agent, HARNESS, COMPUTER, MEMORY or TOOLS, that a listing claims its item can be chosen as, independent of the shelf it sits on and absent for an item that fills none.",
+      "shortDefinition": "A part of an agent the item can be chosen as.",
+      "part_of": [
+        "listing.listing"
+      ],
+      "identifiers": {
+        "fields": [
+          "agentParts"
+        ],
+        "values": [
+          "HARNESS",
+          "COMPUTER",
+          "MEMORY",
+          "TOOLS"
+        ],
+        "requirement_prefixes": [
+          "LIST-AGENT"
+        ]
+      },
+      "confusables": [
+        "A category, the one shelf a buyer finds the item on.",
+        "A part in an agent document, which an agent assembles rather than a listing claims."
+      ],
+      "source": [
+        "listing v2 §1.1",
+        "listing v2 §4.3",
+        "ADR 0067"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "presentation",
+        "vocabulary"
+      ]
+    },
+    {
       "id": "listing.tag",
       "display_name": "tag",
       "context": "listing",

@@ -1,0 +1,13 @@
+# A listing that is not a part of an agent omits the field (§4.3). An empty
+# list would say the same thing a second way, so it is not accepted.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: langflow
+spec:
+  itemType: COMPONENT
+  displayName: Langflow
+  summary: A visual builder for agents and workflows
+  category: AGENTS
+  lifecycleStage: STABLE
+  agentParts: []

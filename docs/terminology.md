@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-245 record(s). A record marked *proposed* is an open item, not yet a decision.
+246 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -23,6 +23,7 @@ and the words to avoid are enforced in prose by the generated
 | [acquisition status](#blueprint-acquisition-status) | blueprint | NOT_ACQUIRED, NOT_FOUND, DENIED, INCOMPATIBLE or SELECTED. |
 | [active](#blueprint-active) | blueprint | A rollout that has finished starting. |
 | [admission phase](#core-admission-phase) | core | Publisher and platform checks that need published documents or policy. |
+| [agent part](#listing-agent-part) | listing | A part of an agent the item can be chosen as. |
 | [allocation](#deployment-allocation) | deployment | A concrete resource assigned to a deployment. |
 | [allocation stage](#deployment-allocation-stage) | deployment | Selects compute and allocates addresses. |
 | [artifact digest](#deployment-artifact-digest) | deployment | SHA-256 of a resolved component document. |
@@ -303,6 +304,7 @@ catalog item [catalog.catalog-item]
   - item document [core.item-document] (a kind of core.musher-document)
   - item root [core.item-root]
   - listing [listing.listing] (a kind of core.musher-document)
+    - agent part [listing.agent-part]
     - category [listing.category]
     - display name [listing.display-name]
     - getting started [listing.getting-started]
@@ -3114,6 +3116,24 @@ the volume's minimum, and optionally a storage class and an IOPS floor.
 - **Status:** approved, stable. Tags: storage.
 
 ### Listing: how an item is presented
+
+#### <a id="listing-agent-part"></a>agent part
+
+One of the parts of an agent, HARNESS, COMPUTER, MEMORY or TOOLS, that a listing
+claims its item can be chosen as, independent of the shelf it sits on and absent
+for an item that fills none.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `agentParts`; values: `HARNESS`, `COMPUTER`,
+  `MEMORY`, `TOOLS`; requirement prefixes: `LIST-AGENT`
+- **Not to be confused with:** A category, the one shelf a buyer finds the item
+  on.
+- **Not to be confused with:** A part in an agent document, which an agent
+  assembles rather than a listing claims.
+- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+  [listing v2 §4.3](../specifications/listing/v2/spec.md#agent-parts), [ADR
+  0067](adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
+- **Status:** approved, provisional. Tags: presentation, vocabulary.
 
 #### <a id="listing-category"></a>category
 

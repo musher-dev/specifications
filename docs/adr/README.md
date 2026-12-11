@@ -117,5 +117,6 @@ that is a review obligation.
 | [0062](0062-a-parameter-offers-options-and-a-generated-secret-can-be-disclosed.md) | A parameter offers options, and a generated secret can be disclosed | Accepted | 2026-11-13 | Refines [0018](0018-install-form-presentation.md) §3; Refines [0035](0035-how-identity-and-credentials-reach-a-workload.md) §6; Relies on [0007](0007-naming-conventions.md) §1 | — |
 | [0063](0063-a-job-runs-time-limit-counts-from-its-start-and-ends-with-a-graceful-stop.md) | A job run's time limit counts from its start and ends with a graceful stop | Accepted | 2026-11-13 | Relies on [0055](0055-a-node-starts-after-the-nodes-it-names.md) §5 | — |
 | [0064](0064-a-workload-may-mount-a-directory-pinned-by-digest.md) | A workload may mount a directory pinned by digest | Accepted | 2026-11-30 | Extends [0040](0040-source-and-build-recipe.md) §2; Extends [0040](0040-source-and-build-recipe.md) §6; Relies on [0050](0050-entrypoint-config-files-and-mixed-case-environment-names.md) §2 | — |
+| [0067](0067-a-listing-says-which-parts-of-an-agent-it-provides.md) | A listing says which parts of an agent it provides | Accepted | 2026-12-11 | Relies on [0003](0003-controlled-vocabulary-placement.md) §1; Relies on [0007](0007-naming-conventions.md) §1; Closes [#269](https://github.com/musher-dev/specifications/issues/269) | — |
 
 <!-- adr-index:end -->

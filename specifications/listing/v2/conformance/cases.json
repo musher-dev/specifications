@@ -311,6 +311,26 @@
       "id": "structural-041-url-with-a-control-character",
       "phase": "structural",
       "path": "structural/041-url-with-a-control-character"
+    },
+    {
+      "id": "structural-029-agent-parts",
+      "phase": "structural",
+      "path": "structural/029-agent-parts"
+    },
+    {
+      "id": "structural-030-agent-part-model",
+      "phase": "structural",
+      "path": "structural/030-agent-part-model"
+    },
+    {
+      "id": "structural-031-agent-part-repeated",
+      "phase": "structural",
+      "path": "structural/031-agent-part-repeated"
+    },
+    {
+      "id": "structural-032-agent-parts-empty",
+      "phase": "structural",
+      "path": "structural/032-agent-parts-empty"
     }
   ]
 }
