@@ -4,8 +4,9 @@ name: Release
 # and every run ends by deploying the site exactly once. See
 # docs/adr/0023-published-bytes-are-immutable-release-assets.md.
 #
-#   release_please  opens release pull requests; on a merged one, forces the tag
-#                   at the merge commit and creates a DRAFT release.
+#   release_please  opens release pull requests and rebuilds every open one on
+#                   the new main (always-update); on a merged one, forces the
+#                   tag at the merge commit and creates a DRAFT release.
 #   plan            one matrix entry {tag, release_id} per release to finish.
 #   artifacts       stages the assets and their SHA256SUMS, attests them and
 #                   uploads them to the draft, then publishes it as the release
