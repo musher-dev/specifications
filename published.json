@@ -283,6 +283,14 @@
       },
       "tree": "a46352dbcb45aa93f57e51c8353bfa1ed702f04d"
     },
+    "component/v2.6.1": {
+      "bundleSha256": "9959f4361119628e0d1d2433e936a9dc9f7da8d10f61bf97c627a4498894cd6c",
+      "path": "specifications/component/v2",
+      "requires": {
+        "core": "2.7.0"
+      },
+      "tree": "075132d80449201795b520bce3fc5ecb1ecec8cb"
+    },
     "core/v1.0.0": {
       "bundleSha256": null,
       "path": "specifications/core/v1",
