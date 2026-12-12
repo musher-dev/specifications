@@ -1956,6 +1956,41 @@
       "id": "structural-532-lowercase-structured-output",
       "phase": "structural",
       "path": "structural/532-lowercase-structured-output"
+    },
+    {
+      "id": "structural-533-mysql-connection",
+      "phase": "structural",
+      "path": "structural/533-mysql-connection"
+    },
+    {
+      "id": "structural-534-capabilities-on-a-mysql-connection",
+      "phase": "structural",
+      "path": "structural/534-capabilities-on-a-mysql-connection"
+    },
+    {
+      "id": "semantic-455-mysql-members-forwarded",
+      "phase": "semantic",
+      "path": "semantic/455-mysql-members-forwarded"
+    },
+    {
+      "id": "semantic-456-redis-member-on-a-mysql-input",
+      "phase": "semantic",
+      "path": "semantic/456-redis-member-on-a-mysql-input"
+    },
+    {
+      "id": "semantic-457-mysql-url-into-an-insensitive-output",
+      "phase": "semantic",
+      "path": "semantic/457-mysql-url-into-an-insensitive-output"
+    },
+    {
+      "id": "semantic-458-provided-mysql-connection",
+      "phase": "semantic",
+      "path": "semantic/458-provided-mysql-connection"
+    },
+    {
+      "id": "semantic-459-provided-mysql-connection-without-ssl-mode",
+      "phase": "semantic",
+      "path": "semantic/459-provided-mysql-connection-without-ssl-mode"
     }
   ]
 }

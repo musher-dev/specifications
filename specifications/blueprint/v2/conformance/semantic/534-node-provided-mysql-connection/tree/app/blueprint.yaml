@@ -1,0 +1,36 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: app
+  revision: 1
+  description: Synthetic conformance fixture blueprint.
+spec:
+  parameters:
+    dbPassword:
+      generator:
+        byteLength: 32
+  nodes:
+    mariadb:
+      componentRef: ./mariadb.yaml
+      compute:
+        profile: general.standard.small
+      bindings:
+        password:
+          parameter: dbPassword
+    db:
+      componentRef: ./mysql.yaml
+      bindings:
+        mysql:
+          node: mariadb
+          connection: database
+    app:
+      componentRef: ./app.yaml
+      compute:
+        profile: general.standard.small
+      bindings:
+        databaseURL:
+          node: db
+          output: url
+        databaseHost:
+          node: db
+          output: host

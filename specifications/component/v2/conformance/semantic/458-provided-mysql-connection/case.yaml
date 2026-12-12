@@ -1,0 +1,89 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: Synthetic conformance fixture component.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      image: example/mariadb:1
+    endpoints:
+      mysql:
+        targetPort: 3306
+        protocol: TCP
+  contract:
+    inputs:
+      database:
+        description: Database the server creates
+        schema:
+          type: string
+        default: app
+        target:
+          envVar: MARIADB_DATABASE
+      username:
+        description: Account the server creates
+        schema:
+          type: string
+        default: app
+        target:
+          envVar: MARIADB_USER
+      password:
+        description: Password of that account
+        schema:
+          type: string
+        sensitive: true
+        target:
+          envVar: MARIADB_PASSWORD
+    outputs:
+      host:
+        description: Host the server answers at inside the deployment
+        schema:
+          type: string
+        from:
+          endpoint: mysql
+          property: privateHostname
+      port:
+        description: Port the server answers at inside the deployment
+        schema:
+          type: integer
+        from:
+          endpoint: mysql
+          property: privatePort
+      database:
+        description: Database the server creates
+        schema:
+          type: string
+        from:
+          input: database
+      username:
+        description: Account the server creates
+        schema:
+          type: string
+        from:
+          input: username
+      password:
+        description: Password of that account
+        schema:
+          type: string
+        sensitive: true
+        from:
+          input: password
+      sslMode:
+        description: TLS mode clients use on the private hop
+        schema:
+          type: string
+        from:
+          value: PREFERRED
+    providedConnections:
+      database:
+        description: The MySQL-protocol database this MariaDB server answers
+        connection:
+          protocol: MYSQL
+        members:
+          host: host
+          port: port
+          database: database
+          username: username
+          password: password
+          sslMode: sslMode

@@ -1,0 +1,11 @@
+{
+  "id": "semantic-455-mysql-members-forwarded",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/component/v2/spec.md#contract",
+  "requirements": [
+    "COMP-CONNECTION-002",
+    "COMP-OUT-004"
+  ],
+  "summary": "Every MYSQL member is forwarded with its protocol's type and sensitivity."
+}

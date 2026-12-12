@@ -1304,7 +1304,8 @@ forwarded through an output's member.
   `endpointURL`, `region`, `bucket`, `accessKeyID`, `secretAccessKey`,
   `pathStyle`, `botToken`, `appToken`, `signingSecret`, `applicationID`,
   `publicKey`, `disable`, `allow`, `prefer`, `require`, `verify-ca`,
-  `verify-full`; codes: `ERR_UNKNOWN_CONNECTION_MEMBER`
+  `verify-full`, `DISABLED`, `PREFERRED`, `REQUIRED`, `VERIFY_CA`,
+  `VERIFY_IDENTITY`; codes: `ERR_UNKNOWN_CONNECTION_MEMBER`
 - **Not to be confused with:** endpointURL is AWS's term for an S3 API address
   without the bucket, not a component endpoint.
 - **Not to be confused with:** A url member is never stored: resolution composes
@@ -1312,10 +1313,14 @@ forwarded through an output's member.
 - **Not to be confused with:** botToken is the token of a Telegram bot, a Slack
   app or a Discord bot, whatever its vendor calls it; its format is not
   validated.
+- **Not to be confused with:** sslMode takes PostgreSQL's sslmode values on a
+  POSTGRES connection and MySQL's ssl-mode values on a MYSQL one; neither set is
+  valid on the other.
 - **Source:** [component v2
   §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md), [ADR
-  0045](adr/0045-connection-protocols-are-a-registry.md)
+  0045](adr/0045-connection-protocols-are-a-registry.md), [ADR
+  0070](adr/0070-a-mysql-protocol-spoken-by-mysql-and-mariadb.md)
 - **Status:** approved, provisional. Tags: connections.
 
 #### <a id="component-directory"></a>directory
@@ -1796,11 +1801,11 @@ HTTP, HTTPS, WS, GRPC, TCP and UDP, and for a connection input one of the
 connection protocols, which fixes its members.
 
 - **Identifiers:** fields: `protocol`, `OPENAI_CHAT_COMPLETIONS`,
-  `ANTHROPIC_MESSAGES`, `OPENAI_EMBEDDINGS`, `POSTGRES`, `REDIS`, `S3`,
+  `ANTHROPIC_MESSAGES`, `OPENAI_EMBEDDINGS`, `POSTGRES`, `MYSQL`, `REDIS`, `S3`,
   `TELEGRAM_BOT`, `SLACK_APP`, `DISCORD_BOT`; values: `HTTP`, `HTTPS`, `WS`,
   `GRPC`, `TCP`, `UDP`, `OPENAI_CHAT_COMPLETIONS`, `ANTHROPIC_MESSAGES`,
-  `OPENAI_EMBEDDINGS`, `POSTGRES`, `REDIS`, `S3`, `TELEGRAM_BOT`, `SLACK_APP`,
-  `DISCORD_BOT`
+  `OPENAI_EMBEDDINGS`, `POSTGRES`, `MYSQL`, `REDIS`, `S3`, `TELEGRAM_BOT`,
+  `SLACK_APP`, `DISCORD_BOT`
 - **Example:** A connection input with protocol POSTGRES receives host, port,
   database, username, password and sslMode, and a url composed from them.
 - **Source:** [component v2
@@ -1808,7 +1813,8 @@ connection protocols, which fixes its members.
   §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md), [ADR
-  0059](adr/0059-an-embeddings-protocol-and-connections-a-node-provides.md)
+  0059](adr/0059-an-embeddings-protocol-and-connections-a-node-provides.md),
+  [ADR 0070](adr/0070-a-mysql-protocol-spoken-by-mysql-and-mariadb.md)
 - **Status:** approved, stable. Tags: networking, connections.
 
 #### <a id="component-protocol-category"></a>protocol category
@@ -3102,8 +3108,8 @@ satisfy the requested protocol, capabilities and input schemas.
 
 - **Part of:** [selection](#blueprint-selection)
 - **Identifiers:** fields: `views`; defs: `OpenaiChatCompletionsView`,
-  `AnthropicMessagesView`, `OpenaiEmbeddingsView`, `PostgresView`, `RedisView`,
-  `S3View`, `TelegramBotView`, `SlackAppView`, `DiscordBotView`
+  `AnthropicMessagesView`, `OpenaiEmbeddingsView`, `PostgresView`, `MysqlView`,
+  `RedisView`, `S3View`, `TelegramBotView`, `SlackAppView`, `DiscordBotView`
 - **Source:** [blueprint v2
   §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)

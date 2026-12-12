@@ -1,0 +1,11 @@
+{
+  "id": "semantic-458-provided-mysql-connection",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/component/v2/spec.md#provided-connections",
+  "requirements": [
+    "COMP-CONNECTION-004",
+    "COMP-CONNECTION-005"
+  ],
+  "summary": "A MariaDB service providing a MYSQL connection, mapping every member but the derived url to its outputs, validates."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-534-capabilities-on-a-mysql-connection",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#connection-requirements",
+  "requirements": [
+    "COMP-CONNECTION-003"
+  ],
+  "summary": "Connection capabilities on a MYSQL input are rejected; only the conversational language-model protocols take them."
+}
