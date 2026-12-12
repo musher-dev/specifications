@@ -56,7 +56,7 @@ pre-commit:
     # only ever exercised by a bot nobody watches.
     - name: commits
       glob:
-        - '.github/{dependabot.yml,CONTRIBUTING.md,workflows/repository-pull-request-title.yml}'
+        - '.github/{dependabot.yml,CONTRIBUTING.md}'
         - '.config/commits/committed.toml'
       run: task check:commits
       fail_text: "A copy of the commit vocabulary drifted. Run 'task check:commits'; .config/commits/committed.toml is the source."

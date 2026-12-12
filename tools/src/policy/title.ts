@@ -10,14 +10,17 @@
  * against `.config/commits/committed.toml`, the file `check:commits` holds
  * every other copy to: `<type>(<scope>)!: <subject>`, a listed type, a listed
  * scope, which is required, and a subject that starts lowercase and does not
- * end with a period, as repository-pull-request-title.yml words it.
+ * end with a period, as the same job's action-semantic-pull-request step
+ * words it.
  *
  * release-please titles its own pull requests from
  * `.github/release-please/config.json`'s `chore(release): release${component}
  * ${version}`. That title is accepted explicitly, prerelease versions included,
  * so the release pull request cannot fail on a rule tightened for people.
  *
- * The title is read from `PR_TITLE`. Unset is a failure, never a pass: the
+ * The title is read from `PR_TITLE`, which the job fills with the title it
+ * reads from the API rather than the event payload, so a title Dependabot's
+ * retitle corrected is the one judged. Unset is a failure, never a pass: the
  * check is only run where a title exists.
  *
  * NON-NORMATIVE, like everything under tools/.

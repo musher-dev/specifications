@@ -3,16 +3,18 @@
  *
  * `.config/commits/committed.toml` is the one list of commit types and scopes
  * (COMMIT-01 in musher-dev/engineering-conventions). committed reads it in the
- * commit-msg hook and on the pull request title, and `task check:title` reads
- * it too, so none of those keeps a copy.
+ * commit-msg hook and on the pull request title, `task check:title` reads it
+ * too, and the title job of validate-pull-request.yml reads it for
+ * action-semantic-pull-request when it runs, so none of those keeps a copy.
  *
- * Three copies cannot read it, and this check holds each against it.
- * repository-pull-request-title.yml runs on `pull_request_target` with no
- * checkout, so its action's lists are static YAML. `.github/dependabot.yml`
- * writes commit prefixes, and it carried `prefix: 'devcontainer'` -- a scope
- * where a type belongs -- for months, so every devcontainer update opened with
- * a title no gate would accept and nothing said why. CONTRIBUTING.md prints
- * both lists for a human and had already drifted once, missing `deps-dev`.
+ * Two copies cannot read it, and this check holds each against it.
+ * `.github/dependabot.yml` writes commit prefixes, and it carried
+ * `prefix: 'devcontainer'` -- a scope where a type belongs -- for months, so
+ * every devcontainer update opened with a title no gate would accept and
+ * nothing said why. CONTRIBUTING.md prints both lists for a human and had
+ * already drifted once, missing `deps-dev`. The action's inline lists were a
+ * third copy while it ran on `pull_request_target` with no checkout; in a job
+ * with a checkout it reads the file instead (docs/adr/0069).
  *
  * The scope does not pick a release -- release-please assigns a commit to a
  * package by the paths it changes -- but a scope accepted by the hook and
@@ -28,7 +30,6 @@ import {
   DEPENDABOT_FILE,
   Failures,
   inRepo,
-  PULL_REQUEST_TITLE_WORKFLOW_FILE,
   REPO_ROOT,
 } from '../lib/layout.ts'
 
@@ -62,21 +63,6 @@ export function readCommitRules(repoRoot: string = REPO_ROOT): CommitRules {
     return value as string[]
   }
   return { types: list('allowed_types'), scopes: list('allowed_scopes') }
-}
-
-/** A `key: |` block-scalar whose lines are the values, as the action takes them. */
-function blockScalar(source: string, key: string): string[] {
-  const lines = source.split('\n')
-  const start = lines.findIndex((line) => line.trim() === `${key}: |`)
-  if (start < 0) return []
-  const indent = (lines[start] as string).search(/\S/)
-  const items: string[] = []
-  for (const line of lines.slice(start + 1)) {
-    if (line.trim() === '') continue
-    if (line.search(/\S/) <= indent) break
-    items.push(line.trim())
-  }
-  return items
 }
 
 /** Every commit-message prefix Dependabot is configured to write. */
@@ -129,33 +115,22 @@ function compare(
   }
 }
 
-function main(): void {
-  const failures = new Failures()
+/**
+ * Hold every copy under `repoRoot` to its `.config/commits/committed.toml`,
+ * adding a failure for each disagreement, and return the line to print when
+ * there is none.
+ */
+export function checkCopies(repoRoot: string, failures: Failures): string {
   let rules: CommitRules
   try {
-    rules = readCommitRules()
+    rules = readCommitRules(repoRoot)
   } catch (error) {
     failures.add((error as Error).message)
-    failures.report('')
-    return
+    return ''
   }
   const { types, scopes } = rules
 
-  const workflow = readFileSync(inRepo(REPO_ROOT, PULL_REQUEST_TITLE_WORKFLOW_FILE), 'utf8')
-  compare(
-    `${PULL_REQUEST_TITLE_WORKFLOW_FILE} types`,
-    types,
-    blockScalar(workflow, 'types'),
-    failures,
-  )
-  compare(
-    `${PULL_REQUEST_TITLE_WORKFLOW_FILE} scopes`,
-    scopes,
-    blockScalar(workflow, 'scopes'),
-    failures,
-  )
-
-  const contributing = readFileSync(inRepo(REPO_ROOT, CONTRIBUTING_FILE), 'utf8')
+  const contributing = readFileSync(inRepo(repoRoot, CONTRIBUTING_FILE), 'utf8')
   compare(`${CONTRIBUTING_FILE} types`, types, proseList(contributing, 'Types'), failures)
   compare(`${CONTRIBUTING_FILE} scopes`, scopes, proseList(contributing, 'Scopes'), failures)
 
@@ -163,7 +138,7 @@ function main(): void {
   // only a valid scope produces a message every gate rejects. Checked as a
   // prefix rather than compared as a list: the file names a few of the
   // vocabulary, not all of it.
-  const dependabot = readFileSync(inRepo(REPO_ROOT, DEPENDABOT_FILE), 'utf8')
+  const dependabot = readFileSync(inRepo(repoRoot, DEPENDABOT_FILE), 'utf8')
   const prefixes = dependabotPrefixes(dependabot)
   if (prefixes.length === 0) {
     failures.add(`${DEPENDABOT_FILE} declares no commit-message prefix; the file's shape changed`)
@@ -200,10 +175,16 @@ function main(): void {
     }
   }
 
-  failures.report(
-    `Conventional Commits vocabulary agrees across 4 file(s): ${types.length} type(s), ` +
-      `${scopes.length} scope(s), ${prefixes.length} Dependabot prefix(es).`,
+  return (
+    `Conventional Commits vocabulary agrees across 3 file(s): ${types.length} type(s), ` +
+    `${scopes.length} scope(s), ${prefixes.length} Dependabot prefix(es).`
   )
+}
+
+function main(): void {
+  const failures = new Failures()
+  const summary = checkCopies(REPO_ROOT, failures)
+  failures.report(summary)
 }
 
 if (import.meta.main) main()

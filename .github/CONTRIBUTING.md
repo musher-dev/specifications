@@ -159,11 +159,10 @@ Use the family's own scope, such as `component`, for a change under
 `build(deps):`, `build(deps-dev):`, or `ci(deps):`. See
 [ADR 0016](../docs/adr/0016-dependency-update-policy.md).
 
-`.config/commits/committed.toml` is the one source of these two lists. Three
-places repeat them because they cannot read that file: this page,
-`.github/workflows/repository-pull-request-title.yml` and the prefixes in
-`.github/dependabot.yml`. `task check:commits` fails when any of them disagrees
-with it.
+`.config/commits/committed.toml` is the one source of these two lists. Two
+places repeat them because they cannot read that file: this page and the
+prefixes in `.github/dependabot.yml`. `task check:commits` fails when either
+disagrees with it.
 
 ### How a commit reaches a release
 
