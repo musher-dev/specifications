@@ -58,12 +58,9 @@ export const RELEASE_PLEASE_CONFIG_FILE = '.github/release-please/config.json'
 /** The one list of Conventional Commits types and scopes (COMMIT-01). */
 export const COMMIT_RULES_FILE = '.config/commits/committed.toml'
 /**
- * The copies of that list `task check:commits` holds to it: the title
- * workflow's inline lists, Dependabot's commit prefixes, and the lists the
- * contributor guide prints.
+ * The copies of that list `task check:commits` holds to it: Dependabot's
+ * commit prefixes, and the lists the contributor guide prints.
  */
-export const PULL_REQUEST_TITLE_WORKFLOW_FILE =
-  '.github/workflows/repository-pull-request-title.yml'
 export const DEPENDABOT_FILE = '.github/dependabot.yml'
 export const CONTRIBUTING_FILE = '.github/CONTRIBUTING.md'
 /**

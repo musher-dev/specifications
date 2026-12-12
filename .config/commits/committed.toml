@@ -4,10 +4,11 @@
 #
 # Read by:
 #   - .config/lefthook.yml                                (commit-msg)
-#   - .github/workflows/validate-pull-request.yml         (Title / Conventional Commit)
+#   - .github/workflows/validate-pull-request.yml         (Title / Conventional Commit:
+#                                                          committed, and the lists it
+#                                                          gives action-semantic-pull-request)
 #   - tools/src/policy/title.ts and commits.ts            (`task check:title`, `task check:commits`)
-# and held in step with the copies that cannot read it: the inline lists in
-# .github/workflows/repository-pull-request-title.yml, the prefixes in
+# and held in step with the copies that cannot read it: the prefixes in
 # .github/dependabot.yml and the lists .github/CONTRIBUTING.md prints
 # (`task check:commits`).
 #
