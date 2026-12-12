@@ -11,24 +11,42 @@ name: Release Ledger
 # as a hard failure instead of something to tolerate after every release. See
 # docs/adr/0023-published-bytes-are-immutable-release-assets.md §3.
 
+# It runs on `pull_request_target`, not `pull_request`, and in the `release`
+# environment (musher-dev/infra#1292). The App's key lives only in that
+# environment, which admits `main` alone, so a job on `pull_request` (whose ref
+# is refs/pull/N/merge) could not read it. A `pull_request_target` run's ref is
+# the base branch, `main`, and it runs main's copy of this file, never the
+# pull request's. What it checks out and runs is the release-please branch,
+# which only the release App can create or push (infra's `release-branches`
+# ruleset), and the job refuses any pull request the App did not open from
+# this repository. So the branch's tooling is release-please's commit on top of
+# main, and it runs before the key is used.
+
 on:
-  pull_request:
+  # zizmor's dangerous-triggers: safe as the header says, since the head it
+  # checks out is a branch only the release App can write.
+  pull_request_target:  # zizmor: ignore[dangerous-triggers]
     branches: [main]
 
 permissions:
   contents: read
 
+# Keyed on the head branch: every run's ref is `main`.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
 
 jobs:
   record:
     name: Record pending release
-    # Only release-please's own branches, and only in this repository: a fork
-    # can name a branch `release-please--anything`, and nothing from a fork may
-    # reach the step that holds the App token.
-    if: startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository
+    # Only release-please's own branches, opened by the release App, and only
+    # in this repository: a fork can name a branch `release-please--anything`,
+    # and nothing from a fork may reach the step that holds the App token.
+    if: >-
+      startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login == 'musher-release[bot]'
+    environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # The push authenticates as the release App, not with this token.

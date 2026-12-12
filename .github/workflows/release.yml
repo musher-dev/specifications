@@ -37,6 +37,10 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+# Every job that mints the release App runs in the `release` environment,
+# which admits `main` only and holds the App's key (musher-dev/infra#1292,
+# created by infra's github-governance): a run on any other ref is refused
+# before it can read it.
 jobs:
   # ---------------------------------------------------------------------------
   # release-please opens (and on merge, tags) a release PR per family. Tags land
@@ -50,6 +54,7 @@ jobs:
   release_please:
     name: Release Please
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -204,6 +209,7 @@ jobs:
     name: Release artifacts
     needs: plan
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && needs.plan.outputs.matrix != '[]' }}
+    environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
