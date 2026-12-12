@@ -1,6 +1,6 @@
 # Musher Agent Document Specification, version 2
 
-**Status:** Draft
+**Status:** Stable
 **Family:** `agent`
 **Schema:** `https://specifications.musher.dev/agent/v2/agent.schema.json`
 
