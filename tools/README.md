@@ -112,8 +112,11 @@ not run them. Everything else CI runs, `task check` runs locally.
 | `check:ledger`: `published.json` edits no entry the base branch holds | `Site / Build` | Pull requests | `src/publication/ledger.ts check` |
 | `site:fetch`, then `site:build` | `Site / Build` | Every run | `src/publication/fetch.ts`, `src/publication/site.ts` |
 
-`repository-pull-request-title.yml` still runs on pull requests, to lowercase a
-Dependabot title, but the title is enforced by committed and `check:title`.
+On a pull request Dependabot opened, the `Title / Dependabot subject case` job
+lowercases the subject first, and `Title / Conventional Commit` reads the title
+from the API after it, so it judges the corrected one. That job also runs
+`amannn/action-semantic-pull-request` with `requireScope: true`, as COMMIT-04
+asks, on the types and scopes it reads from `.config/commits/committed.toml`.
 
 ## Build, release and site tasks
 
