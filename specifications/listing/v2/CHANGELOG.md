@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.2](https://github.com/musher-dev/specifications/compare/listing/v2.2.1...listing/v2.2.2) (2026-12-13)
+
+
+### Specification prose
+
+* **listing:** describe a single tag in the schema ([#314](https://github.com/musher-dev/specifications/issues/314)) ([2d6f622](https://github.com/musher-dev/specifications/commit/2d6f622b50505701904fddc92e7e35e9cd3a3de5))
+
 ## [2.2.1](https://github.com/musher-dev/specifications/compare/listing/v2.2.0...listing/v2.2.1) (2026-12-11)
 
 
