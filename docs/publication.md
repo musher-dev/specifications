@@ -55,14 +55,19 @@ whatever version is proposed.
    2 records the entry again on the new tree.
 2. **Ledger entry.** Until its version is recorded, the release pull request is
    red: `task check:published` fails on a manifest version, other than `0.0.0`,
-   that is neither tagged nor in `published.json`. `release-ledger.yml` runs
-   `task release:record` on that pull request. For each manifest version that
+   that is neither tagged nor in `published.json`. The same `release.yml`
+   run, in its `ledger` job after release-please, runs `task release:record`
+   on every open release branch
+   ([ADR 0071](adr/0071-the-ledger-entry-is-recorded-by-the-release-workflow.md)).
+   For each manifest version that
    has no tag yet, it inserts or updates the pending entry in `published.json`,
    applying the [dependency gate](#the-dependency-gate). It then commits and pushes as the
    App, with git hooks disabled (`-c core.hooksPath=/dev/null` and
    `--no-verify`), so no hook runs while the App token is in scope. That push
    re-runs the required checks, and `task check:published` re-derives the entry
-   and fails if it is stale.
+   and fails if it is stale. If that job failed, dispatch `release.yml` from
+   `main` with any published tag: the dispatch re-verifies the tag, changes
+   nothing in it, and records every open release branch again.
 3. **Tag and draft.** The release pull request squash-merges, and the strict
    status policy means its branch is up to date first. release-please tags the
    merge commit and creates a **draft** GitHub Release. The tag is forced at

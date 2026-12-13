@@ -17,7 +17,7 @@
  *   manifest only   a manifest version other than 0.0.0 that is neither tagged
  *                   nor recorded: a release pull request whose ledger commit has
  *                   not landed. A failure, so the pull request cannot merge
- *                   until `release-ledger.yml` records it (docs/adr/0023 §4).
+ *                   until the `ledger` job of `release.yml` records it (docs/adr/0023 §4).
  *
  * NON-NORMATIVE, like everything under tools/.
  */
@@ -189,7 +189,7 @@ export function verifyPublications(
   for (const message of unrecordedVersions(repoRoot, ledger)) {
     failures.add(
       `${message}. A release pull request cannot merge before its ledger entry: run ` +
-        '`task release:record`, or wait for release-ledger.yml to push it.',
+        '`task release:record`, or wait for the ledger job of release.yml to push it.',
     )
   }
 }
