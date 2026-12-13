@@ -31,10 +31,13 @@
 #   - `!` negation and `[ ]` ranges do not work here. A path listed with no
 #     owner is the supported way to carve out an explicitly unowned exception.
 #   - Owners are teams, never individuals. GitHub never counts a pull request's
-#     author, so an individual owner's own pull requests skip the review. With
-#     the @musher-dev/platform team, the owner .repo/repository.toml declares,
-#     another member of the team must approve, or an organization admin
-#     bypasses.
+#     author, so an individual owner's own pull requests skip the review.
+#
+# Every owned line names @musher-dev/engineering, the people's team, which
+# owns every repository in the organization (musher-dev/infra#1361) and is the
+# owner .repo/repository.toml declares. Another member of it approves; the
+# author never counts, and an organization admin can bypass. It has write here
+# through musher-dev/.github-private's data.
 #
 # What is deliberately NOT owned: `specifications/` carries the normative
 # contract, every family's prose, schemas and conformance corpus, and
@@ -45,5 +48,5 @@
 # The gate cannot be changed unreviewed. GitHub's own recommendation: protect
 # CODEOWNERS with CODEOWNERS, and protect the ruleset the same way. Between
 # them these two paths are the whole control.
-/.github/CODEOWNERS      @musher-dev/platform
-/.github/rulesets/       @musher-dev/platform
+/.github/CODEOWNERS      @musher-dev/engineering
+/.github/rulesets/       @musher-dev/engineering

@@ -25,8 +25,8 @@ contracts** and nothing else.
 ## Roles
 
 **Maintainers** review and merge changes, cut releases, and arbitrate
-specification disputes. Current maintainers are listed in
-[`.github/CODEOWNERS`](../.github/CODEOWNERS).
+specification disputes. They are the members of `@musher-dev/engineering`,
+the team [`.github/CODEOWNERS`](../.github/CODEOWNERS) names.
 
 **Contributors** are anyone opening an issue or pull request. No agreement
 beyond the [DCO](../.github/CONTRIBUTING.md#sign-your-work) is required.
@@ -73,7 +73,7 @@ Any change that rejects a previously valid document or changes its defined meani
 under the same pinned external context is a
 **breaking change**. It requires:
 
-1. Explicit approval from a maintainer listed in CODEOWNERS
+1. Explicit approval from a maintainer, a member of the team CODEOWNERS names
 2. A new `v<N>` major directory; the previous major keeps working unchanged
 3. A migration note in the new major's `spec.md`
 
