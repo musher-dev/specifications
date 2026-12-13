@@ -250,7 +250,7 @@ describe('verifyPublications', () => {
   describe('a manifest version neither tagged nor recorded', () => {
     test('fails on the release branch, and still fails once tagged without an entry', async () => {
       const { fx } = await withCore()
-      // The release pull request before release-ledger.yml has pushed its entry.
+      // The release pull request before release.yml's ledger job has pushed its entry.
       prepare(fx, '1.0.0')
       expect(verify(fx.root).failures).toEqual([
         expect.stringContaining(
