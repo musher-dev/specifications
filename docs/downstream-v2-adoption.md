@@ -429,6 +429,34 @@ validating, and a validator still at `2.4.0` rejects `directories` with
 `COMP-DIR-004`, the extraction, read-only mount and placement at every start
 above.
 
+## <a id="adopting-270"></a>Adopting component and blueprint 2.7.0
+
+Core releases the term records that name the protocol, then component and
+blueprint release `2.7.0`, and every other family releases a patch recorded
+against that core release. `MYSQL` joins the connection protocols, in the
+`DATABASE` category: the MySQL client/server protocol, as MySQL and MariaDB
+both speak it
+([ADR 0070](adr/0070-a-mysql-protocol-spoken-by-mysql-and-mariadb.md)). No
+document that validated before stops validating, and a validator still at
+`2.6.1` rejects `protocol: MYSQL` with `ERR_INVALID_VALUE`. What a consumer
+adopts:
+
+- **Regenerate from the records** (every validator and SDK). The protocol
+  enum, the member union and blueprint's connection-evidence schema gain
+  `MYSQL`. Its members are `POSTGRES`'s, with the same roles, presence and
+  sensitivity; its `sslMode` takes MySQL's `ssl-mode` values, `DISABLED`,
+  `PREFERRED`, `REQUIRED`, `VERIFY_CA` and `VERIFY_IDENTITY`, never
+  PostgreSQL's.
+- **Resolve it** (platform-api). An organization can configure a `MYSQL`
+  connection, and resolution composes its `url` as
+  [component v2 §6.4](../specifications/component/v2/spec.md#derived-urls)
+  says: `mysql://`, the percent-encoded `username` and `password`, the host
+  and port, the percent-encoded `database`, then `?ssl-mode=` and `sslMode`.
+- **Model it** (Pelorus). Add `MYSQL` wherever the protocol enum is mirrored.
+- **Declare it** (the catalog). A MySQL or MariaDB item declares the
+  connection it serves in `providedConnections` with `protocol: MYSQL`, and a
+  blueprint binds it with `{ node, connection }`.
+
 ## musher-cli
 
 - Write and validate v2 documents only, with the v2 bundles, and report the v2

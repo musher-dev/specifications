@@ -93,7 +93,8 @@ relative, such as `from/input`, is relative to the object the rule is about.
 - A **connection** is the members of one protocol, acquired together for one
   connection parameter of one deployment ([§6.4](#connection-requirements)).
   Each member is required, optional with a default, or optional without one,
-  and the `url` of `POSTGRES` and `REDIS` is derived ([§6.4](#members)).
+  and the `url` of `POSTGRES`, `MYSQL` and `REDIS` is derived
+  ([§6.4](#members)).
 - **Sensitive** is the property of a value that is never supplied as an
   authored literal and never shown. A **secret** is a sensitive credential
   ([§11](#security)).
@@ -2143,11 +2144,11 @@ connection input declares `description` and `connection`, which requires
 `protocol`. The protocol is the wire contract a client speaks, and it fixes
 the members, their types, their sensitivity and which of them every connection
 holds. A protocol names a contract, not whoever serves it: `S3` is spoken by
-many object stores, and `SLACK_APP` by Slack alone, because no other service
-speaks it. The component that declares one is an external node standing for
-the database, cache, object store, model API or messaging service, and its
-outputs
-hand the members on:
+many object stores, `MYSQL` is the MySQL client/server protocol that MySQL and
+MariaDB both speak, and `SLACK_APP` is spoken by Slack alone, because no other
+service speaks it. The component that declares one is an external node
+standing for the database, cache, object store, model API or messaging
+service, and its outputs hand the members on:
 
 ```yaml
 spec:
@@ -2232,6 +2233,13 @@ others ([derived URLs](#derived-urls)). Sensitive members are in bold.
 | | **`password`** | string | required |
 | | `sslMode` | string | required |
 | | **`url`** | string | derived |
+| `MYSQL` | `host` | string | required |
+| | `port` | integer | required |
+| | `database` | string | required |
+| | `username` | string | required |
+| | **`password`** | string | required |
+| | `sslMode` | string | required |
+| | **`url`** | string | derived |
 | `REDIS` | `host` | string | required |
 | | `port` | integer | required |
 | | `tls` | boolean | required |
@@ -2267,6 +2275,11 @@ others ([derived URLs](#derived-urls)). Sensitive members are in bold.
   vectors of it.
 - The `POSTGRES` `sslMode` is one of PostgreSQL's `sslmode` values: `disable`,
   `allow`, `prefer`, `require`, `verify-ca` and `verify-full`.
+- The `MYSQL` `sslMode` is one of MySQL's `ssl-mode` values: `DISABLED`,
+  `PREFERRED`, `REQUIRED`, `VERIFY_CA` and `VERIFY_IDENTITY`. Each means what
+  MySQL's client option of that name means, whether the server is MySQL or
+  MariaDB
+  ([ADR 0070](../../../docs/adr/0070-a-mysql-protocol-spoken-by-mysql-and-mariadb.md)).
 - The `REDIS` `tls` says whether the client uses TLS, and `database` is the
   non-negative database index the client selects. A `REDIS` connection without
   `password` is to a server that requires no authentication, and has no
@@ -2291,8 +2304,8 @@ others ([derived URLs](#derived-urls)). Sensitive members are in bold.
   interactions Discord sends to an HTTP endpoint; neither is sensitive.
 
 TLS is fixed by members and never left to a client default: by the HTTPS
-scheme of `baseURL` and `endpointURL`, by `sslMode` for `POSTGRES` and by `tls`
-for `REDIS`.
+scheme of `baseURL` and `endpointURL`, by `sslMode` for `POSTGRES` and `MYSQL`,
+and by `tls` for `REDIS`.
 
 An output reads only a member every connection holds: a required, derived or
 defaulted one ([`COMP-OUT-003`](#COMP-OUT-003)). Adding an optional member with
@@ -2331,29 +2344,35 @@ itself; it reads the current `botToken` as it reads any rotated credential.
 This paragraph is informative.
 
 <a id="derived-urls"></a>**Derived URLs.** Resolution composes the `url` of a
-`POSTGRES` or `REDIS` connection from its other members, the credential
-included, each time it resolves the connection. A `url` therefore always
-agrees with the members beside it, and rotating the credential cannot leave it
-stale. The composition is canonical, in this order:
+`POSTGRES`, `MYSQL` or `REDIS` connection from its other members, the
+credential included, each time it resolves the connection. A `url` therefore
+always agrees with the members beside it, and rotating the credential cannot
+leave it stale. The composition is canonical, in this order:
 
-1. The scheme: `postgresql://` for `POSTGRES`; for `REDIS`, `rediss://` when
-   `tls` is true and `redis://` when it is false.
-2. The userinfo and `@`. For `POSTGRES` it is `username`, `:` and `password`.
-   For `REDIS` it is `username`, or nothing without one, then `:` and
-   `password`; a `REDIS` connection without `password` has no userinfo and no
-   `@`.
+1. The scheme: `postgresql://` for `POSTGRES`; `mysql://` for `MYSQL`; for
+   `REDIS`, `rediss://` when `tls` is true and `redis://` when it is false.
+2. The userinfo and `@`. For `POSTGRES` and `MYSQL` it is `username`, `:` and
+   `password`. For `REDIS` it is `username`, or nothing without one, then `:`
+   and `password`; a `REDIS` connection without `password` has no userinfo and
+   no `@`.
 3. The `host`, lowercased, with an IPv6 address in brackets; `:`; and `port`
    in decimal, written even when it is the protocol's usual port.
-4. `/` and the database: `database` for `POSTGRES`, and the decimal `database`
-   index for `REDIS`, `0` when the connection names none.
-5. For `POSTGRES` only, `?sslmode=` and `sslMode`.
+4. `/` and the database: `database` for `POSTGRES` and `MYSQL`, and the
+   decimal `database` index for `REDIS`, `0` when the connection names none.
+5. For `POSTGRES`, `?sslmode=` and `sslMode`; for `MYSQL`, `?ssl-mode=` and
+   `sslMode`, the attribute of MySQL's URI-like connection string. `REDIS` has
+   no query.
 
-`username`, `password` and the `POSTGRES` `database` are percent-encoded: each
-byte of their UTF-8 encoding outside RFC 3986's unreserved characters (`A-Z`,
-`a-z`, `0-9`, `-`, `.`, `_` and `~`) becomes `%` and two uppercase hexadecimal
-digits. So `username` `app user`, `password` `p@ss`, `host` `2001:DB8::1`,
-`port` 5432, `database` `app` and `sslMode` `verify-full` compose
-`postgresql://app%20user:p%40ss@[2001:db8::1]:5432/app?sslmode=verify-full`,
+`username`, `password` and the `POSTGRES` and `MYSQL` `database` are
+percent-encoded: each byte of their UTF-8 encoding outside RFC 3986's
+unreserved characters (`A-Z`, `a-z`, `0-9`, `-`, `.`, `_` and `~`) becomes `%`
+and two uppercase hexadecimal digits. So `username` `app user`, `password`
+`p@ss`, `host` `2001:DB8::1`, `port` 5432, `database` `app` and `sslMode`
+`verify-full` compose
+`postgresql://app%20user:p%40ss@[2001:db8::1]:5432/app?sslmode=verify-full`;
+the same members of a `MYSQL` connection at port 3306, with `sslMode`
+`VERIFY_IDENTITY`, compose
+`mysql://app%20user:p%40ss@[2001:db8::1]:3306/app?ssl-mode=VERIFY_IDENTITY`;
 and a `REDIS` connection with `tls` true, no `password` and no `database`, at
 `cache.example` port 6380, composes `rediss://cache.example:6380/0`.
 

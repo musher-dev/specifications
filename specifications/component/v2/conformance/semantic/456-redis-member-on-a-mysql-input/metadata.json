@@ -1,0 +1,10 @@
+{
+  "id": "semantic-456-redis-member-on-a-mysql-input",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#outputs",
+  "requirements": [
+    "COMP-OUT-004"
+  ],
+  "summary": "An output reading tls from a MYSQL input is rejected; the member belongs to REDIS, and MYSQL fixes TLS with sslMode."
+}

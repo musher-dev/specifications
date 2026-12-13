@@ -152,6 +152,16 @@ describe('the comparisons', () => {
     expect(checkNewProtocol({ categories: [] }, '2.2.0')).toEqual([])
   })
 
+  test('a category may gain a protocol, introduced after the release', () => {
+    const database = (protocols: string[]): Json => ({
+      categories: [{ id: 'DATABASE', protocols, conventions: { credential: 'password' } }],
+    })
+    expect(compareProtocol(database(['POSTGRES']), database(['POSTGRES', 'MYSQL']))).toEqual([])
+    const mysql = { id: 'MYSQL', category: 'DATABASE', introduced: '2.7.0', members: [] }
+    expect(checkNewProtocol(mysql, '2.6.1')).toEqual([])
+    expect(checkNewProtocol(mysql, '2.7.0')).toHaveLength(1)
+  })
+
   test('a protocol keeps its capabilities', () => {
     const released = {
       id: 'OPENAI_CHAT_COMPLETIONS',

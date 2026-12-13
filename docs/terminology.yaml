@@ -1250,10 +1250,10 @@ terms:
       input one of the connection protocols, which fixes its members.
     shortDefinition: The vendor-neutral wire contract a client speaks.
     identifiers:
-      fields: [protocol, OPENAI_CHAT_COMPLETIONS, ANTHROPIC_MESSAGES, OPENAI_EMBEDDINGS, POSTGRES, REDIS, S3, TELEGRAM_BOT, SLACK_APP, DISCORD_BOT]
-      values: [HTTP, HTTPS, WS, GRPC, TCP, UDP, OPENAI_CHAT_COMPLETIONS, ANTHROPIC_MESSAGES, OPENAI_EMBEDDINGS, POSTGRES, REDIS, S3, TELEGRAM_BOT, SLACK_APP, DISCORD_BOT]
+      fields: [protocol, OPENAI_CHAT_COMPLETIONS, ANTHROPIC_MESSAGES, OPENAI_EMBEDDINGS, POSTGRES, MYSQL, REDIS, S3, TELEGRAM_BOT, SLACK_APP, DISCORD_BOT]
+      values: [HTTP, HTTPS, WS, GRPC, TCP, UDP, OPENAI_CHAT_COMPLETIONS, ANTHROPIC_MESSAGES, OPENAI_EMBEDDINGS, POSTGRES, MYSQL, REDIS, S3, TELEGRAM_BOT, SLACK_APP, DISCORD_BOT]
     example: "A connection input with protocol POSTGRES receives host, port, database, username, password and sslMode, and a url composed from them."
-    source: [component v2 §5.2, component v2 §6.4, ADR 0039, ADR 0045, ADR 0059]
+    source: [component v2 §5.2, component v2 §6.4, ADR 0039, ADR 0045, ADR 0059, ADR 0070]
     stability: stable
     status: approved
     tags: [networking, connections]
@@ -1892,13 +1892,14 @@ terms:
     part_of: [blueprint.connection]
     identifiers:
       fields: [member, baseURL, apiKey, model, dimensions, host, port, database, username, password, sslMode, url, tls, endpointURL, region, bucket, accessKeyID, secretAccessKey, pathStyle, botToken, appToken, signingSecret, applicationID, publicKey]
-      values: [baseURL, apiKey, model, dimensions, host, port, database, username, password, sslMode, url, tls, endpointURL, region, bucket, accessKeyID, secretAccessKey, pathStyle, botToken, appToken, signingSecret, applicationID, publicKey, disable, allow, prefer, require, verify-ca, verify-full]
+      values: [baseURL, apiKey, model, dimensions, host, port, database, username, password, sslMode, url, tls, endpointURL, region, bucket, accessKeyID, secretAccessKey, pathStyle, botToken, appToken, signingSecret, applicationID, publicKey, disable, allow, prefer, require, verify-ca, verify-full, DISABLED, PREFERRED, REQUIRED, VERIFY_CA, VERIFY_IDENTITY]
       codes: [ERR_UNKNOWN_CONNECTION_MEMBER]
     confusables:
       - "endpointURL is AWS's term for an S3 API address without the bucket, not a component endpoint."
       - "A url member is never stored: resolution composes it from the other members and the credential."
       - "botToken is the token of a Telegram bot, a Slack app or a Discord bot, whatever its vendor calls it; its format is not validated."
-    source: [component v2 §6.4, ADR 0039, ADR 0045]
+      - "sslMode takes PostgreSQL's sslmode values on a POSTGRES connection and MySQL's ssl-mode values on a MYSQL one; neither set is valid on the other."
+    source: [component v2 §6.4, ADR 0039, ADR 0045, ADR 0070]
     stability: provisional
     status: approved
     tags: [connections]
@@ -3107,7 +3108,7 @@ terms:
     part_of: [blueprint.selection]
     identifiers:
       fields: [views]
-      defs: [OpenaiChatCompletionsView, AnthropicMessagesView, OpenaiEmbeddingsView, PostgresView, RedisView, S3View, TelegramBotView, SlackAppView, DiscordBotView]
+      defs: [OpenaiChatCompletionsView, AnthropicMessagesView, OpenaiEmbeddingsView, PostgresView, MysqlView, RedisView, S3View, TelegramBotView, SlackAppView, DiscordBotView]
     source: [blueprint v2 §5.3, ADR 0045]
     stability: stable
     status: approved

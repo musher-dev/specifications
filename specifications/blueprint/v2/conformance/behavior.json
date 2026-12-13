@@ -9599,5 +9599,261 @@
         "code": "ERR_CONNECTION_INCOMPATIBLE"
       }
     ]
+  },
+  {
+    "id": "connection-mysql-selected",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-CONNECTION-002"
+    ],
+    "tree": {
+      "db-app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"db-app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"db\":{\"from\":\"${{ connections.mysql.default }}\",\"ui\":{\"label\":\"Database\"}}},\"nodes\":{\"db\":{\"componentRef\":\"./mysql.yaml\",\"bindings\":{\"mysql\":{\"parameter\":\"db\"}}},\"app\":{\"componentRef\":\"./app.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"databaseURL\":{\"node\":\"db\",\"output\":\"url\"},\"databaseHost\":{\"node\":\"db\",\"output\":\"host\"},\"databasePort\":{\"node\":\"db\",\"output\":\"port\"}}}}}}",
+      "db-app/mysql.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture external database.\"},\"spec\":{\"type\":\"EXTERNAL\",\"contract\":{\"inputs\":{\"mysql\":{\"description\":\"MySQL or MariaDB database this node stands for.\",\"connection\":{\"protocol\":\"MYSQL\"}}},\"outputs\":{\"url\":{\"description\":\"Connection URL, including credentials.\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"from\":{\"input\":\"mysql\",\"member\":\"url\"}},\"host\":{\"description\":\"Database host.\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"mysql\",\"member\":\"host\"}},\"port\":{\"description\":\"Database port.\",\"schema\":{\"type\":\"integer\"},\"from\":{\"input\":\"mysql\",\"member\":\"port\"}}}}}}",
+      "db-app/app.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}},\"contract\":{\"inputs\":{\"databaseURL\":{\"description\":\"Database URL\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"DATABASE_URL\"}},\"databaseHost\":{\"description\":\"Database host\",\"schema\":{\"type\":\"string\"},\"target\":{\"envVar\":\"DATABASE_HOST\"}},\"databasePort\":{\"description\":\"Database port\",\"schema\":{\"type\":\"integer\"},\"target\":{\"envVar\":\"DATABASE_PORT\"}}},\"outputs\":{}}}}"
+    },
+    "document": "db-app/blueprint.yaml",
+    "context": {
+      "connections": {
+        "deployment": "deploy-1",
+        "parameters": {
+          "db": {
+            "status": "SELECTED",
+            "persisted": true,
+            "selection": {
+              "identity": "connection-mysql",
+              "version": "1",
+              "deployment": "deploy-1",
+              "parameter": "db",
+              "request": {
+                "from": "${{ connections.mysql.default }}",
+                "identity": "default-policy",
+                "version": "1"
+              },
+              "selectionKind": "MANAGED",
+              "provisioning": "PROVISIONED",
+              "costOwner": "org-1",
+              "credential": {
+                "identity": "credential-mysql",
+                "rotation": 0,
+                "value": "synthetic-only"
+              },
+              "views": {
+                "MYSQL": {
+                  "host": "db.synthetic.invalid",
+                  "port": 3306,
+                  "database": "app",
+                  "username": "app",
+                  "sslMode": "REQUIRED"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "VALID",
+      "/inputs/db:in:mysql/value": {
+        "host": "db.synthetic.invalid",
+        "port": 3306,
+        "database": "app",
+        "username": "app",
+        "password": "synthetic-only",
+        "sslMode": "REQUIRED",
+        "url": "mysql://app:synthetic-only@db.synthetic.invalid:3306/app?ssl-mode=REQUIRED"
+      },
+      "/outputs/db:out:url/sensitive": true,
+      "/outputs/db:out:host/value": "db.synthetic.invalid",
+      "/outputs/db:out:host/sensitive": false,
+      "/environment/app/DATABASE_PORT/value": "3306",
+      "/environment/app/DATABASE_URL/sensitive": true,
+      "/inspection/app:in:databaseURL": {
+        "sensitive": true,
+        "redacted": true
+      },
+      "/outputs/db:out:url/value": "mysql://app:synthetic-only@db.synthetic.invalid:3306/app?ssl-mode=REQUIRED"
+    }
+  },
+  {
+    "id": "connection-mysql-url-composed",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-CONNECTION-002"
+    ],
+    "tree": {
+      "db-app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"db-app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"db\":{\"from\":\"${{ connections.mysql.default }}\",\"ui\":{\"label\":\"Database\"}}},\"nodes\":{\"db\":{\"componentRef\":\"./mysql.yaml\",\"bindings\":{\"mysql\":{\"parameter\":\"db\"}}},\"app\":{\"componentRef\":\"./app.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"databaseURL\":{\"node\":\"db\",\"output\":\"url\"},\"databaseHost\":{\"node\":\"db\",\"output\":\"host\"},\"databasePort\":{\"node\":\"db\",\"output\":\"port\"}}}}}}",
+      "db-app/mysql.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture external database.\"},\"spec\":{\"type\":\"EXTERNAL\",\"contract\":{\"inputs\":{\"mysql\":{\"description\":\"MySQL or MariaDB database this node stands for.\",\"connection\":{\"protocol\":\"MYSQL\"}}},\"outputs\":{\"url\":{\"description\":\"Connection URL, including credentials.\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"from\":{\"input\":\"mysql\",\"member\":\"url\"}},\"host\":{\"description\":\"Database host.\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"mysql\",\"member\":\"host\"}},\"port\":{\"description\":\"Database port.\",\"schema\":{\"type\":\"integer\"},\"from\":{\"input\":\"mysql\",\"member\":\"port\"}}}}}}",
+      "db-app/app.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}},\"contract\":{\"inputs\":{\"databaseURL\":{\"description\":\"Database URL\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"DATABASE_URL\"}},\"databaseHost\":{\"description\":\"Database host\",\"schema\":{\"type\":\"string\"},\"target\":{\"envVar\":\"DATABASE_HOST\"}},\"databasePort\":{\"description\":\"Database port\",\"schema\":{\"type\":\"integer\"},\"target\":{\"envVar\":\"DATABASE_PORT\"}}},\"outputs\":{}}}}"
+    },
+    "document": "db-app/blueprint.yaml",
+    "context": {
+      "connections": {
+        "deployment": "deploy-1",
+        "parameters": {
+          "db": {
+            "status": "SELECTED",
+            "persisted": true,
+            "selection": {
+              "identity": "connection-mysql",
+              "version": "1",
+              "deployment": "deploy-1",
+              "parameter": "db",
+              "request": {
+                "from": "${{ connections.mysql.default }}",
+                "identity": "default-policy",
+                "version": "1"
+              },
+              "selectionKind": "MANAGED",
+              "provisioning": "PROVISIONED",
+              "costOwner": "org-1",
+              "credential": {
+                "identity": "credential-mysql",
+                "rotation": 0,
+                "value": "synthetic:p@ss/1"
+              },
+              "views": {
+                "MYSQL": {
+                  "host": "2001:DB8::1",
+                  "port": 3307,
+                  "database": "app data",
+                  "username": "app user",
+                  "sslMode": "VERIFY_IDENTITY"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "VALID",
+      "/outputs/db:out:url/value": "mysql://app%20user:synthetic%3Ap%40ss%2F1@[2001:db8::1]:3307/app%20data?ssl-mode=VERIFY_IDENTITY",
+      "/outputs/db:out:url/sensitive": true,
+      "/outputs/db:out:host/value": "2001:DB8::1",
+      "/environment/app/DATABASE_PORT/value": "3307"
+    }
+  },
+  {
+    "id": "connection-mysql-ssl-mode-of-postgres",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-CONNECTION-002"
+    ],
+    "tree": {
+      "db-app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"db-app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"db\":{\"from\":\"${{ connections.mysql.default }}\",\"ui\":{\"label\":\"Database\"}}},\"nodes\":{\"db\":{\"componentRef\":\"./mysql.yaml\",\"bindings\":{\"mysql\":{\"parameter\":\"db\"}}},\"app\":{\"componentRef\":\"./app.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"databaseURL\":{\"node\":\"db\",\"output\":\"url\"},\"databaseHost\":{\"node\":\"db\",\"output\":\"host\"},\"databasePort\":{\"node\":\"db\",\"output\":\"port\"}}}}}}",
+      "db-app/mysql.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture external database.\"},\"spec\":{\"type\":\"EXTERNAL\",\"contract\":{\"inputs\":{\"mysql\":{\"description\":\"MySQL or MariaDB database this node stands for.\",\"connection\":{\"protocol\":\"MYSQL\"}}},\"outputs\":{\"url\":{\"description\":\"Connection URL, including credentials.\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"from\":{\"input\":\"mysql\",\"member\":\"url\"}},\"host\":{\"description\":\"Database host.\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"mysql\",\"member\":\"host\"}},\"port\":{\"description\":\"Database port.\",\"schema\":{\"type\":\"integer\"},\"from\":{\"input\":\"mysql\",\"member\":\"port\"}}}}}}",
+      "db-app/app.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}},\"contract\":{\"inputs\":{\"databaseURL\":{\"description\":\"Database URL\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"DATABASE_URL\"}},\"databaseHost\":{\"description\":\"Database host\",\"schema\":{\"type\":\"string\"},\"target\":{\"envVar\":\"DATABASE_HOST\"}},\"databasePort\":{\"description\":\"Database port\",\"schema\":{\"type\":\"integer\"},\"target\":{\"envVar\":\"DATABASE_PORT\"}}},\"outputs\":{}}}}"
+    },
+    "document": "db-app/blueprint.yaml",
+    "context": {
+      "connections": {
+        "deployment": "deploy-1",
+        "parameters": {
+          "db": {
+            "status": "SELECTED",
+            "persisted": true,
+            "selection": {
+              "identity": "connection-mysql",
+              "version": "1",
+              "deployment": "deploy-1",
+              "parameter": "db",
+              "request": {
+                "from": "${{ connections.mysql.default }}",
+                "identity": "default-policy",
+                "version": "1"
+              },
+              "selectionKind": "MANAGED",
+              "provisioning": "PROVISIONED",
+              "costOwner": "org-1",
+              "credential": {
+                "identity": "credential-mysql",
+                "rotation": 0,
+                "value": "synthetic-only"
+              },
+              "views": {
+                "MYSQL": {
+                  "host": "db.synthetic.invalid",
+                  "port": 3306,
+                  "database": "app",
+                  "username": "app",
+                  "sslMode": "require"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "INVALID",
+      "/inputs": {}
+    },
+    "diagnostics": [
+      {
+        "code": "ERR_INVALID_RESOLUTION_CONTEXT",
+        "path": "/spec/parameters/db",
+        "phase": "resolution",
+        "stage": "connections"
+      }
+    ]
+  },
+  {
+    "id": "resolution-provided-mysql-connection",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "BP-CONNECTION-005"
+    ],
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"dbPassword\":{\"generator\":{\"byteLength\":32}}},\"nodes\":{\"mariadb\":{\"componentRef\":\"./mariadb.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"password\":{\"parameter\":\"dbPassword\"}}},\"db\":{\"componentRef\":\"./mysql.yaml\",\"bindings\":{\"mysql\":{\"node\":\"mariadb\",\"connection\":\"database\"}}},\"app\":{\"componentRef\":\"./app.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"databaseURL\":{\"node\":\"db\",\"output\":\"url\"},\"databaseHost\":{\"node\":\"db\",\"output\":\"host\"}}}}}}",
+      "app/mariadb.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"SERVICE\",\"workload\":{\"source\":{\"image\":\"example/mariadb:1\"},\"endpoints\":{\"mysql\":{\"targetPort\":3306,\"protocol\":\"TCP\"}}},\"contract\":{\"inputs\":{\"database\":{\"description\":\"Database the server creates\",\"schema\":{\"type\":\"string\"},\"default\":\"app\",\"target\":{\"envVar\":\"MARIADB_DATABASE\"}},\"username\":{\"description\":\"Account the server creates\",\"schema\":{\"type\":\"string\"},\"default\":\"app\",\"target\":{\"envVar\":\"MARIADB_USER\"}},\"password\":{\"description\":\"Password of that account\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"MARIADB_PASSWORD\"}}},\"outputs\":{\"host\":{\"description\":\"Host the server answers at inside the deployment\",\"schema\":{\"type\":\"string\"},\"from\":{\"endpoint\":\"mysql\",\"property\":\"privateHostname\"}},\"port\":{\"description\":\"Port the server answers at inside the deployment\",\"schema\":{\"type\":\"integer\"},\"from\":{\"endpoint\":\"mysql\",\"property\":\"privatePort\"}},\"database\":{\"description\":\"Database the server creates\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"database\"}},\"username\":{\"description\":\"Account the server creates\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"username\"}},\"password\":{\"description\":\"Password of that account\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"from\":{\"input\":\"password\"}},\"sslMode\":{\"description\":\"TLS mode clients use on the private hop\",\"schema\":{\"type\":\"string\"},\"from\":{\"value\":\"PREFERRED\"}}},\"providedConnections\":{\"database\":{\"description\":\"The MySQL-protocol database this MariaDB server answers\",\"connection\":{\"protocol\":\"MYSQL\"},\"members\":{\"host\":\"host\",\"port\":\"port\",\"database\":\"database\",\"username\":\"username\",\"password\":\"password\",\"sslMode\":\"sslMode\"}}}}}}",
+      "app/mysql.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"EXTERNAL\",\"contract\":{\"inputs\":{\"mysql\":{\"description\":\"MySQL or MariaDB database this node stands for\",\"connection\":{\"protocol\":\"MYSQL\"}}},\"outputs\":{\"url\":{\"description\":\"Forwarded url\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"from\":{\"input\":\"mysql\",\"member\":\"url\"}},\"host\":{\"description\":\"Forwarded host\",\"schema\":{\"type\":\"string\"},\"from\":{\"input\":\"mysql\",\"member\":\"host\"}}}}}}",
+      "app/app.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker:1\"}},\"contract\":{\"inputs\":{\"databaseURL\":{\"description\":\"Database URL\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"DATABASE_URL\"}},\"databaseHost\":{\"description\":\"Database host\",\"schema\":{\"type\":\"string\"},\"target\":{\"envVar\":\"DATABASE_HOST\"}}},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "context": {
+      "sources": {
+        "mariadb": {
+          "imageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "app": {
+          "imageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "allocations": {
+        "mariadb": {
+          "mysql": {
+            "privateHostname": "mariadb.internal",
+            "identity": "allocation-mariadb-mysql",
+            "version": "1"
+          }
+        }
+      },
+      "credentials": {
+        "dbPassword": {
+          "value": "synthetic-generated",
+          "sensitive": true
+        }
+      }
+    },
+    "expect": {
+      "/status": "VALID",
+      "/inputs/db:in:mysql/value": {
+        "host": "mariadb.internal",
+        "port": 3306,
+        "database": "app",
+        "username": "app",
+        "password": "synthetic-generated",
+        "sslMode": "PREFERRED",
+        "url": "mysql://app:synthetic-generated@mariadb.internal:3306/app?ssl-mode=PREFERRED"
+      },
+      "/outputs/db:out:url/value": "mysql://app:synthetic-generated@mariadb.internal:3306/app?ssl-mode=PREFERRED",
+      "/outputs/db:out:url/sensitive": true,
+      "/environment/app/DATABASE_HOST/value": "mariadb.internal",
+      "/environment/app/DATABASE_URL/sensitive": true
+    }
   }
 ]

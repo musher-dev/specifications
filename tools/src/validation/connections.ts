@@ -140,10 +140,18 @@ export const percentEncode = (text: string): string =>
 const urlHost = (host: string): string =>
   host.includes(':') ? `[${host.toLowerCase()}]` : host.toLowerCase()
 /**
+ * Component §6.4: the scheme and the TLS query parameter of each protocol whose
+ * derived `url` carries `username`, `password`, `database` and `sslMode`.
+ */
+const DATABASE_URL_FORMS: Readonly<Record<string, { scheme: string; sslParameter: string }>> = {
+  POSTGRES: { scheme: 'postgresql', sslParameter: 'sslmode' },
+  MYSQL: { scheme: 'mysql', sslParameter: 'ssl-mode' },
+}
+/**
  * Component §6.4: the canonical composition of the derived `url` member of a
- * `POSTGRES` or `REDIS` connection from its other members, the credential's
- * included. Undefined for a protocol with no derived `url`, or members that do
- * not compose (a caller validates them first).
+ * `POSTGRES`, `MYSQL` or `REDIS` connection from its other members, the
+ * credential's included. Undefined for a protocol with no derived `url`, or
+ * members that do not compose (a caller validates them first).
  */
 export function composeConnectionURL(
   protocol: ConnectionProtocol,
@@ -152,7 +160,10 @@ export function composeConnectionURL(
   const { host, port } = members
   if (typeof host !== 'string' || !Number.isInteger(port)) return
   const server = `${urlHost(host)}:${port}`
-  if (protocol === 'POSTGRES') {
+  const form = Object.hasOwn(DATABASE_URL_FORMS, protocol)
+    ? DATABASE_URL_FORMS[protocol]
+    : undefined
+  if (form) {
     const { username, password, database, sslMode } = members
     if (
       typeof username !== 'string' ||
@@ -162,8 +173,8 @@ export function composeConnectionURL(
     )
       return
     return (
-      `postgresql://${percentEncode(username)}:${percentEncode(password)}@${server}` +
-      `/${percentEncode(database)}?sslmode=${sslMode}`
+      `${form.scheme}://${percentEncode(username)}:${percentEncode(password)}@${server}` +
+      `/${percentEncode(database)}?${form.sslParameter}=${sslMode}`
     )
   }
   if (protocol === 'REDIS') {

@@ -22,7 +22,8 @@
         "credential": "password"
       },
       "protocols": [
-        "POSTGRES"
+        "POSTGRES",
+        "MYSQL"
       ]
     },
     {

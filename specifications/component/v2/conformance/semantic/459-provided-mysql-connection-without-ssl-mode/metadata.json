@@ -1,0 +1,10 @@
+{
+  "id": "semantic-459-provided-mysql-connection-without-ssl-mode",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/component/v2/spec.md#provided-connections",
+  "requirements": [
+    "COMP-CONNECTION-005"
+  ],
+  "summary": "A provided MYSQL connection that leaves the required sslMode unmapped is rejected; the provider fixes TLS as a selection does."
+}

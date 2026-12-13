@@ -29,6 +29,22 @@ test('every protocol fixes its members', () => {
     'sslMode',
     'url',
   ])
+  expect(Object.keys(CONNECTION_PROTOCOL_MEMBERS.MYSQL ?? {})).toEqual(
+    Object.keys(CONNECTION_PROTOCOL_MEMBERS.POSTGRES ?? {}),
+  )
+})
+
+test('MYSQL fixes TLS with MySQL ssl-mode values, not PostgreSQL sslmode ones', () => {
+  expect(protocolMember('MYSQL', 'sslMode')?.schema.enum).toEqual([
+    'DISABLED',
+    'PREFERRED',
+    'REQUIRED',
+    'VERIFY_CA',
+    'VERIFY_IDENTITY',
+  ])
+  expect(protocolMember('MYSQL', 'password')?.role).toBe('credential')
+  expect(protocolMember('MYSQL', 'url')?.sensitive).toBe(true)
+  expect(protocolMember('MYSQL', 'tls')).toBeUndefined()
 })
 
 test('optional members state a default or may be absent, and url is derived', () => {
@@ -62,6 +78,17 @@ test('the derived url has one canonical composition', () => {
       sslMode: 'require',
     }),
   ).toBe('postgresql://a%20b:p%21%27%28%29%2A@db.example:5432/app?sslmode=require')
+  expect(
+    composeConnectionURL('MYSQL', {
+      host: '2001:DB8::1',
+      port: 3306,
+      database: 'app data',
+      username: 'a b',
+      password: 'p@ss/1',
+      sslMode: 'VERIFY_IDENTITY',
+    }),
+  ).toBe('mysql://a%20b:p%40ss%2F1@[2001:db8::1]:3306/app%20data?ssl-mode=VERIFY_IDENTITY')
+  expect(composeConnectionURL('MYSQL', { host: 'db', port: 3306, username: 'a' })).toBeUndefined()
   expect(composeConnectionURL('REDIS', { host: '::1', port: 6379, tls: false })).toBe(
     'redis://[::1]:6379/0',
   )

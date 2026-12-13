@@ -1411,6 +1411,16 @@
       "id": "semantic-532-provided-connection-declares-structured-output",
       "phase": "semantic",
       "path": "semantic/532-provided-connection-declares-structured-output"
+    },
+    {
+      "id": "semantic-533-mysql-connection",
+      "phase": "semantic",
+      "path": "semantic/533-mysql-connection"
+    },
+    {
+      "id": "semantic-534-node-provided-mysql-connection",
+      "phase": "semantic",
+      "path": "semantic/534-node-provided-mysql-connection"
     }
   ]
 }

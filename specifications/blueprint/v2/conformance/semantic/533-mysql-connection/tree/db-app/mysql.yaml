@@ -1,0 +1,54 @@
+{
+  "specVersion": "v2",
+  "kind": "COMPONENT",
+  "metadata": {
+    "revision": 1,
+    "description": "Synthetic conformance fixture external database."
+  },
+  "spec": {
+    "type": "EXTERNAL",
+    "contract": {
+      "inputs": {
+        "mysql": {
+          "description": "MySQL or MariaDB database this node stands for.",
+          "connection": {
+            "protocol": "MYSQL"
+          }
+        }
+      },
+      "outputs": {
+        "url": {
+          "description": "Connection URL, including credentials.",
+          "schema": {
+            "type": "string"
+          },
+          "sensitive": true,
+          "from": {
+            "input": "mysql",
+            "member": "url"
+          }
+        },
+        "host": {
+          "description": "Database host.",
+          "schema": {
+            "type": "string"
+          },
+          "from": {
+            "input": "mysql",
+            "member": "host"
+          }
+        },
+        "port": {
+          "description": "Database port.",
+          "schema": {
+            "type": "integer"
+          },
+          "from": {
+            "input": "mysql",
+            "member": "port"
+          }
+        }
+      }
+    }
+  }
+}

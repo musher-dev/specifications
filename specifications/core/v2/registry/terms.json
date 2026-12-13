@@ -2473,6 +2473,7 @@
           "ANTHROPIC_MESSAGES",
           "OPENAI_EMBEDDINGS",
           "POSTGRES",
+          "MYSQL",
           "REDIS",
           "S3",
           "TELEGRAM_BOT",
@@ -2490,6 +2491,7 @@
           "ANTHROPIC_MESSAGES",
           "OPENAI_EMBEDDINGS",
           "POSTGRES",
+          "MYSQL",
           "REDIS",
           "S3",
           "TELEGRAM_BOT",
@@ -2503,7 +2505,8 @@
         "component v2 §6.4",
         "ADR 0039",
         "ADR 0045",
-        "ADR 0059"
+        "ADR 0059",
+        "ADR 0070"
       ],
       "stability": "stable",
       "status": "approved",
@@ -3944,7 +3947,12 @@
           "prefer",
           "require",
           "verify-ca",
-          "verify-full"
+          "verify-full",
+          "DISABLED",
+          "PREFERRED",
+          "REQUIRED",
+          "VERIFY_CA",
+          "VERIFY_IDENTITY"
         ],
         "codes": [
           "ERR_UNKNOWN_CONNECTION_MEMBER"
@@ -3953,12 +3961,14 @@
       "confusables": [
         "endpointURL is AWS's term for an S3 API address without the bucket, not a component endpoint.",
         "A url member is never stored: resolution composes it from the other members and the credential.",
-        "botToken is the token of a Telegram bot, a Slack app or a Discord bot, whatever its vendor calls it; its format is not validated."
+        "botToken is the token of a Telegram bot, a Slack app or a Discord bot, whatever its vendor calls it; its format is not validated.",
+        "sslMode takes PostgreSQL's sslmode values on a POSTGRES connection and MySQL's ssl-mode values on a MYSQL one; neither set is valid on the other."
       ],
       "source": [
         "component v2 §6.4",
         "ADR 0039",
-        "ADR 0045"
+        "ADR 0045",
+        "ADR 0070"
       ],
       "stability": "provisional",
       "status": "approved",
@@ -6513,6 +6523,7 @@
           "AnthropicMessagesView",
           "OpenaiEmbeddingsView",
           "PostgresView",
+          "MysqlView",
           "RedisView",
           "S3View",
           "TelegramBotView",

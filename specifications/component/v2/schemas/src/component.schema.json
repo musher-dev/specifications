@@ -278,6 +278,7 @@
             "ANTHROPIC_MESSAGES",
             "OPENAI_EMBEDDINGS",
             "POSTGRES",
+            "MYSQL",
             "REDIS",
             "S3",
             "TELEGRAM_BOT",

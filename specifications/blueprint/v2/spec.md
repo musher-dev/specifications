@@ -1872,6 +1872,7 @@ language-model view also carries its capabilities:
 | `OPENAI_CHAT_COMPLETIONS`, `ANTHROPIC_MESSAGES` | `apiKey` | `baseURL`, `model`, `capabilities` | none |
 | `OPENAI_EMBEDDINGS` | `apiKey` | `baseURL`, `model`, `dimensions` | none |
 | `POSTGRES` | `password` | `host`, `port`, `database`, `username`, `sslMode` | none |
+| `MYSQL` | `password` | `host`, `port`, `database`, `username`, `sslMode` | none |
 | `REDIS` | `password`, when the server requires authentication | `host`, `port`, `tls` | `database`, `username` |
 | `S3` | `secretAccessKey` | `endpointURL`, `region`, `bucket`, `accessKeyID` | `pathStyle` |
 | `TELEGRAM_BOT` | `botToken` | none | `baseURL` |
@@ -1882,8 +1883,8 @@ language-model view also carries its capabilities:
 
 The input a view fills receives every member its protocol defines: the view's
 own, the default of each optional member the view omits, the credential member,
-the secret members, and, for `POSTGRES` and `REDIS`, the `url` that resolution
-composes from them
+the secret members, and, for `POSTGRES`, `MYSQL` and `REDIS`, the `url` that
+resolution composes from them
 ([component v2 §6.4](../../component/v2/spec.md#derived-urls)). An optional
 member without a default that the view omits is absent.
 
@@ -1901,7 +1902,8 @@ fails:
   ([component v2 §6.4](../../component/v2/spec.md#members)): `host` a host name
   or address without a port, `port` an integer from 1 to 65535, the `REDIS`
   `database` a non-negative integer, `tls` and `pathStyle` booleans, and
-  `sslMode` one of PostgreSQL's `sslmode` values. A view carries no member its
+  `sslMode` one of PostgreSQL's `sslmode` values for `POSTGRES` and one of
+  MySQL's `ssl-mode` values for `MYSQL`. A view carries no member its
   protocol does not define, and no credential, secret or derived member. The
   credential's `secrets` holds no member that is not a secret member of one of
   its views' protocols; a `USER` selection whose `secrets` lacks one is
@@ -2006,8 +2008,8 @@ with both `output` and `connection`, and `ERR_MISSING_FIELD` at one with
 <a id="BP-CONNECTION-005"></a>**`BP-CONNECTION-005`**: In the `values` stage,
 an input bound to a provided connection receives each member the provided
 connection maps, the value of its output on the providing node; the default of
-each optional member it does not map; and, for `POSTGRES` and `REDIS`, the
-`url` composed from them
+each optional member it does not map; and, for `POSTGRES`, `MYSQL` and
+`REDIS`, the `url` composed from them
 ([component v2 §6.4](../../component/v2/spec.md#derived-urls)). Every member
 MUST satisfy its protocol's value schema, except that a locator MAY be an
 absolute `http` URL as well as an `https` one, without user information,

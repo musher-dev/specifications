@@ -496,6 +496,58 @@ describe('connections for any protocol', () => {
       'ERR_INVALID_RESOLUTION_CONTEXT',
     )
   })
+  describe('MYSQL', () => {
+    const mysql: Json = {
+      spec: {
+        type: 'EXTERNAL',
+        contract: {
+          inputs: { mysql: { description: 'Database', connection: { protocol: 'MYSQL' } } },
+        },
+      },
+    }
+    const mb: Json = {
+      spec: {
+        parameters: { db: { from: '${{ connections.mysql.default }}' } },
+        nodes: { db: { componentRef: './mysql.yaml', bindings: { mysql: { parameter: 'db' } } } },
+      },
+    }
+    const mysqlView = { ...view, port: 3306, sslMode: 'VERIFY_IDENTITY' }
+    const my = (views: Record<string, unknown>, value = 'synthetic-only') =>
+      resolveConnections(mb, new Map([['db', mysql]]), {
+        deployment: 'deploy-1',
+        parameters: {
+          db: {
+            status: 'SELECTED',
+            persisted: true,
+            selection: pg({
+              request: {
+                from: '${{ connections.mysql.default }}',
+                identity: 'policy',
+                version: '1',
+              },
+              credential: { identity: 'credential-mysql', rotation: 0, value },
+              views,
+            }),
+          },
+        },
+      })
+    test('a MYSQL view carries its members, and url is composed with ssl-mode', () => {
+      const r = my({ MYSQL: mysqlView }, 'p@ss')
+      expect(r.diagnostics).toEqual([])
+      expect(r.inputs['db:in:mysql']?.value).toEqual({
+        ...mysqlView,
+        password: 'p@ss',
+        url: 'mysql://app:p%40ss@db.synthetic.invalid:3306/app?ssl-mode=VERIFY_IDENTITY',
+      })
+    })
+    test('sslMode takes only MySQL ssl-mode values, and a POSTGRES view does not answer it', () => {
+      for (const sslMode of ['require', 'verify-full', 'verify_identity'])
+        expect(my({ MYSQL: { ...mysqlView, sslMode } }).diagnostics[0]?.code).toBe(
+          'ERR_INVALID_RESOLUTION_CONTEXT',
+        )
+      expect(my({ POSTGRES: view }).diagnostics[0]?.code).toBe('ERR_CONNECTION_INCOMPATIBLE')
+    })
+  })
   describe('REDIS', () => {
     const redis: Json = {
       spec: {

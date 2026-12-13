@@ -153,6 +153,9 @@
             "POSTGRES": {
               "$ref": "#/$defs/PostgresView"
             },
+            "MYSQL": {
+              "$ref": "#/$defs/MysqlView"
+            },
             "REDIS": {
               "$ref": "#/$defs/RedisView"
             },
@@ -232,7 +235,7 @@
         },
         "value": {
           "$ref": "#/$defs/Text",
-          "description": "The value of each view's credential member: apiKey for OPENAI_CHAT_COMPLETIONS, apiKey for ANTHROPIC_MESSAGES, apiKey for OPENAI_EMBEDDINGS, password for POSTGRES, password for REDIS, secretAccessKey for S3, botToken for TELEGRAM_BOT, botToken for SLACK_APP, botToken for DISCORD_BOT."
+          "description": "The value of each view's credential member: apiKey for OPENAI_CHAT_COMPLETIONS, apiKey for ANTHROPIC_MESSAGES, apiKey for OPENAI_EMBEDDINGS, password for POSTGRES, password for MYSQL, password for REDIS, secretAccessKey for S3, botToken for TELEGRAM_BOT, botToken for SLACK_APP, botToken for DISCORD_BOT."
         },
         "secrets": {
           "type": "object",
@@ -392,6 +395,47 @@
             "verify-full"
           ],
           "description": "PostgreSQL's sslmode, which fixes how the client uses TLS."
+        }
+      }
+    },
+    "MysqlView": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A MYSQL view: the members a view of the protocol carries (mysql.json). It never carries the credential, a secret or a derived member.",
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^(?:[A-Za-z0-9_](?:[A-Za-z0-9_.-]*[A-Za-z0-9_])?|[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*)$",
+          "description": "DNS name, IPv4 address, or IPv6 address without brackets, of the server; never with a port."
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Port the server listens on."
+        },
+        "database": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Database the client connects to."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Account the client authenticates as."
+        },
+        "sslMode": {
+          "type": "string",
+          "enum": [
+            "DISABLED",
+            "PREFERRED",
+            "REQUIRED",
+            "VERIFY_CA",
+            "VERIFY_IDENTITY"
+          ],
+          "description": "MySQL's ssl-mode, which fixes how the client uses TLS."
         }
       }
     },

@@ -1,0 +1,67 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: MySQL or MariaDB database reached through a connection, which Musher or the organization provides, handing its address and credentials to the nodes that use it.
+spec:
+  type: EXTERNAL
+  contract:
+    inputs:
+      mysql:
+        description: MySQL or MariaDB database this node stands for.
+        connection:
+          protocol: MYSQL
+    outputs:
+      url:
+        description: Connection URL, composed from the other members with the credential and ssl-mode.
+        schema:
+          type: string
+        sensitive: true
+        presentationHint: CONNECTION_STRING
+        from:
+          input: mysql
+          member: url
+      host:
+        description: Hostname of the database server.
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        from:
+          input: mysql
+          member: host
+      port:
+        description: Port the database server listens on.
+        schema:
+          type: integer
+        from:
+          input: mysql
+          member: port
+      database:
+        description: Name of the database to connect to.
+        schema:
+          type: string
+        from:
+          input: mysql
+          member: database
+      username:
+        description: Account the deployment connects as.
+        schema:
+          type: string
+        from:
+          input: mysql
+          member: username
+      password:
+        description: Password of that account.
+        schema:
+          type: string
+        sensitive: true
+        from:
+          input: mysql
+          member: password
+      sslMode:
+        description: TLS mode the client uses, as MySQL's ssl-mode.
+        schema:
+          type: string
+        from:
+          input: mysql
+          member: sslMode
