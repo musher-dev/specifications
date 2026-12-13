@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0](https://github.com/musher-dev/specifications/compare/blueprint/v2.6.1...blueprint/v2.7.0) (2026-12-13)
+
+
+### Additions
+
+* **component:** add the MYSQL connection protocol ([#307](https://github.com/musher-dev/specifications/issues/307)) ([6e88c6d](https://github.com/musher-dev/specifications/commit/6e88c6d8caea6ada7edb27be04de137bf1b1215c)), closes [#302](https://github.com/musher-dev/specifications/issues/302)
+
 ## [2.6.1](https://github.com/musher-dev/specifications/compare/blueprint/v2.6.0...blueprint/v2.6.1) (2026-12-11)
 
 
