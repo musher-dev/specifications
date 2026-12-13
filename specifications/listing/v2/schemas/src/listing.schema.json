@@ -302,6 +302,7 @@
           "description": "Discovery tags the storefront groups listings by, each in lowercase kebab-case of 2 to 40 characters (spec.md §4). At most sixteen, and a tag may not repeat.",
           "items": {
             "$comment": "spec.md §4 (LIST-TAG-001) and ADR 0007 §4. A tag is lowercase kebab, so the grammar is what makes two spellings of one tag impossible rather than merely discouraged.",
+            "description": "One tag: 2 to 40 lowercase letters, digits and hyphens, starting and ending with a letter or digit.",
             "maxLength": 40,
             "pattern": "^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$",
             "type": "string"
