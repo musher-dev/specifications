@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/musher-dev/specifications/compare/agent/v2.1.0...agent/v2.1.1) (2026-12-13)
+
+
+### Specification prose
+
+* **agent:** mark the agent specification stable ([#303](https://github.com/musher-dev/specifications/issues/303)) ([c3a164b](https://github.com/musher-dev/specifications/commit/c3a164b8daa36bb5580c29cdc8acf26b21c36a4f))
+
 ## [2.1.0](https://github.com/musher-dev/specifications/compare/agent/v2.0.0...agent/v2.1.0) (2026-12-11)
 
 
