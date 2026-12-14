@@ -53,7 +53,8 @@ The CLI, the platform API and every SDK implement what is defined here.
    fails a pending entry that differs from a fresh derivation, and
    `task check:ledger` rejects any edit to an entry the base branch holds.
    Release tags are never moved or deleted
-   (`.github/rulesets/release-tags.json`). Pinned URLs serve verified immutable
+   (the organization's `release-tags` ruleset, in musher-dev/.github-private).
+   Pinned URLs serve verified immutable
    release assets, never `main` (`task check:published`, `task site:fetch`).
    See [ADR 0006](docs/adr/0006-publication-from-tags.md) and
    [ADR 0023](docs/adr/0023-published-bytes-are-immutable-release-assets.md).
@@ -73,13 +74,15 @@ The CLI, the platform API and every SDK implement what is defined here.
    [ADR 0024](docs/adr/0024-the-repository-root-holds-only-what-must-be-there.md)
    and
    [ADR 0037](docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md).
-10. **Review is a code-owner gate, not a blanket approval.** A pull request
-    touching no path in `.github/CODEOWNERS` merges on green CI. The two halves
-    are `required_approving_review_count: 0` plus
-    `require_code_owner_review: true`, and a CODEOWNERS with no `*` catch-all.
-    Each is useless without the other and both break silently, so never change
-    one without the other. `task check:rulesets` enforces this (RUL-01..RUL-08).
-    See [ADR 0015](docs/adr/0015-selective-code-owner-review.md).
+10. **Review is a code-owner gate, not a blanket approval.** An agent merges
+    its own pull request with `gh pr merge --auto --squash` once the required
+    checks pass. A pull request touching a path in `.github/CODEOWNERS` also
+    waits for a code owner's review; CODEOWNERS lists only the common critical
+    paths and never a `*` catch-all. Never push to `main` and never bypass a
+    check. The rulesets that pair `required_approving_review_count: 0` with
+    `require_code_owner_review: true` are the organization's, in
+    musher-dev/.github-private. See
+    [ADR 0015](docs/adr/0015-selective-code-owner-review.md).
 11. **Structural changes need an accepted ADR first.** An accepted ADR changes
     only by link-target maintenance: a relative link whose target moved may be
     retargeted, and nothing else may change. `task check:adr` blanks only

@@ -3,8 +3,11 @@ name: Validate
 # Owns the judgement of every change: the tooling's hygiene, the normative gates
 # over the specifications, the publication tree, and this repository against the
 # engineering conventions it pins (docs/adr/0036). The pull request author reads
-# a red job here. The one context the ruleset requires is `Validate / Required`,
-# which fails unless every other job succeeded.
+# a red job here. The one context the organization's `required-checks` ruleset
+# requires from here is `Validate / Required`, which fails unless every other
+# job succeeded. A release pull request (a `release-please--` branch) is the
+# integration gate, so it runs every job, the scoped one included. On a push to
+# main, a failure opens or updates a "main is red" issue (the Report job).
 #
 # A job added here is required through that aggregate, with no ruleset change
 # (docs/adr/0036 §5). It must not filter on `paths:`: a required context that
@@ -57,6 +60,7 @@ jobs:
         id: scope
         env:
           EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
           # What this change builds on: the pull request's base, the merge
           # queue's base, or the previous tip of main on a push.
           BASE_SHA: >-
@@ -82,6 +86,10 @@ jobs:
             echo "devcontainer=$1" >> "$GITHUB_OUTPUT"
             echo "devcontainer=$1: $2"
           }
+          # A release pull request is the integration gate: everything runs.
+          case "$HEAD_REF" in
+            release-please--*) decide true "a release pull request runs every job"; exit 0 ;;
+          esac
           case "$EVENT" in
             pull_request|merge_group|push) ;;
             *) decide true "a ${EVENT} run tests it"; exit 0 ;;
@@ -375,3 +383,42 @@ jobs:
             fi
           done < <(jq -r 'to_entries[] | "\(.key) \(.value.result)"' <<<"$RESULTS")
           exit "$failed"
+
+  # ===========================================================================
+  # Report: a red main alerts. Only on a push to main, only when Required
+  # failed, it opens one "main is red" issue or comments on the open one,
+  # naming the commit (whose subject names the merged pull request). The
+  # policy is to revert that squash commit first; any teammate may.
+  # ===========================================================================
+  report:
+    name: Report
+    needs: [required]
+    if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the "main is red" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="main is red"
+          subject="${MESSAGE%%$'\n'*}"
+          body="Validate failed on main at ${SHA}: ${subject}
+
+          Run: ${RUN_URL}
+
+          Revert that squash commit first, then fix forward; any teammate may revert."
+          number="$(gh issue list --state open --search "\"${title}\" in:title" --json number,title \
+            --jq "map(select(.title == \"${title}\")) | first | .number // empty")"
+          if [ -n "${number}" ]; then
+            gh issue comment "${number}" --body "${body}"
+          else
+            gh issue create --title "${title}" --body "${body}"
+          fi

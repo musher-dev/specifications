@@ -43,8 +43,6 @@ every guide by who it is for.
 - [Publication](publication.md): from tag to release assets to the site, cache
   policy, and the ledger.
 - [Governance](governance.md): roles, decision process, and release policy.
-- [Repository rulesets](../.github/rulesets/RULESETS.md): branch and tag
-  protection, and the code-owner review gate.
 - [Tool configuration](../.config/README.md): where every linter, formatter and
   hook config lives.
 - [Security policy](../.github/SECURITY.md): reporting a vulnerability and

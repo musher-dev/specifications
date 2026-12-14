@@ -17,7 +17,7 @@
  * NON-NORMATIVE, like everything under tools/.
  */
 import { readBlobAtRef } from '../lib/git.ts'
-import { type Json, OUTPUTS_DECLARATION_FILE, REPOSITORY_DECLARATION_FILE } from '../lib/layout.ts'
+import { type Json, OUTPUTS_DECLARATION_FILE, REPOSITORY_NAME } from '../lib/layout.ts'
 
 /** One `[[interfaces]]` entry, as far as the release record needs it. */
 export interface DeclaredInterface {
@@ -30,7 +30,7 @@ export interface DeclaredInterface {
 }
 
 export interface Declarations {
-  /** The repository's name, from `.repo/repository.toml`. */
+  /** The repository's name (`REPOSITORY_NAME`). */
   readonly repository: string
   readonly interfaces: readonly DeclaredInterface[]
 }
@@ -62,10 +62,7 @@ function definitionList(value: unknown, where: string): string[] {
 
 /** The repository name and every declared interface, read at `ref`. */
 export function readDeclarations(repoRoot: string, ref: string): Declarations {
-  const repository = text(
-    readToml(repoRoot, ref, REPOSITORY_DECLARATION_FILE).name,
-    `${ref}: ${REPOSITORY_DECLARATION_FILE} name`,
-  )
+  const repository = REPOSITORY_NAME
   const outputs = readToml(repoRoot, ref, OUTPUTS_DECLARATION_FILE)
   const entries = outputs.interfaces ?? []
   if (!Array.isArray(entries)) {

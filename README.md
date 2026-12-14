@@ -54,7 +54,7 @@ tools/            non-normative build and check scripts (Bun and TypeScript)
 taskfiles/        the task fragments Taskfile.yml includes, one per area
 .config/          every linter, formatter, and hook configuration, and the tool pins
 .devcontainer/    the development container, the supported environment
-.github/          contributing, security, rulesets, and workflows
+.github/          contributing, security, CODEOWNERS, and workflows
 .repo/            what the repository is and publishes, for the engineering conventions
 AGENTS.md         the brief for every coding agent, Claude Code included
 published.json    append-only ledger of every release (docs/publication.md#the-ledger)

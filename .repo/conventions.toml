@@ -9,3 +9,24 @@
 # expires within 180 days; an expired waiver's findings come back.
 schema_version = 1
 
+# The conventions profile for a specification repository. Its identity (name,
+# system, owner, tier) is desired state in musher-dev/.github-private
+# (engineering-conventions decision 0050); the name comes from git.
+profile = "specification"
+
+# No product directory: what this repository publishes is data under
+# specifications/, which holds no build manifest, and its release packages and
+# ledger paths already name that directory (docs/adr/0036 §2).
+[layout]
+product = ""
+
+
+# The organization's `required-checks` ruleset requires
+# `Validate Pull Request / Title`, the aggregate of a three-job workflow. With
+# no committed ruleset, GHA-12 cannot tell it is required.
+[[waivers]]
+requirement = "GHA-12"
+paths = [".github/workflows/validate-pull-request.yml"]
+reason = "The organization's required-checks ruleset requires Validate Pull Request / Title, which GHA-12 cannot see without a committed ruleset."
+tracking = "https://github.com/musher-dev/engineering-conventions/issues/200"
+expires = "2027-06-12"

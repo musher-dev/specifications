@@ -110,7 +110,6 @@ tasks:
     deps:
       - task: check:format
       - task: check:config
-      - task: check:rulesets
       - task: check:conventions
       - task: check:types
       - task: check:schema

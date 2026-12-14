@@ -72,7 +72,6 @@ process of its own; both report in the order they would sequentially.
 |---|---|---|---|
 | `check:format` | Biome formatting and lint of `tools/`, warnings included | `biome ci --error-on-warnings .` | — |
 | `check:config` | The repository root holds only `ROOT_ENTRIES`. The `.config/` layout, CFG-01..CFG-08 until [ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md), is the conventions' CONF family now | `src/policy/config.ts` | CFG-09 |
-| `check:rulesets` | The two halves of the review gate agree, and the ruleset files apply cleanly. Required contexts, RUL-09 until [ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md), are the conventions' GHA-15 now | `src/policy/rulesets.ts` | RUL-01..RUL-08 |
 | `check:conventions` | The repository against the pinned engineering-conventions release, every family enforced: any finding not waived in `.repo/conventions.toml` fails ([ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)) | `conventions check --fail-on warning` | The release's own |
 | `check:types` | TypeScript typecheck of `tools/` | `tsc --noEmit` | — |
 | `check:schema` | Every source module is valid JSON Schema 2020-12, `$id`s are unique and canonical, no `$ref` is remote, and repository naming holds | `src/schema/lint.ts` | — |

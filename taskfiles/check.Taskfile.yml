@@ -37,12 +37,6 @@ tasks:
     cmds:
       - bun run src/policy/config.ts
 
-  check:rulesets:
-    desc: Verify the review gate holds together (RUL-01..RUL-08)
-    dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
-    cmds:
-      - bun run src/policy/rulesets.ts
-
   check:conventions:
     desc: Check the repository against the pinned engineering-conventions release
     dir: '{{.ROOT_DIR}}'

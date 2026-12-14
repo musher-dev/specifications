@@ -521,16 +521,14 @@ family, starting with core, is tagged:
 2. **Disable GitHub Pages** on the repository. The origin is Cloudflare Pages,
    and a stale Pages site must not answer for the same content.
 3. **Keep the squash-merge settings.** `main` accepts squash merges only, and
-   two repository settings decide what the squash commit says. Neither is a
-   ruleset field, so nothing in `.github/rulesets/` can carry them. Check both
+   two repository settings decide what the squash commit says. Both are
+   desired state in musher-dev/.github-private. Check both
    with
    `gh api repos/musher-dev/specifications --jq '{squash_merge_commit_title, squash_merge_commit_message}'`.
    - `squash_merge_commit_title` must be `PR_TITLE`. `task check:title`
      validates the pull request title, and release-please and the core gate read
      the merged subject, so the two must be the same string. Under the default,
-     a single-commit pull request lands that commit's subject instead
-     ([RULESETS.md](../.github/rulesets/RULESETS.md#the-selective-code-owner-review-gate),
-     invariant 7).
+     a single-commit pull request lands that commit's subject instead.
    - `squash_merge_commit_message` must be `COMMIT_MESSAGES`. The squash body
      is then the branch's own commit messages, the text the `commit-msg` hook
      and `Commits / Sign-off` read, and its trailer block is the end of the branch's last
@@ -567,8 +565,7 @@ family, starting with core, is tagged:
    redirect is in place, it answers with a `301` to the same path on
    `specifications.musher.dev`. No published `$id` names the old host, so
    nothing here depends on the redirect lasting.
-8. **Apply the updated `release-tags` ruleset**, which covers
-   `refs/tags/core/**`, with `gh api -X PUT` as
-   [RULESETS.md](../.github/rulesets/RULESETS.md) shows.
+8. **Confirm the organization's `release-tags` ruleset** covers
+   `refs/tags/core/**`. It is desired state in musher-dev/.github-private.
 9. **Rehearse** the whole flow in a scratch repository, then release core
    before any kind family.
