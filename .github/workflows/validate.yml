@@ -46,7 +46,8 @@ jobs:
     outputs:
       devcontainer: ${{ steps.scope.outputs.devcontainer }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           # The base commit must be in the clone to diff against.
           fetch-depth: 0
@@ -110,12 +111,14 @@ jobs:
     steps:
       # Full history: check:adr compares every accepted ADR against the base
       # commit, and a depth-1 clone does not carry it.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: aqua:oven-sh/bun node aqua:go-task/task aqua:rhysd/actionlint aqua:vale-cli/vale aqua:zizmorcore/zizmor aqua:gitleaks/gitleaks
 
@@ -124,7 +127,7 @@ jobs:
       # vale.ini (setup:prose), so a hit downloads nothing (#262). The paths
       # leave out MusherSpecifications/, the one tracked style, so a restore
       # never writes over the checkout.
-      - name: Cache the Vale style packages
+      - name: Restore the Vale style packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: |
@@ -137,7 +140,7 @@ jobs:
       # the ADR index, or docs/terminology.md and its Vale styles are stale;
       # check:terms, which holds the term records to the schemas and each
       # spec.md; and check:types, which typechecks the tooling.
-      - name: Run the lint suite
+      - name: Lint the repository
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha }}
         run: task ci:lint
@@ -152,12 +155,14 @@ jobs:
     steps:
       # Full history and tags: check:compat replays each released version's
       # accepted documents out of that version's own tag.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: aqua:oven-sh/bun node aqua:go-task/task
 
@@ -207,12 +212,14 @@ jobs:
       # Full history and every tag: check:published proves each tagged ledger
       # entry against `<tag>:<path>`, and the ledger's append-only check
       # compares against the base commit.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: aqua:oven-sh/bun node aqua:go-task/task
 
@@ -230,7 +237,7 @@ jobs:
       # Keyed on the ledger: the verified assets of every recorded release change
       # only when an entry is added. A cache hit is still checked against the
       # ledger by site:fetch, so a restored entry is never trusted unread.
-      - name: Cache the verified release assets
+      - name: Restore the verified release assets
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .cache/releases
@@ -250,7 +257,7 @@ jobs:
       # every untagged alias is built in memory, which proves a clean checkout
       # needs nothing more. site:build fetches again when the ledger has a
       # tagged entry, so it gets the same token and flag.
-      - name: Assemble the publication tree
+      - name: Build the publication tree
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ALLOW_PENDING_RELEASES: '1'
@@ -266,11 +273,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: aqua:go-task/task github:musher-dev/engineering-conventions
           tooling: 'false'
@@ -299,7 +308,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 

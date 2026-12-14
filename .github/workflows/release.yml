@@ -85,7 +85,7 @@ jobs:
       # so it cannot be injected here. Compare instead, before any commit is made with it: a
       # placeholder or a renamed App stops the run here rather than opening a
       # pull request that can never pass `Commits / Sign-off`.
-      - name: The configured sign-off names this App
+      - name: Check the configured sign-off names this App
         env:
           GH_TOKEN: ${{ github.token }}
           APP_SLUG: ${{ steps.app.outputs.app-slug }}
@@ -104,14 +104,15 @@ jobs:
           fi
           echo "Release commits are signed off as ${expected}"
 
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - name: Open or update the release pull requests
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
         with:
           token: ${{ steps.app.outputs.token }}
           config-file: .github/release-please/config.json
           manifest-file: .github/release-please/manifest.json
 
-      - name: Collect released tags and draft ids
+      - name: List the released tags and draft ids
         id: releases
         env:
           OUTPUTS: ${{ toJSON(steps.release.outputs) }}
@@ -202,7 +203,8 @@ jobs:
       # own tooling, release-please's commit on top of main. No persisted
       # credential: nothing `task release:record` runs should find a token in
       # .git/config.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/${{ matrix.branch }}
           fetch-depth: 0
@@ -210,7 +212,8 @@ jobs:
 
       # The branch's own .config/mise/config.toml: release-please builds the
       # branch on top of main, so it always carries the action and the pins.
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: aqua:oven-sh/bun node aqua:go-task/task
 
@@ -220,7 +223,7 @@ jobs:
       - name: Record the pending release
         run: task release:record
 
-      - name: Detect a changed ledger
+      - name: Check for a changed ledger
         id: ledger
         run: |
           set -euo pipefail
@@ -247,7 +250,7 @@ jobs:
       # release-please's own commits carry and .github/release-please/config.json
       # names in `signoff`, so `Commits / Sign-off` finds a trailer equal to
       # the author.
-      - name: Commit the ledger entry
+      - name: Record the ledger entry in a commit
         if: steps.ledger.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -303,7 +306,7 @@ jobs:
       # A dispatch runs from the ref it was started on, and every job after this
       # one trusts that ref: the release matrix, the deploy of its tree. Refuse
       # anything but main here, with a message, rather than skipping silently.
-      - name: Dispatched from main
+      - name: Check the run was dispatched from main
         env:
           REF: ${{ github.ref }}
         run: |
@@ -390,7 +393,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-administration: read
 
-      - name: Immutable releases are enabled
+      - name: Check immutable releases are enabled
         env:
           GH_TOKEN: ${{ steps.settings.outputs.token }}
         run: |
@@ -404,7 +407,8 @@ jobs:
       # The tag, not the push: the assets are built by the tooling the tag holds,
       # on the Bun version its own tools/.bun-version names, so a recovery
       # dispatched from a newer main still builds what the release recorded.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ matrix.tag }}
           fetch-depth: 0
@@ -416,7 +420,7 @@ jobs:
       # earlier merge left untagged, on a later push. On a dispatch it must be
       # an ancestor of origin/main. Either way it must be on the default branch:
       # a tag cut from anywhere else is not a release of this repository.
-      - name: The tag points at the tree being built
+      - name: Check the tag points at the tree being built
         env:
           TAG: ${{ matrix.tag }}
           EVENT: ${{ github.event_name }}
@@ -448,11 +452,13 @@ jobs:
       # .config/mise/config.toml. tools/.bun-version exists at every tag, and
       # Task's version is repeated here; keep it equal to the one
       # .config/mise/config.toml pins.
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Install Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: tools/.bun-version
 
-      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      - name: Install Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           version: 3.52.0
           repo-token: ${{ secrets.GITHUB_TOKEN }}
@@ -475,7 +481,7 @@ jobs:
           ALLOW_PENDING_RELEASES: '1'
         run: task site:fetch
 
-      - name: Stage release assets
+      - name: Package the release assets
         id: stage
         env:
           TAG: ${{ matrix.tag }}
@@ -587,7 +593,7 @@ jobs:
       # specification.json inside the archive just staged (release.json in an
       # archive cut before docs/adr/0037). The body is edited only
       # while the release is a draft, and only once.
-      - name: Note the specification dependencies
+      - name: Record the specification dependencies
         if: steps.stage.outputs.family != 'core'
         env:
           GH_TOKEN: ${{ github.token }}

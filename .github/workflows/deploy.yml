@@ -42,7 +42,7 @@ jobs:
       # branch's working tree as the alias of every unreleased major. Under
       # workflow_call, github.ref is the caller's, which release.yml holds to
       # main as well.
-      - name: Dispatched from main
+      - name: Check the run was dispatched from main
         env:
           REF: ${{ github.ref }}
         run: |
@@ -54,14 +54,16 @@ jobs:
       # Full history and every tag: check:published proves each tagged ledger
       # entry against `<tag>:<path>`, and a shallow clone holding a non-empty
       # ledger but no tags is refused outright.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       # The CLIs .config/mise/config.toml pins, then tools/ dependencies.
       # wrangler is a Node program, so node is installed too.
-      - uses: ./.github/actions/setup-tools
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
         with:
           install-args: aqua:oven-sh/bun node aqua:go-task/task
 
@@ -88,7 +90,7 @@ jobs:
       # holds the same token: no fetch goes out unauthenticated. No
       # ALLOW_PENDING_RELEASES here: a deploy without a tagged release's
       # published assets would drop its pinned path, so it fails instead.
-      - name: Assemble publication tree
+      - name: Build the publication tree
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: task site:build
