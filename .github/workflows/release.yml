@@ -135,9 +135,11 @@ jobs:
   # Record each pending release in published.json, on its release-please
   # branch, before the tag exists.
   #
-  # The placement is the whole design. .github/rulesets/main-branch.json allows
-  # only squash merges and sets strict_required_status_checks_policy, so a
-  # release branch cannot merge while it is behind main. An entry written here
+  # The placement is the whole design. The organization's rulesets
+  # (musher-dev/.github-private) allow only squash merges. They used to require
+  # an up-to-date branch too; that is now off organization-wide, so a release
+  # pull request behind main must be updated (release-please rebases its
+  # branch on each push to main) before it merges. An entry written here
   # is therefore guaranteed to describe the tree in the very commit that gets
   # tagged, which is what lets check:published treat a tag with no ledger entry
   # as a hard failure. See

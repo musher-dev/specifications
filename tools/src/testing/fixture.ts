@@ -36,7 +36,6 @@ import {
   OUTPUTS_DECLARATION_FILE,
   RELEASE_PLEASE_CONFIG_FILE,
   RELEASE_PLEASE_MANIFEST_FILE,
-  REPOSITORY_DECLARATION_FILE,
   readJson,
 } from '../lib/layout.ts'
 
@@ -181,12 +180,10 @@ export class FixtureRepo {
   }
 
   /**
-   * The `.repo/` declarations `release:stage` reads the release record from:
-   * the repository's name, and one schema interface per kind family, delivered
-   * by that family's bundle.
+   * The `.repo/` declaration `release:stage` reads the release record from:
+   * one schema interface per kind family, delivered by that family's bundle.
    */
   writeDeclarations(families: readonly string[] = ['component', 'blueprint', 'listing']): void {
-    this.writeFile(REPOSITORY_DECLARATION_FILE, 'schema_version = 1\nname = "specifications"\n')
     this.writeFile(
       OUTPUTS_DECLARATION_FILE,
       [

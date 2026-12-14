@@ -64,11 +64,9 @@ export const COMMIT_RULES_FILE = '.config/commits/committed.toml'
 export const DEPENDABOT_FILE = '.github/dependabot.yml'
 export const CONTRIBUTING_FILE = '.github/CONTRIBUTING.md'
 /**
- * The two halves of the code-owner review gate `task check:rulesets` holds
- * together: GitHub's rulesets, one JSON file each, and the ownership registry
- * (docs/adr/0015).
+ * Which paths wait for a code owner's review. Branch and tag protection are
+ * the organization's rulesets, held in musher-dev/.github-private.
  */
-export const RULESETS_DIR = '.github/rulesets'
 export const CODEOWNERS_FILE = '.github/CODEOWNERS'
 /** The generated requirement traceability matrix. */
 export const TRACEABILITY_FILE = 'docs/traceability.md'
@@ -93,11 +91,16 @@ export const RELEASE_CACHE_DIR = `${CACHE_DIR}/releases`
 /** Where `task release:stage` writes the files a release attaches (docs/adr/0023). */
 export const RELEASE_STAGE_DIR = `${DIST_DIR}/release`
 /**
- * What this repository is, what it publishes, and the interfaces its outputs
- * deliver, as musher-dev/engineering-conventions reads them (EC-0009, EC-0007,
- * EC-0030; docs/adr/0036 §2). `release:stage` reads both at the tag.
+ * The repository's name, which the release record carries. Its identity is
+ * desired state in musher-dev/.github-private (engineering-conventions decision
+ * 0050), so it is no longer read from a `.repo/repository.toml`.
  */
-export const REPOSITORY_DECLARATION_FILE = '.repo/repository.toml'
+export const REPOSITORY_NAME = 'specifications'
+/**
+ * What this repository publishes, and the interfaces its outputs deliver, as
+ * musher-dev/engineering-conventions reads them (EC-0007, EC-0030;
+ * docs/adr/0036 §2). `release:stage` reads it at the tag.
+ */
 export const OUTPUTS_DECLARATION_FILE = '.repo/outputs.toml'
 /**
  * Where a kind family's archive carries the conventions' release record, which

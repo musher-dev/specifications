@@ -111,12 +111,16 @@ in the runner's exclusion list saying why the code or ID cannot be exercised.
 
 ### How your pull request merges
 
-There is no blanket review requirement. A pull request that touches no path
-listed in [`.github/CODEOWNERS`](CODEOWNERS) merges once the required checks are
-green; [RULESETS.md](rulesets/RULESETS.md#main-branchjson) lists them. Today
-CODEOWNERS lists only the review gate's own configuration: the `CODEOWNERS` file
-itself and the `.github/rulesets/` directory. Nobody has to approve such a pull
-request.
+There is no blanket review requirement. Whoever opens a pull request, person
+or agent, merges it: turn on auto-merge with `gh pr merge --auto --squash`, and
+it merges once the required checks, `Validate / Required` and
+`Validate Pull Request / Title`, are green. A pull request that touches a path
+listed in [`.github/CODEOWNERS`](CODEOWNERS) also waits for a code owner's
+review. CODEOWNERS lists only the organization's common critical paths, the
+ones that hold the gate itself: `.github/`, `Taskfile.yml`, `taskfiles/` and
+`.config/`. Never push to `main` and never bypass a check. The organization's
+rulesets, held in musher-dev/.github-private, protect `main` and the release
+tags.
 
 That is a deliberate trade, not an oversight. It puts the weight on the checks,
 which is where it belongs for a repository whose contract can be verified by

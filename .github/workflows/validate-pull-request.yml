@@ -3,8 +3,9 @@ name: Validate Pull Request
 # Owns the checks of the pull request itself rather than of the tree: its
 # title, which becomes the squash commit release-please reads, and the
 # Developer Certificate of Origin sign-off on every commit it carries. The
-# author reads a red job here. The one context the ruleset requires is
-# `Validate Pull Request / Required`.
+# author reads a red job here. The one context the organization's
+# `required-checks` ruleset requires from here is `Validate Pull Request / Title`,
+# the aggregate below, named as every repository names its title check.
 #
 # It is a workflow of its own because it must re-run when a title is `edited`:
 # in validate.yml that event would re-run, or through the concurrency group
@@ -83,7 +84,7 @@ jobs:
   # GITHUB_TOKEN starts no new run, so a check running beside it would keep the
   # red it gave the old title. It runs whether the retitle succeeded, failed or
   # was skipped, which is every pull request Dependabot did not open.
-  title:
+  conventional_commit:
     name: Title / Conventional Commit
     needs: dependabot_title
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
@@ -247,12 +248,12 @@ jobs:
             exit 1
           fi
 
-  required:
-    name: Validate Pull Request / Required
+  title:
+    name: Validate Pull Request / Title
     if: always()
     needs:
       - dependabot_title
-      - title
+      - conventional_commit
       - sign_off
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -260,7 +261,7 @@ jobs:
       # Success passes. A skip passes in a merge group, where there is no pull
       # request to judge, and for dependabot_title on a pull request Dependabot
       # did not open, which it skips by design; anywhere else a skipped job has
-      # proved nothing. A failed retitle fails here even when `title` passes,
+      # proved nothing. A failed retitle fails here even when `conventional_commit` passes,
       # so the one job that writes cannot break unnoticed.
       - name: Classify every job result
         env:
@@ -276,7 +277,7 @@ jobs:
             if [ "$result" = "skipped" ] && [ "$EVENT" = "merge_group" ]; then continue; fi
             if [ "$result" = "skipped" ] && [ "$job" = "dependabot_title" ] \
                && [ "$AUTHOR" != "dependabot[bot]" ]; then continue; fi
-            echo "::error title=Validate Pull Request / Required::job '$job' reported '$result'"
+            echo "::error title=Validate Pull Request / Title::job '$job' reported '$result'"
             failed=1
           done < <(jq -r 'to_entries[] | "\(.key) \(.value.result)"' <<<"$RESULTS")
           exit "$failed"

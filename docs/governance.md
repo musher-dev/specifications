@@ -36,9 +36,10 @@ beyond the [DCO](../.github/CONTRIBUTING.md#sign-your-work) is required.
 Ordinary changes (a new optional field, a corrected description, an additional
 conformance fixture) need green CI. Green CI is the whole of the mechanical
 gate: review is required only on the paths listed in
-[`.github/CODEOWNERS`](../.github/CODEOWNERS), which are the review gate's own
-configuration and nothing else: the `CODEOWNERS` file itself and the
-`.github/rulesets/` directory.
+[`.github/CODEOWNERS`](../.github/CODEOWNERS), which are the organization's
+common critical paths and nothing else: `.github/`, `Taskfile.yml`,
+`taskfiles/` and `.config/`. Branch and tag protection are the organization's
+rulesets, held in musher-dev/.github-private.
 
 Maintainer approval is still expected on a change of consequence, and this
 document still requires it where it says so below. What changed is that it is

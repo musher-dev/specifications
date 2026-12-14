@@ -86,7 +86,7 @@ whole directory exists to prevent, and it is one command to rule out.
 | `biome.json`, `tsconfig.json` | `tools/` | They belong to the `tools/` package and are resolved by it: a package's own config, not a repo-level one |
 | `published.json` | Repo root | A published data artifact, not tool configuration. The catalog is build output under `dist/`, never tracked |
 | `devcontainer.json` | `.devcontainer/` | It provisions the environment rather than checking the code |
-| `dependabot.yml`, `release-please/`, `rulesets/`, `workflows/` | `.github/` | GitHub reads these from fixed locations |
+| `dependabot.yml`, `release-please/`, `workflows/` | `.github/` | GitHub reads these from fixed locations |
 
 ## Deliberately config-less
 

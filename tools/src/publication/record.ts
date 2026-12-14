@@ -2,9 +2,11 @@
  * Record pending releases in `published.json` (`task release:record`).
  *
  * Runs on a release-please pull request branch, before the tag exists.
- * `.github/rulesets/main-branch.json` allows only squash merges of an
- * up-to-date branch, so the merge commit's tree is the head's tree and an entry
- * written here describes the commit that gets tagged (docs/adr/0023 §3).
+ * The organization's rulesets allow only squash merges, and release-please
+ * rebases its branch on each push to main, so the merge commit's tree is the
+ * head's tree and an entry written here describes the commit that gets tagged
+ * (docs/adr/0023 §3). An up-to-date branch is no longer enforced, so that
+ * rests on release-please keeping its branch current.
  *
  * For each manifest version that is not tagged it writes `path`, `tree` (git's
  * tree id of the family version directory at HEAD), `bundleSha256` (the pinned

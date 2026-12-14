@@ -43,13 +43,6 @@ pre-commit:
       run: task check:config
       fail_text: "The repository root holds an entry ROOT_ENTRIES (tools/src/lib/layout.ts) does not name. Run 'task check:config' (CFG-09); docs/adr/0024 says where things go."
 
-    # Both halves of the review gate, plus the workflows whose job names its
-    # required checks name -- renaming a job is the quiet way to break it.
-    - name: rulesets
-      glob: '.github/{rulesets/**,CODEOWNERS,workflows/*.yml}'
-      run: task check:rulesets
-      fail_text: "The ruleset, CODEOWNERS and required checks disagree. Run 'task check:rulesets' (docs/adr/0015)."
-
     # Every copy of the Conventional Commits vocabulary that cannot read
     # .config/commits/committed.toml itself. CI checks them too; catching a
     # mismatch here saves a round trip, and the prefixes in dependabot.yml are
