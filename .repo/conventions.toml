@@ -9,8 +9,3 @@
 # expires within 180 days; an expired waiver's findings come back.
 schema_version = 1
 
-[[waivers]]
-requirement = "REPO-08"
-reason = "The repository keeps its single-token name by decision (#149); engineering-conventions#132 proposes it as a kept name, and the waiver ends with the release that lists it."
-tracking = "https://github.com/musher-dev/engineering-conventions/issues/132"
-expires = "2027-03-27"

@@ -9,6 +9,10 @@
 # carries the release record listing it (docs/adr/0037). Each family's
 # registries are a data interface its bundle delivers, and core's bundle also
 # delivers the schemas they are valid against (docs/adr/0043).
+#
+# `standards` names the external standards an interface's schema, spec.md or
+# tests already rely on (EC-0030). The data interfaces name none: what they
+# keep to is core's registry schemas, which this file declares itself.
 schema_version = 2
 
 [[outputs]]
@@ -64,6 +68,9 @@ source = "specifications/"
 publish_workflow = "deploy.yml"
 location = "https://specifications.musher.dev"
 docs = "docs/using-schemas.md#which-url"
+# Its robots.txt allows every path and names the sitemap, which lists every
+# page (docs/publication.md, tools/src/publication/site.test.ts).
+indexable = true
 
 # gated, not versioned: a break needs a new specifications/<family>/v<N>/
 # directory, which is a new major release, and check:compat fails one inside a
@@ -77,6 +84,11 @@ delivered_by = "component-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "YAML 1.2.2", url = "https://yaml.org/spec/1.2.2/", version = "1.2.2" },
+  { title = "RFC 3986: Uniform Resource Identifier (URI): Generic Syntax", url = "https://www.rfc-editor.org/rfc/rfc3986" },
+]
 
 [[interfaces]]
 id = "blueprint-schema"
@@ -87,6 +99,11 @@ delivered_by = "blueprint-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "YAML 1.2.2", url = "https://yaml.org/spec/1.2.2/", version = "1.2.2" },
+  { title = "RFC 8785: JSON Canonicalization Scheme (JCS)", url = "https://www.rfc-editor.org/rfc/rfc8785" },
+]
 
 [[interfaces]]
 id = "listing-schema"
@@ -97,6 +114,11 @@ delivered_by = "listing-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "YAML 1.2.2", url = "https://yaml.org/spec/1.2.2/", version = "1.2.2" },
+  { title = "RFC 3986: Uniform Resource Identifier (URI): Generic Syntax", url = "https://www.rfc-editor.org/rfc/rfc3986" },
+]
 
 [[interfaces]]
 id = "agent-schema"
@@ -107,6 +129,11 @@ delivered_by = "agent-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "YAML 1.2.2", url = "https://yaml.org/spec/1.2.2/", version = "1.2.2" },
+  { title = "BCP 47: Tags for Identifying Languages", url = "https://www.rfc-editor.org/info/bcp47" },
+]
 
 # The agent context (docs/adr/0065 §5): the payload a host hands a harness.
 # Authored, not generated.
@@ -119,6 +146,10 @@ delivered_by = "agent-release"
 compatibility = "gated"
 audience = "public"
 docs = "specifications/agent/v2/spec.md#agent-context"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "BCP 47: Tags for Identifying Languages", url = "https://www.rfc-editor.org/info/bcp47" },
+]
 
 # The validation result (docs/adr/0044): what one validation reports, the
 # shape the platform, the CLI and every SDK return, and the subset a
@@ -132,6 +163,10 @@ delivered_by = "core-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#registries"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "RFC 6901: JavaScript Object Notation (JSON) Pointer", url = "https://www.rfc-editor.org/rfc/rfc6901" },
+]
 
 # The registries (docs/adr/0043). Each is a committed projection `task docs`
 # writes from spec.md and docs/terminology.yaml, so `generated`: check:docs is
@@ -146,6 +181,9 @@ delivered_by = "core-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#registries"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+]
 
 [[interfaces]]
 id = "core-registry"
@@ -222,3 +260,6 @@ compatibility = "gated"
 audience = "public"
 generated = true
 docs = "docs/using-schemas.md#registries"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+]
