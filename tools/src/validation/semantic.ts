@@ -21,6 +21,7 @@ import {
   isConnectionProtocol,
   protocolMember,
 } from './connections.ts'
+import { deskDiagnostics } from './desk.ts'
 import { type Diagnostic, parseDocumentBytes } from './document.ts'
 import { type LicenseList, MEDIA_BYTES, markdownFields, mediaReferences, walk } from './listing.ts'
 import { MEDIA_PATH, schemeIsPermitted } from './listing-policy.ts'
@@ -1102,6 +1103,17 @@ export function semanticReport(
     // charter and listing's media rules to the avatar and the charter's images.
     checkListingMarkdown(document, out)
     out.push(...agentDiagnostics(document))
+    if (context.itemRoot) {
+      checkSlug(document, context.itemRoot, out)
+      checkItemFiles(context.itemRoot, out)
+      checkMediaOnDisk(document, context.itemRoot, out)
+    } else defer('CORE-ITEM-001', '/metadata/slug', 'itemRoot')
+  }
+  if (family.name === 'desk') {
+    // Desk §5 applies listing's overview Markdown profile to each charter part
+    // and listing's media rules to the charter's images.
+    checkListingMarkdown(document, out)
+    out.push(...deskDiagnostics(document))
     if (context.itemRoot) {
       checkSlug(document, context.itemRoot, out)
       checkItemFiles(context.itemRoot, out)

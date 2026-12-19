@@ -996,6 +996,7 @@ const FAMILY_PURPOSE: Readonly<Record<string, string>> = {
   blueprint: 'Compose components into an application with explicit bindings.',
   listing: 'Describe a component or blueprint for the catalog.',
   agent: 'Describe an agent: who it is, where it is reached and what it should be given.',
+  desk: 'Describe a desk: an area of work agents staff, its charter, work and access.',
   core: 'Shared rules for document authors and specification implementers.',
 }
 
@@ -1098,8 +1099,8 @@ function renderLlms(
 }
 
 function familyOrder(family: string): number {
-  const index = ['component', 'blueprint', 'listing', 'agent', 'core'].indexOf(family)
-  return index === -1 ? 5 : index
+  const index = ['component', 'blueprint', 'listing', 'agent', 'desk', 'core'].indexOf(family)
+  return index === -1 ? 6 : index
 }
 
 function renderIndex(

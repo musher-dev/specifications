@@ -1,0 +1,7 @@
+{
+  "id": "structural-001-minimal-valid",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/desk/v2/spec.md#details",
+  "summary": "A desk with a name and a purpose and nothing else validates: it is set up, not yet ready to staff."
+}

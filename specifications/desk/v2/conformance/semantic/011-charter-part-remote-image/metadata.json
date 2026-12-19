@@ -1,0 +1,10 @@
+{
+  "id": "semantic-011-charter-part-remote-image",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#charter",
+  "requirements": [
+    "LIST-MD-003"
+  ],
+  "summary": "An image in a charter part that is not a media path is rejected."
+}

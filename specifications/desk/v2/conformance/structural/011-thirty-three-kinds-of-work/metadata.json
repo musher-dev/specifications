@@ -1,0 +1,10 @@
+{
+  "id": "structural-011-thirty-three-kinds-of-work",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#kinds-of-work",
+  "requirements": [
+    "DESK-WORK-001"
+  ],
+  "summary": "A desk holds at most 32 kinds of work."
+}

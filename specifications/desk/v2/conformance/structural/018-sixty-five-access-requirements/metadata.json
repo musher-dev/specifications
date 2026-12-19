@@ -1,0 +1,7 @@
+{
+  "id": "structural-018-sixty-five-access-requirements",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "summary": "A desk holds at most 64 access requirements."
+}

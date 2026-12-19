@@ -1,0 +1,75 @@
+# Musher's own Growth and Experiments desk, written from what the function
+# holds today. Publishing a tag container or sending anything to people is a
+# production change, so the desk asks first about both.
+specVersion: v2
+kind: DESK
+metadata:
+  slug: growth
+spec:
+  name: Growth and Experiments
+  purpose: The marketing site's pages, analytics instrumentation, funnels and growth experiments.
+  reportsTo: Head of Go-to-Market
+
+  charter:
+    mission: >-
+      Build and instrument the marketing site's pages, own the analytics
+      instrumentation, funnels and signals go-to-market needs, and run growth
+      experiments.
+    owns: |
+      - The marketing site's pages and their structure.
+      - Analytics instrumentation, funnels, dashboards and experiments.
+    doesNotOwn: |
+      - The blog's posts, the editorial calendar and the brand's copy: Content
+        and Brand.
+      - The product itself, and the feature flags on it: Product Engineering.
+    never: |
+      - Reaches production or the platform's data.
+      - Sends anything to people, such as a survey, an email or a broadcast,
+        on its own.
+    stopsAndAsks: |
+      - Publishing a tag container version changes the live site at once, so
+        it waits for a person's explicit request.
+      - Anything sent to people waits for a person's explicit request.
+
+  kindsOfWork:
+    page-request:
+      name: Page or tracking request
+      intake:
+        system: slack
+        occurrence: A message in the front door tags whoever staffs the desk
+      result:
+        deliverable: A pull request to the marketing site, or a change to what is measured.
+        doneWhen: The page or the event is live and its first reading is shared.
+    experiment:
+      name: Run a growth experiment
+      intake:
+        system: github
+        occurrence: An issue is labelled
+        onlyWhen: The label is experiment.
+      result:
+        deliverable: The experiment set up, run and read, with the verdict on the issue.
+        doneWhen: The verdict is posted and the losing variant removed.
+
+  accessRequirements:
+    - system: github
+      resource: musher-dev/platform-marketing
+      needs: [contents:write, pull_requests:write, issues:write]
+      reason: Builds and instruments the marketing site's pages.
+    - system: google-analytics
+      resource: the marketing site's property
+      needs: [editor]
+      reason: Changes what is measured.
+    - system: google-search-console
+      resource: the marketing site
+      needs: [full]
+      reason: Reads search performance and submits sitemaps.
+    - system: google-tag-manager
+      resource: the marketing site's container
+      needs: [edit, publish]
+      asksFirst: [publish]
+      reason: Publishing a container version changes the live site.
+    - system: posthog
+      resource: the marketing project
+      needs: [insights:write, experiments:write, surveys:write]
+      asksFirst: [surveys:write]
+      reason: Builds funnels and experiments; a survey reaches people.

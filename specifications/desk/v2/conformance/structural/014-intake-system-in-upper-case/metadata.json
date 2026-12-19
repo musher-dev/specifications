@@ -1,0 +1,7 @@
+{
+  "id": "structural-014-intake-system-in-upper-case",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#kinds-of-work",
+  "summary": "An intake's system is in lowercase kebab-case, so two spellings of one system are impossible."
+}

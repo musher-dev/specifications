@@ -1,0 +1,181 @@
+{
+  "family": "desk",
+  "specVersion": "v2",
+  "cases": [
+    {
+      "id": "parser-001-reject-duplicate-keys",
+      "phase": "parser",
+      "path": "parser/001-reject-duplicate-keys"
+    },
+    {
+      "id": "structural-001-minimal-valid",
+      "phase": "structural",
+      "path": "structural/001-minimal-valid"
+    },
+    {
+      "id": "structural-002-wrong-kind",
+      "phase": "structural",
+      "path": "structural/002-wrong-kind"
+    },
+    {
+      "id": "structural-003-unknown-field",
+      "phase": "structural",
+      "path": "structural/003-unknown-field"
+    },
+    {
+      "id": "structural-004-unsupported-spec-version",
+      "phase": "structural",
+      "path": "structural/004-unsupported-spec-version"
+    },
+    {
+      "id": "structural-005-missing-purpose",
+      "phase": "structural",
+      "path": "structural/005-missing-purpose"
+    },
+    {
+      "id": "structural-006-purpose-over-280-characters",
+      "phase": "structural",
+      "path": "structural/006-purpose-over-280-characters"
+    },
+    {
+      "id": "structural-007-charter-without-a-part",
+      "phase": "structural",
+      "path": "structural/007-charter-without-a-part"
+    },
+    {
+      "id": "structural-008-sponsor-in-the-document",
+      "phase": "structural",
+      "path": "structural/008-sponsor-in-the-document"
+    },
+    {
+      "id": "structural-009-readiness-in-the-document",
+      "phase": "structural",
+      "path": "structural/009-readiness-in-the-document"
+    },
+    {
+      "id": "structural-010-kind-of-work-key-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/010-kind-of-work-key-outside-the-grammar"
+    },
+    {
+      "id": "structural-011-thirty-three-kinds-of-work",
+      "phase": "structural",
+      "path": "structural/011-thirty-three-kinds-of-work"
+    },
+    {
+      "id": "structural-012-kind-of-work-without-a-result",
+      "phase": "structural",
+      "path": "structural/012-kind-of-work-without-a-result"
+    },
+    {
+      "id": "structural-013-intake-without-an-event",
+      "phase": "structural",
+      "path": "structural/013-intake-without-an-event"
+    },
+    {
+      "id": "structural-014-intake-system-in-upper-case",
+      "phase": "structural",
+      "path": "structural/014-intake-system-in-upper-case"
+    },
+    {
+      "id": "structural-015-access-requirement-without-needs",
+      "phase": "structural",
+      "path": "structural/015-access-requirement-without-needs"
+    },
+    {
+      "id": "structural-016-permission-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/016-permission-outside-the-grammar"
+    },
+    {
+      "id": "structural-017-needs-repeated",
+      "phase": "structural",
+      "path": "structural/017-needs-repeated"
+    },
+    {
+      "id": "structural-018-sixty-five-access-requirements",
+      "phase": "structural",
+      "path": "structural/018-sixty-five-access-requirements"
+    },
+    {
+      "id": "structural-019-full-desk",
+      "phase": "structural",
+      "path": "structural/019-full-desk"
+    },
+    {
+      "id": "semantic-001-full-desk",
+      "phase": "semantic",
+      "path": "semantic/001-full-desk"
+    },
+    {
+      "id": "semantic-002-charter-at-the-bound",
+      "phase": "semantic",
+      "path": "semantic/002-charter-at-the-bound"
+    },
+    {
+      "id": "semantic-003-charter-over-the-bound-by-its-headings",
+      "phase": "semantic",
+      "path": "semantic/003-charter-over-the-bound-by-its-headings"
+    },
+    {
+      "id": "semantic-004-two-requirements-on-one-resource",
+      "phase": "semantic",
+      "path": "semantic/004-two-requirements-on-one-resource"
+    },
+    {
+      "id": "semantic-005-one-system-two-resources",
+      "phase": "semantic",
+      "path": "semantic/005-one-system-two-resources"
+    },
+    {
+      "id": "semantic-006-asks-first-about-what-it-does-not-need",
+      "phase": "semantic",
+      "path": "semantic/006-asks-first-about-what-it-does-not-need"
+    },
+    {
+      "id": "semantic-007-needs-beyond-the-ceiling",
+      "phase": "semantic",
+      "path": "semantic/007-needs-beyond-the-ceiling"
+    },
+    {
+      "id": "semantic-008-ceiling-left-out",
+      "phase": "semantic",
+      "path": "semantic/008-ceiling-left-out"
+    },
+    {
+      "id": "semantic-009-charter-part-raw-html",
+      "phase": "semantic",
+      "path": "semantic/009-charter-part-raw-html"
+    },
+    {
+      "id": "semantic-010-charter-part-disallowed-scheme",
+      "phase": "semantic",
+      "path": "semantic/010-charter-part-disallowed-scheme"
+    },
+    {
+      "id": "semantic-011-charter-part-remote-image",
+      "phase": "semantic",
+      "path": "semantic/011-charter-part-remote-image"
+    },
+    {
+      "id": "semantic-012-well-formed-item",
+      "phase": "semantic",
+      "path": "semantic/012-well-formed-item"
+    },
+    {
+      "id": "semantic-013-slug-disagrees-with-directory",
+      "phase": "semantic",
+      "path": "semantic/013-slug-disagrees-with-directory"
+    },
+    {
+      "id": "semantic-014-charter-image-absent",
+      "phase": "semantic",
+      "path": "semantic/014-charter-image-absent"
+    },
+    {
+      "id": "admission-001-charter-image-too-large",
+      "phase": "admission",
+      "path": "admission/001-charter-image-too-large"
+    }
+  ]
+}

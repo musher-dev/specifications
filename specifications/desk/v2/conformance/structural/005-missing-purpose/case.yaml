@@ -1,0 +1,6 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support

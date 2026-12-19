@@ -1,0 +1,203 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  accessRequirements:
+    - system: github
+      resource: musher-dev/repo-01
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-02
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-03
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-04
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-05
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-06
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-07
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-08
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-09
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-10
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-11
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-12
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-13
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-14
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-15
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-16
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-17
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-18
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-19
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-20
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-21
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-22
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-23
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-24
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-25
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-26
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-27
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-28
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-29
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-30
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-31
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-32
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-33
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-34
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-35
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-36
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-37
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-38
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-39
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-40
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-41
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-42
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-43
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-44
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-45
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-46
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-47
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-48
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-49
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-50
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-51
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-52
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-53
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-54
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-55
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-56
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-57
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-58
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-59
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-60
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-61
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-62
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-63
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-64
+      needs: [contents:read]
+    - system: github
+      resource: musher-dev/repo-65
+      needs: [contents:read]

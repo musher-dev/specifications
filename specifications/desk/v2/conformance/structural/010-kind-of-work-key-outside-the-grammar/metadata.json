@@ -1,0 +1,10 @@
+{
+  "id": "structural-010-kind-of-work-key-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#kinds-of-work",
+  "requirements": [
+    "DESK-WORK-001"
+  ],
+  "summary": "A kind of work's key outside the DNS-label grammar is rejected."
+}

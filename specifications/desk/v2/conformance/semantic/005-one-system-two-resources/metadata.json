@@ -1,0 +1,10 @@
+{
+  "id": "semantic-005-one-system-two-resources",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-001"
+  ],
+  "summary": "Two access requirements on one system and different resources are distinct; with no item root the slug is left undecided."
+}

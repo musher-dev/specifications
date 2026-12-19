@@ -1,0 +1,474 @@
+# Musher Desk Document Specification, version 2
+
+**Status:** Draft
+**Family:** `desk`
+**Schema:** `https://specifications.musher.dev/desk/v2/desk.schema.json`
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+"SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+"OPTIONAL" in this document are to be interpreted as described in
+BCP 14 [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and
+[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they
+appear in all capitals, as shown here.
+
+> **What is normative.** This document, together with the specifications it
+> applies ([§2](#envelope)), defines the complete behaviour of this
+> specification. The JSON Schema bundle is its executable form for structural
+> validity, and the [conformance corpus](../../../docs/conformance.md) is its
+> executable form for observable outcomes. Both are normative, and neither is
+> permitted to disagree with this document or with the other. Schema
+> `description` fields, examples, generated documentation, and validator
+> message text are informative.
+>
+> A disagreement between two normative artifacts is a defect in this
+> specification and blocks a release. Until it is fixed this document governs.
+> That is how to read a broken specification, not a licence for the schema to
+> be wrong.
+
+---
+
+## <a id="scope"></a>1. Scope
+
+A **desk document** describes one desk: a standing, team-sized area of work an
+organization hands to agents. It says who the desk is, its charter, the kinds
+of work it takes and what any agent that staffs it must be able to reach. It is
+written by a person, reviewed and versioned in a repository, and read by the
+platform and by any tool that needs to know the desk.
+
+**The desk describes the work; the agent is the engine.** A desk exists
+whether or not any agent staffs it, and it stays the same desk when the agent
+that staffs it changes. Who an agent is, what it runs on and whom it acts as
+are the agent's, in an [agent document](../../agent/v2/spec.md). A desk
+document names no agent.
+
+**The desk is where the work is described.** Its charter and its access
+requirements are authored on the desk, and an agent that staffs it is handed
+them: the charter as the text [§5.1](#written-out) writes out, which fits an
+agent's `charter`. The agent document keeps its own fields as the form an agent
+is handed; this version changes nothing in it.
+
+It describes the desk's authored half only. What exists because a person
+confirmed, staffed or observed something is the platform's, and
+[§1.2](#platform-state) lists it.
+[ADR 0072](../../../docs/adr/0072-a-desk-is-a-document-family.md) records why
+the line falls there and why the desk is a family of its own.
+
+### <a id="terms"></a>1.1 Terms
+
+- **Desk**: a standing, team-sized area of work an organization hands to
+  agents: what comes in, what goes out, its charter and what any agent that
+  staffs it must be able to reach. It is kept whether or not any agent staffs
+  it. It is the agent placement's `function`
+  ([agent §4.2](../../agent/v2/spec.md#placement)) made a thing of its own.
+- **Staffs**: what an agent does to a desk it works. A desk is staffed by an
+  agent. "Staff" is a verb here, never a noun for agents.
+- **Desk charter**: the desk's charter in parts, mission first
+  ([§5](#charter)). It is the agent charter's concept with a second holder:
+  written out, it is a charter an agent can be handed.
+- **Kind of work**: one standing route through a desk, pairing its intake
+  with its result ([§6](#kinds-of-work)).
+- **Intake**: where a kind of work comes in: a system, an event there and an
+  optional condition.
+- **Result**: what a kind of work gives back: what goes out, and when the work
+  is done.
+- **Access requirement**: what any agent that staffs a desk must be able to
+  reach at one resource of one system ([§7](#access-requirements)). It is a
+  demand of the work, whoever does it, and never one agent's requested access
+  or a grant.
+- **Readiness**: whether a desk is ready to staff and what it still lacks.
+  It is read from the desk and from platform state, and never written in a
+  document ([§8](#readiness)).
+
+"Desk" here never means a seat, an access-control role, a node, a job, a
+workflow or a queue.
+
+### <a id="platform-state"></a>1.2 What the document leaves to the platform
+
+Each fact below is organization state on the platform's API. A document MUST
+NOT carry any of them, and the schema defines no field that could:
+
+| In the document | On the platform |
+|---|---|
+| Handle, name, purpose, the role it reports to | Id, organization, phase (open or closed), revision, who opened or closed it and when |
+| — | Sponsor: the member who answers for the desk |
+| Charter, kinds of work | Readiness, and what the desk lacks |
+| Access requirements | Who confirmed them as they stand, and when |
+| — | Who staffs the desk, and whether each agent meets each access requirement |
+
+A sponsor is a person, and a portable document carries no person's identifier,
+for the reason [agent §1.2](../../agent/v2/spec.md#platform-state) gives for an
+agent's sponsor. Closing a desk is an action on the platform, not an edit to
+its document.
+
+## <a id="envelope"></a>2. Document envelope
+
+```yaml
+specVersion: v2
+kind: DESK
+metadata: { slug: … }
+spec: { name: …, purpose: …, charter: { mission: … }, … }
+```
+
+A desk document is a Musher document as the
+[Musher Document Core Specification](../../core/v2/spec.md) defines one, and
+every rule of core v2 applies to it. This family fixes what
+[core v2 §1.1 (What a family fixes)](../../core/v2/spec.md#family-fixes) leaves
+to a family:
+
+| Left to the family | This family |
+|---|---|
+| `kind` ([`CORE-ENV-002`](../../core/v2/spec.md#CORE-ENV-002)) | `DESK` |
+| `metadata` ([`CORE-ENV-003`](../../core/v2/spec.md#CORE-ENV-003)) | [§3](#identity) |
+| Fields accepting `null` ([`CORE-ENV-007`](../../core/v2/spec.md#CORE-ENV-007)) | None |
+| Item document ([core v2 §4.1](../../core/v2/spec.md#item-directory)) | `desk.yaml` |
+
+This specification narrows core v2 where it says so and relaxes it nowhere. It
+cites core by its major version ("core v2 §N"), and the core release a release
+of this family was built and tested against is recorded with that release
+([core v2 §9](../../core/v2/spec.md#core-releases)).
+
+The family applies two other families, each for rules it reuses rather than
+restates: listing, for the overview Markdown profile each charter part is
+written in and the media rules a charter's images are held to; and agent, for
+the charter bound a desk charter written out must fit, and for the grammars of
+a system and of a permission name.
+
+**Normative dependencies**
+
+| Specification | Major version |
+|---|---|
+| [core](../../core/v2/spec.md) | v2 |
+| [listing](../../listing/v2/spec.md) | v2 |
+| [agent](../../agent/v2/spec.md) | v2 |
+
+## <a id="identity"></a>3. Identity
+
+`metadata` carries `slug` and nothing else. `slug` is the desk's **handle**:
+its name in the organization, which never changes. It follows the DNS-label
+grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)) and is bound
+by [`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) to the name of the
+item directory holding `desk.yaml`. It does not change when the desk's name,
+charter or the agent that staffs it does.
+
+A platform holding desks keeps a handle unique in an organization whatever its
+case. That is platform state: a single document cannot break it.
+
+A desk document carries no id, no revision and no phase. The platform assigns
+a desk its id and holds its phase ([§1.2](#platform-state)), and the
+repository's history is the document's lineage.
+
+### <a id="item-directory"></a>3.1 The item directory
+
+`desk.yaml` is this family's item document, so the directory containing it is
+the item root [core v2 §4.1](../../core/v2/spec.md#item-directory) defines:
+
+```
+<slug>/
+  desk.yaml             this document
+  media/                any image the charter shows
+```
+
+`metadata.slug` is measured against this root, and every media path is
+resolved within it ([§5](#charter)). This version defines no relation between
+`desk.yaml` and any other item document beside it ([§11](#not-supported)). A
+desk document handed over without a directory has no item root, and the
+no-directory rule of core v2 §4.1 applies to every rule here that reads one.
+
+## <a id="details"></a>4. Name, purpose and reports to
+
+`spec` holds the desk's details beside its charter, its kinds of work and its
+access requirements. Two of them are REQUIRED, so a desk is valid from the
+moment it is named, before it has anything else:
+
+- `name` is how people name the desk, such as "Product Engineering", plain
+  text of at most 200 characters. It need not be unique.
+- `purpose` is what the desk is for, in one line of plain text of at most 280
+  characters. It MUST NOT be rendered as Markdown, for the reason listing gives
+  for its `summary` ([listing §4](../../listing/v2/spec.md#presentation)).
+
+One is OPTIONAL:
+
+- `reportsTo` is the role the desk reports to, such as "Head of R&D", plain
+  text of at most 200 characters. It names a role and MUST NOT name a person,
+  as an agent's `placement.reportsTo` does
+  ([agent §4.2](../../agent/v2/spec.md#placement)). It is not an
+  access-control role.
+
+## <a id="charter"></a>5. Charter
+
+`charter` is the desk's charter in parts, mission first: what the desk is for,
+what it owns and does not own, what it never does and when it stops and asks.
+It is told to whoever works the desk and shown to people. It is never an access
+control and never a prompt. It is OPTIONAL, and when present holds at least one
+part. Each part is OPTIONAL:
+
+| Part | Holds | Heading written out |
+|---|---|---|
+| `mission` | Why the desk exists, in a sentence or two | `Mission` |
+| `owns` | What the desk owns | `Owns` |
+| `doesNotOwn` | What it does not own, and who does | `Does not own` |
+| `priorities` | What comes first when everything cannot | `Priorities` |
+| `never` | What it never does | `Never` |
+| `stopsAndAsks` | When whoever works it stops and asks a person | `Stops and asks` |
+
+The mission may be left out while the desk is set up; a desk without one is
+not ready to staff ([§8](#readiness)).
+
+Each part is Markdown, at most 20 000 characters, written in listing's
+overview Markdown profile
+([listing §4.1](../../listing/v2/spec.md#overview-markdown)), and every rule of
+that profile applies to it, reported at the part, such as
+`/spec/charter/owns`:
+[`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) (no raw HTML),
+[`LIST-MD-002`](../../listing/v2/spec.md#LIST-MD-002) (link schemes) and
+[`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003) (an image is a media
+path). Each image is held to the media rules of
+[listing §5](../../listing/v2/spec.md#media) at the bounds listing gives an
+overview image, as an agent's charter images are
+([agent §4.1](../../agent/v2/spec.md#charter)):
+[`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001),
+[`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002),
+[`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) and, at
+`admission`, [`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005). The
+renderer obligation of listing §4.1 binds a consumer that renders a part.
+
+A charter states responsibilities and limits, not behaviour. How the work is
+gone about belongs to whoever does it; a part SHOULD NOT carry prompts,
+schedules or tool policies. It SHOULD NOT hold a credential, an internal host
+name or a person's identifier, for the reasons [§12](#security) gives.
+
+### <a id="written-out"></a>5.1 The charter written out
+
+A desk's charter is handed to an agent as one Markdown text, an agent's
+`charter` ([agent §4.1](../../agent/v2/spec.md#charter)). **Written out**, a
+desk charter is that text, built as follows:
+
+1. Take the parts present, in the order of [§5](#charter)'s table: `mission`,
+   `owns`, `doesNotOwn`, `priorities`, `never`, `stopsAndAsks`.
+2. Write each as a section: two number signs (U+0023) and a space, the part's
+   heading from the table, two line feeds (U+000A), then the part's text with
+   any trailing white space removed.
+3. Join the sections with two line feeds.
+
+For a charter holding only `mission: Answer customers.` and
+`never: Promise a date.`, the text written out is:
+
+```markdown
+## Mission
+
+Answer customers.
+
+## Never
+
+Promise a date.
+```
+
+The text written out is in the overview Markdown profile whenever every part
+is, so it needs no check of its own beyond its length. A desk charter MUST fit
+the agent charter's bound written out, so that any agent can be handed it
+without truncation:
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="DESK-CHARTER-001"></a>`DESK-CHARTER-001` | The charter written out ([§5.1](#written-out)) MUST be at most 20 000 characters, counted as Unicode code points, the measure the agent charter's bound uses. | `semantic` | `ERR_CHARTER_TOO_LONG` | `/spec/charter` |
+
+The rule is `semantic` because it reads every part at once. The headings and
+separators count toward the bound, so the parts together hold somewhat less
+than 20 000 characters.
+
+## <a id="kinds-of-work"></a>6. Kinds of work
+
+`kindsOfWork` holds the standing routes through the desk, keyed by the kind of
+work's work key (the model's `workKey`), at most 32. A kind of work is a description; a piece of work
+done under it is not in the document. Each has:
+
+- `name`, how people name it, such as "Fix a reported bug", plain text of at
+  most 200 characters;
+- `intake`, where its work comes in, exactly one:
+  - `system`, the system the work arrives from, in the grammar an agent's
+    `system` has ([agent §5](../../agent/v2/spec.md#accounts)), such as
+    `github` or `slack`;
+  - `occurrence`, what happens there that brings the work, such as "An issue is
+    labelled", plain text of at most 200 characters;
+  - `onlyWhen`, OPTIONAL, the condition the event must meet to be this kind of
+    work, such as "The label is ready", plain text of at most 500 characters.
+    Left out, every such event is this kind of work;
+- `result`, what it gives back, exactly one:
+  - `deliverable`, what goes out, such as "A merged pull request, and a note on
+    the issue", plain text of at most 500 characters;
+  - `doneWhen`, when the work is done, such as "The pull request is merged and
+    the change checks out on staging", plain text of at most 500 characters.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="DESK-WORK-001"></a>`DESK-WORK-001` | Each key of `kindsOfWork` MUST be in the DNS-label grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)), and `kindsOfWork` MUST hold at most 32 kinds of work. | `structural` | `ERR_INVALID_VALUE` | `/spec/kindsOfWork` |
+
+A key is unique in the desk by construction, because the kinds of work are
+keyed by it. That a platform never reuses a key a desk once held is platform
+state: a document shows only the keys it holds now.
+
+An intake's `occurrence` and `onlyWhen` and a result's `deliverable` and
+`doneWhen` are read by people and by whoever works the desk. This version
+gives them no grammar: no system's events are this specification's to
+enumerate ([§11](#not-supported)).
+
+## <a id="access-requirements"></a>7. Access requirements
+
+`accessRequirements` is what any agent that staffs the desk must be able to
+reach, a list of at most 64. Each names:
+
+- `system`, the outside system, in the grammar of an agent's `system`
+  ([agent §5](../../agent/v2/spec.md#accounts));
+- `resource`, the resource there, in that system's own words, as a grant's
+  `resource` is ([agent §6](../../agent/v2/spec.md#access)): a repository such
+  as `musher-dev/platform-api`, a pattern such as `musher-dev/*`, an
+  environment such as `staging`. At most 256 characters, on one line;
+- `needs`, what the work needs to do there, one to 32 permission names,
+  unique;
+- `ceiling`, OPTIONAL, the most an agent that staffs the desk may hold there,
+  one to 32 permission names, unique. Left out, it is `needs`: the most an
+  agent may hold is what the work needs;
+- `asksFirst`, OPTIONAL, what an agent asks a person about before doing, at
+  most 32 permission names, unique. Left out, it asks first about nothing;
+- `reason`, OPTIONAL, why the work needs it, one line of plain text of at most
+  280 characters.
+
+A permission name is in the grammar of a grant's `actions`
+([agent §6](../../agent/v2/spec.md#access)): letters, digits and `.`, `_`,
+`:`, `/`, `*` and `-`, beginning with a letter, a digit or `*`, at most 128
+characters, in the system's own words. Each system's permission names are its
+own, and only the frame around them is common.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="DESK-ACCESS-001"></a>`DESK-ACCESS-001` | No two access requirements MUST name the same `system` and `resource`. Both are compared as written, character for character. | `semantic` | `ERR_DUPLICATE_ACCESS_REQUIREMENT` | `/spec/accessRequirements/<n>`, the later of the two |
+| <a id="DESK-ACCESS-002"></a>`DESK-ACCESS-002` | Each entry of an access requirement's `asksFirst` MUST be an entry of its `needs`. | `semantic` | `ERR_ASKS_FIRST_NOT_NEEDED` | `/spec/accessRequirements/<n>/asksFirst/<i>` |
+| <a id="DESK-ACCESS-003"></a>`DESK-ACCESS-003` | Where an access requirement carries `ceiling`, each entry of its `needs` MUST be an entry of its `ceiling`. | `semantic` | `ERR_NEEDS_EXCEED_CEILING` | `/spec/accessRequirements/<n>/needs/<i>` |
+
+**Names are compared as written.** Whether one of a system's permissions
+implies another, as `contents:write` may imply `contents:read`, is the
+system's to say and not this specification's, so `DESK-ACCESS-003` reads
+membership only. An author who means a permission another implies writes it
+out in `ceiling`.
+
+**An access requirement is a demand, not a grant.** It says what the work
+needs, whoever does it. It is not an agent's requested access, which is one
+agent's ask ([agent §6](../../agent/v2/spec.md#access)), and publishing a desk
+document grants nothing. Whether an agent that staffs the desk meets a
+requirement belongs to that staffing, and is platform state
+([§1.2](#platform-state)).
+
+## <a id="readiness"></a>8. Readiness
+
+This section is informative. A desk is **ready to staff** while three things
+hold: its charter has a `mission` that is not blank (left out, or only white
+space, is blank), it has at least one kind of work, and a person has confirmed
+its access requirements as they stand, the list possibly empty. Otherwise it is
+**setting up**.
+
+The first two can be read from a document. The third cannot: a confirmation is
+a person's act, kept on the platform, and a document carries none
+([§1.2](#platform-state)). So readiness is never written in a document, and
+publishing or importing a desk document confirms nothing. A platform that
+takes an added or a changed kind of work withdraws any confirmation of the
+desk's access requirements, which a person then confirms again. Removing a
+kind of work leaves the confirmation as it was.
+
+## <a id="validation-phases"></a>9. Validation phases
+
+As defined in [core v2 §6](../../core/v2/spec.md#validation-phases), and
+written in the YAML profile
+[core v2 §6.2](../../core/v2/spec.md#yaml-profile) states. This family's rules
+run in four of the five phases:
+
+| Phase | This family's rules |
+|---|---|
+| `parser` | None of its own |
+| `structural` | The schema, including [`DESK-WORK-001`](#DESK-WORK-001) |
+| `semantic` | [`DESK-CHARTER-001`](#DESK-CHARTER-001), [`DESK-ACCESS-001`](#DESK-ACCESS-001), [`DESK-ACCESS-002`](#DESK-ACCESS-002), [`DESK-ACCESS-003`](#DESK-ACCESS-003), and the listing rules [§5](#charter) applies: [`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) to [`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) |
+| `admission` | [`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005), for the charter's images, when a desk document is published |
+
+A desk document is never deployed, so it has no `resolution` rules.
+
+## <a id="diagnostics"></a>10. Diagnostics
+
+The codes in [core v2 §7](../../core/v2/spec.md#diagnostics) apply to every
+document in this family, and so do those of the families
+[§2](#envelope) declares as dependencies. This family adds:
+
+| Code | Phase | Meaning |
+|---|---|---|
+| `ERR_CHARTER_TOO_LONG` | `semantic` | The charter written out is longer than the agent charter's bound. |
+| `ERR_DUPLICATE_ACCESS_REQUIREMENT` | `semantic` | Two access requirements name the same system and resource. |
+| `ERR_ASKS_FIRST_NOT_NEEDED` | `semantic` | An access requirement asks first about a permission it does not need. |
+| `ERR_NEEDS_EXCEED_CEILING` | `semantic` | An access requirement needs a permission beyond its `ceiling`. |
+
+### <a id="conformance"></a>10.1 Conformance
+
+An implementation conforms to this specification when it produces the declared
+outcome for every case in [this family's corpus](conformance/), and in the
+corpora of core and of the families [§2](#envelope) declares, at the releases
+the release records ([core v2 §8](../../core/v2/spec.md#conformance)). It MUST
+declare the validation scope it claims, as
+[core v2 §8](../../core/v2/spec.md#conformance) requires. A skipped case is
+never a passed one.
+
+The corpus carries listing's rules where this family applies them, reported at
+this family's paths: a charter part's Markdown at `/spec/charter/<part>`.
+
+## <a id="known-debt"></a><a id="not-supported"></a>11. Not supported in v2
+
+Each row is something v2 does not accept, with how it would be accepted. Every
+row closes by a relaxation: accepting documents v2 rejects, or defining what v2
+leaves undefined. Each is therefore a minor release whenever someone needs it.
+
+| Not supported | Why | How it closes |
+|---|---|---|
+| Staffing: who staffs a desk, and the trust each staffing holds | Staffing is platform state, and its decision is still to come ([ADR 0072](../../../docs/adr/0072-a-desk-is-a-document-family.md) §7) | Platform state; a document field only by a later ADR |
+| The record of work done at a desk, and a desk's outcomes | Each is a later decision | A later ADR |
+| Desk channels: a front door, a home and who may instruct whoever staffs it | The foundation leaves them on the agent ([agent §7](../../agent/v2/spec.md#channels)) | An optional section, by a later ADR |
+| Resources: a computer or a model spend for an agent hosted for a desk | A hosted agent's, and a later decision | A later ADR |
+| A playbook: entries given with work | How work is gone about is not a charter, and is its own decision | A later ADR |
+| A sponsor in the document | A sponsor is a person ([§1.2](#platform-state)) | An optional field naming the sponsor by role |
+| When an access requirement asked first about may be used without asking | The cases are kept with each runbook today, and have no shape here | An optional field on an access requirement |
+| A grammar for an intake's event or condition | No system's events are this specification's to enumerate | A per-system vocabulary, beside the plain text |
+| A relation between `desk.yaml` and an `agent.yaml` or a `listing.yaml` beside it | A desk names no agent, and is not a catalog item | Define the relation, by ADR |
+| More kinds of work or access requirements than the bounds allow | The bounds in [§6](#kinds-of-work) and [§7](#access-requirements) | Raise the bound |
+
+Two rules here bind what an author writes and no validator can check: that no
+plain-text field or charter part carries a credential, and that none carries a
+person's identifier. Whether a string is a token or a name is not something a
+validator can decide; each is stated, and saying it cannot be tested is better
+than a fixture that appears to cover it.
+
+## <a id="security"></a>12. Security considerations
+
+[Core v2 §11](../../core/v2/spec.md#security) applies in full: a desk document
+is untrusted input, and listing's considerations for Markdown and media
+([listing §10](../../listing/v2/spec.md#security)) apply to each charter part.
+This section adds what is specific to desks.
+
+**A document never holds a secret.** An author MUST NOT write a credential's
+value, or any other secret, in any field of a desk document. An implementation
+that finds a recognisable credential in one SHOULD refuse the document and
+MUST NOT echo the value in a diagnostic
+([core v2 §11](../../core/v2/spec.md#security)).
+
+**A document never identifies a person.** An author MUST NOT write a person's
+name, email address, chat member ID or account handle in a desk document.
+`reportsTo` names a role ([§4](#details)), and the sponsor is platform state.
+
+**Internal addresses stay internal.** An author SHOULD NOT write an internal
+host name, a private address or an internal URL in a desk document: a document
+travels further than the network it describes.
+
+**An access requirement is not a permission.** A platform MUST NOT treat
+`accessRequirements` as authorization: what an agent may do is decided by the
+credentials issued to it and by the issuing systems. Reading a requirement as
+granted would let a document author give every agent that staffs the desk
+access by writing it down.
+
+**A charter is handed to an agent as text.** Whoever writes a desk's charter
+writes what every agent that staffs it reads about its work. A platform that
+hands a charter written out ([§5.1](#written-out)) to an agent MUST hand it as
+the agent's charter, not as an instruction with authority beyond that.

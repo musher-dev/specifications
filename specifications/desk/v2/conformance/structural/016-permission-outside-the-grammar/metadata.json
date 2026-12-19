@@ -1,0 +1,7 @@
+{
+  "id": "structural-016-permission-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "summary": "A permission name follows the grammar of an agent grant's actions."
+}

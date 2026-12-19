@@ -584,7 +584,7 @@ jobs:
 
           if [ "$draft" = 'true' ]; then
             jq -r '.assets[] | "\(.id)\t\(.name)"' <<<"$release" | while IFS=$'\t' read -r id name; do
-              if ! printf '%s\n' "${names[@]}" | grep -qxF "$name"; then
+              if ! grep -qxF "$name" < <(printf '%s\n' "${names[@]}"); then
                 echo "Removing ${name}, which this release does not stage"
                 gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${id}"
               fi
@@ -622,7 +622,7 @@ jobs:
           api="repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"
           release="$(gh api "$api")"
           body="$(jq -r '.body // ""' <<<"$release")"
-          if printf '%s' "$body" | grep -qF "$note"; then
+          if grep -qF "$note" <<<"$body"; then
             echo "Already noted: ${note}"
           elif [ "$(jq -r .draft <<<"$release")" != 'true' ]; then
             echo "::warning::the published release does not carry '${note}'"
@@ -663,7 +663,7 @@ jobs:
           # SHA256SUMS is expected unless the release was published before
           # docs/adr/0037 without it (see the upload step).
           if [ "$(gh api "$api" --jq .draft)" = 'true' ] ||
-             gh api "$api" --jq '.assets[].name' | grep -qxF "$(basename "$SUMS")"; then
+             grep -qxF "$(basename "$SUMS")" < <(gh api "$api" --jq '.assets[].name'); then
             subjects+=("$SUMS")
           fi
           if [ "$(gh api "$api" --jq .draft)" = 'true' ]; then

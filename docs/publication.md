@@ -389,7 +389,7 @@ closure, so publishing component 1.1.0 cannot change blueprint 1.0.0's component
 1.0.0 schema, specification or corpus.
 
 The release order is core, then component, then blueprint and listing, then
-agent. A dependent's release pull request cannot be recorded, and stays red,
+agent, then desk. A dependent's release pull request cannot be recorded, and stays red,
 until its dependencies are tagged. Nobody refreshes it by hand: the run that tags a
 dependency rebuilds every open release pull request on the new `main`
 ([step 1](#from-commit-to-release)), and recording it again then pins the new

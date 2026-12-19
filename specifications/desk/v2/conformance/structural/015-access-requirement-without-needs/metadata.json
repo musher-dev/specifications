@@ -1,0 +1,7 @@
+{
+  "id": "structural-015-access-requirement-without-needs",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "summary": "An access requirement says what the work needs."
+}
