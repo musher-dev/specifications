@@ -337,7 +337,7 @@
       "description": "The model the agent needs, as a connection requirement by protocol: the `connection` shape a component's connection input carries (component spec.md §6.4). A model is reached, not deployed, so it is never a catalog reference.",
       "properties": {
         "capabilities": {
-          "description": "What the agent needs of the model beyond ordinary non-streaming text conversation: STREAMING, TOOL_CALLS. Unique.",
+          "description": "What the agent needs of the model beyond ordinary non-streaming text conversation, each a capability the protocol's record lists: STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT (spec.md §8). Unique.",
           "items": {
             "enum": [
               "STREAMING",
