@@ -41,6 +41,12 @@ that staffs it changes. Who an agent is, what it runs on and whom it acts as
 are the agent's, in an [agent document](../../agent/v2/spec.md). A desk
 document names no agent.
 
+**The desk is where the work is described.** Its charter and its access
+requirements are authored on the desk, and an agent that staffs it is handed
+them: the charter as the text [§5.1](#written-out) writes out, which fits an
+agent's `charter`. The agent document keeps its own fields as the form an agent
+is handed; this version changes nothing in it.
+
 It describes the desk's authored half only. What exists because a person
 confirmed, staffed or observed something is the platform's, and
 [§1.2](#platform-state) lists it.
@@ -355,16 +361,18 @@ requirement belongs to that staffing, and is platform state
 ## <a id="readiness"></a>8. Readiness
 
 This section is informative. A desk is **ready to staff** while three things
-hold: its charter has a `mission`, it has at least one kind of work, and a
-person has confirmed its access requirements as they stand, the list possibly
-empty. Otherwise it is **setting up**.
+hold: its charter has a `mission` that is not blank (left out, or only white
+space, is blank), it has at least one kind of work, and a person has confirmed
+its access requirements as they stand, the list possibly empty. Otherwise it is
+**setting up**.
 
 The first two can be read from a document. The third cannot: a confirmation is
 a person's act, kept on the platform, and a document carries none
 ([§1.2](#platform-state)). So readiness is never written in a document, and
 publishing or importing a desk document confirms nothing. A platform that
-takes a changed kind of work withdraws any confirmation of the desk's access
-requirements, which a person then confirms again.
+takes an added or a changed kind of work withdraws any confirmation of the
+desk's access requirements, which a person then confirms again. Removing a
+kind of work leaves the confirmation as it was.
 
 ## <a id="validation-phases"></a>9. Validation phases
 
