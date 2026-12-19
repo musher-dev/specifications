@@ -18,14 +18,19 @@ agent is and the work it is given. Nothing describes the work apart from the
 engine that does it, so a second agent pointed at the same work, or a
 replacement, needs the description written again.
 
-The platform's domain model now names that description. Its local ADR 0228
-makes a **desk** a standing, team-sized area of work agents staff, and its
-`DeskRegister` context models one: identity, a charter in parts with the mission
+The platform's domain model now names that description. Its local ADR 0230
+(musher-dev/pelorus#1017) makes a **desk** a standing, team-sized area of work
+agents staff, and its `DeskRegister` context models one
+(musher-dev/pelorus#1024, released in Pelorus 11.1.0): identity, a charter in parts with the mission
 first, kinds of work with one intake and one result each, and access
 requirements. The model keeps readiness derived and never stored, a sponsor as a
 member, and staffing, the record of work, outcomes, desk channels, resources
 and a playbook as later decisions
 ([musher-dev/specifications#321](https://github.com/musher-dev/specifications/issues/321)).
+Its decision 7 makes the desk the source of truth for the work: charter,
+channels and requested access are authored on the desk, and an agent that
+staffs it is handed them in the agent document's existing fields, which it
+calls *carried*.
 
 The platform API will hold desks, and a desk should be describable once and
 handed to any agent, hosted or brought. That needs a portable document, written
@@ -67,11 +72,12 @@ this repository versions things:
   `desk/v2.0.0` is tagged, and until then
   [ADR 0005](0005-platform-divergence-reconciliation.md) §1's pre-publication
   window lets it narrow without a new directory, still declared as breaking.
-- **The two will move at different times.** Moving charter, channels and access
-  off the agent document is a breaking major of agent, a later decision of its
-  own. Kept apart, that major changes the agent family only, and the desk
-  family grows by minor releases meanwhile. Inside one family, every desk
-  change would ride agent's release train, and agent's major would be the
+- **The two will move at different times.** The agent document keeps
+  `charter`, `channels`, `access` and `placement` as the form an agent is
+  handed, and what changes there when staffing is decided is a later decision
+  of its own. Kept apart, that change touches the agent family only, and the
+  desk family grows by minor releases meanwhile. Inside one family, every desk
+  change would ride agent's release train, and any agent major would be the
   desk's too.
 
 The change is additive. No released schema, case or requirement changes, and
@@ -133,7 +139,9 @@ Two choices are this repository's, not the model's:
   list, as an agent's grants do.
 
 `ceiling` and `asksFirst` may be left out: left out, `ceiling` is `needs` and
-`asksFirst` is empty, which is what the model holds for them.
+`asksFirst` is empty. The model holds both as lists that are always present,
+and these are the lists a platform holds for a requirement written without
+them.
 
 ### 5. The charter in parts, written out within the agent charter's bound
 
@@ -172,11 +180,12 @@ relaxation, so a minor release:
 - **Desk channels**, **resources** for an agent hosted for a desk, and a
   **playbook**.
 - **Whether an agent meets an access requirement**, which belongs to staffing.
-- **What moves off the agent document.** Where charter, channels, access and
-  placement are authored, and what an agent is handed, is a breaking major of
-  agent, proposed separately on
-  [#321](https://github.com/musher-dev/specifications/issues/321). Nothing moves
-  here.
+- **What changes in the agent document.** The desk is where charter, channels
+  and access are authored, and the agent document's fields stay as the form an
+  agent is handed. Whether the agent family adds a pointer to the desk, by a
+  minor, or ever needs a major is proposed separately on
+  [#321](https://github.com/musher-dev/specifications/issues/321). Nothing
+  changes in the agent family here.
 
 ### 8. How this releases
 
