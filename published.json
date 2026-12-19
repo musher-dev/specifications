@@ -429,6 +429,16 @@
       "path": "specifications/core/v2",
       "tree": "168ced0b2565c5be78fe59eb876accba860841de"
     },
+    "desk/v2.0.0": {
+      "bundleSha256": "9ade559fa9fd6fa193abeb3d4f70528463b3825b7cd99e2c3686f3cf9c7de757",
+      "path": "specifications/desk/v2",
+      "requires": {
+        "agent": "2.1.2",
+        "core": "2.9.0",
+        "listing": "2.2.3"
+      },
+      "tree": "a23af8b8ac4fdc0299972841b50648d9c98da683"
+    },
     "listing/v1.0.0": {
       "bundleSha256": "8a0ac418d4dacfc998310d11bf8003a1841e10b0869ca6b2b294caafb845305d",
       "path": "specifications/listing/v1",
