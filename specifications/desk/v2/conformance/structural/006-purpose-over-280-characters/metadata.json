@@ -1,0 +1,7 @@
+{
+  "id": "structural-006-purpose-over-280-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#details",
+  "summary": "A purpose longer than one line of 280 characters is rejected."
+}

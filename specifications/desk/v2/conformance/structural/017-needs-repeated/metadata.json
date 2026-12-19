@@ -1,0 +1,7 @@
+{
+  "id": "structural-017-needs-repeated",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "summary": "A permission is named at most once in needs."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "structural-012-kind-of-work-without-a-result",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#kinds-of-work",
+  "summary": "A kind of work has exactly one intake and one result."
+}

@@ -1,0 +1,64 @@
+# Musher's own Content and Brand desk, written from what the function holds
+# today. A social post stays a draft until a person publishes it, so the desk
+# needs drafting and nothing more.
+specVersion: v2
+kind: DESK
+metadata:
+  slug: content
+spec:
+  name: Content and Brand
+  purpose: The blog, the build-in-public series, social drafts and the brand's voice and look.
+  reportsTo: Head of Go-to-Market
+
+  charter:
+    mission: >-
+      Own the blog's posts and editorial calendar, the build-in-public
+      series, and the brand's voice and look across the marketing site, the
+      blog and social.
+    owns: |
+      - The blog's posts and its editorial calendar.
+      - The build-in-public series.
+      - The brand's voice and look, and the copy on the marketing site.
+      - Drafts of social posts.
+    doesNotOwn: |
+      - The pages' structure and analytics instrumentation: Growth and
+        Experiments.
+      - The product itself: Product Engineering.
+    never: |
+      - Publishes or schedules a social post.
+      - Reaches production or the platform's data.
+    stopsAndAsks: |
+      - A social post waits, as a draft, for a person to publish it.
+      - A content pull request merges on green checks once it has read it;
+        the sponsor reviews it after the fact.
+
+  kindsOfWork:
+    story-request:
+      name: Something worth telling
+      intake:
+        system: slack
+        event: A message in the front door tags whoever staffs the desk
+        onlyWhen: It brings a release, an incident write-up or a number.
+      result:
+        deliverable: A post as a pull request to the marketing site, and social drafts.
+        doneWhen: The post is merged and the drafts are saved for a person to publish.
+    copy-review:
+      name: Review copy
+      intake:
+        system: github
+        event: A review is requested of whoever staffs the desk
+        onlyWhen: The pull request changes copy on the marketing site.
+      result:
+        deliverable: A review on the pull request, in the brand's voice.
+        doneWhen: The review is submitted.
+
+  accessRequirements:
+    - system: github
+      resource: musher-dev/platform-marketing
+      needs: [contents:write, pull_requests:write]
+      reason: Opens and merges pull requests for posts and copy.
+    - system: postiz
+      resource: workspace
+      needs: [draft]
+      atMost: [draft]
+      reason: Saves social posts as drafts; a person publishes them.

@@ -1,0 +1,7 @@
+{
+  "id": "structural-005-missing-purpose",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#details",
+  "summary": "A desk without a purpose is rejected: a desk has a name and a purpose from the moment it is opened."
+}

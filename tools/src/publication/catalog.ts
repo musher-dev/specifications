@@ -50,6 +50,7 @@ const FILE_MATCH: Record<string, string[]> = {
   blueprint: ['**/blueprint.yaml', '**/blueprint.yml'],
   listing: ['**/listing.yaml', '**/listing.yml'],
   agent: ['**/agent.yaml', '**/agent.yml'],
+  desk: ['**/desk.yaml', '**/desk.yml'],
 }
 
 const DESCRIPTION: Record<string, string> = {
@@ -58,6 +59,7 @@ const DESCRIPTION: Record<string, string> = {
   listing: 'Musher listing document: the catalog entry for a blueprint or component.',
   agent:
     'Musher agent document: who one agent is, where it is reached and what it should be given.',
+  desk: 'Musher desk document: one area of work agents staff, its charter, work and access.',
 }
 
 const TITLE: Record<string, string> = {
@@ -65,6 +67,7 @@ const TITLE: Record<string, string> = {
   blueprint: 'Musher Blueprint Document',
   listing: 'Musher Listing Document',
   agent: 'Musher Agent Document',
+  desk: 'Musher Desk Document',
 }
 
 const RELEASE_TAG = /^([a-z][a-z0-9-]*)\/v(\d+)\.\d+\.\d+$/

@@ -1,0 +1,10 @@
+# The smallest desk document: a desk as it is opened, with a name and a
+# purpose and nothing else. It needs no charter, no kind of work and no access
+# requirement to be valid; it is not yet ready to staff (spec.md §4, §8).
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments, within a working day.

@@ -10,6 +10,7 @@ import { closeSync, openSync, readSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { type Node, Parser } from 'commonmark'
 import { isObject, type Json } from '../lib/layout.ts'
+import { CHARTER_PARTS } from './desk.ts'
 import type { Diagnostic } from './document.ts'
 import { MEDIA_PATH } from './listing-policy.ts'
 
@@ -55,7 +56,8 @@ const spec = (document: Json): Record<string, Json> => {
 
 /**
  * Each Markdown field the listing declares, parsed once as CommonMark 0.31.2:
- * `overview`, `gettingStarted` and each `faqs[].answer` (listing §4.1, §4.4).
+ * `overview`, `gettingStarted` and each `faqs[].answer` (listing §4.1, §4.4),
+ * and each part of a desk's charter, which applies the same profile (desk §5).
  * Every §4.1 rule walks the same tree: separate parses of one blob would be
  * separate chances to disagree about what the document says.
  */
@@ -67,6 +69,14 @@ export function markdownFields(document: Json): { pointer: string; ast: Node }[]
     if (typeof text === 'string')
       found.push({ pointer: `/spec/${field}`, ast: new Parser().parse(text) })
   }
+  // Desk §5: a desk's charter is an object of parts, each in the profile. An
+  // agent's charter is a string, which the loop above has already read.
+  if (isObject(s.charter))
+    for (const [part] of CHARTER_PARTS) {
+      const text = s.charter[part]
+      if (typeof text === 'string')
+        found.push({ pointer: `/spec/charter/${part}`, ast: new Parser().parse(text) })
+    }
   if (Array.isArray(s.faqs))
     for (const [position, faq] of s.faqs.entries()) {
       const answer = isObject(faq) ? faq.answer : undefined

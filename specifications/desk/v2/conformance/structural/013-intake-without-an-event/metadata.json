@@ -1,0 +1,7 @@
+{
+  "id": "structural-013-intake-without-an-event",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#kinds-of-work",
+  "summary": "An intake names the event that brings the work."
+}

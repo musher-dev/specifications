@@ -1,0 +1,12 @@
+{
+  "id": "semantic-012-well-formed-item",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/desk/v2/spec.md#item-directory",
+  "requirements": [
+    "CORE-ITEM-001",
+    "LIST-MEDIA-001"
+  ],
+  "summary": "A desk item whose slug matches its directory and whose charter image exists validates.",
+  "document": "support/desk.yaml"
+}

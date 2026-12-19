@@ -1,0 +1,11 @@
+{
+  "id": "semantic-008-at-most-left-out",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-002",
+    "DESK-ACCESS-003"
+  ],
+  "summary": "An access requirement without atMost may hold what it needs; with no item root the slug is left undecided."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "semantic-006-asks-first-about-what-it-does-not-need",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-002"
+  ],
+  "summary": "Asking first about a permission the work does not need is rejected."
+}

@@ -1,0 +1,31 @@
+{
+  "family": "desk",
+  "major": "v2",
+  "requirements": [
+    {
+      "id": "DESK-CHARTER-001",
+      "anchor": "DESK-CHARTER-001",
+      "section": "written-out"
+    },
+    {
+      "id": "DESK-WORK-001",
+      "anchor": "DESK-WORK-001",
+      "section": "kinds-of-work"
+    },
+    {
+      "id": "DESK-ACCESS-001",
+      "anchor": "DESK-ACCESS-001",
+      "section": "access-requirements"
+    },
+    {
+      "id": "DESK-ACCESS-002",
+      "anchor": "DESK-ACCESS-002",
+      "section": "access-requirements"
+    },
+    {
+      "id": "DESK-ACCESS-003",
+      "anchor": "DESK-ACCESS-003",
+      "section": "access-requirements"
+    }
+  ]
+}

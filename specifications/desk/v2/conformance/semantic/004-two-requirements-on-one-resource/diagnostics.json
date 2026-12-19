@@ -1,0 +1,6 @@
+[
+  {
+    "code": "ERR_DUPLICATE_ACCESS_REQUIREMENT",
+    "path": "/spec/accessRequirements/2"
+  }
+]

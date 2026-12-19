@@ -57,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [[ ! "${TAG}" =~ ^(core|component|blueprint|listing|agent)/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+          if [[ ! "${TAG}" =~ ^(core|component|blueprint|listing|agent|desk)/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
             echo "::error::${TAG} is not a family release tag (<family>/vX.Y.Z); there is nothing to announce." >&2
             exit 1
           fi
@@ -69,7 +69,7 @@ jobs:
             exit 1
           fi
           for asset in "${family}-v${version}.tar.gz" SHA256SUMS; do
-            if ! jq -r '.assets[].name' <<<"${release}" | grep -qxF "${asset}"; then
+            if ! grep -qxF "${asset}" < <(jq -r '.assets[].name' <<<"${release}"); then
               echo "::error::${TAG} has no ${asset}; a consumer could not verify what it vendors." >&2
               exit 1
             fi

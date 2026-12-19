@@ -1,0 +1,140 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  kindsOfWork:
+    kind-01:
+      name: Kind 1
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-02:
+      name: Kind 2
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-03:
+      name: Kind 3
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-04:
+      name: Kind 4
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-05:
+      name: Kind 5
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-06:
+      name: Kind 6
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-07:
+      name: Kind 7
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-08:
+      name: Kind 8
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-09:
+      name: Kind 9
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-10:
+      name: Kind 10
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-11:
+      name: Kind 11
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-12:
+      name: Kind 12
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-13:
+      name: Kind 13
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-14:
+      name: Kind 14
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-15:
+      name: Kind 15
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-16:
+      name: Kind 16
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-17:
+      name: Kind 17
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-18:
+      name: Kind 18
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-19:
+      name: Kind 19
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-20:
+      name: Kind 20
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-21:
+      name: Kind 21
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-22:
+      name: Kind 22
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-23:
+      name: Kind 23
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-24:
+      name: Kind 24
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-25:
+      name: Kind 25
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-26:
+      name: Kind 26
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-27:
+      name: Kind 27
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-28:
+      name: Kind 28
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-29:
+      name: Kind 29
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-30:
+      name: Kind 30
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-31:
+      name: Kind 31
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-32:
+      name: Kind 32
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }
+    kind-33:
+      name: Kind 33
+      intake: { system: email, event: A message arrives }
+      result: { deliverable: A reply, doneWhen: Answered }

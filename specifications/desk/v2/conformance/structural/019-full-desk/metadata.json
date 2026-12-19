@@ -1,0 +1,7 @@
+{
+  "id": "structural-019-full-desk",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/desk/v2/spec.md#scope",
+  "summary": "A desk with every section, its charter in all six parts, validates."
+}

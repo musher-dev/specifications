@@ -4,8 +4,8 @@ Each directory here is one **family**: an independently versioned specification
 of one kind of Musher document, or, for `core`, of the rules every kind shares.
 
 <a id="kind-family"></a>A **kind family** is a family whose documents declare a
-`kind`: today `component`, `blueprint`, `listing` and `agent`. Each publishes a JSON
-Schema bundle and example documents. Core is the one family that is not a kind
+`kind`: today `component`, `blueprint`, `listing`, `agent` and `desk`. Each
+publishes a JSON Schema bundle and example documents. Core is the one family that is not a kind
 family, as [How the families relate](#how-the-families-relate) explains.
 
 ## <a id="families"></a>Families
@@ -17,6 +17,7 @@ family, as [How the families relate](#how-the-families-relate) explains.
 | [blueprint](blueprint/v2/spec.md) | `BLUEPRINT` | [`BP-*`](blueprint/README.md#requirement-ids) | A graph of nodes, each deploying a component, that deploys as one unit, and the deployment parameters it asks for. | [README](blueprint/README.md) |
 | [listing](listing/v2/spec.md) | `LISTING` | [`LIST-*`](listing/README.md#requirement-ids) | The catalog entry for a blueprint or component item. | [README](listing/README.md) |
 | [agent](agent/v2/spec.md) | `AGENT` | [`AGENT-*`](agent/README.md#requirement-ids) | An agent: who it is, where it is reached, what it should be given and what it runs on. | [README](agent/README.md) |
+| [desk](desk/v2/spec.md) | `DESK` | [`DESK-*`](desk/README.md#requirement-ids) | A desk: a standing area of work agents staff, its charter, its kinds of work and what any agent that staffs it must reach. | [README](desk/README.md) |
 
 Families version independently. Each major version is a directory, `v<MAJOR>`,
 and the exact releases within it are git tags of the form
@@ -27,8 +28,9 @@ v2 is the current major of every family. v1 is a
 [retired major](../docs/publication.md#retired-majors): its directories are gone
 from `main`, and its releases keep serving at their pinned URLs
 ([ADR 0038](../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). The agent
-family started at v2 and never had a v1
-([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8). Each
+and desk families started at v2 and never had a v1
+([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
+[ADR 0072](../docs/adr/0072-a-desk-is-a-document-family.md) §6). Each
 other v2 `spec.md` maps every renamed v1 field, value, code and requirement ID
 in its "Migration from v1" section.
 
@@ -37,7 +39,8 @@ in its "Migration from v1" section.
 ```
 core ◄─┬── component ◄── blueprint
        ├── listing
-       └── agent ──► listing, component
+       ├── agent ──► listing, component
+       └── desk ──► listing, agent
 ```
 
 - **Core defines no kind.** No document declares it and none is validated
@@ -62,6 +65,11 @@ core ◄─┬── component ◄── blueprint
   component's environment-variable grammar and connection protocol registry. It
   names a blueprint only by a catalog reference, and applies no blueprint
   rule.
+- **Desk applies listing and agent** as well as core: each part of its charter
+  is written in listing's overview Markdown profile and held to listing's media
+  rules, and its charter written out fits the agent charter's bound, so it can
+  be handed to any agent as its charter. Its access requirements use the agent
+  family's system and permission grammars. It names no agent.
 - **All of them share core's item directory**
   ([core v2 §4.1](core/v2/spec.md#item-directory)): a catalog item is one
   directory, whose `blueprint.yaml` and `listing.yaml` are its item documents

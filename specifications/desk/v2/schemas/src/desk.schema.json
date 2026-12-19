@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specifications.musher.dev/desk/v2/desk",
+  "title": "Musher Desk Document",
+  "description": "A desk document: a standing, team-sized area of work an organization hands to agents, described apart from any agent: who it is, its charter, the kinds of work it takes and what any agent that staffs it must be able to reach. Authored and portable; its sponsor, its readiness and who confirmed its access requirements are platform state, and nothing here says who staffs it.",
+  "$comment": "Structural validation only. The written-out charter's length, the charter's Markdown, the media on disk and the rules that compare one access requirement with another are later validation phases. See spec.md §9.",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "DESK",
+      "description": "Document kind discriminator. Must be DESK.",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/DeskMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/DeskSpec"
+    },
+    "specVersion": {
+      "description": "Major version of the Musher document format.",
+      "enum": [
+        "v2"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "specVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "type": "object",
+  "$defs": {
+    "AccessRequirement": {
+      "additionalProperties": false,
+      "description": "What any agent that staffs the desk must be able to reach at one resource of one system, in that system's own permission names: what it needs, the most it may hold and what it asks a person about first. A demand of the work, whoever does it; never an agent's request or a grant (spec.md §7).",
+      "properties": {
+        "asksFirst": {
+          "$comment": "spec.md §7 DESK-ACCESS-002: each entry is an entry of needs. A semantic rule, because it compares two fields.",
+          "description": "What it asks a person about before doing, among what it needs, in the system's permission names. At most 32, unique. Omitted, it asks first about nothing.",
+          "items": {
+            "$ref": "#/$defs/DeskPermission"
+          },
+          "maxItems": 32,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "atMost": {
+          "$comment": "spec.md §7 DESK-ACCESS-003: every entry of needs is an entry of atMost. A semantic rule, because it compares two fields.",
+          "description": "The most an agent that staffs the desk may hold there, in the system's permission names; never less than what it needs. One to 32, unique. Omitted, the most it may hold is what it needs.",
+          "items": {
+            "$ref": "#/$defs/DeskPermission"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "needs": {
+          "description": "What the work needs to do there, in the system's own permission names, such as contents:write. One to 32, unique.",
+          "items": {
+            "$ref": "#/$defs/DeskPermission"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "reason": {
+          "description": "Why the work needs it, in a line of plain text of at most 280 characters.",
+          "maxLength": 280,
+          "minLength": 1,
+          "type": "string"
+        },
+        "resource": {
+          "description": "The resource there, in the system's own words: a repository such as musher-dev/platform-api, a pattern such as musher-dev/*, a channel, an environment such as staging. At most 256 characters, on one line.",
+          "maxLength": 256,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "system": {
+          "$ref": "#/$defs/DeskSystem"
+        }
+      },
+      "required": [
+        "system",
+        "resource",
+        "needs"
+      ],
+      "type": "object"
+    },
+    "DeskCharter": {
+      "$comment": "spec.md §5. Each part is Markdown in listing's overview Markdown profile, a semantic rule. DESK-CHARTER-001, that the parts written out fit the agent charter's 20000 characters, is semantic because it reads every part at once.",
+      "additionalProperties": false,
+      "description": "The desk's charter in parts, mission first, told to whoever works the desk and shown to people. Written out as Markdown, in this order, it fits the agent charter's 20000 characters, so it can be handed to any agent as its charter. Never an access control and never a prompt. At least one part.",
+      "minProperties": 1,
+      "properties": {
+        "doesNotOwn": {
+          "description": "What the desk does not own, and who does, as Markdown.",
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "mission": {
+          "description": "Why the desk exists, in a sentence or two, as Markdown. Omitted while the desk is set up.",
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "never": {
+          "description": "What the desk never does, as Markdown.",
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "owns": {
+          "description": "What the desk owns, as Markdown.",
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "priorities": {
+          "description": "What comes first when everything cannot, as Markdown.",
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "stopsAndAsks": {
+          "description": "When whoever works the desk stops and asks a person, as Markdown.",
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "DeskMetadata": {
+      "additionalProperties": false,
+      "description": "Identity block of a desk document. See spec.md §3.",
+      "properties": {
+        "slug": {
+          "description": "The desk's handle, in the DNS-label grammar: its name in the organization, which never changes. Must equal the item directory name.",
+          "type": "string",
+          "x-musher-grammar": "dns-label"
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "type": "object"
+    },
+    "DeskPermission": {
+      "$comment": "The grammar of an agent grant's actions (agent spec.md §6), so a requirement's permission names are written as a grant's are. Lookahead-free, so it compiles under RE2 as well as ECMA-262. Open: each system's own names.",
+      "description": "A permission in the system's own words: letters, digits and . _ : / * -, beginning with a letter, digit or *, at most 128 characters.",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9*][A-Za-z0-9._:/*-]*$",
+      "type": "string"
+    },
+    "DeskSpec": {
+      "additionalProperties": false,
+      "description": "The `spec` block of a desk document. Only `name` and `purpose` are required, so a desk is valid from the moment it is named, before it has a charter, a kind of work or an access requirement.",
+      "properties": {
+        "accessRequirements": {
+          "description": "What any agent that staffs the desk must be able to reach, one requirement per system and resource. At most 64. A demand of the work: publishing the document grants nothing, and confirms nothing.",
+          "items": {
+            "$ref": "#/$defs/AccessRequirement"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "charter": {
+          "$ref": "#/$defs/DeskCharter"
+        },
+        "kindsOfWork": {
+          "$comment": "spec.md §6 DESK-WORK-001: keyed by the kind of work's key, in the DNS-label grammar, at most 32.",
+          "additionalProperties": {
+            "$ref": "#/$defs/KindOfWork"
+          },
+          "description": "The standing routes through the desk, each one intake and one result, keyed by a key in the DNS-label grammar that is unique in the desk. At most 32.",
+          "maxProperties": 32,
+          "propertyNames": {
+            "x-musher-grammar": "dns-label"
+          },
+          "type": "object",
+          "x-additionalPropertiesName": "key"
+        },
+        "name": {
+          "description": "How people name the desk, such as Product engineering, in plain text of at most 200 characters.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "purpose": {
+          "description": "What the desk is for, in one line of plain text of at most 280 characters, never rendered as Markdown.",
+          "maxLength": 280,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reportsTo": {
+          "description": "The role the desk reports to, such as Head of R&D, in plain text of at most 200 characters. A role, never a person and never an access-control role.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "purpose"
+      ],
+      "type": "object"
+    },
+    "DeskSystem": {
+      "$comment": "The grammar of an agent's system (agent spec.md §5): lowercase kebab, so two spellings of one system are impossible rather than merely discouraged. An open vocabulary.",
+      "description": "The outside system, in lowercase kebab-case of 2 to 40 characters, such as github, slack or aws.",
+      "maxLength": 40,
+      "pattern": "^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$",
+      "type": "string"
+    },
+    "KindOfWork": {
+      "additionalProperties": false,
+      "description": "One standing route through the desk: its intake, where work comes in, and its result, what goes out and when it is done (spec.md §6). A description; a piece of work done under it is not in the document.",
+      "properties": {
+        "intake": {
+          "$ref": "#/$defs/WorkIntake"
+        },
+        "name": {
+          "description": "How people name the kind of work, such as Fix a reported bug, in plain text of at most 200 characters.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/WorkResult"
+        }
+      },
+      "required": [
+        "name",
+        "intake",
+        "result"
+      ],
+      "type": "object"
+    },
+    "WorkIntake": {
+      "additionalProperties": false,
+      "description": "Where a kind of work comes in: the system it arrives from, the event there that brings it, and the condition the event must meet, if any.",
+      "properties": {
+        "event": {
+          "description": "What happens in the system that brings the work, such as an issue is labelled, in plain text of at most 200 characters.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "onlyWhen": {
+          "description": "The condition the event must meet to be this kind of work, such as the label is ready, in plain text of at most 500 characters. Omitted when every such event is.",
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "system": {
+          "$ref": "#/$defs/DeskSystem"
+        }
+      },
+      "required": [
+        "system",
+        "event"
+      ],
+      "type": "object"
+    },
+    "WorkResult": {
+      "additionalProperties": false,
+      "description": "What a kind of work gives back: what goes out, and when the work is done.",
+      "properties": {
+        "deliverable": {
+          "description": "What goes out, such as a merged pull request and a note on the issue, in plain text of at most 500 characters.",
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "doneWhen": {
+          "description": "When the work is done, such as every pull request is merged and the change checks out on staging, in plain text of at most 500 characters.",
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "deliverable",
+        "doneWhen"
+      ],
+      "type": "object"
+    }
+  }
+}

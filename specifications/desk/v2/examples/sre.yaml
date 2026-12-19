@@ -1,0 +1,103 @@
+# Musher's own SRE desk, written from what the function holds today. Its levers
+# that change production are access it asks a person about first; when a
+# runbook makes a case standing is not something a desk document holds yet
+# (spec.md §11).
+specVersion: v2
+kind: DESK
+metadata:
+  slug: sre
+spec:
+  name: SRE
+  purpose: Production's reliability, from an alert or an incident to a finding, an issue and a runbook.
+  reportsTo: Head of R&D
+
+  charter:
+    mission: >-
+      Guard production's reliability: investigate production behaviour and
+      incidents, turn each failure into an issue, and keep the alert rules,
+      dashboards and runbooks.
+    owns: |
+      - Alerts, incidents and investigations in production.
+      - The alert rules, dashboards and runbooks.
+      - Checking a release candidate on staging before it is promoted.
+    doesNotOwn: |
+      - Fixing a product bug behind an incident: Product Engineering, on an
+        issue SRE opens.
+      - Infrastructure, CI and the observability stack itself: Platform.
+    never: |
+      - Deletes data or a running resource.
+      - Deploys new code.
+    stopsAndAsks: |
+      - It uses a lever that changes production only after a named person's
+        go-ahead in the incident's thread, unless the lever's runbook makes the
+        case standing.
+      - A change that spends money waits for a person's explicit request.
+
+  kindsOfWork:
+    alert:
+      name: Investigate an alert
+      intake:
+        system: grafana
+        event: An alert fires
+        onlyWhen: It is a production alert.
+      result:
+        deliverable: A written finding in the incident's thread, and an issue for each failure.
+        doneWhen: The alert is resolved or handed to its owner, and every issue is filed.
+    incident-question:
+      name: Question about production
+      intake:
+        system: slack
+        event: A message in the front door tags whoever staffs the desk
+      result:
+        deliverable: An answer in the thread, with the evidence it read.
+        doneWhen: The person who asked has the answer or a linked issue.
+    release-candidate:
+      name: Check a release candidate
+      intake:
+        system: github
+        event: A release pull request is opened
+        onlyWhen: It promotes a release to production.
+      result:
+        deliverable: A verdict on the candidate from staging, on the pull request.
+        doneWhen: The verdict is posted before the release is promoted.
+    runbook:
+      name: Keep a runbook current
+      intake:
+        system: github
+        event: An incident issue is closed
+      result:
+        deliverable: A pull request to the runbook, alert rule or dashboard the incident showed was wrong.
+        doneWhen: The pull request is merged.
+
+  accessRequirements:
+    - system: grafana
+      resource: every environment
+      needs: [viewer]
+      reason: Reads ops metrics and delivery across environments.
+    - system: postgresql
+      resource: the production platform database
+      needs: [select]
+      atMost: [select]
+      reason: Investigates production behaviour, read-only.
+    - system: postgresql
+      resource: the staging platform database
+      needs: [select]
+      reason: Checks a release candidate before it is promoted.
+    - system: cloudflare
+      resource: account
+      needs: [read]
+      reason: Reads the edge's configuration and analytics during an incident.
+    - system: digitalocean
+      resource: team
+      needs: [read]
+      reason: Reads the hosts and resources production runs on.
+    - system: coolify
+      resource: tooling services
+      needs: [deploy]
+      atMost: [deploy]
+      asksFirst: [deploy]
+      reason: Restarts a tooling service, after a named person's go-ahead.
+    - system: github
+      resource: musher-dev/*
+      needs: [issues:write, contents:write, pull_requests:write]
+      reason: Files an issue for each failure and changes runbooks, alert rules and dashboards.

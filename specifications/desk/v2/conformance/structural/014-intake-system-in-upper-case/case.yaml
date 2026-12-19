@@ -1,0 +1,12 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  kindsOfWork:
+    customer-question:
+      name: Customer question
+      intake: { system: GitHub, event: An issue is opened }
+      result: { deliverable: A reply, doneWhen: The customer has an answer }

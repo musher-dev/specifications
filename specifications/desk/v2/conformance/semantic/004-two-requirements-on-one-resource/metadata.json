@@ -1,0 +1,10 @@
+{
+  "id": "semantic-004-two-requirements-on-one-resource",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-001"
+  ],
+  "summary": "A second access requirement on the same system and resource is rejected, at the later one."
+}

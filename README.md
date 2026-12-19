@@ -24,6 +24,8 @@ released: [Draft or released](docs/publication.md#draft-or-released).
 | component | [`component/v2/spec.md`](specifications/component/v2/spec.md) | [README](specifications/component/README.md) | [component v2](https://specifications.musher.dev/reference/component/v2/spec/) |
 | blueprint | [`blueprint/v2/spec.md`](specifications/blueprint/v2/spec.md) | [README](specifications/blueprint/README.md) | [blueprint v2](https://specifications.musher.dev/reference/blueprint/v2/spec/) |
 | listing | [`listing/v2/spec.md`](specifications/listing/v2/spec.md) | [README](specifications/listing/README.md) | [listing v2](https://specifications.musher.dev/reference/listing/v2/spec/) |
+| agent | [`agent/v2/spec.md`](specifications/agent/v2/spec.md) | [README](specifications/agent/README.md) | [agent v2](https://specifications.musher.dev/reference/agent/v2/spec/) |
+| desk | [`desk/v2/spec.md`](specifications/desk/v2/spec.md) | [README](specifications/desk/README.md) | Not yet released |
 
 The rendered prose is generated and informative. What each family describes,
 and how the families depend on one another, is set out in

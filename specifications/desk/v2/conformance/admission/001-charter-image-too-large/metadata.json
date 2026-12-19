@@ -1,0 +1,11 @@
+{
+  "id": "admission-001-charter-image-too-large",
+  "phase": "admission",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#charter",
+  "requirements": [
+    "LIST-MEDIA-005"
+  ],
+  "summary": "A charter image whose header states 5000 by 100 pixels is rejected at admission, as a listing overview image would be.",
+  "document": "support/desk.yaml"
+}

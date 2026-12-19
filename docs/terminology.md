@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-270 record(s). A record marked *proposed* is an open item, not yet a decision.
+279 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -19,6 +19,7 @@ and the words to avoid are enforced in prose by the generated
 | [access](#blueprint-access) | blueprint | OPEN or RESTRICTED. |
 | [access exemption](#blueprint-access-exemption) | blueprint | The grant of an endpoint's exemptible requests. |
 | [access policy](#blueprint-access-policy) | blueprint | Which viewers a RESTRICTED endpoint admits. |
+| [access requirement](#desk-access-requirement) | desk | What any agent that staffs a desk must reach. |
 | [account](#agent-account) | agent | An identity of the agent on another system. |
 | [acquisition](#deployment-acquisition) | deployment | Obtaining external context, with authority. |
 | [acquisition status](#blueprint-acquisition-status) | blueprint | NOT_ACQUIRED, NOT_FOUND, DENIED, INCOMPATIBLE or SELECTED. |
@@ -87,6 +88,9 @@ and the words to avoid are enforced in prose by the generated
 | [deployment parameter](#blueprint-deployment-parameter) | blueprint | A named value from outside the documents. |
 | [deployment snapshot](#deployment-deployment-snapshot) | deployment | The private state behind a resolution record. |
 | [deployment-fact parameter](#blueprint-deployment-fact-parameter) | blueprint | One deployment fact, `${{ deployment.creator.x }}`. |
+| [desk](#desk-desk) | desk | A standing area of work agents staff. |
+| [desk charter](#desk-desk-charter) | desk | The agent charter's concept, held by a desk in parts. |
+| [desk document](#desk-desk-document) | desk | desk.yaml, the authored half of one desk. |
 | [diagnostic](#core-diagnostic) | core | Code, severity, phase and path of one condition. |
 | [diagnostic code](#core-diagnostic-code) | core | The stable name of one condition. |
 | [diagnostic registry](#core-diagnostic-registry) | core | Every code a family may report, with its phases. |
@@ -132,6 +136,7 @@ and the words to avoid are enforced in prose by the generated
 | [image source](#component-image-source) | component | An existing OCI image. |
 | [import parameter](#blueprint-import-parameter) | blueprint | One export, `${{ exports.x }}`, bound by property. |
 | [input](#component-input) | component | A named value a component consumes. |
+| [intake](#desk-intake) | desk | Where a kind of work comes in. |
 | [item document](#core-item-document) | core | A document whose fixed file name marks an item root. |
 | [item revision](#blueprint-item-revision) | blueprint | Counts publications of a blueprint item. |
 | [item root](#core-item-root) | core | The directory an item's rules are measured against. |
@@ -139,6 +144,7 @@ and the words to avoid are enforced in prose by the generated
 | [item-local reference](#blueprint-item-local-reference) | blueprint | A path to a component inside the same item. |
 | [JOB](#component-job) | component | Runs to completion. |
 | [kind](#core-kind) | core | Which family's format a document is. |
+| [kind of work](#desk-kind-of-work) | desk | One standing route through a desk. |
 | [library](#catalog-library) | catalog | What one organization has published for its own use. |
 | [license](#listing-license) | listing | An SPDX licence expression. |
 | [lifecycle stage](#listing-lifecycle-stage) | listing | EXPERIMENTAL, BETA, STABLE or SUNSET. |
@@ -203,6 +209,7 @@ and the words to avoid are enforced in prose by the generated
 | [publication](#catalog-publication) | catalog | Admitting a document into a library or the catalog. |
 | [publication obligation](#catalog-publication-obligation) | catalog | Required to publish, never offline. |
 | [published media set](#listing-published-media-set) | listing | Media path to served location, after ingest. |
+| [readiness](#desk-readiness) | desk | Whether a desk is ready to staff. |
 | [readiness probe](#component-readiness-probe) | component | Gates traffic, without restart. |
 | [record stage](#deployment-record-stage) | deployment | Persists the snapshot, writes the record. |
 | [registry](#repository-registry) | repository | A released JSON projection of a family version's IDs, codes or lists. |
@@ -214,6 +221,7 @@ and the words to avoid are enforced in prose by the generated
 | [resolution phase](#core-resolution-phase) | core | Run while a deployment is resolved; names its stage. |
 | [resolution record](#deployment-resolution-record) | deployment | The public JSON pin of one resolution. |
 | [RESTRICTED](#blueprint-restricted-access) | blueprint | Only signed-in viewers the access policy admits. |
+| [result](#desk-result) | desk | What a kind of work gives back. |
 | [retired major](#core-retired-major) | core | A recorded, tagged major with no directory. |
 | [rollout](#deployment-rollout) | deployment | One applied generation of a deployment. |
 | [runs on](#agent-runs-on) | agent | HOSTED on a blueprint, or ELSEWHERE. |
@@ -240,6 +248,7 @@ and the words to avoid are enforced in prose by the generated
 | [specification releases](#deployment-specification-releases) | deployment | The exact family releases a resolution used. |
 | [specVersion](#core-spec-version) | core | The major version a document declares. |
 | [sponsor](#agent-sponsor) | agent | The person accountable for an agent. |
+| [staffs](#desk-staffs) | desk | What an agent does to the desk it works. |
 | [stage](#deployment-resolution-stage) | deployment | One ordered step of resolution. |
 | [start order](#blueprint-start-order) | blueprint | What a node waits for before it starts. |
 | [startup probe](#component-startup-probe) | component | Gates initialization. |
@@ -434,6 +443,13 @@ deployment [deployment.deployment]
       - specification releases [deployment.specification-releases]
     - stage [deployment.resolution-stage]
   - rollout [deployment.rollout]
+
+desk document [desk.desk-document] (a kind of core.musher-document)
+  - access requirement [desk.access-requirement]
+  - desk charter [desk.desk-charter]
+  - kind of work [desk.kind-of-work]
+    - intake [desk.intake]
+    - result [desk.result]
 
 Musher document [core.musher-document] (a kind of core.yaml-document)
   - envelope [core.envelope]
@@ -671,11 +687,11 @@ containment and media rules are measured.
 #### <a id="core-kind"></a>kind
 
 The envelope member naming which family's format a document is written in:
-COMPONENT, BLUEPRINT, LISTING or AGENT.
+COMPONENT, BLUEPRINT, LISTING, AGENT or DESK.
 
 - **Part of:** [envelope](#core-envelope)
 - **Identifiers:** fields: `/kind`; values: `COMPONENT`, `BLUEPRINT`, `LISTING`,
-  `AGENT`; codes: `ERR_WRONG_KIND`
+  `AGENT`, `DESK`; codes: `ERR_WRONG_KIND`
 - **Not to be confused with:** A component's type, which says what the platform
   runs; ADR 0007 §1 reserves kind for the document format.
 - **Not to be confused with:** A listing's itemType, which says what shape of
@@ -683,7 +699,8 @@ COMPONENT, BLUEPRINT, LISTING or AGENT.
 - **Not to be confused with:** Kubernetes kind, which names an API object type.
 - **Source:** [core v2 §2](../specifications/core/v2/spec.md#envelope), [ADR
   0007](adr/0007-naming-conventions.md), [ADR
-  0065](adr/0065-an-agent-is-a-document-family.md)
+  0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-logical-value"></a>logical value
@@ -3771,6 +3788,151 @@ one sponsor, held by an agent rather than being a second kind of document.
 - **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
+
+### Desk: an area of work agents staff
+
+#### <a id="desk-access-requirement"></a>access requirement
+
+What any agent that staffs a desk must be able to reach at one resource of one
+system, in that system's permission names: what it needs, the most it may hold
+and what it asks a person about first; a demand of the work, whoever does it.
+
+- **Part of:** [desk document](#desk-desk-document)
+- **Identifiers:** fields: `accessRequirements`, `needs`, `atMost`, `asksFirst`,
+  `reason`; codes: `ERR_DUPLICATE_ACCESS_REQUIREMENT`,
+  `ERR_ASKS_FIRST_NOT_NEEDED`, `ERR_NEEDS_EXCEED_AT_MOST`; requirement prefixes:
+  `DESK-ACCESS`; defs: `AccessRequirement`, `DeskPermission`
+- **Not to be confused with:** An agent's grant, one agent's request for access.
+- **Not to be confused with:** Granted access, or whether an agent meets the
+  requirement: both platform state.
+- **Not to be confused with:** A requirement ID, which names a rule of a
+  specification.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §7](../specifications/desk/v2/spec.md#access-requirements), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk, access.
+
+#### <a id="desk-desk"></a>desk
+
+A standing, team-sized area of work an organization hands to agents: what comes
+in, what goes out, its charter and what any agent that staffs it must be able to
+reach, kept whether or not any agent staffs it.
+
+- **Kind of:** [Musher document](#core-musher-document)
+- **staffed by:** [agent](#agent-agent)
+- **Identifiers:** values: `DESK`; defs: `DeskSpec`, `DeskMetadata`
+- **Example:** Musher's Product Engineering desk takes planned changes, bug
+  reports and incident fixes, whichever agent staffs it.
+- **Not to be confused with:** A seat, the billing entitlement; an
+  access-control role; a node, a job, a workflow or a queue.
+- **Not to be confused with:** An agent, which is the engine that staffs a desk;
+  a desk names no agent.
+- **Not to be confused with:** The agent placement's function, which a desk
+  makes a thing of its own.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk, document.
+
+#### <a id="desk-desk-charter"></a>desk charter
+
+A desk's charter in parts, mission first: its mission, what it owns and does not
+own, its priorities, what it never does and when it stops and asks, each part
+Markdown in listing's overview Markdown profile, and together, written out, a
+charter an agent can be handed.
+
+- **Part of:** [desk document](#desk-desk-document)
+- **Identifiers:** fields: `mission`, `owns`, `doesNotOwn`, `priorities`,
+  `never`, `stopsAndAsks`; codes: `ERR_CHARTER_TOO_LONG`; requirement prefixes:
+  `DESK-CHARTER`; defs: `DeskCharter`
+- **Not to be confused with:** An agent's charter, one Markdown text: the same
+  concept with another holder, which a desk charter written out becomes.
+- **Not to be confused with:** A prompt or a playbook, which say how work is
+  gone about.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §5](../specifications/desk/v2/spec.md#charter), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk, presentation.
+
+#### <a id="desk-desk-document"></a>desk document
+
+The authored, portable item document, desk.yaml, describing one desk's name,
+purpose, the role it reports to, charter, kinds of work and access requirements,
+and carrying no sponsor, readiness, confirmation or other state the platform
+keeps.
+
+- **Kind of:** [Musher document](#core-musher-document)
+- **describes:** [desk](#desk-desk)
+- **Identifiers:** fields: `name`, `purpose`, `reportsTo`, `charter`,
+  `kindsOfWork`, `accessRequirements`
+- **Not to be confused with:** The desk's record on the platform's API, which
+  holds its id, phase, sponsor, readiness and who confirmed its access
+  requirements.
+- **Source:** [desk v2 §1](../specifications/desk/v2/spec.md#scope), [desk v2
+  §3](../specifications/desk/v2/spec.md#identity), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk, document.
+
+#### <a id="desk-intake"></a>intake
+
+The source of a kind of work's work: the system it arrives from, the event there
+that brings it and, optionally, the condition the event must meet.
+
+- **Part of:** [kind of work](#desk-kind-of-work)
+- **Identifiers:** fields: `event`, `onlyWhen`; defs: `WorkIntake`, `DeskSystem`
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §6](../specifications/desk/v2/spec.md#kinds-of-work), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-kind-of-work"></a>kind of work
+
+One standing route through a desk, keyed within it, pairing its intake with its
+result: a description, never a piece of work done under it.
+
+- **Part of:** [desk document](#desk-desk-document)
+- **Identifiers:** fields: `kindsOfWork`, `intake`, `result`; requirement
+  prefixes: `DESK-WORK`; defs: `KindOfWork`
+- **Not to be confused with:** A workflow, a job, a task or a trigger.
+- **Not to be confused with:** A component kind, or the document kind.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §6](../specifications/desk/v2/spec.md#kinds-of-work), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-readiness"></a>readiness
+
+Whether a desk is ready to staff and what it still lacks, read from its mission,
+its kinds of work and a person's confirmation of its access requirements, and
+never written in a document.
+
+- **Not to be confused with:** A phase: a desk is open or closed, and readiness
+  is read, never kept.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §8](../specifications/desk/v2/spec.md#readiness), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-result"></a>result
+
+What a kind of work gives back: what goes out, and when the work is done.
+
+- **Part of:** [kind of work](#desk-kind-of-work)
+- **Identifiers:** fields: `deliverable`, `doneWhen`; defs: `WorkResult`
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §6](../specifications/desk/v2/spec.md#kinds-of-work), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-staffs"></a>staffs
+
+The relation of an agent to the desk it works, from the agent's side, held by
+the platform and never written in a desk document.
+
+- **Not to be confused with:** Staff as a noun for agents: Musher's staff are
+  its people, and a desk has staffing, not staff.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [ADR
+  0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk.
 
 ### Catalog: where items are published
 

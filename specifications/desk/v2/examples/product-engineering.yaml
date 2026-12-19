@@ -1,0 +1,98 @@
+# Musher's own Product Engineering desk, written from what the function holds
+# today. A desk describes the work, not the agent that staffs it: who staffs
+# it, its sponsor and whether its access requirements are confirmed are
+# platform state (spec.md §1.2).
+specVersion: v2
+kind: DESK
+metadata:
+  slug: product-engineering
+spec:
+  name: Product Engineering
+  purpose: The product, from a spec, a bug report or an incident ticket to a change verified on staging.
+  reportsTo: Head of R&D
+
+  charter:
+    mission: >-
+      Turn specs, bug reports and incident tickets into tested changes,
+      validated on staging, hotfixes included.
+    owns: |
+      - The product: its specifications, features, bugs and hotfixes, across
+        the domain model, the platform API, the console and the document
+        specifications.
+      - Each pull request it opens, through review and merge, until the change
+        is verified on staging.
+    doesNotOwn: |
+      - Production's reliability, its alerts and its incidents: SRE.
+      - The machinery: infrastructure, CI, the development environment, images
+        and the observability stack: Platform.
+      - The marketing site's pages, analytics and experiments: Growth and
+        Experiments.
+      - What Musher publishes about itself: Content and Brand.
+    never: |
+      - Reaches production, or anything that spends money or reaches
+        customers.
+      - Pushes to a protected branch or bypasses a required check.
+      - Writes a credential into a repository, an issue, a pull request or a
+        message.
+    stopsAndAsks: |
+      - A pull request touching a code-owned path waits for a code owner's
+        review.
+      - A production change waits for a person's explicit request.
+      - When two functions disagree, or the right owner is unclear, it asks
+        the sponsor which way to go, with its recommendation.
+
+  kindsOfWork:
+    planned-change:
+      name: Planned change
+      intake:
+        system: github
+        event: An issue is labelled
+        onlyWhen: The label is ready, in a product repository.
+      result:
+        deliverable: Merged pull requests, and a note on the issue.
+        doneWhen: Every pull request is merged and the change checks out on staging.
+    bug-report:
+      name: Fix a reported bug
+      intake:
+        system: github
+        event: An issue is opened
+        onlyWhen: It reports a defect in the product.
+      result:
+        deliverable: A pull request that fixes the bug, with a test that pins it.
+        doneWhen: The pull request is merged and the fix is verified on staging.
+    hotfix:
+      name: Hotfix behind an incident
+      intake:
+        system: github
+        event: An incident issue is handed over
+        onlyWhen: SRE found a product bug behind the incident.
+      result:
+        deliverable: A hotfix pull request that names the incident.
+        doneWhen: It is merged, verified on staging, and the incident issue is told.
+    triage-request:
+      name: Request from another function
+      intake:
+        system: slack
+        event: A message in the front door tags whoever staffs the desk
+      result:
+        deliverable: One reply in the thread, and an issue when there is work to do.
+        doneWhen: The person who asked has an answer or a linked issue.
+
+  accessRequirements:
+    - system: github
+      resource: musher-dev/*
+      needs: [contents:write, pull_requests:write, issues:write, actions:read]
+      atMost: [contents:write, pull_requests:write, issues:write, actions:read, metadata:read]
+      reason: Opens, updates and merges its pull requests and reads their CI runs.
+    - system: slack
+      resource: workspace
+      needs: [chat:write, channels:history]
+      reason: Answers in the threads it is tagged in.
+    - system: postgresql
+      resource: the staging platform database
+      needs: [select]
+      reason: Checks a change against staging's data, read-only.
+    - system: digitalocean-spaces
+      resource: staging buckets
+      needs: [read, write]
+      reason: Verifies changes that store objects on staging.

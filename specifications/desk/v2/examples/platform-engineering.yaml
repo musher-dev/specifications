@@ -1,0 +1,78 @@
+# Musher's own Platform desk, written from what the function holds today.
+specVersion: v2
+kind: DESK
+metadata:
+  slug: platform-engineering
+spec:
+  name: Platform
+  purpose: The machinery the other functions ship and observe through, from a request or a red run to a merged change.
+  reportsTo: Head of R&D
+
+  charter:
+    mission: >-
+      Build and run the machinery the other functions ship and observe
+      through: infrastructure, CI, the development environment, the service
+      and host images, and the observability stack.
+    owns: |
+      - Infrastructure as code, and the changes people apply from it.
+      - CI and the workflows every repository runs.
+      - The development environment and the images services and hosts run.
+      - The observability stack.
+    doesNotOwn: |
+      - Production's alerts and incidents: SRE.
+      - The product itself: Product Engineering.
+    never: |
+      - Applies an infrastructure layer or runs the service deployment.
+      - Reads production data.
+      - Writes a credential into a repository, an issue or a message.
+    stopsAndAsks: |
+      - A pull request touching a code-owned path waits for a code owner's
+        review.
+      - A change that spends money waits for a person's explicit request.
+
+  kindsOfWork:
+    platform-request:
+      name: Request from another function
+      intake:
+        system: slack
+        event: A message in the front door tags whoever staffs the desk
+      result:
+        deliverable: One reply in the thread, and an issue or a pull request when there is work to do.
+        doneWhen: The function that asked is unblocked, or knows when it will be.
+    ci-failure:
+      name: Fix a broken workflow
+      intake:
+        system: github
+        event: A workflow run fails
+        onlyWhen: On a default branch, for a reason outside the change it ran on.
+      result:
+        deliverable: A pull request that fixes the workflow or the image it runs on.
+        doneWhen: The pull request is merged and the workflow is green again.
+    dependency-update:
+      name: Review a dependency update
+      intake:
+        system: github
+        event: A dependency update pull request is opened
+        onlyWhen: It changes an image, a workflow action or a pinned tool.
+      result:
+        deliverable: The update merged, or closed with the reason on it.
+        doneWhen: The pull request is merged or closed.
+
+  accessRequirements:
+    - system: github
+      resource: musher-dev/*
+      needs: [contents:write, pull_requests:write, issues:write, workflows:write, actions:read]
+      reason: Changes infrastructure code, workflows and images, and reads their runs.
+    - system: grafana
+      resource: every environment
+      needs: [viewer]
+      reason: Reads ops metrics and delivery, not product telemetry.
+    - system: infisical
+      resource: dev and staging configuration
+      needs: [read]
+      atMost: [read]
+      reason: Reads non-production configuration, never production's.
+    - system: slack
+      resource: workspace
+      needs: [chat:write, channels:history]
+      reason: Answers in the threads it is tagged in.

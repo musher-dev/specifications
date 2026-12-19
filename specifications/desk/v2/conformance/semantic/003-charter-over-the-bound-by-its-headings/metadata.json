@@ -1,0 +1,10 @@
+{
+  "id": "semantic-003-charter-over-the-bound-by-its-headings",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#written-out",
+  "requirements": [
+    "DESK-CHARTER-001"
+  ],
+  "summary": "Two parts of 19980 characters together are rejected once written out, because the headings and the separator count."
+}

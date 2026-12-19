@@ -1,0 +1,69 @@
+# Desk specification
+
+A desk document describes one desk: a standing, team-sized area of work an
+organization hands to agents. It says who the desk is, its charter in parts
+with the mission first, the kinds of work it takes, each with one intake and
+one result, and what any agent that staffs it must be able to reach. It names
+no agent, and carries no sponsor, no readiness, no confirmation and no state
+the platform keeps.
+
+A desk document is an [item document](../core/v2/spec.md#item-directory),
+`desk.yaml`, at the root of the item that holds it and its media.
+
+## Versions
+
+| Major | Specification | Examples | Released? |
+|---|---|---|---|
+| `v2` | [`v2/spec.md`](v2/spec.md) | [`v2/examples/`](v2/examples/) | Not yet released. Its first release will be `2.0.0` ([how to tell](../../docs/publication.md#draft-or-released)) |
+
+The family starts at v2 and has no v1: documents declare `specVersion: v2`, as
+every other family's do
+([ADR 0072](../../docs/adr/0072-a-desk-is-a-document-family.md) §6).
+
+## Start here
+
+1. The [core specification](../core/README.md), which this one applies
+2. [§1.1 Terms](v2/spec.md#terms) and
+   [§1.2 What the document leaves to the platform](v2/spec.md#platform-state)
+3. [§2 Document envelope](v2/spec.md#envelope), for what this family fixes and
+   the families it applies
+4. [§5 Charter](v2/spec.md#charter) and
+   [§5.1 The charter written out](v2/spec.md#written-out), the text an agent is
+   handed
+5. [§6 Kinds of work](v2/spec.md#kinds-of-work) and
+   [§7 Access requirements](v2/spec.md#access-requirements)
+6. [§8 Readiness](v2/spec.md#readiness) and
+   [§12 Security considerations](v2/spec.md#security)
+
+An implementation implements every section of this specification and of each
+specification it builds on, together with the external specifications they
+cite. The list above is where to begin, not what to implement.
+
+## Builds on
+
+Core v2, listing v2 (the overview Markdown profile and the media rules) and
+agent v2 (the charter's bound, and the grammars of a system and a permission
+name). The authoritative list is the "Normative dependencies" table in
+[§2](v2/spec.md#envelope).
+
+## Requirement IDs
+
+| Prefix | Covers | Section |
+|---|---|---|
+| `DESK-CHARTER` | The charter written out fits the agent charter's bound | [§5.1](v2/spec.md#written-out) |
+| `DESK-WORK` | The keys and the count of kinds of work | [§6](v2/spec.md#kinds-of-work) |
+| `DESK-ACCESS` | One requirement per system and resource, and what it asks first about and holds at most | [§7](v2/spec.md#access-requirements) |
+
+Every ID, the clause stating it, and the cases pinning it:
+[desk/v2 in docs/traceability.md](../../docs/traceability.md#deskv2).
+
+## Schema
+
+| | URL |
+|---|---|
+| Major-version alias | `https://specifications.musher.dev/desk/v2/desk.schema.json` |
+| Exact release | `https://specifications.musher.dev/desk/v2.<MINOR>.<PATCH>/desk.schema.json` |
+
+Which one to use, and how to bind it, is in
+[Using the schemas](../../docs/using-schemas.md). The schema is authored in
+[`v2/schemas/src/`](v2/schemas/src/) and built with `task bundle`.

@@ -1,0 +1,10 @@
+{
+  "id": "semantic-002-charter-at-the-bound",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/desk/v2/spec.md#written-out",
+  "requirements": [
+    "DESK-CHARTER-001"
+  ],
+  "summary": "A charter whose text written out is exactly 20000 characters, its heading counted, fits the agent charter's bound."
+}
