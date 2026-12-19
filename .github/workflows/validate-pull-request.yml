@@ -217,10 +217,10 @@ jobs:
             case "$name" in *'[bot]') bot=1 ;; *) bot=0 ;; esac
             case "$email" in *'[bot]@users.noreply.github.com') ;; *) bot=0 ;; esac
 
-            if printf '%s\n' "$trailers" | grep -qxF "$author"; then
+            if grep -qxF "$author" <<<"$trailers"; then
               echo "  ✓ ${sha:0:8} ${subject}"
             elif [ "$bot" -eq 1 ] \
-                 && printf '%s\n' "$trailers" | sed -E 's/ *<[^>]*>$//' | grep -qxF "$name"; then
+                 && grep -qxF "$name" < <(sed -E 's/ *<[^>]*>$//' <<<"$trailers"); then
               echo "  ✓ ${sha:0:8} ${subject}: app sign-off by ${name}"
             else
               echo "::error::${sha:0:8} (${subject}) has no Signed-off-by matching its author ${author}"
