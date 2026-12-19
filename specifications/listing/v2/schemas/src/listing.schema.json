@@ -155,6 +155,7 @@
           "$comment": "spec.md §4.3 (LIST-AGENT-001) and ADR 0067. The values are the agent family's part names less the model, which a connection supplies. A new value needs an accepted ADR (docs/governance.md). No rule ties a part to category.",
           "description": "Parts of an agent the item can be chosen as, one to four, none repeated (spec.md §4.3). HARNESS: the process that runs an agent's loop. COMPUTER: a machine or sandbox an agent acts on. MEMORY: a store an agent writes to and recalls from across runs. TOOLS: capabilities an agent calls, such as an MCP server. Omitted when the item is not a part of an agent.",
           "items": {
+            "description": "One part of an agent: HARNESS, COMPUTER, MEMORY or TOOLS.",
             "enum": [
               "HARNESS",
               "COMPUTER",
