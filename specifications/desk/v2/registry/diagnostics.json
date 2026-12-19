@@ -414,7 +414,7 @@
       "declaredBy": "desk"
     },
     {
-      "code": "ERR_NEEDS_EXCEED_AT_MOST",
+      "code": "ERR_NEEDS_EXCEED_CEILING",
       "phases": [
         "semantic"
       ],

@@ -35,7 +35,7 @@ spec:
       name: Request from another function
       intake:
         system: slack
-        event: A message in the front door tags whoever staffs the desk
+        occurrence: A message in the front door tags whoever staffs the desk
       result:
         deliverable: One reply in the thread, and an issue or a pull request when there is work to do.
         doneWhen: The function that asked is unblocked, or knows when it will be.
@@ -43,7 +43,7 @@ spec:
       name: Fix a broken workflow
       intake:
         system: github
-        event: A workflow run fails
+        occurrence: A workflow run fails
         onlyWhen: On a default branch, for a reason outside the change it ran on.
       result:
         deliverable: A pull request that fixes the workflow or the image it runs on.
@@ -52,7 +52,7 @@ spec:
       name: Review a dependency update
       intake:
         system: github
-        event: A dependency update pull request is opened
+        occurrence: A dependency update pull request is opened
         onlyWhen: It changes an image, a workflow action or a pinned tool.
       result:
         deliverable: The update merged, or closed with the reason on it.
@@ -70,7 +70,7 @@ spec:
     - system: infisical
       resource: dev and staging configuration
       needs: [read]
-      atMost: [read]
+      ceiling: [read]
       reason: Reads non-production configuration, never production's.
     - system: slack
       resource: workspace

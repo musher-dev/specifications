@@ -115,10 +115,10 @@ a desk:
 | `spec.reportsTo` | `Desk.reportsTo` |
 | `spec.charter` | `Desk.charter`, a `DeskCharter` |
 | `spec.charter.mission`, `owns`, `doesNotOwn`, `priorities`, `never`, `stopsAndAsks` | `DeskCharter`'s parts of the same names |
-| `spec.kindsOfWork`, keyed by key | `Desk.kindsOfWork`, each `KindOfWork` with its `key` |
-| `name`, `intake` (`system`, `event`, `onlyWhen`), `result` (`deliverable`, `doneWhen`) | `KindOfWork.name`, `WorkIntake`, `WorkResult` |
+| `spec.kindsOfWork`, keyed by work key | `Desk.kindsOfWork`, each `KindOfWork` with its `workKey` |
+| `name`, `intake` (`system`, `occurrence`, `onlyWhen`), `result` (`deliverable`, `doneWhen`) | `KindOfWork.name`, `WorkIntake`, `WorkResult` |
 | `spec.accessRequirements` | `Desk.accessRequirements`, each an `AccessRequirement` |
-| `system`, `resource`, `needs`, `atMost`, `asksFirst`, `reason` | `AccessRequirement`'s fields of the same names |
+| `system`, `resource`, `needs`, `ceiling`, `asksFirst`, `reason` | `AccessRequirement`'s fields of the same names |
 
 Two choices are this repository's, not the model's:
 
@@ -132,7 +132,7 @@ Two choices are this repository's, not the model's:
   unique by construction. Access requirements have no natural name, and stay a
   list, as an agent's grants do.
 
-`atMost` and `asksFirst` may be left out: left out, `atMost` is `needs` and
+`ceiling` and `asksFirst` may be left out: left out, `ceiling` is `needs` and
 `asksFirst` is empty, which is what the model holds for them.
 
 ### 5. The charter in parts, written out within the agent charter's bound

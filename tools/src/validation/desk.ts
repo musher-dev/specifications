@@ -87,15 +87,15 @@ export function deskDiagnostics(document: Json): Diagnostic[] {
           `${base}/asksFirst/${position}`,
           `"${permission}" is asked about first but not needed`,
         )
-    // DESK-ACCESS-003: what it needs never exceeds its atMost, where it has one.
-    if (Array.isArray(requirement.atMost)) {
-      const atMost = strings(requirement.atMost)
+    // DESK-ACCESS-003: what it needs never exceeds its ceiling, where it has one.
+    if (Array.isArray(requirement.ceiling)) {
+      const ceiling = strings(requirement.ceiling)
       for (const [position, permission] of needs.entries())
-        if (!atMost.includes(permission))
+        if (!ceiling.includes(permission))
           reject(
-            'ERR_NEEDS_EXCEED_AT_MOST',
+            'ERR_NEEDS_EXCEED_CEILING',
             `${base}/needs/${position}`,
-            `"${permission}" is needed but not within atMost`,
+            `"${permission}" is needed but not within ceiling`,
           )
     }
   }

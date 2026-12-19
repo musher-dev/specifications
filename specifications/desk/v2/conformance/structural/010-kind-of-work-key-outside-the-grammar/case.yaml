@@ -8,5 +8,5 @@ spec:
   kindsOfWork:
     Customer_Question:
       name: Customer question
-      intake: { system: email, event: A message arrives }
+      intake: { system: email, occurrence: A message arrives }
       result: { deliverable: A reply, doneWhen: The customer has an answer }

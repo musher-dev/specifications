@@ -46,7 +46,7 @@ spec:
       name: Planned change
       intake:
         system: github
-        event: An issue is labelled
+        occurrence: An issue is labelled
         onlyWhen: The label is ready, in a product repository.
       result:
         deliverable: Merged pull requests, and a note on the issue.
@@ -55,7 +55,7 @@ spec:
       name: Fix a reported bug
       intake:
         system: github
-        event: An issue is opened
+        occurrence: An issue is opened
         onlyWhen: It reports a defect in the product.
       result:
         deliverable: A pull request that fixes the bug, with a test that pins it.
@@ -64,7 +64,7 @@ spec:
       name: Hotfix behind an incident
       intake:
         system: github
-        event: An incident issue is handed over
+        occurrence: An incident issue is handed over
         onlyWhen: SRE found a product bug behind the incident.
       result:
         deliverable: A hotfix pull request that names the incident.
@@ -73,7 +73,7 @@ spec:
       name: Request from another function
       intake:
         system: slack
-        event: A message in the front door tags whoever staffs the desk
+        occurrence: A message in the front door tags whoever staffs the desk
       result:
         deliverable: One reply in the thread, and an issue when there is work to do.
         doneWhen: The person who asked has an answer or a linked issue.
@@ -82,7 +82,7 @@ spec:
     - system: github
       resource: musher-dev/*
       needs: [contents:write, pull_requests:write, issues:write, actions:read]
-      atMost: [contents:write, pull_requests:write, issues:write, actions:read, metadata:read]
+      ceiling: [contents:write, pull_requests:write, issues:write, actions:read, metadata:read]
       reason: Opens, updates and merges its pull requests and reads their CI runs.
     - system: slack
       resource: workspace

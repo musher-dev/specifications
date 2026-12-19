@@ -133,14 +133,14 @@
       "path": "semantic/006-asks-first-about-what-it-does-not-need"
     },
     {
-      "id": "semantic-007-needs-beyond-at-most",
+      "id": "semantic-007-needs-beyond-the-ceiling",
       "phase": "semantic",
-      "path": "semantic/007-needs-beyond-at-most"
+      "path": "semantic/007-needs-beyond-the-ceiling"
     },
     {
-      "id": "semantic-008-at-most-left-out",
+      "id": "semantic-008-ceiling-left-out",
       "phase": "semantic",
-      "path": "semantic/008-at-most-left-out"
+      "path": "semantic/008-ceiling-left-out"
     },
     {
       "id": "semantic-009-charter-part-raw-html",

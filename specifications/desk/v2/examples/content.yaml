@@ -37,7 +37,7 @@ spec:
       name: Something worth telling
       intake:
         system: slack
-        event: A message in the front door tags whoever staffs the desk
+        occurrence: A message in the front door tags whoever staffs the desk
         onlyWhen: It brings a release, an incident write-up or a number.
       result:
         deliverable: A post as a pull request to the marketing site, and social drafts.
@@ -46,7 +46,7 @@ spec:
       name: Review copy
       intake:
         system: github
-        event: A review is requested of whoever staffs the desk
+        occurrence: A review is requested of whoever staffs the desk
         onlyWhen: The pull request changes copy on the marketing site.
       result:
         deliverable: A review on the pull request, in the brand's voice.
@@ -60,5 +60,5 @@ spec:
     - system: postiz
       resource: workspace
       needs: [draft]
-      atMost: [draft]
+      ceiling: [draft]
       reason: Saves social posts as drafts; a person publishes them.

@@ -1,10 +1,10 @@
 {
-  "id": "semantic-007-needs-beyond-at-most",
+  "id": "semantic-007-needs-beyond-the-ceiling",
   "phase": "semantic",
   "expected": "fail",
   "clause": "specifications/desk/v2/spec.md#access-requirements",
   "requirements": [
     "DESK-ACCESS-003"
   ],
-  "summary": "Needing a permission beyond the requirement's atMost is rejected, names compared as written."
+  "summary": "Needing a permission beyond the requirement's ceiling is rejected, names compared as written."
 }

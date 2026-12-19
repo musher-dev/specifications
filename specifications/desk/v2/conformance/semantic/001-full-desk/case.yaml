@@ -24,7 +24,7 @@ spec:
       name: Customer question
       intake:
         system: email
-        event: A message arrives at the support address
+        occurrence: A message arrives at the support address
         onlyWhen: It comes from a customer's domain.
       result:
         deliverable: A reply to the customer, and an issue when it uncovers a bug.
@@ -33,7 +33,7 @@ spec:
     - system: github
       resource: musher-dev/support
       needs: [issues:write]
-      atMost: [issues:write, issues:read]
+      ceiling: [issues:write, issues:read]
       reason: Files an issue when a question uncovers a bug.
     - system: email
       resource: the support address

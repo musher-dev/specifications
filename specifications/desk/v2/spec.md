@@ -273,7 +273,7 @@ than 20 000 characters.
 ## <a id="kinds-of-work"></a>6. Kinds of work
 
 `kindsOfWork` holds the standing routes through the desk, keyed by the kind of
-work's **key**, at most 32. A kind of work is a description; a piece of work
+work's work key (the model's `workKey`), at most 32. A kind of work is a description; a piece of work
 done under it is not in the document. Each has:
 
 - `name`, how people name it, such as "Fix a reported bug", plain text of at
@@ -282,7 +282,7 @@ done under it is not in the document. Each has:
   - `system`, the system the work arrives from, in the grammar an agent's
     `system` has ([agent §5](../../agent/v2/spec.md#accounts)), such as
     `github` or `slack`;
-  - `event`, what happens there that brings the work, such as "An issue is
+  - `occurrence`, what happens there that brings the work, such as "An issue is
     labelled", plain text of at most 200 characters;
   - `onlyWhen`, OPTIONAL, the condition the event must meet to be this kind of
     work, such as "The label is ready", plain text of at most 500 characters.
@@ -301,7 +301,7 @@ A key is unique in the desk by construction, because the kinds of work are
 keyed by it. That a platform never reuses a key a desk once held is platform
 state: a document shows only the keys it holds now.
 
-An intake's `event` and `onlyWhen` and a result's `deliverable` and
+An intake's `occurrence` and `onlyWhen` and a result's `deliverable` and
 `doneWhen` are read by people and by whoever works the desk. This version
 gives them no grammar: no system's events are this specification's to
 enumerate ([§11](#not-supported)).
@@ -319,7 +319,7 @@ reach, a list of at most 64. Each names:
   environment such as `staging`. At most 256 characters, on one line;
 - `needs`, what the work needs to do there, one to 32 permission names,
   unique;
-- `atMost`, OPTIONAL, the most an agent that staffs the desk may hold there,
+- `ceiling`, OPTIONAL, the most an agent that staffs the desk may hold there,
   one to 32 permission names, unique. Left out, it is `needs`: the most an
   agent may hold is what the work needs;
 - `asksFirst`, OPTIONAL, what an agent asks a person about before doing, at
@@ -337,13 +337,13 @@ own, and only the frame around them is common.
 |---|---|---|---|---|
 | <a id="DESK-ACCESS-001"></a>`DESK-ACCESS-001` | No two access requirements MUST name the same `system` and `resource`. Both are compared as written, character for character. | `semantic` | `ERR_DUPLICATE_ACCESS_REQUIREMENT` | `/spec/accessRequirements/<n>`, the later of the two |
 | <a id="DESK-ACCESS-002"></a>`DESK-ACCESS-002` | Each entry of an access requirement's `asksFirst` MUST be an entry of its `needs`. | `semantic` | `ERR_ASKS_FIRST_NOT_NEEDED` | `/spec/accessRequirements/<n>/asksFirst/<i>` |
-| <a id="DESK-ACCESS-003"></a>`DESK-ACCESS-003` | Where an access requirement carries `atMost`, each entry of its `needs` MUST be an entry of its `atMost`. | `semantic` | `ERR_NEEDS_EXCEED_AT_MOST` | `/spec/accessRequirements/<n>/needs/<i>` |
+| <a id="DESK-ACCESS-003"></a>`DESK-ACCESS-003` | Where an access requirement carries `ceiling`, each entry of its `needs` MUST be an entry of its `ceiling`. | `semantic` | `ERR_NEEDS_EXCEED_CEILING` | `/spec/accessRequirements/<n>/needs/<i>` |
 
 **Names are compared as written.** Whether one of a system's permissions
 implies another, as `contents:write` may imply `contents:read`, is the
 system's to say and not this specification's, so `DESK-ACCESS-003` reads
 membership only. An author who means a permission another implies writes it
-out in `atMost`.
+out in `ceiling`.
 
 **An access requirement is a demand, not a grant.** It says what the work
 needs, whoever does it. It is not an agent's requested access, which is one
@@ -393,7 +393,7 @@ document in this family, and so do those of the families
 | `ERR_CHARTER_TOO_LONG` | `semantic` | The charter written out is longer than the agent charter's bound. |
 | `ERR_DUPLICATE_ACCESS_REQUIREMENT` | `semantic` | Two access requirements name the same system and resource. |
 | `ERR_ASKS_FIRST_NOT_NEEDED` | `semantic` | An access requirement asks first about a permission it does not need. |
-| `ERR_NEEDS_EXCEED_AT_MOST` | `semantic` | An access requirement needs a permission beyond its `atMost`. |
+| `ERR_NEEDS_EXCEED_CEILING` | `semantic` | An access requirement needs a permission beyond its `ceiling`. |
 
 ### <a id="conformance"></a>10.1 Conformance
 

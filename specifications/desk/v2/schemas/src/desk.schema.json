@@ -47,8 +47,8 @@
           "type": "array",
           "uniqueItems": true
         },
-        "atMost": {
-          "$comment": "spec.md §7 DESK-ACCESS-003: every entry of needs is an entry of atMost. A semantic rule, because it compares two fields.",
+        "ceiling": {
+          "$comment": "spec.md §7 DESK-ACCESS-003: every entry of needs is an entry of ceiling. A semantic rule, because it compares two fields.",
           "description": "The most an agent that staffs the desk may hold there, in the system's permission names; never less than what it needs. One to 32, unique. Omitted, the most it may hold is what it needs.",
           "items": {
             "$ref": "#/$defs/DeskPermission"
@@ -185,7 +185,7 @@
             "x-musher-grammar": "dns-label"
           },
           "type": "object",
-          "x-additionalPropertiesName": "key"
+          "x-additionalPropertiesName": "workKey"
         },
         "name": {
           "description": "How people name the desk, such as Product engineering, in plain text of at most 200 characters.",
@@ -247,7 +247,7 @@
       "additionalProperties": false,
       "description": "Where a kind of work comes in: the system it arrives from, the event there that brings it, and the condition the event must meet, if any.",
       "properties": {
-        "event": {
+        "occurrence": {
           "description": "What happens in the system that brings the work, such as an issue is labelled, in plain text of at most 200 characters.",
           "maxLength": 200,
           "minLength": 1,
@@ -265,7 +265,7 @@
       },
       "required": [
         "system",
-        "event"
+        "occurrence"
       ],
       "type": "object"
     },

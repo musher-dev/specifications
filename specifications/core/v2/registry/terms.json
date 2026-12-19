@@ -9067,7 +9067,7 @@
       ],
       "identifiers": {
         "fields": [
-          "event",
+          "occurrence",
           "onlyWhen"
         ],
         "defs": [
@@ -9128,7 +9128,7 @@
         "fields": [
           "accessRequirements",
           "needs",
-          "atMost",
+          "ceiling",
           "asksFirst",
           "reason"
         ],
@@ -9142,7 +9142,7 @@
         "codes": [
           "ERR_DUPLICATE_ACCESS_REQUIREMENT",
           "ERR_ASKS_FIRST_NOT_NEEDED",
-          "ERR_NEEDS_EXCEED_AT_MOST"
+          "ERR_NEEDS_EXCEED_CEILING"
         ]
       },
       "confusables": [

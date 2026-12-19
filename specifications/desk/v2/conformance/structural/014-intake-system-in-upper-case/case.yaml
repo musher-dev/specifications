@@ -8,5 +8,5 @@ spec:
   kindsOfWork:
     customer-question:
       name: Customer question
-      intake: { system: GitHub, event: An issue is opened }
+      intake: { system: GitHub, occurrence: An issue is opened }
       result: { deliverable: A reply, doneWhen: The customer has an answer }

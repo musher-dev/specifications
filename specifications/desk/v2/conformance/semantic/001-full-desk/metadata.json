@@ -8,5 +8,5 @@
     "DESK-ACCESS-002",
     "DESK-ACCESS-003"
   ],
-  "summary": "A desk whose access requirements are distinct, ask first only about what they need and need no more than their atMost; with no item root the slug is left undecided."
+  "summary": "A desk whose access requirements are distinct, ask first only about what they need and need no more than their ceiling; with no item root the slug is left undecided."
 }

@@ -38,7 +38,7 @@ spec:
       name: Investigate an alert
       intake:
         system: grafana
-        event: An alert fires
+        occurrence: An alert fires
         onlyWhen: It is a production alert.
       result:
         deliverable: A written finding in the incident's thread, and an issue for each failure.
@@ -47,7 +47,7 @@ spec:
       name: Question about production
       intake:
         system: slack
-        event: A message in the front door tags whoever staffs the desk
+        occurrence: A message in the front door tags whoever staffs the desk
       result:
         deliverable: An answer in the thread, with the evidence it read.
         doneWhen: The person who asked has the answer or a linked issue.
@@ -55,7 +55,7 @@ spec:
       name: Check a release candidate
       intake:
         system: github
-        event: A release pull request is opened
+        occurrence: A release pull request is opened
         onlyWhen: It promotes a release to production.
       result:
         deliverable: A verdict on the candidate from staging, on the pull request.
@@ -64,7 +64,7 @@ spec:
       name: Keep a runbook current
       intake:
         system: github
-        event: An incident issue is closed
+        occurrence: An incident issue is closed
       result:
         deliverable: A pull request to the runbook, alert rule or dashboard the incident showed was wrong.
         doneWhen: The pull request is merged.
@@ -77,7 +77,7 @@ spec:
     - system: postgresql
       resource: the production platform database
       needs: [select]
-      atMost: [select]
+      ceiling: [select]
       reason: Investigates production behaviour, read-only.
     - system: postgresql
       resource: the staging platform database
@@ -94,7 +94,7 @@ spec:
     - system: coolify
       resource: tooling services
       needs: [deploy]
-      atMost: [deploy]
+      ceiling: [deploy]
       asksFirst: [deploy]
       reason: Restarts a tooling service, after a named person's go-ahead.
     - system: github

@@ -4406,7 +4406,7 @@ terms:
       meet.
     shortDefinition: Where a kind of work comes in.
     part_of: [desk.kind-of-work]
-    identifiers: { fields: [event, onlyWhen], defs: [WorkIntake, DeskSystem] }
+    identifiers: { fields: [occurrence, onlyWhen], defs: [WorkIntake, DeskSystem] }
     source: [desk v2 §1.1, desk v2 §6, ADR 0072]
     stability: provisional
     status: approved
@@ -4435,7 +4435,7 @@ terms:
       work, whoever does it.
     shortDefinition: What any agent that staffs a desk must reach.
     part_of: [desk.desk-document]
-    identifiers: { fields: [accessRequirements, needs, atMost, asksFirst, reason], defs: [AccessRequirement, DeskPermission], requirement_prefixes: [DESK-ACCESS], codes: [ERR_DUPLICATE_ACCESS_REQUIREMENT, ERR_ASKS_FIRST_NOT_NEEDED, ERR_NEEDS_EXCEED_AT_MOST] }
+    identifiers: { fields: [accessRequirements, needs, ceiling, asksFirst, reason], defs: [AccessRequirement, DeskPermission], requirement_prefixes: [DESK-ACCESS], codes: [ERR_DUPLICATE_ACCESS_REQUIREMENT, ERR_ASKS_FIRST_NOT_NEEDED, ERR_NEEDS_EXCEED_CEILING] }
     confusables:
       - "An agent's grant, one agent's request for access."
       - "Granted access, or whether an agent meets the requirement: both platform state."

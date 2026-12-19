@@ -9,4 +9,4 @@ spec:
     - system: github
       resource: musher-dev/support
       needs: [contents:read, contents:write]
-      atMost: [contents:write]
+      ceiling: [contents:write]

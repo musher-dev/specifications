@@ -36,7 +36,7 @@ spec:
       name: Page or tracking request
       intake:
         system: slack
-        event: A message in the front door tags whoever staffs the desk
+        occurrence: A message in the front door tags whoever staffs the desk
       result:
         deliverable: A pull request to the marketing site, or a change to what is measured.
         doneWhen: The page or the event is live and its first reading is shared.
@@ -44,7 +44,7 @@ spec:
       name: Run a growth experiment
       intake:
         system: github
-        event: An issue is labelled
+        occurrence: An issue is labelled
         onlyWhen: The label is experiment.
       result:
         deliverable: The experiment set up, run and read, with the verdict on the issue.

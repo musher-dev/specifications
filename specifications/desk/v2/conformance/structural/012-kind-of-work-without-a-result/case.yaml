@@ -8,4 +8,4 @@ spec:
   kindsOfWork:
     customer-question:
       name: Customer question
-      intake: { system: email, event: A message arrives }
+      intake: { system: email, occurrence: A message arrives }

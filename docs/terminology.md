@@ -3798,9 +3798,9 @@ system, in that system's permission names: what it needs, the most it may hold
 and what it asks a person about first; a demand of the work, whoever does it.
 
 - **Part of:** [desk document](#desk-desk-document)
-- **Identifiers:** fields: `accessRequirements`, `needs`, `atMost`, `asksFirst`,
-  `reason`; codes: `ERR_DUPLICATE_ACCESS_REQUIREMENT`,
-  `ERR_ASKS_FIRST_NOT_NEEDED`, `ERR_NEEDS_EXCEED_AT_MOST`; requirement prefixes:
+- **Identifiers:** fields: `accessRequirements`, `needs`, `ceiling`,
+  `asksFirst`, `reason`; codes: `ERR_DUPLICATE_ACCESS_REQUIREMENT`,
+  `ERR_ASKS_FIRST_NOT_NEEDED`, `ERR_NEEDS_EXCEED_CEILING`; requirement prefixes:
   `DESK-ACCESS`; defs: `AccessRequirement`, `DeskPermission`
 - **Not to be confused with:** An agent's grant, one agent's request for access.
 - **Not to be confused with:** Granted access, or whether an agent meets the
@@ -3878,7 +3878,8 @@ The source of a kind of work's work: the system it arrives from, the event there
 that brings it and, optionally, the condition the event must meet.
 
 - **Part of:** [kind of work](#desk-kind-of-work)
-- **Identifiers:** fields: `event`, `onlyWhen`; defs: `WorkIntake`, `DeskSystem`
+- **Identifiers:** fields: `occurrence`, `onlyWhen`; defs: `WorkIntake`,
+  `DeskSystem`
 - **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
   §6](../specifications/desk/v2/spec.md#kinds-of-work), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
