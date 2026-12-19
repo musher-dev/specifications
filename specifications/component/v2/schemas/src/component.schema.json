@@ -155,6 +155,7 @@
         "add": {
           "description": "Capabilities to add after drop. The platform may refuse one at admission.",
           "items": {
+            "description": "One capability from the OCI default set, named without its CAP_ prefix.",
             "enum": [
               "AUDIT_WRITE",
               "CHOWN",
@@ -179,6 +180,7 @@
         "drop": {
           "description": "Capabilities to drop, or ALL.",
           "items": {
+            "description": "One capability from the OCI default set, named without its CAP_ prefix, or ALL.",
             "enum": [
               "AUDIT_WRITE",
               "CHOWN",
