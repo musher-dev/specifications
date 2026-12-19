@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.3](https://github.com/musher-dev/specifications/compare/listing/v2.2.2...listing/v2.2.3) (2026-12-19)
+
+
+### Specification prose
+
+* **listing:** describe a single agent part in the schema ([#328](https://github.com/musher-dev/specifications/issues/328)) ([8cdda95](https://github.com/musher-dev/specifications/commit/8cdda95d5df88de29cd2c62b9d5f64c18bfab9ab))
+
 ## [2.2.2](https://github.com/musher-dev/specifications/compare/listing/v2.2.1...listing/v2.2.2) (2026-12-13)
 
 
