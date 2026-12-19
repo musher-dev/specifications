@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.1](https://github.com/musher-dev/specifications/compare/component/v2.7.0...component/v2.7.1) (2026-12-19)
+
+
+### Specification prose
+
+* **component:** describe a single capability in the schema ([#325](https://github.com/musher-dev/specifications/issues/325)) ([33e1efd](https://github.com/musher-dev/specifications/commit/33e1efdd36623bcf1a034009bdebd5060e836708))
+
 ## [2.7.0](https://github.com/musher-dev/specifications/compare/component/v2.6.1...component/v2.7.0) (2026-12-13)
 
 
