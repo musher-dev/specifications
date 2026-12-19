@@ -894,6 +894,7 @@
         "acceleratorRuntimes": {
           "description": "Required accelerator runtimes, such as cuda. An empty array constrains nothing, and a value may not repeat. The permitted values are catalog values, not defined by this specification; see spec.md §4.4.",
           "items": {
+            "description": "One runtime: up to 64 lowercase letters, digits, hyphens and underscores, starting with a letter or digit.",
             "maxLength": 64,
             "pattern": "^[a-z0-9][a-z0-9_-]*$",
             "type": "string"
@@ -910,6 +911,7 @@
         "cpuArchitectures": {
           "description": "Permitted CPU architectures, such as x86_64 or arm64. An empty array constrains nothing, and a value may not repeat. The permitted values are catalog values, not defined by this specification; see spec.md §4.4.",
           "items": {
+            "description": "One architecture: up to 64 lowercase letters, digits, hyphens and underscores, starting with a letter or digit.",
             "maxLength": 64,
             "pattern": "^[a-z0-9][a-z0-9_-]*$",
             "type": "string"
