@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.0](https://github.com/musher-dev/specifications/compare/core/v2.8.0...core/v2.9.0) (2026-12-19)
+
+
+### Additions
+
+* **desk:** add the desk family, an area of work agents staff ([#322](https://github.com/musher-dev/specifications/issues/322)) ([dbe1d99](https://github.com/musher-dev/specifications/commit/dbe1d999c35338a2d546ea56f7485abae95a7209))
+
 ## [2.8.0](https://github.com/musher-dev/specifications/compare/core/v2.7.0...core/v2.8.0) (2026-12-13)
 
 
