@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.2](https://github.com/musher-dev/specifications/compare/agent/v2.1.1...agent/v2.1.2) (2026-12-19)
+
+
+### Specification prose
+
+* **agent:** name every model capability in the schema ([#329](https://github.com/musher-dev/specifications/issues/329)) ([c3e900b](https://github.com/musher-dev/specifications/commit/c3e900bda3371b13364a93aa1d24beea5b526be0))
+
 ## [2.1.1](https://github.com/musher-dev/specifications/compare/agent/v2.1.0...agent/v2.1.1) (2026-12-13)
 
 
