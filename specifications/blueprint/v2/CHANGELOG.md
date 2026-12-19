@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.1](https://github.com/musher-dev/specifications/compare/blueprint/v2.7.0...blueprint/v2.7.1) (2026-12-19)
+
+
+### Specification prose
+
+* **blueprint:** describe a single runtime and architecture in the schema ([#326](https://github.com/musher-dev/specifications/issues/326)) ([e8ff509](https://github.com/musher-dev/specifications/commit/e8ff509cd2a6ef23d7c3c37dcdbd7195d2a03f0f))
+
 ## [2.7.0](https://github.com/musher-dev/specifications/compare/blueprint/v2.6.1...blueprint/v2.7.0) (2026-12-13)
 
 
