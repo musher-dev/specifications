@@ -55,11 +55,13 @@ the tree and writes only to a scratch directory of its own, or, for the two
 that hand a bundle to another program, to `dist/` by an atomic rename, so none
 depends on another's result. Each step's output is printed in one block when it
 finishes, a failing step does not stop the others, and the run fails once all
-have reported. CI runs the same steps across the jobs of the Validate workflow,
-in parallel within each: **Tools / Lint** runs `task ci:lint`,
-**Specifications / Schema** runs `task contracts:check contracts:breaking
-ci:test`, **Site / Build** runs `check:published`, then the CI-only steps
-listed [below](#ci-only), and **Conventions / Check** runs `check:conventions`.
+have reported. CI runs the same steps in the `Validate / Required` job of the
+Validate workflow, as groups of steps named for the check, each group's tasks
+in parallel: **Conventions / Check** runs `check:conventions`, **Tools / Lint**
+runs `task ci:lint`, **Site / Build** runs `check:published`, then the CI-only
+steps listed [below](#ci-only), and **Specifications / Schema** runs `task
+contracts:check contracts:breaking ci:test`. Every group runs even when an
+earlier one failed.
 Every step must pass before a pull request merges. `check:conventions` fails on
 any finding, warnings included
 ([ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)).
@@ -104,16 +106,19 @@ A step named by a tool rather than a script reads its configuration from
 These need a pull request, the network or a GitHub token, so `task check` does
 not run them. Everything else CI runs, `task check` runs locally.
 
-| Step | Job | When | Script |
+| Step | Steps named | When | Script |
 |---|---|---|---|
 | DCO sign-off on every commit | `Commits / Sign-off` | Pull requests | `.github/workflows/validate-pull-request.yml` |
 | committed, then `check:title`: the pull request title passes `.config/commits/committed.toml`, and has a listed scope and a lowercase subject | `Title / Conventional Commit` | Pull requests | `committed`, `src/policy/title.ts` |
 | `check:ledger`: `published.json` edits no entry the base branch holds | `Site / Build` | Pull requests | `src/publication/ledger.ts check` |
 | `site:fetch`, then `site:build` | `Site / Build` | Every run | `src/publication/fetch.ts`, `src/publication/site.ts` |
 
-On a pull request Dependabot opened, the `Title / Dependabot subject case` job
-lowercases the subject first, and `Title / Conventional Commit` reads the title
-from the API after it, so it judges the corrected one. That job also runs
+The `Commits / Sign-off` and `Title / Conventional Commit` steps run in the
+`Validate Pull Request / Title` job, which skips on an edit that changes only
+the pull request's body. On a pull request Dependabot opened, the
+`Title / Dependabot subject case` job lowercases the subject first, and the
+`Title / Conventional Commit` steps read the title from the API after it, so
+they judge the corrected one. Those steps also run
 `amannn/action-semantic-pull-request` with `requireScope: true`, as COMMIT-04
 asks, on the types and scopes it reads from `.config/commits/committed.toml`.
 
