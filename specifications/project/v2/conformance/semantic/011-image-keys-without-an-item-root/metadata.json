@@ -1,0 +1,10 @@
+{
+  "id": "semantic-011-image-keys-without-an-item-root",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/project/v2/spec.md#images",
+  "requirements": [
+    "PROJ-IMG-002"
+  ],
+  "summary": "A config handed over without a directory leaves what its image keys name undecided."
+}

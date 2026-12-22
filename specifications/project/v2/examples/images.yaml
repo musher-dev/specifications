@@ -1,0 +1,12 @@
+# A project that builds two images (spec.md §4). Each key is the file name of a
+# component document without its ending: .musher/components/storefront.yaml and
+# .musher/components/worker.yaml. Each value is a repository; the tool that
+# pushes chooses the tag.
+specVersion: v2
+kind: PROJECT
+metadata:
+  slug: storefront
+spec:
+  images:
+    storefront: ghcr.io/acme/storefront
+    worker: registry.example.com:5000/acme/storefront-worker

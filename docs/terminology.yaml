@@ -100,15 +100,15 @@ terms:
     context: core
     definition: >-
       The envelope member naming which family's format a document is written
-      in: COMPONENT, BLUEPRINT, LISTING, AGENT or DESK.
+      in: COMPONENT, BLUEPRINT, LISTING, AGENT, DESK or PROJECT.
     shortDefinition: Which family's format a document is.
     part_of: [core.envelope]
-    identifiers: { fields: [/kind], values: [COMPONENT, BLUEPRINT, LISTING, AGENT, DESK], codes: [ERR_WRONG_KIND] }
+    identifiers: { fields: [/kind], values: [COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT], codes: [ERR_WRONG_KIND] }
     confusables:
       - "A component's type, which says what the platform runs; ADR 0007 §1 reserves kind for the document format."
       - "A listing's itemType, which says what shape of catalog item is presented."
       - "Kubernetes kind, which names an API object type."
-    source: [core v2 §2, ADR 0007, ADR 0065, ADR 0072]
+    source: [core v2 §2, ADR 0007, ADR 0065, ADR 0072, ADR 0073]
     stability: stable
     status: approved
     tags: [document]
@@ -312,6 +312,8 @@ terms:
       config.yaml states.
     shortDefinition: The name every item document's slug equals.
     part_of: [catalog.catalog-item]
+    associated:
+      - { relation: is-stated-by, term: project.project-config }
     example: "The item name of storefront-main/.musher/ is storefront when its config.yaml says so."
     confusables: ["A listing's displayName, which is the text people see."]
     source: [core v2 §4.1, core v2 §4.2, ADR 0073]
@@ -4475,6 +4477,78 @@ terms:
     stability: provisional
     status: approved
     tags: [desk]
+
+  # ===========================================================================
+  # project: a directory marked for Musher
+  # ===========================================================================
+
+  - id: project.project
+    display_name: project
+    context: project
+    definition: >-
+      A directory and what it holds, marked for Musher by the
+      .musher/config.yaml in it: usually an application's source together with
+      the documents that describe it.
+    shortDefinition: A directory marked by .musher/config.yaml.
+    identifiers: { values: [PROJECT], defs: [ProjectSpec, ProjectMetadata] }
+    example: "A repository that holds one application is one project; a repository of examples holds many."
+    confusables:
+      - "A repository, which may hold no project or several."
+      - "A catalog item, which is the project's .musher/ directory and not the source beside it."
+      - "The Cloudflare Pages project behind the site."
+    source: [project v2 §1.1, ADR 0073]
+    stability: provisional
+    status: approved
+    tags: [project]
+
+  - id: project.project-config
+    display_name: project config
+    context: project
+    definition: >-
+      The authored item document, .musher/config.yaml, that marks the
+      directory holding .musher/ for Musher and states its slug, and that
+      carries no deployment setting, no local state and no secret.
+    shortDefinition: .musher/config.yaml, the marker and the slug.
+    kind_of: [core.item-document]
+    associated:
+      - { relation: marks, term: project.project }
+    identifiers: { requirement_prefixes: [PROJ-ID, PROJ-LOC], codes: [ERR_PROJECT_LOCATION] }
+    confusables:
+      - "A tool's own settings, which belong to a person or a machine and are never committed here."
+    source: [project v2 §1, project v2 §1.1, project v2 §3, ADR 0073]
+    stability: provisional
+    status: approved
+    tags: [project, document]
+
+  - id: project.project-directory
+    display_name: project directory
+    context: project
+    definition: >-
+      The directory holding .musher/, the parent of the item root, whose own
+      name means nothing and which is the source root of a component document
+      that carries a build recipe and no source.
+    shortDefinition: The directory holding .musher/.
+    part_of: [project.project]
+    confusables: ["The item root, which is .musher/ itself."]
+    source: [project v2 §1.1, project v2 §3, project v2 §5, ADR 0073]
+    stability: provisional
+    status: approved
+    tags: [project, build]
+
+  - id: project.image-repository
+    display_name: image repository
+    context: project
+    definition: >-
+      The name part of an OCI image reference, with no tag and no digest,
+      naming where the image built from one component document is pushed.
+    shortDefinition: Where a built image is pushed.
+    part_of: [project.project-config]
+    identifiers: { fields: [images], defs: [ProjectImageRepository], requirement_prefixes: [PROJ-IMG], codes: [ERR_INVALID_IMAGE_COMPONENT] }
+    confusables: ["An image source, which names an image that exists already.", "A git repository."]
+    source: [project v2 §4, ADR 0073]
+    stability: provisional
+    status: approved
+    tags: [project, build]
 
   # ===========================================================================
   # repository: how the specifications are made

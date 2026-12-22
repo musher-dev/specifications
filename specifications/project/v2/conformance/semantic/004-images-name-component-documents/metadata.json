@@ -1,0 +1,11 @@
+{
+  "id": "semantic-004-images-name-component-documents",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/project/v2/spec.md#images",
+  "requirements": [
+    "PROJ-IMG-002"
+  ],
+  "summary": "Each key is the file stem of one component document, wherever in the item it is and whichever ending it has.",
+  "document": "storefront/.musher/config.yaml"
+}

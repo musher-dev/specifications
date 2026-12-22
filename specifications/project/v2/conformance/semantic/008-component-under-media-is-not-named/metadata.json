@@ -1,0 +1,11 @@
+{
+  "id": "semantic-008-component-under-media-is-not-named",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/project/v2/spec.md#images",
+  "requirements": [
+    "PROJ-IMG-002"
+  ],
+  "summary": "A YAML file under media/ is no component document of the item, so no key names it.",
+  "document": "storefront/.musher/config.yaml"
+}

@@ -54,6 +54,7 @@ allowed_scopes = [
   "listing", # specifications/listing/**
   "agent", # specifications/agent/**
   "desk", # specifications/desk/**
+  "project", # specifications/project/**
   "conformance", # docs/conformance.md, the fixture format alone
   "tools", # tools/**
   "ci", # .github/workflows/**, .github/actions/**

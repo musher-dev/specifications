@@ -1,0 +1,10 @@
+{
+  "id": "structural-009-null-spec",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/project/v2/spec.md#envelope",
+  "requirements": [
+    "CORE-ENV-004"
+  ],
+  "summary": "spec with nothing after it is null, not an empty mapping, and is rejected."
+}

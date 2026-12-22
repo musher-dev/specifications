@@ -1,0 +1,5 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: storefront
+spec: {}

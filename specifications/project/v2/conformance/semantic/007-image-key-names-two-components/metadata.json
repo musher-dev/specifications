@@ -1,0 +1,11 @@
+{
+  "id": "semantic-007-image-key-names-two-components",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/project/v2/spec.md#images",
+  "requirements": [
+    "PROJ-IMG-002"
+  ],
+  "summary": "A key that is the file stem of two component documents is rejected.",
+  "document": "storefront/.musher/config.yaml"
+}

@@ -51,6 +51,8 @@ const FILE_MATCH: Record<string, string[]> = {
   listing: ['**/listing.yaml', '**/listing.yml'],
   agent: ['**/agent.yaml', '**/agent.yml'],
   desk: ['**/desk.yaml', '**/desk.yml'],
+  // Core v2 §4.1 reads `config.yaml` alone, and the bare name is anyone's.
+  project: ['**/.musher/config.yaml'],
 }
 
 const DESCRIPTION: Record<string, string> = {
@@ -60,6 +62,7 @@ const DESCRIPTION: Record<string, string> = {
   agent:
     'Musher agent document: who one agent is, where it is reached and what it should be given.',
   desk: 'Musher desk document: one area of work agents staff, its charter, work and access.',
+  project: 'Musher project config: what marks a directory as a project, and its slug.',
 }
 
 const TITLE: Record<string, string> = {
@@ -68,6 +71,7 @@ const TITLE: Record<string, string> = {
   listing: 'Musher Listing Document',
   agent: 'Musher Agent Document',
   desk: 'Musher Desk Document',
+  project: 'Musher Project Document',
 }
 
 const RELEASE_TAG = /^([a-z][a-z0-9-]*)\/v(\d+)\.\d+\.\d+$/

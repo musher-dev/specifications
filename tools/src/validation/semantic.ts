@@ -25,6 +25,7 @@ import { deskDiagnostics } from './desk.ts'
 import { type Diagnostic, parseDocumentBytes } from './document.ts'
 import { type LicenseList, MEDIA_BYTES, markdownFields, mediaReferences, walk } from './listing.ts'
 import { MEDIA_PATH, schemeIsPermitted } from './listing-policy.ts'
+import { PROJECT_ITEM_ROOT, projectDiagnostics } from './project.ts'
 import {
   connectionBindingDiagnostics,
   DNS_LABEL,
@@ -998,9 +999,6 @@ function readDocument(path: string): Json | undefined {
   return parsed
 }
 
-/** Core §4.1: the item root whose item name its `config.yaml` states. */
-const PROJECT_ITEM_ROOT = '.musher'
-
 /**
  * Core §4.1: the item name, which is the item directory's name except in an
  * item root named `.musher`, where it is the slug its `config.yaml` states. A
@@ -1141,6 +1139,20 @@ export function semanticReport(
       checkItemFiles(context.itemRoot, out)
       checkMediaOnDisk(document, context.itemRoot, out)
     } else defer('CORE-ITEM-001', '/metadata/slug', 'itemRoot')
+  }
+  if (family.name === 'project') {
+    if (context.itemRoot) {
+      checkSlug(document, context.itemRoot, out)
+      checkItemFiles(context.itemRoot, out)
+      out.push(
+        ...projectDiagnostics(document, context.itemRoot, componentDocuments(context.itemRoot)),
+      )
+    } else {
+      defer('CORE-ITEM-001', '/metadata/slug', 'itemRoot')
+      defer('PROJ-LOC-001', '', 'itemRoot')
+      if (Object.keys(record(at(document, 'spec', 'images'))).length)
+        defer('PROJ-IMG-002', '/spec/images', 'itemRoot')
+    }
   }
   if (family.name !== 'blueprint')
     return { diagnostics: out, deferred, components: resolved, componentDigests }

@@ -1,0 +1,10 @@
+[
+  {
+    "code": "ERR_PROJECT_LOCATION",
+    "path": ""
+  },
+  {
+    "code": "ERR_SLUG_MISMATCH",
+    "path": "/metadata/slug"
+  }
+]

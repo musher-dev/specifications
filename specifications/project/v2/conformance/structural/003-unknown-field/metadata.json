@@ -1,0 +1,10 @@
+{
+  "id": "structural-003-unknown-field",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/core/v2/spec.md#envelope",
+  "requirements": [
+    "CORE-ENV-005"
+  ],
+  "summary": "A deployment setting is not a field of a project config, so it is rejected."
+}

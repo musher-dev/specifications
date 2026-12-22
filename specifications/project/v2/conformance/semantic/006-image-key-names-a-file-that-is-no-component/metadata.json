@@ -1,0 +1,11 @@
+{
+  "id": "semantic-006-image-key-names-a-file-that-is-no-component",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/project/v2/spec.md#images",
+  "requirements": [
+    "PROJ-IMG-002"
+  ],
+  "summary": "A file whose kind is not COMPONENT is no component document, so its stem is no key.",
+  "document": "storefront/.musher/config.yaml"
+}

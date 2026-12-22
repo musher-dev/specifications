@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-280 record(s). A record marked *proposed* is an open item, not yet a decision.
+284 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -133,6 +133,7 @@ and the words to avoid are enforced in prose by the generated
 | [HTTP-based](#component-http-based) | component | A connection protocol with a locator. |
 | [HTTP-routed](#component-http-routed) | component | HTTP, HTTPS, WS. |
 | [icon](#listing-icon) | listing | The item's square image. |
+| [image repository](#project-image-repository) | project | Where a built image is pushed. |
 | [image source](#component-image-source) | component | An existing OCI image. |
 | [import parameter](#blueprint-import-parameter) | blueprint | One export, `${{ exports.x }}`, bound by property. |
 | [input](#component-input) | component | A named value a component consumes. |
@@ -200,6 +201,9 @@ and the words to avoid are enforced in prose by the generated
 | [probe credential](#component-probe-credential) | component | Basic or bearer credentials sent on the probe only. |
 | [probe header](#component-probe-header) | component | A header an HTTP probe sends. |
 | [profile](#agent-profile) | agent | Who the agent is. |
+| [project](#project-project) | project | A directory marked by .musher/config.yaml. |
+| [project config](#project-project-config) | project | .musher/config.yaml, the marker and the slug. |
+| [project directory](#project-project-directory) | project | The directory holding .musher/. |
 | [protocol](#component-protocol) | component | The vendor-neutral wire contract a client speaks. |
 | [protocol category](#component-protocol-category) | component | LANGUAGE_MODEL, DATABASE, CACHE, OBJECT_STORAGE or MESSAGING. |
 | [protocol registry](#component-protocol-registry) | component | One normative JSON record per connection protocol. |
@@ -466,6 +470,12 @@ placeholder [core.placeholder]
   - namespace [core.placeholder-namespace]
   - placeholder grammar [core.placeholder-grammar]
 
+project [project.project]
+  - project directory [project.project-directory]
+
+project config [project.project-config] (a kind of core.item-document)
+  - image repository [project.image-repository]
+
 protocol registry [component.protocol-registry]
   - protocol category [component.protocol-category]
 
@@ -682,6 +692,7 @@ except in an item root named .musher, where it is the slug its config.yaml
 states.
 
 - **Part of:** [catalog item](#catalog-catalog-item)
+- **is stated by:** [project config](#project-project-config)
 - **Example:** The item name of storefront-main/.musher/ is storefront when its
   config.yaml says so.
 - **Not to be confused with:** A listing's displayName, which is the text people
@@ -705,11 +716,11 @@ containment and media rules are measured.
 #### <a id="core-kind"></a>kind
 
 The envelope member naming which family's format a document is written in:
-COMPONENT, BLUEPRINT, LISTING, AGENT or DESK.
+COMPONENT, BLUEPRINT, LISTING, AGENT, DESK or PROJECT.
 
 - **Part of:** [envelope](#core-envelope)
 - **Identifiers:** fields: `/kind`; values: `COMPONENT`, `BLUEPRINT`, `LISTING`,
-  `AGENT`, `DESK`; codes: `ERR_WRONG_KIND`
+  `AGENT`, `DESK`, `PROJECT`; codes: `ERR_WRONG_KIND`
 - **Not to be confused with:** A component's type, which says what the platform
   runs; ADR 0007 §1 reserves kind for the document format.
 - **Not to be confused with:** A listing's itemType, which says what shape of
@@ -718,7 +729,8 @@ COMPONENT, BLUEPRINT, LISTING, AGENT or DESK.
 - **Source:** [core v2 §2](../specifications/core/v2/spec.md#envelope), [ADR
   0007](adr/0007-naming-conventions.md), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
-  0072](adr/0072-a-desk-is-a-document-family.md)
+  0072](adr/0072-a-desk-is-a-document-family.md), [ADR
+  0073](adr/0073-a-project-is-a-document-family.md)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-logical-value"></a>logical value
@@ -3952,6 +3964,73 @@ the platform and never written in a desk document.
 - **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk.
+
+### Project: a directory marked for Musher
+
+#### <a id="project-image-repository"></a>image repository
+
+The name part of an OCI image reference, with no tag and no digest, naming where
+the image built from one component document is pushed.
+
+- **Part of:** [project config](#project-project-config)
+- **Identifiers:** fields: `images`; codes: `ERR_INVALID_IMAGE_COMPONENT`;
+  requirement prefixes: `PROJ-IMG`; defs: `ProjectImageRepository`
+- **Not to be confused with:** An image source, which names an image that exists
+  already.
+- **Not to be confused with:** A git repository.
+- **Source:** [project v2 §4](../specifications/project/v2/spec.md#images), [ADR
+  0073](adr/0073-a-project-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: project, build.
+
+#### <a id="project-project"></a>project
+
+A directory and what it holds, marked for Musher by the .musher/config.yaml in
+it: usually an application's source together with the documents that describe
+it.
+
+- **Identifiers:** values: `PROJECT`; defs: `ProjectSpec`, `ProjectMetadata`
+- **Example:** A repository that holds one application is one project; a
+  repository of examples holds many.
+- **Not to be confused with:** A repository, which may hold no project or
+  several.
+- **Not to be confused with:** A catalog item, which is the project's .musher/
+  directory and not the source beside it.
+- **Not to be confused with:** The Cloudflare Pages project behind the site.
+- **Source:** [project v2 §1.1](../specifications/project/v2/spec.md#terms),
+  [ADR 0073](adr/0073-a-project-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: project.
+
+#### <a id="project-project-config"></a>project config
+
+The authored item document, .musher/config.yaml, that marks the directory
+holding .musher/ for Musher and states its slug, and that carries no deployment
+setting, no local state and no secret.
+
+- **Kind of:** [item document](#core-item-document)
+- **marks:** [project](#project-project)
+- **Identifiers:** codes: `ERR_PROJECT_LOCATION`; requirement prefixes:
+  `PROJ-ID`, `PROJ-LOC`
+- **Not to be confused with:** A tool's own settings, which belong to a person
+  or a machine and are never committed here.
+- **Source:** [project v2 §1](../specifications/project/v2/spec.md#scope),
+  [project v2 §1.1](../specifications/project/v2/spec.md#terms), [project v2
+  §3](../specifications/project/v2/spec.md#identity), [ADR
+  0073](adr/0073-a-project-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: project, document.
+
+#### <a id="project-project-directory"></a>project directory
+
+The directory holding .musher/, the parent of the item root, whose own name
+means nothing and which is the source root of a component document that carries
+a build recipe and no source.
+
+- **Part of:** [project](#project-project)
+- **Not to be confused with:** The item root, which is .musher/ itself.
+- **Source:** [project v2 §1.1](../specifications/project/v2/spec.md#terms),
+  [project v2 §3](../specifications/project/v2/spec.md#identity), [project v2
+  §5](../specifications/project/v2/spec.md#building), [ADR
+  0073](adr/0073-a-project-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: project, build.
 
 ### Catalog: where items are published
 

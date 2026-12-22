@@ -1,0 +1,11 @@
+{
+  "id": "semantic-002-config-outside-musher",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/project/v2/spec.md#identity",
+  "requirements": [
+    "PROJ-LOC-001"
+  ],
+  "summary": "A config whose directory is not named .musher is rejected, even where its slug equals that directory.",
+  "document": "storefront/config.yaml"
+}

@@ -1,0 +1,8 @@
+specVersion: v2
+kind: PROJECT
+metadata:
+  slug: storefront
+spec:
+  images:
+    storefront: ghcr.io/acme/storefront
+    worker: ghcr.io/acme/storefront-worker

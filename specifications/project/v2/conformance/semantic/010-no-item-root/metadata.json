@@ -1,0 +1,10 @@
+{
+  "id": "semantic-010-no-item-root",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/project/v2/spec.md#identity",
+  "requirements": [
+    "PROJ-LOC-001"
+  ],
+  "summary": "A config handed over without a directory leaves its location undecided."
+}

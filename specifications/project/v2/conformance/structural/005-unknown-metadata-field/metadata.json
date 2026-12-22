@@ -1,0 +1,10 @@
+{
+  "id": "structural-005-unknown-metadata-field",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/project/v2/spec.md#identity",
+  "requirements": [
+    "PROJ-ID-001"
+  ],
+  "summary": "metadata holds the slug and nothing else, so a name is rejected."
+}

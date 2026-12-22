@@ -388,12 +388,12 @@ pins and ancestry without reclassifying history. Archives carry the full
 closure, so publishing component 1.1.0 cannot change blueprint 1.0.0's component
 1.0.0 schema, specification or corpus.
 
-The release order is core, then component, then blueprint and listing, then
-agent, then desk. A dependent's release pull request cannot be recorded, and stays red,
-until its dependencies are tagged. Nobody refreshes it by hand: the run that tags a
-dependency rebuilds every open release pull request on the new `main`
-([step 1](#from-commit-to-release)), and recording it again then pins the new
-tag.
+The release order is core, then component, then blueprint, listing and project,
+then agent, then desk. A dependent's release pull request cannot be recorded,
+and stays red, until its dependencies are tagged. Nobody refreshes it by hand:
+the run that tags a dependency rebuilds every open release pull request on the
+new `main` ([step 1](#from-commit-to-release)), and recording it again then pins
+the new tag.
 
 <a id="core-release-alignment"></a>**Every core release re-releases every
 dependent family in the same release set.** A core release is followed, before
