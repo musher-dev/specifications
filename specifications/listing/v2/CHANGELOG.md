@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.3.0](https://github.com/musher-dev/specifications/compare/listing/v2.2.3...listing/v2.3.0) (2026-12-22)
+
+
+### Additions
+
+* **project:** add the project family, a folder marked by .musher/config.yaml ([#338](https://github.com/musher-dev/specifications/issues/338)) ([164e3f1](https://github.com/musher-dev/specifications/commit/164e3f1fb90f3d9b54c8a593d514d9c6352d7090))
+
+
+### Specification prose
+
+* **component:** say item name where a slug is compared ([#342](https://github.com/musher-dev/specifications/issues/342)) ([75b444a](https://github.com/musher-dev/specifications/commit/75b444af28da44bcd5b663e67bafc4af1836c5fc))
+
 ## [2.2.3](https://github.com/musher-dev/specifications/compare/listing/v2.2.2...listing/v2.2.3) (2026-12-19)
 
 
