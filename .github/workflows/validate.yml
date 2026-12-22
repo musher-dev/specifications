@@ -158,15 +158,21 @@ jobs:
   # one (musher-dev/platform#4441). The checks were the jobs Tools / Lint,
   # Specifications / Schema, Site / Build and Conventions / Check; each is now a
   # group of steps whose names end with that job's name in parentheses, so a
-  # red step names its check. Every check step runs once the tools are installed, even when
-  # an earlier one failed, so a red run reports every failing check at once.
+  # red step names its check. Every check step runs once the tools are
+  # installed, even when an earlier one failed, so a red run reports every
+  # failing check at once.
   #
   # It needs devcontainer, so on a run where the dev container is built (a
   # dev container input changed, or a release pull request) the checks start
   # after it rather than beside it.
+  #
+  # !cancelled(), not always(): it runs whatever became of the jobs it needs,
+  # but a run a newer push cancelled must not start it. Under always() it ran
+  # every check of the superseded commit, and the newer run, in the same
+  # concurrency group, waited for it.
   required:
     name: Validate / Required
-    if: always()
+    if: ${{ !cancelled() }}
     needs:
       - detect
       - devcontainer
@@ -325,8 +331,8 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-      # A run cancelled before its checks ran has proved nothing, and a job
-      # whose steps all skipped would otherwise pass.
+      # A run cancelled while its checks ran has proved nothing, and a job whose
+      # remaining steps all skipped must not pass.
       - name: Fail a cancelled run
         if: cancelled()
         run: |
@@ -336,8 +342,8 @@ jobs:
       # Last, so every check above has reported. Anything other than success is
       # a failure: a skipped or cancelled job has proved nothing. The one
       # exception: devcontainer may skip, but only when detect succeeded and
-      # said this change touched none of the dev container's inputs. A skip for any other reason (detect failed, or
-      # said true) still fails.
+      # said this change touched none of the dev container's inputs. A skip for
+      # any other reason (detect failed, or said true) still fails.
       - name: Classify the scoped jobs
         if: always()
         env:
