@@ -1,6 +1,6 @@
 # ADR 0072: A desk is a document family
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Relies on:** [ADR 0005](0005-platform-divergence-reconciliation.md) §1, the pre-publication window
 - **Relies on:** [ADR 0022](0022-the-musher-document-core-specification.md) §4, a family fixes what core leaves to it
