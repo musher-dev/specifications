@@ -1,0 +1,11 @@
+{
+  "id": "semantic-538-node-awaiting-a-build-leaves-an-input-unbound",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "requirements": [
+    "BP-REF-003"
+  ],
+  "summary": "The rules that read a component still read one that waits for a build: its required input must be bound.",
+  "document": "app/blueprint.yaml"
+}

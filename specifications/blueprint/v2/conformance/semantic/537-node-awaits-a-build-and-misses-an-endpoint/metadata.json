@@ -1,0 +1,11 @@
+{
+  "id": "semantic-537-node-awaits-a-build-and-misses-an-endpoint",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "requirements": [
+    "BP-REF-003"
+  ],
+  "summary": "Only the source waits for a build: a SERVICE that also declares no endpoint is ERR_INVALID_DEPENDENCY.",
+  "document": "app/blueprint.yaml"
+}

@@ -1133,9 +1133,10 @@ export function semanticReport(
   for (const [name, node] of Object.entries(nodes)) {
     const n = record(node),
       ref = String(n.componentRef),
-      path = `/spec/nodes/${token(name)}/componentRef`
+      path = `/spec/nodes/${token(name)}/componentRef`,
+      local = /^\.\.?\//.test(ref)
     let bytes: Uint8Array | undefined
-    if (/^\.\.?\//.test(ref)) {
+    if (local) {
       if (!context.itemRoot) {
         defer('BP-REF-002', path, 'itemRoot')
         continue
@@ -1179,6 +1180,14 @@ export function semanticReport(
       bytes = Buffer.from(pinned.source)
     }
     const parsed = parseDocumentBytes(bytes)
+    // BP-REF-003: an item-local component with a recipe and no source waits for
+    // the image a build will give it. Only the document scope can wait for it.
+    const awaitsBuild =
+      local &&
+      context.validationScope === 'document' &&
+      'value' in parsed &&
+      at(parsed.value, 'spec', 'workload', 'build') !== undefined &&
+      at(parsed.value, 'spec', 'workload', 'source') === undefined
     if (
       'errors' in parsed ||
       at(parsed.value, 'kind') !== 'COMPONENT' ||
@@ -1186,15 +1195,19 @@ export function semanticReport(
       (!('errors' in parsed) && componentDiagnostics(parsed.value).length) ||
       // A node deploys a finished component. Its own metadata description is
       // the one obligation a blueprint does not ask of it (blueprint §4.1).
-      (!('errors' in parsed) && componentObligations(parsed.value, { metadata: false }).length)
+      (!('errors' in parsed) &&
+        componentObligations(parsed.value, { metadata: false }).some(
+          ({ code }) => !(awaitsBuild && code === 'ERR_SOURCE_REQUIRED'),
+        ))
     ) {
       issue(out, 'ERR_INVALID_DEPENDENCY', path)
       continue
     }
-    if (!/^\.\.?\//.test(ref) && at(parsed.value, 'metadata', 'revision') !== n.revision) {
+    if (!local && at(parsed.value, 'metadata', 'revision') !== n.revision) {
       issue(out, 'ERR_INVALID_DEPENDENCY', path)
       continue
     }
+    if (awaitsBuild) defer('BP-REF-003', path, `source:${ref}`)
     resolved.set(name, parsed.value)
     componentDigests.set(name, createHash('sha256').update(bytes).digest('hex'))
   }

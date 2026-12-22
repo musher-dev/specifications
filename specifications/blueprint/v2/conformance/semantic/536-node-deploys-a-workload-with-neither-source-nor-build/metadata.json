@@ -1,0 +1,11 @@
+{
+  "id": "semantic-536-node-deploys-a-workload-with-neither-source-nor-build",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "requirements": [
+    "BP-REF-003"
+  ],
+  "summary": "A component with no source and no build has nothing to wait for, so a node deploying it is ERR_INVALID_DEPENDENCY.",
+  "document": "app/blueprint.yaml"
+}
