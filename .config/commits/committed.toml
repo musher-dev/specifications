@@ -58,7 +58,6 @@ allowed_scopes = [
   "conformance", # docs/conformance.md, the fixture format alone
   "tools", # tools/**
   "ci", # .github/workflows/**, .github/actions/**
-  "devcontainer", # .devcontainer/**
   "docs", # docs/** and READMEs
   "repo", # Taskfile, lefthook, .config/, .repo/, .claude/
   "release", # release-please pull requests

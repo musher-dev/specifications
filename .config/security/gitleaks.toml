@@ -14,7 +14,9 @@ description = "specifications allowlist"
 paths = [
   # Lockfile integrity hashes.
   '''\.config/mise/mise\.lock''',
-  '''\.config/mise/locks/.*''',
   '''(^|/)bun\.lock''',
+  # Gone from the tree (docs/adr/0074), and still in the history that
+  # `task check:secrets` scans.
+  '''\.config/mise/locks/.*''',
   '''(^|/)devcontainer-lock\.json''',
 ]

@@ -26,7 +26,7 @@ released: [Draft or released](docs/publication.md#draft-or-released).
 | listing | [`listing/v2/spec.md`](specifications/listing/v2/spec.md) | [README](specifications/listing/README.md) | [listing v2](https://specifications.musher.dev/reference/listing/v2/spec/) |
 | agent | [`agent/v2/spec.md`](specifications/agent/v2/spec.md) | [README](specifications/agent/README.md) | [agent v2](https://specifications.musher.dev/reference/agent/v2/spec/) |
 | desk | [`desk/v2/spec.md`](specifications/desk/v2/spec.md) | [README](specifications/desk/README.md) | [desk v2](https://specifications.musher.dev/reference/desk/v2/spec/) |
-| project | [`project/v2/spec.md`](specifications/project/v2/spec.md) | [README](specifications/project/README.md) | Not yet released |
+| project | [`project/v2/spec.md`](specifications/project/v2/spec.md) | [README](specifications/project/README.md) | [project v2](https://specifications.musher.dev/reference/project/v2/spec/) |
 
 The rendered prose is generated and informative. What each family describes,
 and how the families depend on one another, is set out in
@@ -56,7 +56,6 @@ docs/             guides, governance, the fixture format, traceability, and deci
 tools/            non-normative build and check scripts (Bun and TypeScript)
 taskfiles/        the task fragments Taskfile.yml includes, one per area
 .config/          every linter, formatter, and hook configuration, and the tool pins
-.devcontainer/    the development container, the supported environment
 .github/          contributing, security, CODEOWNERS, and workflows
 .repo/            what the repository is and publishes, for the engineering conventions
 AGENTS.md         the brief for every coding agent, Claude Code included

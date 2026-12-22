@@ -10,9 +10,6 @@
 # Tooling dependencies, tools/node_modules/ among them.
 node_modules/
 
-# Dev container local state
-.devcontainer/.env
-
 # Claude Code local state. The brief is AGENTS.md, and a CLAUDE.md of any kind
 # would make Claude Code ignore it (docs/adr/0041). A worktree checked out under
 # .claude/worktrees/ is a nested repository and must never be staged.

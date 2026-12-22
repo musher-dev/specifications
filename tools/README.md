@@ -95,7 +95,6 @@ process of its own; both report in the order they would sequentially.
 | `check:md` | markdownlint over every Markdown file | `markdownlint-cli2` | — |
 | `check:spelling` | Prose, tooling sources and schema descriptions spell-check clean | `cspell` | — |
 | `check:prose` | Every README, the guides under `docs/` and the v2 specifications pass Vale with the conventions' MusherProse package and this repository's MusherSpecifications style, as `.config/prose/vale.ini` sets them (COPY-01..COPY-04). The decision records, the CHANGELOGs and the two generated pages are left out. Any alert fails. It first runs `setup:prose`, which runs `vale sync` only when `vale.ini` changed since the last sync, and retries a failed download | `vale` | — |
-| `check:shell` | ShellCheck over the dev container scripts | `shellcheck` | — |
 | `check:workflow` | actionlint over `.github/workflows` | `actionlint` | — |
 
 A step named by a tool rather than a script reads its configuration from

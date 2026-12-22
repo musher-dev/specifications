@@ -59,11 +59,6 @@ pre-commit:
       run: task check:md
       fail_text: "Markdown lint failed. Run 'task fmt:md' for what it can fix, then 'task check:md'."
 
-    - name: shell
-      glob: '**/*.sh'
-      run: task check:shell:files -- {staged_files}
-      fail_text: "ShellCheck failed on a staged script. Run 'task check:shell' for the report."
-
     - name: workflow
       glob: '.github/workflows/*.{yml,yaml}'
       run: task check:workflow:files -- {staged_files}

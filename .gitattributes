@@ -8,7 +8,6 @@
 *.yml     text eol=lf
 *.md      text eol=lf
 *.ts      text diff eol=lf
-*.sh      text eol=lf
 
 *.png     binary
 

@@ -45,10 +45,8 @@ Call sites are [`Taskfile.yml`](../Taskfile.yml), [`taskfiles/`](../taskfiles/),
 `.config/lefthook.yml`, and [`.github/workflows/`](../.github/workflows/).
 Tool versions are pinned in
 [`tools/package.json`](../tools/package.json) for anything installed by Bun,
-and in [`mise/config.toml`](mise/config.toml) for every CLI. The dev container
-and CI both install from that file (docs/adr/0036 §3). ShellCheck is the
-exception: CI uses the copy preinstalled on the runner image, which is not
-pinned and can differ from the container's.
+and in [`mise/config.toml`](mise/config.toml) for every CLI. A developer's
+machine and CI both install from that file (docs/adr/0036 §3).
 
 ## Rules
 
@@ -80,24 +78,12 @@ whole directory exists to prevent, and it is one command to rule out.
 | --- | --- | --- |
 | `Taskfile.yml` | Repo root | Task only discovers `Taskfile.*` at the root; `--taskfile` would break bare `task <name>` |
 | `.gitignore`, `.gitattributes` | Repo root | Git reads these from the root only |
-| `AGENTS.md` | Repo root | The brief every coding agent reads, Claude Code included, not tool configuration. No `CLAUDE.md` is committed (docs/adr/0041); editor whitespace lives in `devcontainer.json` (docs/adr/0024) |
+| `AGENTS.md` | Repo root | The brief every coding agent reads, Claude Code included, not tool configuration. No `CLAUDE.md` is committed (docs/adr/0041); editor whitespace is not stated anywhere (docs/adr/0074) |
 | `LICENSE`, `NOTICE` | Repo root | GitHub detects a licence at the root only, and Apache-2.0 expects NOTICE to travel with the work |
 | `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` | `.github/` | Community health files, which GitHub resolves from there |
 | `biome.json`, `tsconfig.json` | `tools/` | They belong to the `tools/` package and are resolved by it: a package's own config, not a repo-level one |
 | `published.json` | Repo root | A published data artifact, not tool configuration. The catalog is build output under `dist/`, never tracked |
-| `devcontainer.json` | `.devcontainer/` | It provisions the environment rather than checking the code |
 | `dependabot.yml`, `release-please/`, `workflows/` | `.github/` | GitHub reads these from fixed locations |
-
-## Deliberately config-less
-
-**shellcheck.** It runs at its default severity, style, so every finding
-fails, and its two flags, `-x --source-path=SCRIPTDIR`, are passed at the call
-site. A config file would add nothing: `.shellcheckrc` supports no `severity`
-key. The rcfile takes only directives such as `disable`, `enable`,
-`source-path` and `shell`, and an unrecognised key is silently ignored rather
-than rejected. A `.config/shell/shellcheckrc` holding `severity=warning` would
-look like a threshold and change nothing. If shellcheck ever gains the key,
-and a threshold other than style is wanted, the file becomes worth adding.
 
 ## A trap worth knowing
 
