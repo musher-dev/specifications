@@ -1,6 +1,6 @@
 # Musher Project Document Specification, version 2
 
-**Status:** Draft
+**Status:** Stable
 **Family:** `project`
 **Schema:** `https://specifications.musher.dev/project/v2/project.schema.json`
 

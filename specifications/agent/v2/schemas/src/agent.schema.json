@@ -417,7 +417,7 @@
       "properties": {
         "computer": {
           "$ref": "#/$defs/AgentPart",
-          "description": "The sandboxed machine the agent works in."
+          "description": "The machine the agent works on."
         },
         "harness": {
           "$ref": "#/$defs/AgentPart",

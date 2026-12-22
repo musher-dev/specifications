@@ -456,7 +456,7 @@ part: the computer an agent's work runs in is `parts.computer`
 - `model`, the model it speaks to;
 - `memory`, the stores it keeps what it learns in, at most 16;
 - `tools`, the tool servers it calls, at most 64;
-- `computer`, the sandboxed machine it works in.
+- `computer`, the machine it works on.
 
 Parts list what can be swapped apart from the harness. Memory or tools built
 into a harness are the harness's, and need not be listed: a part is named where

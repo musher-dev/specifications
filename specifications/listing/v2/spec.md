@@ -218,6 +218,9 @@ component item holds no `blueprint.yaml`, and it has a root all the same:
   media/                icon, screenshots and overview images
 ```
 
+The item directory is named for the item, as here, except in a project, where it
+is `.musher/` ([core v2 §4.1](../../core/v2/spec.md#item-name)).
+
 Two names in that tree are fixed: `listing.yaml`, and `media/` by
 [§5](#media). Component documents MAY sit anywhere under the root.
 `components/` is the convention
@@ -484,10 +487,10 @@ Every listing written before the field existed keeps its meaning. A builder that
 assembles agents, rather than serving as one of an agent's parts, carries no
 `agentParts`.
 
-**It is a list because one item can fill more than one part.** A sandbox that
-is a computer an agent acts on and a set of tools it calls lists both. A harness
-lists `HARNESS` whatever it ships with, and lists another part only when that
-part can be chosen on its own.
+**It is a list because one item can fill more than one part.** An item
+that is a computer an agent works on and a set of tools it calls lists both. A
+harness lists `HARNESS` whatever it ships with, and lists another part only when
+that part can be chosen on its own.
 
 **It is independent of `category`.** `category` is the shelf a buyer finds the
 item on; `agentParts` is what the item can be chosen as when an agent is

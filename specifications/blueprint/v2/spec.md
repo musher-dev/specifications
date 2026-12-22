@@ -295,6 +295,9 @@ A blueprint and its sibling listing are the item documents of one
   media/                icon and screenshots
 ```
 
+The item directory is named for the item, as here, except in a project, where it
+is `.musher/` ([core v2 §4.1](../../core/v2/spec.md#item-name)).
+
 `blueprint.yaml` is this family's item document, so the directory containing it
 is the **item root** [core v2 §4.1](../../core/v2/spec.md#item-directory)
 defines. It is what §3's rules are measured against, what

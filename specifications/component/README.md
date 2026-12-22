@@ -60,6 +60,7 @@ authoritative list is the "Normative dependencies" table in
 | `COMP-BUILD` | Build recipe, build context and build secrets | [§5.1](v2/spec.md#build) |
 | `COMP-EP` | Endpoints, probes, and the fields naming them | [§5.2](v2/spec.md#endpoints), [§5.4](v2/spec.md#health) |
 | `COMP-ENVVAR` | Environment variables | [§5.3](v2/spec.md#env-vars) |
+| `COMP-ENVFROM` | Environment variables written from an entry map | [§5.3.1](v2/spec.md#env-from) |
 | `COMP-HEALTH` | When a replica has started and is ready | [§5.4](v2/spec.md#health) |
 | `COMP-PROBE` | TCP, gRPC and exec probes, and HTTP probe headers | [§5.4](v2/spec.md#health) |
 | `COMP-VOL` | Volume mount paths, and whether replicas share a volume | [§5.5](v2/spec.md#volumes) |
