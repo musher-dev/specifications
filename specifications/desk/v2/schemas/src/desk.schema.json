@@ -142,7 +142,7 @@
       "description": "Identity block of a desk document. See spec.md §3.",
       "properties": {
         "slug": {
-          "description": "The desk's handle, in the DNS-label grammar: its name in the organization, which never changes. Must equal the item directory name.",
+          "description": "The desk's handle, in the DNS-label grammar: its name in the organization, which never changes. Must equal the item name: the item directory's name, or in .musher/ the slug its config.yaml states.",
           "type": "string",
           "x-musher-grammar": "dns-label"
         }

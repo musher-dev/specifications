@@ -321,7 +321,7 @@
       "description": "Identity block of an agent document. See spec.md §3.",
       "properties": {
         "slug": {
-          "description": "Agent slug, in the DNS-label grammar. Must equal the item directory name.",
+          "description": "Agent slug, in the DNS-label grammar. Must equal the item name: the item directory's name, or in .musher/ the slug its config.yaml states.",
           "type": "string",
           "x-musher-grammar": "dns-label"
         }

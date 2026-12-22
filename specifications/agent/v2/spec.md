@@ -152,8 +152,8 @@ dependency.
 
 `metadata` carries `slug` and nothing else. It follows the DNS-label grammar
 ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)) and is bound by
-[`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) to the name of the item
-directory holding `agent.yaml`. The slug is the agent's stable name in the
+[`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) to the
+[item name](../../core/v2/spec.md#item-name). The slug is the agent's stable name in the
 document's own world: it does not change when the agent's display name,
 model, harness or host does.
 
