@@ -1421,6 +1421,26 @@
       "id": "semantic-534-node-provided-mysql-connection",
       "phase": "semantic",
       "path": "semantic/534-node-provided-mysql-connection"
+    },
+    {
+      "id": "semantic-535-node-awaits-the-image-of-a-build",
+      "phase": "semantic",
+      "path": "semantic/535-node-awaits-the-image-of-a-build"
+    },
+    {
+      "id": "semantic-536-node-deploys-a-workload-with-neither-source-nor-build",
+      "phase": "semantic",
+      "path": "semantic/536-node-deploys-a-workload-with-neither-source-nor-build"
+    },
+    {
+      "id": "semantic-537-node-awaits-a-build-and-misses-an-endpoint",
+      "phase": "semantic",
+      "path": "semantic/537-node-awaits-a-build-and-misses-an-endpoint"
+    },
+    {
+      "id": "semantic-538-node-awaiting-a-build-leaves-an-input-unbound",
+      "phase": "semantic",
+      "path": "semantic/538-node-awaiting-a-build-leaves-an-input-unbound"
     }
   ]
 }

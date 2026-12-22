@@ -1,0 +1,11 @@
+{
+  "id": "semantic-535-node-awaits-the-image-of-a-build",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "requirements": [
+    "BP-REF-003"
+  ],
+  "summary": "An item-local component with a build and no source waits for its image, so the document scope defers the source and the result is INCOMPLETE.",
+  "document": "app/blueprint.yaml"
+}

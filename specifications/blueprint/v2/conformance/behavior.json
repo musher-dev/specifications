@@ -534,6 +534,53 @@
     ]
   },
   {
+    "id": "document-scope-defers-the-source-a-build-will-write",
+    "suite": "resolution",
+    "operation": "validate",
+    "requirements": [
+      "BP-REF-003"
+    ],
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"build\":{\"dockerfile\":\"Dockerfile\"}},\"contract\":{\"inputs\":{},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "expect": {
+      "/status": "INCOMPLETE",
+      "/validationScope": "document",
+      "/deferred/0/rule": "BP-REF-003",
+      "/deferred/0/path": "/spec/nodes/web/componentRef",
+      "/deferred/0/missing": "source:./web.yaml"
+    }
+  },
+  {
+    "id": "publication-refuses-a-component-that-awaits-its-build",
+    "suite": "resolution",
+    "operation": "validate",
+    "requirements": [
+      "BP-REF-003"
+    ],
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"build\":{\"dockerfile\":\"Dockerfile\"}},\"contract\":{\"inputs\":{},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "context": {
+      "validationScope": "publication"
+    },
+    "expect": {
+      "/status": "INVALID",
+      "/phase": "semantic"
+    },
+    "diagnostics": [
+      {
+        "code": "ERR_INVALID_DEPENDENCY",
+        "path": "/spec/nodes/web/componentRef",
+        "phase": "semantic"
+      }
+    ]
+  },
+  {
     "id": "document-profile-accepts-an-empty-graph",
     "suite": "resolution",
     "operation": "validate",

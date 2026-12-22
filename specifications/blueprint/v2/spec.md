@@ -407,6 +407,17 @@ scope: a component that misses one is `ERR_INVALID_DEPENDENCY` at the node's
 ([`COMP-DESC-003`](../../component/v2/spec.md#COMP-DESC-003)) is the one
 exception: a node may deploy a component without one.
 
+An item-local component that carries a `build` and no `source` is not
+unfinished. It waits for the image a tool builds from that recipe, and the tool
+writes `source` once it has one
+([component §5.1](../../component/v2/spec.md#build)). At the `document` scope
+its missing source is therefore a deferred obligation of `BP-REF-003` at the
+node's `componentRef`, and the result is `INCOMPLETE`. Every other rule that
+reads the component still applies, and any other obligation it misses is
+`ERR_INVALID_DEPENDENCY`. At the `publication` and `deployment` scopes the
+missing source is `ERR_INVALID_DEPENDENCY` too: what is published names what it
+runs. A catalog component is already published, so it never waits.
+
 [`BP-ID-003`](#BP-ID-003) requires every component document in the item to be
 referenced. That rule, like every item-scoped check, cannot complete for a
 standalone document without an item root ([§3.1](#item-directory)).
