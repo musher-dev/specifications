@@ -30,6 +30,9 @@
  *   `type`, `pattern`, bound, `const` or `additionalProperties` narrows. The
  *   validation result's enums are frozen outright: a consumer switches on its
  *   status and severity, so a new value is a break.
+ * - **Prose.** `spec.md` and every released example keep their path
+ *   (docs/adr/0076). What the text requires has no structure to compare, so a
+ *   reviewer classifies a change to it.
  *
  * A release older than a part's floor (`PART_SINCE` in the layout) carries
  * none of it, so there is nothing to compare: the 2.0.0 tags pass here. A
@@ -513,6 +516,29 @@ export function compareFamily(
   return compared
 }
 
+/**
+ * Fail on a prose file the newest release delivered and the working tree lacks:
+ * the files of the family's `<family>-prose` interface (docs/adr/0076).
+ */
+export function checkProseKept(
+  repoRoot: string,
+  family: Family,
+  recorded: RecordedRelease,
+  failures: Failures,
+): void {
+  const { release, entry } = recorded
+  const working = familyPaths(family.name, family.major).dir
+  const released = releaseDirPaths(entry.path)
+  for (const file of [
+    ...listTreeFiles(repoRoot, release.tag, released.spec),
+    ...listTreeFiles(repoRoot, release.tag, released.examples),
+  ]) {
+    const label = `${working}/${file.slice(entry.path.length + 1)}`
+    if (existsSync(inRepo(repoRoot, label))) continue
+    failures.add(`${label}: ${release.tag} delivered it, and the working tree removed it`)
+  }
+}
+
 /** Compare every family version in the working tree with its newest release. */
 export function compareRegistries(
   repoRoot: string,
@@ -527,6 +553,7 @@ export function compareRegistries(
       console.log(`  · ${family.name}/${family.major}: no release yet, so nothing is promised`)
       continue
     }
+    checkProseKept(repoRoot, family, recorded, failures)
     const count = compareFamily(repoRoot, family, recorded, failures)
     if (count === 0) {
       console.log(

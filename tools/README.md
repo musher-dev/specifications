@@ -85,7 +85,7 @@ process of its own; both report in the order they would sequentially.
 | `check:published` | Every ledger entry matches git: a tagged entry its tag's tree and ledger, a pending entry `HEAD` and a fresh build | `src/publication/verify.ts` | — |
 | `check:editions` | Where core stands, and the core gate on every pending kind family release | `src/publication/core-gate.ts` | — |
 | `check:compat` | No released version's accepted documents are rejected by the candidate schema | `src/publication/compat.ts` | — |
-| `check:compat:registry` | No registry, protocol record or interface schema drops or narrows what its family version's newest release delivered | `src/publication/compat-registry.ts` | — |
+| `check:compat:registry` | No registry, protocol record or interface schema drops or narrows what its family version's newest release delivered, and no released prose or example file is gone | `src/publication/compat-registry.ts` | — |
 | `check:test` | The tooling test suite | `bun test` | — |
 | `check:commits` | Every copy of the commit vocabulary agrees with `.config/commits/committed.toml` | `src/policy/commits.ts` | — |
 | `check:docs` | The protocol registry's projections (the component schema's protocol and member enums, the spec.md member and view tables, blueprint's connection-evidence schema), `docs/traceability.md`, the ADR index, `docs/terminology.md` with its generated Vale styles, and every family version's `registry/` match a fresh generation | `src/policy/docs.ts` | — |

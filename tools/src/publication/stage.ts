@@ -354,6 +354,8 @@ export function stageRelease(
   let bundle: string | null = null
 
   try {
+    // Before the release record, which lists it (docs/adr/0076).
+    requireFile(repoRoot, tag, dir.spec, join(root, 'spec.md'))
     if (isCore(release.family)) {
       if (entry.bundleSha256 !== null) {
         throw new StageError(`${tag}: core publishes no schema, so bundleSha256 must be null`)
@@ -476,7 +478,6 @@ export function stageRelease(
       writeMember(join(root, RELEASE_RECORD_ARCHIVE_PATH), canonicalJson(record))
     }
 
-    requireFile(repoRoot, tag, dir.spec, join(root, 'spec.md'))
     requireTree(repoRoot, tag, dir.conformance, join(root, 'conformance'))
     requireFile(
       repoRoot,
