@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.2](https://github.com/musher-dev/specifications/compare/component/v2.7.1...component/v2.7.2) (2026-12-22)
+
+
+### Specification prose
+
+* **component:** say item name where a slug is compared ([#342](https://github.com/musher-dev/specifications/issues/342)) ([75b444a](https://github.com/musher-dev/specifications/commit/75b444af28da44bcd5b663e67bafc4af1836c5fc))
+
 ## [2.7.1](https://github.com/musher-dev/specifications/compare/component/v2.7.0...component/v2.7.1) (2026-12-19)
 
 
