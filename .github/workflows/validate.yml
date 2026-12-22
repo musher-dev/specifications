@@ -132,14 +132,19 @@ jobs:
         run: task check:ledger
 
       # Keyed on the ledger: the verified assets of every recorded release change
-      # only when an entry is added. A cache hit is still checked against the
-      # ledger by site:fetch, so a restored entry is never trusted unread.
+      # only when an entry is added. restore-keys then takes the newest older
+      # cache, so a new entry downloads its own assets rather than every
+      # release's: some 200 API requests a run, of the 1,000 an hour GitHub
+      # allows this repository's workflows, which a release set can use up. A
+      # restored entry is still checked against the ledger by site:fetch, so it
+      # is never trusted unread.
       - name: Restore the verified release assets (Site / Build)
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .cache/releases
           key: releases-${{ hashFiles('published.json') }}
+          restore-keys: releases-
 
       # Online, with a read-only token: the same verification the deploy runs.
       # ALLOW_PENDING_RELEASES covers the draft window: the push that tags a
