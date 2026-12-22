@@ -6,14 +6,20 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CORE_FAMILY, familyPaths, LEDGER_FILE } from '../lib/layout.ts'
+import {
+  CORE_FAMILY,
+  familyPaths,
+  LEDGER_FILE,
+  RELEASE_WORKFLOW_FILE,
+  REPO_ROOT,
+} from '../lib/layout.ts'
 import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import { Pipeline } from '../testing/pipeline.ts'
 import { pipelineTemplate } from '../testing/template.ts'
 import { readLedger } from './ledger.ts'
-import { RecordError, record } from './record.ts'
+import { RecordError, record, WAITING_EXIT_CODE } from './record.ts'
 import { sha256 } from './releases.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
@@ -52,14 +58,31 @@ function ledgerText(fx: FixtureRepo): string {
   return readFileSync(join(fx.root, LEDGER_FILE), 'utf8')
 }
 
-function refusal(fn: () => unknown): string {
+function refused(fn: () => unknown): RecordError {
   try {
     fn()
   } catch (error) {
-    if (error instanceof RecordError) return error.message
+    if (error instanceof RecordError) return error
     throw error
   }
   throw new Error('expected record to refuse')
+}
+
+function refusal(fn: () => unknown): string {
+  return refused(fn).message
+}
+
+/** A blueprint 1.0.0 ready to record, on core and component. */
+function blueprint(fx: FixtureRepo): void {
+  const paths = familyPaths('blueprint', 'v1')
+  fx.writeFamilySkeleton('blueprint', 'v1')
+  fx.writeFile(
+    paths.spec,
+    `${fx.kindSpec('blueprint').trim()}\n| [component](../../component/v1/spec.md) | v1 |\n`,
+  )
+  fx.writeSources('blueprint', 'v1', fx.bundleDoc('blueprint', 'v1'))
+  fx.setManifestVersion(paths.manifestKey, '1.0.0')
+  fx.commit('feat(blueprint): composition')
 }
 
 describe('record', () => {
@@ -201,6 +224,71 @@ describe('record', () => {
       fx.writeFile(COMPONENT.spec, '## <a id="scope"></a>1. Scope\n')
       fx.commit('docs(component): lose the bindings')
       expect(refusal(() => record(fx.root))).toContain('cites no core major version')
+    })
+  })
+
+  // release.yml passes a held release and fails anything else, so a wait must
+  // never cover for a failure that no other release would clear.
+  describe('what a refusal waits for', () => {
+    test('core, for its releasable change', async () => {
+      const { fx } = await ready()
+      fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, changed\n')
+      fx.commit('feat(core): a new rule')
+      expect(refused(() => record(fx.root)).waitsFor).toEqual(['core'])
+    })
+
+    test('core, when it has never released', async () => {
+      const { fx } = await ready({ core: false })
+      fx.setManifestVersion(CORE.manifestKey, '0.0.0')
+      fx.commit('chore: core unreleased')
+      expect(refused(() => record(fx.root)).waitsFor).toEqual(['core'])
+    })
+
+    test('the dependency still on the older core, when core releases conflict', async () => {
+      const { fx, p } = await ready()
+      p.recordAndTag('component/v1.0.0')
+      p.releaseCore('1.1.0')
+      blueprint(fx)
+      const error = refused(() => record(fx.root))
+      expect(error.message).toContain('conflicting core releases')
+      expect(error.waitsFor).toEqual(['component'])
+    })
+
+    test('a dependency, for its releasable change', async () => {
+      const { fx, p } = await ready()
+      p.recordAndTag('component/v1.0.0')
+      fx.writeFile(COMPONENT.spec, `${fx.kindSpec('component')}\nNew rule.\n`)
+      fx.commit('feat(component): new rule')
+      blueprint(fx)
+      expect(refused(() => record(fx.root)).waitsFor).toEqual(['component'])
+    })
+
+    test('nothing, when a failure stands beside the wait', async () => {
+      const { fx } = await ready()
+      fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, changed\n')
+      fx.commit('feat(core): a new rule')
+      blueprint(fx)
+      fx.writeFile(`${COMPONENT.examples}/extra.yaml`, 'kind: COMPONENT\n')
+      const error = refused(() => record(fx.root))
+      expect(error.message).toContain('releasable commit(s) since core/v1.0.0')
+      expect(error.message).toContain('uncommitted changes')
+      expect(error.waitsFor).toEqual([])
+    })
+
+    test('nothing, when the manifest names a core release that was never tagged', async () => {
+      const { fx } = await ready({ core: false })
+      fx.writeCoreSkeleton('v1')
+      fx.setManifestVersion(CORE.manifestKey, '1.0.0')
+      fx.commit('chore: core manifest ahead of its tag')
+      expect(refused(() => record(fx.root)).waitsFor).toEqual([])
+    })
+
+    test('release.yml passes the exit code of a wait, and only that one', async () => {
+      const workflow = await Bun.file(join(REPO_ROOT, RELEASE_WORKFLOW_FILE)).text()
+      expect(workflow).toContain('task --exit-code release:record || status=$?')
+      expect(workflow).toContain(
+        `if [ "$status" -ne ${WAITING_EXIT_CODE} ]; then exit "$status"; fi`,
+      )
     })
   })
 })

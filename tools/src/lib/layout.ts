@@ -66,6 +66,7 @@ export const CONTRIBUTING_FILE = '.github/CONTRIBUTING.md'
 /** The two workflows whose jobs report the required checks. */
 export const VALIDATE_WORKFLOW_FILE = '.github/workflows/validate.yml'
 export const VALIDATE_PULL_REQUEST_WORKFLOW_FILE = '.github/workflows/validate-pull-request.yml'
+export const RELEASE_WORKFLOW_FILE = '.github/workflows/release.yml'
 /**
  * Which paths wait for a code owner's review. Branch and tag protection are
  * the organization's rulesets, held in musher-dev/.github-private.
@@ -853,9 +854,24 @@ export function failCli(error: unknown): never {
 /** Collected failures, reported together so one run surfaces every problem. */
 export class Failures {
   private readonly items: string[] = []
+  private readonly waits: string[] = []
 
   add(message: string): void {
     this.items.push(message)
+  }
+
+  /** Add a failure that `family` releasing first clears, and that names nothing wrong. */
+  addWait(family: string, message: string): void {
+    this.items.push(message)
+    this.waits.push(family)
+  }
+
+  /**
+   * The families to release first, sorted, when waiting for them is all that
+   * failed. Empty when nothing failed, or when any failure is not a wait.
+   */
+  get waitsFor(): readonly string[] {
+    return this.waits.length === this.items.length ? [...new Set(this.waits)].sort() : []
   }
 
   get count(): number {

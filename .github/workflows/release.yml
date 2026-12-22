@@ -222,15 +222,25 @@ jobs:
       # Inserts or updates the entry for every untagged manifest version, so a
       # branch brought up to date with main gets fresh `tree` and `bundleSha256`
       # values rather than keeping stale ones.
+      #
+      # 75 is WAITING_EXIT_CODE in tools/src/publication/record.ts: every
+      # refusal is a wait for another family to release first, which is the
+      # dependency gate working. The step then passes, with the notice the task
+      # printed, and the release pull request stays red until the run that tags
+      # the last of those families records it. Any other failure is a failure.
       - name: Record the pending release
-        run: task release:record
+        run: |
+          set -euo pipefail
+          status=0
+          task --exit-code release:record || status=$?
+          if [ "$status" -ne 75 ]; then exit "$status"; fi
 
       - name: Check for a changed ledger
         id: ledger
         run: |
           set -euo pipefail
           if git diff --quiet -- published.json; then
-            echo "published.json already current; nothing to push."
+            echo "published.json is unchanged; nothing to push."
             echo 'changed=false' >> "$GITHUB_OUTPUT"
           else
             git --no-pager diff -- published.json
