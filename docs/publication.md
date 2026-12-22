@@ -149,7 +149,10 @@ as `component-v2/`. A kind family archive's directory holds:
   its files: the family's schema interface (`<family>-schema`) as the bundle,
   and from 2.1.0 its registry (`<family>-registry`) as one entry per file,
   with component's protocol records (`component-protocols`) and blueprint's
-  connection-evidence schema (`blueprint-connection-evidence`) beside it. A
+  connection-evidence schema (`blueprint-connection-evidence`) beside it. From
+  the first release after
+  [ADR 0076](adr/0076-a-familys-prose-is-a-released-interface.md), its prose
+  (`<family>-prose`) lists `spec.md` and each example. A
   repository that vendors the archive keeps it unchanged, and checks its copy
   against it offline.
 
@@ -164,7 +167,8 @@ and `specification.json`, naming the tag and commit. From 2.1.0 it also holds
 `vocabulary.json` and every term record as `terms.json`), `interfaces/` (the
 validation result schema and, under `interfaces/registry/`, the registries'
 schemas) and `release.json`, listing core's interfaces: `core-validation-result`,
-`core-registry-schemas` and `core-registry`. A core archive before 2.1.0
+`core-registry-schemas` and `core-registry`, and `core-prose` from the first
+release after ADR 0076. A core archive before 2.1.0
 delivers no interface and carries no conventions record. In both archives,
 `conformance/` carries the fixture format,
 [docs/conformance.md](conformance.md), as `conformance/README.md` beside the corpus.

@@ -332,3 +332,76 @@ docs = "docs/using-schemas.md#registries"
 standards = [
   { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
 ]
+
+# The prose (docs/adr/0076): each family's normative text, with the examples
+# that illustrate it. check:compat:registry holds every released file in place,
+# and a change to what the text requires is the reviewer's to classify.
+[[interfaces]]
+id = "core-prose"
+format = "document"
+description = "Core's specification text, as Markdown."
+definitions = ["specifications/core/v2/spec.md"]
+delivered_by = "core-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/publication.md#release-assets"
+
+[[interfaces]]
+id = "component-prose"
+format = "document"
+description = "The component family's specification text, as Markdown, with its examples."
+definitions = ["specifications/component/v2/spec.md", "specifications/component/v2/examples/"]
+delivered_by = "component-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/publication.md#release-assets"
+
+[[interfaces]]
+id = "blueprint-prose"
+format = "document"
+description = "The blueprint family's specification text, as Markdown, with its examples."
+definitions = ["specifications/blueprint/v2/spec.md", "specifications/blueprint/v2/examples/"]
+delivered_by = "blueprint-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/publication.md#release-assets"
+
+[[interfaces]]
+id = "listing-prose"
+format = "document"
+description = "The listing family's specification text, as Markdown, with its examples."
+definitions = ["specifications/listing/v2/spec.md", "specifications/listing/v2/examples/"]
+delivered_by = "listing-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/publication.md#release-assets"
+
+[[interfaces]]
+id = "agent-prose"
+format = "document"
+description = "The agent family's specification text, as Markdown, with its examples."
+definitions = ["specifications/agent/v2/spec.md", "specifications/agent/v2/examples/"]
+delivered_by = "agent-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/publication.md#release-assets"
+
+[[interfaces]]
+id = "desk-prose"
+format = "document"
+description = "The desk family's specification text, as Markdown, with its examples."
+definitions = ["specifications/desk/v2/spec.md", "specifications/desk/v2/examples/"]
+delivered_by = "desk-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/publication.md#release-assets"
+
+[[interfaces]]
+id = "project-prose"
+format = "document"
+description = "The project family's specification text, as Markdown, with its examples."
+definitions = ["specifications/project/v2/spec.md", "specifications/project/v2/examples/"]
+delivered_by = "project-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/publication.md#release-assets"

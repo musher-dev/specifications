@@ -363,4 +363,23 @@ describe('compareRegistries', () => {
       `${CORE2.registry}/terms.json: core/v2.1.0 delivered it, and the working tree removed it`,
     ])
   })
+
+  test('fails a working tree that removes released prose or a released example', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeFile(`${CORE2.examples}/minimal.yaml`, 'kind: EXAMPLE\n')
+    release(fx, '2.0.0')
+    const clean = new Failures()
+    compareRegistries(fx.root, clean)
+    expect(clean.messages).toEqual([])
+
+    fx.remove(CORE2.spec)
+    fx.remove(`${CORE2.examples}/minimal.yaml`)
+    const failures = new Failures()
+    compareRegistries(fx.root, failures)
+    expect(failures.messages).toEqual([
+      `${CORE2.spec}: core/v2.0.0 delivered it, and the working tree removed it`,
+      `${CORE2.examples}/minimal.yaml: core/v2.0.0 delivered it, and the working tree removed it`,
+    ])
+  })
 })

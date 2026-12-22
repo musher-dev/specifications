@@ -147,6 +147,12 @@ function declareRegistries(fx: FixtureRepo): void {
         'component-release',
       ),
       ...iface('component-protocols', 'data', [`${COMPONENT2.protocols}/`], 'component-release'),
+      ...iface(
+        'component-prose',
+        'document',
+        [COMPONENT2.spec, `${COMPONENT2.examples}/`],
+        'component-release',
+      ),
       '',
     ].join('\n'),
   )
@@ -288,6 +294,7 @@ describe('stageRelease from 2.1.0', () => {
       'component-schema',
       'component-registry',
       'component-protocols',
+      'component-prose',
     ])
     expect(record.interfaces[1].files.map((f: { path: string }) => f.path)).toEqual([
       'registry/diagnostics.json',
@@ -296,6 +303,11 @@ describe('stageRelease from 2.1.0', () => {
     expect(record.interfaces[2].files.map((f: { path: string }) => f.path)).toEqual([
       'protocols/redis.json',
     ])
+    const prose = record.interfaces[3].files.map((f: { path: string }) => f.path)
+    expect(record.interfaces[3].format).toBe('document')
+    expect(prose).toContain('spec.md')
+    expect(prose.some((path: string) => path.startsWith('examples/'))).toBe(true)
+    expect(prose.some((path: string) => path.startsWith('core/'))).toBe(false)
     for (const iface of record.interfaces.slice(1) as {
       files: { path: string; sha256: string }[]
     }[])
