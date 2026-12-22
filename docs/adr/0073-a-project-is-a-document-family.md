@@ -1,6 +1,6 @@
 # ADR 0073: A project is a document family
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-22
 - **Relies on:** [ADR 0005](0005-platform-divergence-reconciliation.md) §1, the pre-publication window
 - **Relies on:** [ADR 0007](0007-naming-conventions.md) §4, the DNS label as the grammar of a slug
