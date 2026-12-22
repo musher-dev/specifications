@@ -65,9 +65,12 @@ whatever version is proposed.
    App, with git hooks disabled (`-c core.hooksPath=/dev/null` and
    `--no-verify`), so no hook runs while the App token is in scope. That push
    re-runs the required checks, and `task check:published` re-derives the entry
-   and fails if it is stale. If that job failed, dispatch `release.yml` from
-   `main` with any published tag: the dispatch re-verifies the tag, changes
-   nothing in it, and records every open release branch again.
+   and fails if it is stale. A release the dependency gate holds, because
+   another family has to release first, is not a failure: the job records
+   nothing, passes, and says in a notice which families it waits for. The
+   release pull request stays red until then. If the job failed, dispatch
+   `release.yml` from `main` with any published tag: the dispatch re-verifies
+   the tag, changes nothing in it, and records every open release branch again.
 3. **Tag and draft.** The release pull request squash-merges, and the strict
    status policy means its branch is up to date first. release-please tags the
    merge commit and creates a **draft** GitHub Release. The tag is forced at

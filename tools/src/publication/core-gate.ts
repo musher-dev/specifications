@@ -284,7 +284,8 @@ export function assertCoreGatePending(
     const coreKey = familyPaths(CORE_FAMILY, line).manifestKey
     const manifestVersion = releasedManifestVersion(manifest, coreKey, line)
     if (manifestVersion === null) {
-      failures.add(
+      failures.addWait(
+        CORE_FAMILY,
         `${tag}: core ${line} has never been released: ${RELEASE_PLEASE_MANIFEST_FILE} reads ` +
           `${manifest[coreKey] ?? '<absent>'} for ${coreKey}. A kind family release records the ` +
           'core release it was built against, so core releases first.',
@@ -325,7 +326,8 @@ export function assertCoreGatePending(
     const releasable = commits.filter((c) => c.class === 'releasable')
     const other = commits.filter((c) => c.class === 'non-releasable')
     if (releasable.length > 0) {
-      failures.add(
+      failures.addWait(
+        CORE_FAMILY,
         `${tag}: core carries ${releasable.length} releasable commit(s) since ${coreTag}: ` +
           `${describe(releasable)}. Release core first, so this release records the core release ` +
           'it is tested against.',

@@ -15,7 +15,10 @@
  * entries (a branch updated from `main` is re-recorded, not left stale) and
  * never rewrites an entry whose tag exists.
  *
- * The dependency gates run before anything is written.
+ * The dependency gates run before anything is written. When the only thing in
+ * the way is that another family has to release first, the gates are holding the
+ * release as designed: it exits with `WAITING_EXIT_CODE` rather than 1, so
+ * release.yml can tell a wait from a failure. Nothing is written either way.
  *
  * NON-NORMATIVE, like everything under tools/.
  */
@@ -54,11 +57,20 @@ export interface RecordResult {
   readonly warnings: string[]
 }
 
-/** The core gate refused, or HEAD cannot be recorded. Nothing was written. */
+/** The exit code BSD's conventions give a temporary failure: not an error, try again later. */
+export const WAITING_EXIT_CODE = 75
+
+/** A gate refused, or HEAD cannot be recorded. Nothing was written. */
 export class RecordError extends Error {
-  constructor(readonly problems: readonly string[]) {
-    super(problems.join('\n'))
+  readonly problems: readonly string[]
+  /** The families to release first, when that is all that refused. */
+  readonly waitsFor: readonly string[]
+
+  constructor(failures: Failures) {
+    super(failures.messages.join('\n'))
     this.name = 'RecordError'
+    this.problems = failures.messages
+    this.waitsFor = failures.waitsFor
   }
 }
 
@@ -67,7 +79,7 @@ export function record(repoRoot: string): RecordResult {
   const ledger = readLedger(repoRoot)
   const releases: { [tag: string]: LedgerEntry } = { ...ledger.releases }
   const result = { recorded: [] as string[], updated: [] as string[], dropped: [] as string[] }
-  const problems: string[] = []
+  const failures = new Failures()
   const gated: PendingKindRelease[] = []
 
   for (const [key, version] of Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))) {
@@ -87,19 +99,19 @@ export function record(repoRoot: string): RecordResult {
 
     // The entry describes HEAD, so the directory must be HEAD.
     if (isDirty(repoRoot, key)) {
-      problems.push(`${tag}: ${key} has uncommitted changes. Commit them, then record.`)
+      failures.add(`${tag}: ${key} has uncommitted changes. Commit them, then record.`)
       continue
     }
     const tree = treeId(repoRoot, 'HEAD', key)
     if (tree === null) {
-      problems.push(`${tag}: ${key} does not exist at HEAD`)
+      failures.add(`${tag}: ${key} does not exist at HEAD`)
       continue
     }
 
     let entry: LedgerEntry
     if (isCore(parsed.name)) {
       if (listTreeFiles(repoRoot, 'HEAD', releaseDirPaths(key).src).length > 0) {
-        problems.push(`${tag}: core publishes no schema, but ${releaseDirPaths(key).src} exists`)
+        failures.add(`${tag}: core publishes no schema, but ${releaseDirPaths(key).src} exists`)
         continue
       }
       entry = { path: key, tree, bundleSha256: null }
@@ -108,12 +120,10 @@ export function record(repoRoot: string): RecordResult {
         reader: gitReader(repoRoot, 'HEAD'),
       })
       if (bundle === null) {
-        problems.push(`${tag}: ${releaseDirPaths(key).src} has no schema modules at HEAD`)
+        failures.add(`${tag}: ${releaseDirPaths(key).src} has no schema modules at HEAD`)
         continue
       }
-      const selectionFailures = new Failures()
-      const requires = selectDependencies(repoRoot, key, selectionFailures)
-      problems.push(...selectionFailures.messages)
+      const requires = selectDependencies(repoRoot, key, failures)
       entry = { path: key, tree, bundleSha256: sha256(bundle), requires }
       gated.push({ tag, path: key, requiresCore: requires.core ?? UNRELEASED_VERSION })
     }
@@ -124,7 +134,6 @@ export function record(repoRoot: string): RecordResult {
     releases[tag] = entry
   }
 
-  const failures = new Failures()
   const warnings: string[] = []
   assertCoreGatePending(repoRoot, failures, warnings, gated)
   for (const pending of gated) {
@@ -132,8 +141,7 @@ export function record(repoRoot: string): RecordResult {
     if (requires !== undefined)
       assertDependencyContent(repoRoot, pending.tag, pending.path, requires, failures, warnings)
   }
-  problems.push(...failures.messages)
-  if (problems.length > 0) throw new RecordError(problems)
+  if (failures.count > 0) throw new RecordError(failures)
 
   const path = inRepo(repoRoot, LEDGER_FILE)
   const next = serializeLedger({ version: 2, releases })
@@ -150,6 +158,13 @@ function main(): void {
   } catch (error) {
     if (!(error instanceof RecordError)) throw error
     for (const problem of error.problems) console.error(`  ✗ ${problem}`)
+    if (error.waitsFor.length > 0) {
+      const waiting = `Nothing is wrong: this release waits for ${error.waitsFor.join(', ')} to release first.`
+      console.error(`\n${waiting} ${LEDGER_FILE} was not changed.`)
+      if (process.env.GITHUB_ACTIONS === 'true')
+        console.log(`::notice title=Release held by the dependency gate::${waiting}`)
+      process.exit(WAITING_EXIT_CODE)
+    }
     console.error(`\n${error.problems.length} problem(s) found. ${LEDGER_FILE} was not changed.`)
     process.exit(1)
   }

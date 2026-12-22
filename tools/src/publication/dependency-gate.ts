@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { parseBindings } from '../lib/bindings.ts'
 import { isAncestor, logRange, readBlobAtRef, tagExists, treeId } from '../lib/git.ts'
 import {
+  CORE_FAMILY,
   type Failures,
   familyPaths,
   inRepo,
@@ -11,7 +12,7 @@ import {
 } from '../lib/layout.ts'
 import { classifyCommit, releasableTypes } from './core-gate.ts'
 import { type Ledger, type LedgerEntry, ledgerAtRef, readLedger, sameEntry } from './ledger.ts'
-import { readManifest, releasedManifestVersion, releaseTag } from './releases.ts'
+import { compareVersions, readManifest, releasedManifestVersion, releaseTag } from './releases.ts'
 
 export type Dependencies = NonNullable<LedgerEntry['requires']>
 export interface PinnedDependency {
@@ -54,11 +55,13 @@ export function selectDependencies(
 ): Dependencies {
   const manifest = readManifest(repoRoot)
   const selected: Record<string, string> = {}
-  for (const dependency of declarations(repoRoot, path, failures)) {
+  const declared = declarations(repoRoot, path, failures)
+  for (const dependency of declared) {
     const key = familyPaths(dependency.family, dependency.line).manifestKey
     const version = releasedManifestVersion(manifest, key, dependency.line)
     if (version === null) {
-      failures.add(
+      failures.addWait(
+        dependency.family,
         `${path}: ${dependency.family} ${dependency.line} has never been released ` +
           `(${RELEASE_PLEASE_MANIFEST_FILE} reads ${manifest[key] ?? '<absent>'} for ${key}). ` +
           `${dependency.family} ${dependency.line} releases first.`,
@@ -67,7 +70,9 @@ export function selectDependencies(
     }
     selected[dependency.family] = version
   }
-  if (selected.core === undefined) failures.add(`${path}: cites no released core major version`)
+  // A core that is cited and has never released is already reported, as a wait.
+  if (!declared.some((dependency) => dependency.family === CORE_FAMILY))
+    failures.add(`${path}: cites no released core major version`)
   return selected as Dependencies
 }
 
@@ -82,7 +87,9 @@ export function dependencyClosure(
 ): Map<string, PinnedDependency> {
   const found = new Map<string, PinnedDependency>()
   const active = new Set<string>([tag])
-  function visit(family: string, version: string, consumerRef: string): void {
+  /** The pin each family was first found by. No consumer means the release itself. */
+  const pins = new Map<string, { readonly version: string; readonly consumer?: string }>()
+  function visit(family: string, version: string, consumerRef: string, consumer?: string): void {
     const dependencyTag = releaseTag(family, version)
     if (active.has(dependencyTag)) {
       failures.add(`${tag}: dependency cycle at ${dependencyTag}`)
@@ -90,7 +97,14 @@ export function dependencyClosure(
     }
     const previous = found.get(family)
     if (previous !== undefined && previous.tag !== dependencyTag) {
-      failures.add(`${tag}: conflicting ${family} releases ${previous.tag} and ${dependencyTag}`)
+      // Whichever dependency holds the older pin was released before the newer
+      // one existed, and releasing it again moves that pin.
+      const pin = pins.get(family)
+      const stale =
+        pin !== undefined && compareVersions(pin.version, version) < 0 ? pin.consumer : consumer
+      const message = `${tag}: conflicting ${family} releases ${previous.tag} and ${dependencyTag}`
+      if (stale === undefined) failures.add(message)
+      else failures.addWait(stale, message)
       return
     }
     if (!tagExists(repoRoot, dependencyTag)) {
@@ -116,9 +130,10 @@ export function dependencyClosure(
       return
     }
     found.set(family, { tag: dependencyTag, entry })
+    pins.set(family, consumer === undefined ? { version } : { version, consumer })
     active.add(dependencyTag)
     for (const [nextFamily, nextVersion] of Object.entries(entry.requires ?? {})) {
-      visit(nextFamily, nextVersion, dependencyTag)
+      visit(nextFamily, nextVersion, dependencyTag, family)
     }
     active.delete(dependencyTag)
   }
@@ -140,11 +155,10 @@ export function assertDependencyContent(
   const names = new Set(declared.map((dependency) => dependency.family))
   for (const dependency of declared) {
     const version = requires[dependency.family]
-    if (version === undefined || `v${version.split('.')[0]}` !== dependency.line) {
-      failures.add(
-        `${tag}: requires.${dependency.family} must select the declared major version, ${dependency.line}`,
-      )
-    }
+    const message = `${tag}: requires.${dependency.family} must select the declared major version, ${dependency.line}`
+    // selectDependencies leaves out only a dependency that has never released.
+    if (version === undefined) failures.addWait(dependency.family, message)
+    else if (`v${version.split('.')[0]}` !== dependency.line) failures.add(message)
   }
   for (const family of Object.keys(requires)) {
     if (!names.has(family)) failures.add(`${tag}: undeclared dependency ${family}`)
@@ -159,7 +173,8 @@ export function assertDependencyContent(
       (change) => classifyCommit(change.subject, change.body, types) === 'releasable',
     )
     if (releasable.length > 0)
-      failures.add(
+      failures.addWait(
+        family,
         `${tag}: ${family} carries releasable commit(s) since ${dependency.tag}; release it first`,
       )
     else if (changes.length > 0)
