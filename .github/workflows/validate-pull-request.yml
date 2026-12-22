@@ -3,16 +3,30 @@ name: Validate Pull Request
 # Owns the checks of the pull request itself rather than of the tree: its
 # title, which becomes the squash commit release-please reads, and the
 # Developer Certificate of Origin sign-off on every commit it carries. The
-# author reads a red job here. The one context the organization's
+# author reads a red step here. The one context the organization's
 # `required-checks` ruleset requires from here is `Validate Pull Request / Title`,
-# the aggregate below, named as every repository names its title check.
+# named as every repository names its title check.
+#
+# Every check runs as a step of that one job, each step naming the check it
+# belongs to in parentheses, such as `(Commits / Sign-off)`, and each runs even
+# when another has failed. They were three jobs, each billed a whole minute for
+# about ten seconds of work (musher-dev/platform#4441).
+# The retitle below stays a job of its own, because it alone holds a write
+# token.
+#
+# The job runs on every event, a body-only edit included, and always under the
+# required name. It must not skip one: a skipped job reports success, and
+# under another name it leaves the required context unreported, because required
+# checks "only evaluate the latest check suite for each workflow" (GitHub's
+# "Troubleshooting required status checks"). The first would turn a red title
+# green, the second would block every pull request whose body was edited last.
 #
 # It is a workflow of its own because it must re-run when a title is `edited`:
 # in validate.yml that event would re-run, or through the concurrency group
 # cancel, every other job (docs/adr/0036 §5).
 #
 # `merge_group` is declared so a merge queue sees the context. A merge group has
-# no pull request, so every job skips there and the aggregate passes on skips.
+# no pull request, so every check step skips there and the job passes.
 #
 # One job writes: `dependabot_title` corrects the case of the subject
 # Dependabot writes. It runs here, on `pull_request`, and no longer on
@@ -84,107 +98,30 @@ jobs:
   # GITHUB_TOKEN starts no new run, so a check running beside it would keep the
   # red it gave the old title. It runs whether the retitle succeeded, failed or
   # was skipped, which is every pull request Dependabot did not open.
-  conventional_commit:
-    name: Title / Conventional Commit
+  title:
+    name: Validate Pull Request / Title
     needs: dependabot_title
-    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    if: always()
     permissions:
       contents: read  # check out .config/commits/committed.toml and tools/
       pull-requests: read  # read the title through the API
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
+      # Full history: the sign-off check walks every commit since the base.
       - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install the pinned tools
-        uses: ./.github/actions/setup-tools
-        with:
-          install-args: github:crate-ci/committed aqua:oven-sh/bun aqua:go-task/task
-
-      # From the API, not the event payload, which holds the title the run was
-      # created with: before the retitle, and on a re-run before any later edit.
-      # The delimiter is random, so no title can end the value and write an
-      # output of its own.
-      - name: Read the title
-        id: title
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          title="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title --jq '.title')"
-          delimiter="TITLE_$(openssl rand -hex 16)"
-          printf 'title<<%s\n%s\n%s\n' "$delimiter" "$title" "$delimiter" >> "$GITHUB_OUTPUT"
-
-      # For the action below, which cannot read .config/commits/committed.toml
-      # itself: read here, it keeps no copy of the lists.
-      - name: Read the allowed types and scopes
-        id: allowed
-        run: |
-          set -euo pipefail
-          {
-            echo "types<<EOF"
-            yq -p toml -o yaml '.allowed_types[]' .config/commits/committed.toml
-            echo "EOF"
-            echo "scopes<<EOF"
-            yq -p toml -o yaml '.allowed_scopes[]' .config/commits/committed.toml
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
-      # The title is attacker-chosen, so it reaches the shell through the
-      # environment, never through ${{ }} interpolation into the script.
-      #
-      # committed applies .config/commits/committed.toml, the rules the
-      # commit-msg hook applies, with the title on stdin (COMMIT-04).
-      - name: Check the title passes committed
-        env:
-          TITLE: ${{ steps.title.outputs.title }}
-        run: printf '%s\n' "$TITLE" | committed --config .config/commits/committed.toml --commit-file -
-
-      # committed cannot require a scope or a lowercase subject, so the same
-      # task a developer runs checks those, against the same file. Once the
-      # title and the lists are read, every check reports, whichever fails.
-      - name: Check the title has a scope and a lowercase subject
-        if: ${{ !cancelled() && steps.allowed.outcome == 'success' }}
-        env:
-          PR_TITLE: ${{ steps.title.outputs.title }}
-        run: task check:title
-
-      # The same rules again, as COMMIT-04 asks: the action, with
-      # `requireScope: true`. It reads the title from the API itself.
-      - name: Check the title with action-semantic-pull-request
-        if: ${{ !cancelled() && steps.allowed.outcome == 'success' }}
-        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          types: ${{ steps.allowed.outputs.types }}
-          scopes: ${{ steps.allowed.outputs.scopes }}
-          requireScope: true
-          subjectPattern: ^(?![A-Z])(?!.*\.$).+$
-          subjectPatternError: |
-            The subject "{subject}" is invalid for the "{type}" type.
-            It must start with a lowercase letter and must not end with a period.
-
-  # The reasoning, including the one exception for a GitHub App's sign-off, is
-  # docs/adr/0016-dependency-update-policy.md; this is a paper trail, not a
-  # security control.
-  sign_off:
-    name: Commits / Sign-off
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Check out the repository
+        id: checkout
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Check every commit carries a Signed-off-by trailer
+      # The reasoning, including the one exception for a GitHub App's
+      # sign-off, is docs/adr/0016-dependency-update-policy.md; this is a paper
+      # trail, not a security control.
+      - name: Check every commit carries a Signed-off-by trailer (Commits / Sign-off)
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -248,36 +185,105 @@ jobs:
             exit 1
           fi
 
-  title:
-    name: Validate Pull Request / Title
-    if: always()
-    needs:
-      - dependabot_title
-      - conventional_commit
-      - sign_off
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      # Success passes. A skip passes in a merge group, where there is no pull
-      # request to judge, and for dependabot_title on a pull request Dependabot
-      # did not open, which it skips by design; anywhere else a skipped job has
-      # proved nothing. A failed retitle fails here even when `conventional_commit` passes,
-      # so the one job that writes cannot break unnoticed.
-      - name: Classify every job result
+      - name: Install the pinned tools
+        id: tools
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        uses: ./.github/actions/setup-tools
+        with:
+          install-args: github:crate-ci/committed aqua:oven-sh/bun aqua:go-task/task
+
+      # From the API, not the event payload, which holds the title the run was
+      # created with: before the retitle, and on a re-run before any later edit.
+      # The delimiter is random, so no title can end the value and write an
+      # output of its own.
+      - name: Read the title (Title / Conventional Commit)
+        id: title
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         env:
-          RESULTS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          title="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title --jq '.title')"
+          delimiter="TITLE_$(openssl rand -hex 16)"
+          printf 'title<<%s\n%s\n%s\n' "$delimiter" "$title" "$delimiter" >> "$GITHUB_OUTPUT"
+
+      # For the action below, which cannot read .config/commits/committed.toml
+      # itself: read here, it keeps no copy of the lists.
+      - name: Read the allowed types and scopes (Title / Conventional Commit)
+        id: allowed
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          {
+            echo "types<<EOF"
+            yq -p toml -o yaml '.allowed_types[]' .config/commits/committed.toml
+            echo "EOF"
+            echo "scopes<<EOF"
+            yq -p toml -o yaml '.allowed_scopes[]' .config/commits/committed.toml
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      # The title is attacker-chosen, so it reaches the shell through the
+      # environment, never through ${{ }} interpolation into the script.
+      #
+      # committed applies .config/commits/committed.toml, the rules the
+      # commit-msg hook applies, with the title on stdin (COMMIT-04).
+      - name: Check the title passes committed (Title / Conventional Commit)
+        if: ${{ !cancelled() && steps.title.outcome == 'success' }}
+        env:
+          TITLE: ${{ steps.title.outputs.title }}
+        run: printf '%s\n' "$TITLE" | committed --config .config/commits/committed.toml --commit-file -
+
+      # committed cannot require a scope or a lowercase subject, so the same
+      # task a developer runs checks those, against the same file. Once the
+      # title and the lists are read, every check reports, whichever fails.
+      - name: Check the title has a scope and a lowercase subject (Title / Conventional Commit)
+        if: ${{ !cancelled() && steps.title.outcome == 'success' && steps.allowed.outcome == 'success' }}
+        env:
+          PR_TITLE: ${{ steps.title.outputs.title }}
+        run: task check:title
+
+      # The same rules again, as COMMIT-04 asks: the action, with
+      # `requireScope: true`. It reads the title from the API itself.
+      - name: Check the title with action-semantic-pull-request (Title / Conventional Commit)
+        if: ${{ !cancelled() && steps.allowed.outcome == 'success' }}
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: ${{ steps.allowed.outputs.types }}
+          scopes: ${{ steps.allowed.outputs.scopes }}
+          requireScope: true
+          subjectPattern: ^(?![A-Z])(?!.*\.$).+$
+          subjectPatternError: |
+            The subject "{subject}" is invalid for the "{type}" type.
+            It must start with a lowercase letter and must not end with a period.
+
+      # A run cancelled before its checks ran has proved nothing, and a job
+      # whose steps all skipped would otherwise pass.
+      - name: Fail a cancelled run
+        if: cancelled()
+        run: |
+          echo "::error title=Validate Pull Request / Title::the run was cancelled; only success passes"
+          exit 1
+
+      # Success passes. A skip passes for dependabot_title on a pull request
+      # Dependabot did not open, which it skips by design, and in a merge group,
+      # where there is no pull request to judge; anywhere else a skipped job has
+      # proved nothing. A failed retitle fails here even when the title passes,
+      # so the one job that writes cannot break unnoticed.
+      - name: Classify the retitle
+        if: always()
+        env:
+          RESULT: ${{ needs.dependabot_title.result }}
           EVENT: ${{ github.event_name }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           set -euo pipefail
-          failed=0
-          while read -r job result; do
-            printf '%-16s %s\n' "$job" "$result"
-            if [ "$result" = "success" ]; then continue; fi
-            if [ "$result" = "skipped" ] && [ "$EVENT" = "merge_group" ]; then continue; fi
-            if [ "$result" = "skipped" ] && [ "$job" = "dependabot_title" ] \
-               && [ "$AUTHOR" != "dependabot[bot]" ]; then continue; fi
-            echo "::error title=Validate Pull Request / Title::job '$job' reported '$result'"
-            failed=1
-          done < <(jq -r 'to_entries[] | "\(.key) \(.value.result)"' <<<"$RESULTS")
-          exit "$failed"
+          echo "dependabot_title ${RESULT}"
+          if [ "$RESULT" = "success" ]; then exit 0; fi
+          if [ "$RESULT" = "skipped" ] && [ "$EVENT" = "merge_group" ]; then exit 0; fi
+          if [ "$RESULT" = "skipped" ] && [ "$AUTHOR" != "dependabot[bot]" ]; then exit 0; fi
+          echo "::error title=Validate Pull Request / Title::job 'dependabot_title' reported '${RESULT}'"
+          exit 1

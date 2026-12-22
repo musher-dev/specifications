@@ -3,17 +3,21 @@ name: Validate
 # Owns the judgement of every change: the tooling's hygiene, the normative gates
 # over the specifications, the publication tree, and this repository against the
 # engineering conventions it pins (docs/adr/0036). The pull request author reads
-# a red job here. The one context the organization's `required-checks` ruleset
-# requires from here is `Validate / Required`, which fails unless every other
-# job succeeded. A release pull request (a `release-please--` branch) is the
-# integration gate, so it runs every job, the scoped one included. On a push to
-# main, a failure opens or updates a "main is red" issue (the Report job).
+# a red step here. The one context the organization's `required-checks` ruleset
+# requires from here is `Validate / Required`. It runs every check of the tree
+# as a step, and fails unless every check passed and the scoped job either
+# succeeded or skipped as planned. A release pull request (a `release-please--`
+# branch) is the integration gate, so it runs every job, the scoped one
+# included. On a push to main, a failure opens or updates a "main is red" issue
+# (the Report job).
 #
-# A job added here is required through that aggregate, with no ruleset change
-# (docs/adr/0036 §5). It must not filter on `paths:`: a required context that
-# never reports hangs every pull request (GHA-15, docs/adr/0037). The one job
-# scoped to its inputs, the dev container's, is scoped inside: `detect`
-# decides, and the aggregate accepts that skip only when detect planned it.
+# A check added here is a step of `Validate / Required`, and so required with
+# no ruleset change (docs/adr/0036 §5). A check that runs for over a minute or
+# two may be its own job, which Required then needs. No job may filter on
+# `paths:`: a required context that never reports hangs every pull request
+# (GHA-15, docs/adr/0037). The one job scoped to its inputs, the dev
+# container's, is scoped inside: `detect` decides, and Required accepts that
+# skip only when detect planned it.
 #
 # Every job installs its tools from .config/mise/config.toml, through
 # .github/actions/setup-tools, and runs `task` targets rather than tool
@@ -109,204 +113,6 @@ jobs:
           fi
 
   # ---------------------------------------------------------------------------
-  # The non-normative surface: formatting, lint and types of tools/, the
-  # repository layout, the docs and the workflows
-  # ---------------------------------------------------------------------------
-  tools:
-    name: Tools / Lint
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      # Full history: check:adr compares every accepted ADR against the base
-      # commit, and a depth-1 clone does not carry it.
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Install the pinned tools
-        uses: ./.github/actions/setup-tools
-        with:
-          install-args: aqua:oven-sh/bun node aqua:go-task/task aqua:rhysd/actionlint aqua:vale-cli/vale aqua:zizmorcore/zizmor aqua:gitleaks/gitleaks
-
-      # Keyed on vale.ini, which names every style package and its release.
-      # check:prose syncs only when the stamp the cache carries does not match
-      # vale.ini (setup:prose), so a hit downloads nothing (#262). The paths
-      # leave out MusherSpecifications/, the one tracked style, so a restore
-      # never writes over the checkout.
-      - name: Restore the Vale style packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: |
-            .config/prose/styles/*
-            !.config/prose/styles/MusherSpecifications
-          key: vale-styles-${{ hashFiles('.config/prose/vale.ini') }}
-
-      # BASE_REF is empty on a push, where check:adr falls back to origin/main.
-      # The suite includes check:docs, which fails when docs/traceability.md,
-      # the ADR index, or docs/terminology.md and its Vale styles are stale;
-      # check:terms, which holds the term records to the schemas and each
-      # spec.md; and check:types, which typechecks the tooling.
-      - name: Lint the repository
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.sha }}
-        run: task ci:lint
-
-  # ---------------------------------------------------------------------------
-  # The normative gates
-  # ---------------------------------------------------------------------------
-  specifications:
-    name: Specifications / Schema
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      # Full history and tags: check:compat replays each released version's
-      # accepted documents out of that version's own tag.
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Install the pinned tools
-        uses: ./.github/actions/setup-tools
-        with:
-          install-args: aqua:oven-sh/bun node aqua:go-task/task
-
-      # Every check here builds the bundles in memory from schemas/src; none is
-      # committed (docs/adr/0023). The suite includes check:editions: a kind
-      # family release records the core release it was built against, and
-      # waits for core's releasable changes (docs/adr/0023 §5).
-      # contracts:check and contracts:breaking are the interface gates the
-      # conventions name (IFACE-12): check:schema, check:generated,
-      # check:examples, check:docs, check:compat and check:compat:registry,
-      # under the names every producer uses.
-      - name: Check the schemas, examples and conformance corpora
-        run: task contracts:check contracts:breaking ci:test
-
-      # Build output for reviewers: dist/ holds every bundle and the catalog,
-      # uploaded below, so the bytes a pull request would publish can be read
-      # without a checkout.
-      - name: Build the bundles
-        run: task bundle
-
-      # Reporting only; check:compat above is the gate. It says what the pull
-      # request does to the contract in a specification reviewer's terms, and
-      # `--diff` appends each built bundle's unified diff, base against head.
-      # base_ref reaches the shell through the environment, never through
-      # ${{ }} interpolation: a branch name is attacker-chosen on a fork.
-      - name: Report the contract changes
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: task changes BASE="origin/$BASE_REF" -- --diff >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload the built bundles
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: dist
-          path: dist/
-          if-no-files-found: error
-
-  # ---------------------------------------------------------------------------
-  # The publication tree assembles before a release depends on it
-  # ---------------------------------------------------------------------------
-  site:
-    name: Site / Build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      # Full history and every tag: check:published proves each tagged ledger
-      # entry against `<tag>:<path>`, and the ledger's append-only check
-      # compares against the base commit.
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Install the pinned tools
-        uses: ./.github/actions/setup-tools
-        with:
-          install-args: aqua:oven-sh/bun node aqua:go-task/task
-
-      # Offline: every tagged entry still names its tag's tree, and every pending
-      # entry matches a fresh build of this head.
-      - name: Verify the published versions
-        run: task check:published
-
-      - name: Check the ledger is append-only
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.sha }}
-        run: task check:ledger
-
-      # Keyed on the ledger: the verified assets of every recorded release change
-      # only when an entry is added. A cache hit is still checked against the
-      # ledger by site:fetch, so a restored entry is never trusted unread.
-      - name: Restore the verified release assets
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: .cache/releases
-          key: releases-${{ hashFiles('published.json') }}
-
-      # Online, with a read-only token: the same verification the deploy runs.
-      # ALLOW_PENDING_RELEASES covers the draft window: the push that tags a
-      # release runs this before release.yml has published it, so a tagged
-      # entry whose release is not yet published warns and is left out.
-      - name: Fetch and verify the release assets
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          ALLOW_PENDING_RELEASES: '1'
-        run: task site:fetch
-
-      # No `task bundle` first: pinned paths come from the verified cache and
-      # every untagged alias is built in memory, which proves a clean checkout
-      # needs nothing more. site:build fetches again when the ledger has a
-      # tagged entry, so it gets the same token and flag.
-      - name: Build the publication tree
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          ALLOW_PENDING_RELEASES: '1'
-        run: |
-          task site:build
-          find site -type f | sort
-
-  # ---------------------------------------------------------------------------
-  # This repository against the engineering conventions it pins
-  # ---------------------------------------------------------------------------
-  conventions:
-    name: Conventions / Check
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install the pinned tools
-        uses: ./.github/actions/setup-tools
-        with:
-          install-args: aqua:go-task/task github:musher-dev/engineering-conventions
-          tooling: 'false'
-
-      # Every family is enforced: the task runs --fail-on warning, so any
-      # finding the declarations do not waive fails the job (docs/adr/0037).
-      - name: Check the repository against the conventions
-        env:
-          # The conventions CLI installs the engines it runs (jq) through
-          # `mise exec`, at the versions its release was tested with, and
-          # mise-action keeps its token to itself since v5.1.1. Unauthenticated,
-          # that install shares the runner IP's 60 GitHub API calls an hour
-          # with every other tenant, and failed this job with a 403 seven times
-          # from 2026-11-13 to 2026-11-16. Read-only: the job's token holds
-          # contents: read and nothing else.
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-        run: task check:conventions
-
-  # ---------------------------------------------------------------------------
   # The supported environment still builds and starts (DEVC-10)
   # ---------------------------------------------------------------------------
   devcontainer:
@@ -344,25 +150,202 @@ jobs:
           npx -y @devcontainers/cli@0.89.0 up --workspace-folder .
           --remote-env "GITHUB_TOKEN=${GITHUB_TOKEN}" --remote-env CI=true
 
+  # ---------------------------------------------------------------------------
+  # Required: every check of the tree, and the verdict
+  # ---------------------------------------------------------------------------
+  # One job, so a pull request bills one runner's minutes for the checks rather
+  # than a rounded-up minute for each of four jobs that each ran for well under
+  # one (musher-dev/platform#4441). The checks were the jobs Tools / Lint,
+  # Specifications / Schema, Site / Build and Conventions / Check; each is now a
+  # group of steps whose names end with that job's name in parentheses, so a
+  # red step names its check. Every check step runs once the tools are
+  # installed, even when an earlier one failed, so a red run reports every
+  # failing check at once.
+  #
+  # It needs devcontainer, so on a run where the dev container is built (a
+  # dev container input changed, or a release pull request) the checks start
+  # after it rather than beside it.
+  #
+  # !cancelled(), not always(): it runs whatever became of the jobs it needs,
+  # but a run a newer push cancelled must not start it. Under always() it ran
+  # every check of the superseded commit, and the newer run, in the same
+  # concurrency group, waited for it.
   required:
     name: Validate / Required
-    if: always()
+    if: ${{ !cancelled() }}
     needs:
       - detect
-      - tools
-      - specifications
-      - site
-      - conventions
       - devcontainer
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
-      # Anything other than success is a failure: a skipped or cancelled job
-      # has proved nothing. The one exception: devcontainer may skip, but only
-      # when detect succeeded and said this change touched none of the dev
-      # container's inputs. A skip for any other reason (detect failed, or
-      # said true) still fails.
-      - name: Classify every job result
+      # Full history and every tag: check:adr compares every accepted ADR
+      # against the base commit, check:compat replays each released version's
+      # accepted documents out of that version's own tag, and check:published
+      # proves each tagged ledger entry against `<tag>:<path>`.
+      - name: Check out the repository
+        id: checkout
+        if: ${{ !cancelled() }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The union of what the four checks install, in one mise run.
+      - name: Install the pinned tools
+        id: tools
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        uses: ./.github/actions/setup-tools
+        with:
+          install-args: >-
+            aqua:oven-sh/bun node aqua:go-task/task aqua:rhysd/actionlint
+            aqua:vale-cli/vale aqua:zizmorcore/zizmor aqua:gitleaks/gitleaks
+            github:musher-dev/engineering-conventions
+
+      # First, on the tree as checked out, before any step below writes
+      # dist/, site/ or a cache into it.
+      #
+      # Every family is enforced: the task runs --fail-on warning, so any
+      # finding the declarations do not waive fails the step (docs/adr/0037).
+      - name: Check the repository against the conventions (Conventions / Check)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        env:
+          # The conventions CLI installs the engines it runs (jq) through
+          # `mise exec`, at the versions its release was tested with, and
+          # mise-action keeps its token to itself since v5.1.1. Unauthenticated,
+          # that install shares the runner IP's 60 GitHub API calls an hour
+          # with every other tenant, and failed this job with a 403 seven times
+          # from 2026-11-13 to 2026-11-16. Read-only: the job's token holds
+          # contents: read and nothing else.
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+        run: task check:conventions
+
+      # Keyed on vale.ini, which names every style package and its release.
+      # check:prose syncs only when the stamp the cache carries does not match
+      # vale.ini (setup:prose), so a hit downloads nothing (#262). The paths
+      # leave out MusherSpecifications/, the one tracked style, so a restore
+      # never writes over the checkout.
+      - name: Restore the Vale style packages (Tools / Lint)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            .config/prose/styles/*
+            !.config/prose/styles/MusherSpecifications
+          key: vale-styles-${{ hashFiles('.config/prose/vale.ini') }}
+
+      # BASE_REF is empty on a push, where check:adr falls back to origin/main.
+      # The suite includes check:docs, which fails when docs/traceability.md,
+      # the ADR index, or docs/terminology.md and its Vale styles are stale;
+      # check:terms, which holds the term records to the schemas and each
+      # spec.md; and check:types, which typechecks the tooling.
+      - name: Lint the repository (Tools / Lint)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: task ci:lint
+
+      # Offline: every tagged entry still names its tag's tree, and every pending
+      # entry matches a fresh build of this head.
+      - name: Verify the published versions (Site / Build)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: task check:published
+
+      - name: Check the ledger is append-only (Site / Build)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: task check:ledger
+
+      # Keyed on the ledger: the verified assets of every recorded release change
+      # only when an entry is added. A cache hit is still checked against the
+      # ledger by site:fetch, so a restored entry is never trusted unread.
+      - name: Restore the verified release assets (Site / Build)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .cache/releases
+          key: releases-${{ hashFiles('published.json') }}
+
+      # Online, with a read-only token: the same verification the deploy runs.
+      # ALLOW_PENDING_RELEASES covers the draft window: the push that tags a
+      # release runs this before release.yml has published it, so a tagged
+      # entry whose release is not yet published warns and is left out.
+      - name: Fetch and verify the release assets (Site / Build)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALLOW_PENDING_RELEASES: '1'
+        run: task site:fetch
+
+      # No `task bundle` first, and these steps run before Specifications /
+      # Schema's, which writes dist/: pinned paths come from the verified cache
+      # and every untagged alias is built in memory, which proves a clean
+      # checkout needs nothing more. site:build fetches again when the ledger has a
+      # tagged entry, so it gets the same token and flag.
+      - name: Build the publication tree (Site / Build)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALLOW_PENDING_RELEASES: '1'
+        run: |
+          task site:build
+          find site -type f | sort
+
+      # Every check here builds the bundles in memory from schemas/src; none is
+      # committed (docs/adr/0023). The suite includes check:editions: a kind
+      # family release records the core release it was built against, and
+      # waits for core's releasable changes (docs/adr/0023 §5).
+      # contracts:check and contracts:breaking are the interface gates the
+      # conventions name (IFACE-12): check:schema, check:generated,
+      # check:examples, check:docs, check:compat and check:compat:registry,
+      # under the names every producer uses.
+      - name: Check the schemas, examples and conformance corpora (Specifications / Schema)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: task contracts:check contracts:breaking ci:test
+
+      # Build output for reviewers: dist/ holds every bundle and the catalog,
+      # uploaded below, so the bytes a pull request would publish can be read
+      # without a checkout.
+      - name: Build the bundles (Specifications / Schema)
+        id: bundle
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: task bundle
+
+      # Reporting only; check:compat above is the gate. It says what the pull
+      # request does to the contract in a specification reviewer's terms, and
+      # `--diff` appends each built bundle's unified diff, base against head.
+      # base_ref reaches the shell through the environment, never through
+      # ${{ }} interpolation: a branch name is attacker-chosen on a fork.
+      - name: Report the contract changes (Specifications / Schema)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: task changes BASE="origin/$BASE_REF" -- --diff >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the built bundles (Specifications / Schema)
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+      # A run cancelled while its checks ran has proved nothing, and a job whose
+      # remaining steps all skipped must not pass.
+      - name: Fail a cancelled run
+        if: cancelled()
+        run: |
+          echo "::error title=Validate / Required::the run was cancelled; only success passes"
+          exit 1
+
+      # Last, so every check above has reported. Anything other than success is
+      # a failure: a skipped or cancelled job has proved nothing. The one
+      # exception: devcontainer may skip, but only when detect succeeded and
+      # said this change touched none of the dev container's inputs. A skip for
+      # any other reason (detect failed, or said true) still fails.
+      - name: Classify the scoped jobs
+        if: always()
         env:
           RESULTS: ${{ toJSON(needs) }}
           DEVCONTAINER_SCOPED: >-

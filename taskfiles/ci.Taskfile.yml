@@ -1,17 +1,18 @@
 # CI: the two entry points .github/workflows/validate.yml calls, `ci:lint` and
 # `ci:test`.
 #
-# They exist so the workflow names one task per job rather than a list of
-# checks: a check added to a job is added here, where a developer can run the
-# same job locally, instead of only in YAML nobody executes before pushing.
+# They exist so the workflow names one task per check rather than a list of
+# checks: a check added to one is added here, where a developer can run the
+# same check locally, instead of only in YAML nobody executes before pushing.
 #
 # `task check` runs everything; these two are its share of the Tools / Lint and
-# Specifications / Schema jobs, and every check in either must also be in
-# `check`. The rest of `check` runs in the Site / Build job (check:published)
-# and the Conventions / Check job (check:conventions). Like `check`, each runs
-# its checks as parallel deps. The one exception to one task per job:
-# Specifications / Schema also names `contracts:check contracts:breaking` on its
-# command line, which is where the conventions look for them (IFACE-12).
+# Specifications / Schema steps of the `Validate / Required` job, and every
+# check in either must also be in `check`. The rest of `check` runs in its Site
+# / Build steps (check:published) and its Conventions / Check step
+# (check:conventions). Like `check`, each runs its checks as parallel deps. The
+# one exception to one task per check: Specifications / Schema also names
+# `contracts:check contracts:breaking` on its command line, which is where the
+# conventions look for them (IFACE-12).
 #
 # Every fragment is included flattened (TASK-20), so a reference such as
 # `task: check:format` names the task exactly as its fragment writes it.

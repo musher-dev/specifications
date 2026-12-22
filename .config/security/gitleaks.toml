@@ -3,7 +3,7 @@
 # The maintained default rule set, with lockfile integrity hashes allowed.
 # Keep any later entry narrow: a path, and a reason beside it. Callers: the
 # pre-commit `secrets` job in .config/lefthook.yml (the staged diff) and
-# `task check:secrets` (every commit), which CI's Tools / Lint job runs.
+# `task check:secrets` (every commit), which CI's Tools / Lint step runs.
 # Docs: https://github.com/gitleaks/gitleaks#configuration
 
 [extend]

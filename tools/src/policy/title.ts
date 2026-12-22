@@ -1,6 +1,6 @@
 /**
  * Hold a pull request title to the Conventional Commits vocabulary:
- * `task check:title`, run by the `Title / Conventional Commit` job of
+ * `task check:title`, run by the `Title / Conventional Commit` steps of
  * validate-pull-request.yml, on pull requests only.
  *
  * The squash merge lands the title as the commit subject, and release-please
