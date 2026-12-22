@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.1](https://github.com/musher-dev/specifications/compare/listing/v2.3.0...listing/v2.3.1) (2026-12-22)
+
+
+### Specification prose
+
+* **component:** correct the prose later releases left behind ([#355](https://github.com/musher-dev/specifications/issues/355)) ([bb65247](https://github.com/musher-dev/specifications/commit/bb65247810def924b210028800d7086489bf929b)), closes [#347](https://github.com/musher-dev/specifications/issues/347)
+
 ## [2.3.0](https://github.com/musher-dev/specifications/compare/listing/v2.2.3...listing/v2.3.0) (2026-12-22)
 
 

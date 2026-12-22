@@ -607,6 +607,14 @@
       },
       "tree": "53bcd5e7e3c89d4d585cdc062756d69a17cda2ed"
     },
+    "listing/v2.3.1": {
+      "bundleSha256": "f1b27a6ef39e1d1ea14f4270f5c931720b870da2bd4357187dac66c5f6710bab",
+      "path": "specifications/listing/v2",
+      "requires": {
+        "core": "2.11.0"
+      },
+      "tree": "4ada86729dd9e94c2ea572a45fe8157a27deec4f"
+    },
     "project/v2.0.0": {
       "bundleSha256": "72b0efd58ffbca3adcdbe5b8febd1ef3d6a1bfa179dc65a62b608341edcc8421",
       "path": "specifications/project/v2",
