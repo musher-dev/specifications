@@ -228,11 +228,15 @@ jobs:
       # dependency gate working. The step then passes, with the notice the task
       # printed, and the release pull request stays red until the run that tags
       # the last of those families records it. Any other failure is a failure.
+      #
+      # GITHUB_ACTIONS=false for the task alone: Task otherwise adds an error
+      # annotation for every non-zero exit, a wait included. The runner still
+      # adds its own when this step fails.
       - name: Record the pending release
         run: |
           set -euo pipefail
           status=0
-          task --exit-code release:record || status=$?
+          GITHUB_ACTIONS=false task --exit-code release:record || status=$?
           if [ "$status" -ne 75 ]; then exit "$status"; fi
 
       - name: Check for a changed ledger
