@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.2.0](https://github.com/musher-dev/specifications/compare/agent/v2.1.3...agent/v2.2.0) (2026-12-22)
+
+
+### Additions
+
+* **agent:** define an agent's identity and whom it acts as ([#354](https://github.com/musher-dev/specifications/issues/354)) ([15be70e](https://github.com/musher-dev/specifications/commit/15be70ed2fad84cece5d49633f9db917b4e2d627)), closes [#320](https://github.com/musher-dev/specifications/issues/320)
+
+
+### Specification prose
+
+* **component:** correct the prose later releases left behind ([#355](https://github.com/musher-dev/specifications/issues/355)) ([bb65247](https://github.com/musher-dev/specifications/commit/bb65247810def924b210028800d7086489bf929b)), closes [#347](https://github.com/musher-dev/specifications/issues/347)
+
 ## [2.1.3](https://github.com/musher-dev/specifications/compare/agent/v2.1.2...agent/v2.1.3) (2026-12-22)
 
 

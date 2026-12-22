@@ -50,6 +50,16 @@
       },
       "tree": "ba683fd6a44e19dcd7f203eebd0b9416633569e5"
     },
+    "agent/v2.2.0": {
+      "bundleSha256": "5979979fa9a46e193f2ff2660f3f2613962da14f23ee978f34debc44b9ae140a",
+      "path": "specifications/agent/v2",
+      "requires": {
+        "component": "2.7.3",
+        "core": "2.11.0",
+        "listing": "2.3.1"
+      },
+      "tree": "685bc45857472d1e93ccd5c861c0e7f282c9573b"
+    },
     "blueprint/v1.0.0": {
       "bundleSha256": "4233cc2d744824fc5384bdbc72465eda6fbb0c0f87377c19793ec6b0ef568945",
       "path": "specifications/blueprint/v1",
