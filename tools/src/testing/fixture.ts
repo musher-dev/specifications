@@ -13,6 +13,7 @@
  * signing key, or hook path cannot change what these tests do.
  */
 import {
+  appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -75,8 +76,12 @@ export class FixtureRepo {
    */
   constructor(template?: FixtureRepo) {
     this.root = mkdtempSync(join(tmpdir(), 'musher-spec-'))
-    if (template === undefined) git(this.root, ['init', '-b', 'main', '--quiet'])
-    else cpSync(template.root, this.root, { recursive: true })
+    if (template === undefined) {
+      git(this.root, ['init', '-b', 'main', '--quiet'])
+      // A commit otherwise starts `git maintenance` in the background, and a
+      // copy taken meanwhile fails on a lock file that is gone when it is read.
+      appendFileSync(join(this.root, '.git', 'config'), '[maintenance]\n\tauto = false\n')
+    } else cpSync(template.root, this.root, { recursive: true })
   }
 
   /** Write a file relative to the repository root. */
