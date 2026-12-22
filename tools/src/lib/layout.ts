@@ -333,13 +333,7 @@ export function conformanceLink(
 
 /** The parts of a family version a released ref is expected to carry. */
 export type FamilyPart =
-  | 'spec'
-  | 'schema'
-  | 'examples'
-  | 'conformance'
-  | 'registry'
-  | 'interfaces'
-  | 'protocols'
+  'spec' | 'schema' | 'examples' | 'conformance' | 'registry' | 'interfaces' | 'protocols'
 
 /**
  * Parts a family *role* never carries. Core ships no document schema and no
