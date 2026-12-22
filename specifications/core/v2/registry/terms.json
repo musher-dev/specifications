@@ -8210,7 +8210,7 @@
       "display_name": "agent",
       "context": "agent",
       "definition": "A durable actor that works for an organization under its own name, valid with no harness, deployment or credential, and the same actor across a change of model, harness, host or channel.",
-      "shortDefinition": "A durable actor working for an organization as itself.",
+      "shortDefinition": "A durable actor working for an organization by name.",
       "kind_of": [
         "core.musher-document"
       ],
@@ -8218,6 +8218,10 @@
         {
           "relation": "has",
           "term": "agent.sponsor"
+        },
+        {
+          "relation": "has",
+          "term": "agent.identity"
         },
         {
           "relation": "runs-on",
@@ -8313,14 +8317,82 @@
         "A kind: the kind is AGENT, and teammate is never a field.",
         "A personal agent acting as one member, which is an agent but not a teammate."
       ],
+      "deprecated": {
+        "note": "An agent has no standing. Say whom it acts as, its sponsor or itself.",
+        "replaced_by": "agent.acts-as"
+      },
       "source": [
-        "agent v2 §1.1",
-        "ADR 0065"
+        "ADR 0065",
+        "ADR 0075"
       ],
       "stability": "provisional",
       "status": "approved",
       "tags": [
         "agent"
+      ]
+    },
+    {
+      "id": "agent.identity",
+      "display_name": "identity",
+      "context": "agent",
+      "definition": "The one of an agent's accounts that it acts as itself under: an address, verified, that a person named as the agent's, held by the platform as organization state and never marked in an agent document.",
+      "shortDefinition": "The verified address an agent acts as itself under.",
+      "kind_of": [
+        "agent.account"
+      ],
+      "associated": [
+        {
+          "relation": "held-by",
+          "term": "agent.agent"
+        }
+      ],
+      "confusables": [
+        "A document's identity, its slug (agent v2 §3), which every agent has.",
+        "Any other account of the agent, which gives it reach on one system and does not decide whom it acts as.",
+        "A profile, the name and picture an agent shows."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §5",
+        "ADR 0075"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "identity"
+      ]
+    },
+    {
+      "id": "agent.acts-as",
+      "display_name": "acts as",
+      "context": "agent",
+      "definition": "Whom an agent's work is done as: its sponsor until it has an identity, and itself while it has one, held by the platform as organization state and never written in an agent document.",
+      "shortDefinition": "Whom an agent works as, its sponsor or itself.",
+      "associated": [
+        {
+          "relation": "names",
+          "term": "agent.sponsor"
+        },
+        {
+          "relation": "follows",
+          "term": "agent.identity"
+        }
+      ],
+      "confusables": [
+        "A kind of agent: there is one kind, and an agent changes whom it acts as without becoming another agent.",
+        "The account a credential slot acts as (agent v2 §6.1), which is one credential's login on one system."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §1.2",
+        "ADR 0075"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent",
+        "identity"
       ]
     },
     {
@@ -8494,8 +8566,8 @@
       "id": "agent.account",
       "display_name": "account",
       "context": "agent",
-      "definition": "One identity an agent should have on another system, named by the system, the sort of identity it is and the agent's own handle there, whose existence and verification are platform state.",
-      "shortDefinition": "An identity of the agent on another system.",
+      "definition": "One login of its own that an agent should have on another system, named by the system, the sort of login it is and the agent's handle there, whose existence and verification are platform state.",
+      "shortDefinition": "A login of the agent's own on another system.",
       "part_of": [
         "agent.agent-document"
       ],

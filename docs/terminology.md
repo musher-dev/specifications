@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-284 record(s). A record marked *proposed* is an open item, not yet a decision.
+286 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -20,12 +20,13 @@ and the words to avoid are enforced in prose by the generated
 | [access exemption](#blueprint-access-exemption) | blueprint | The grant of an endpoint's exemptible requests. |
 | [access policy](#blueprint-access-policy) | blueprint | Which viewers a RESTRICTED endpoint admits. |
 | [access requirement](#desk-access-requirement) | desk | What any agent that staffs a desk must reach. |
-| [account](#agent-account) | agent | An identity of the agent on another system. |
+| [account](#agent-account) | agent | A login of the agent's own on another system. |
 | [acquisition](#deployment-acquisition) | deployment | Obtaining external context, with authority. |
 | [acquisition status](#blueprint-acquisition-status) | blueprint | NOT_ACQUIRED, NOT_FOUND, DENIED, INCOMPATIBLE or SELECTED. |
 | [active](#blueprint-active) | blueprint | A rollout that has finished starting. |
+| [acts as](#agent-acts-as) | agent | Whom an agent works as, its sponsor or itself. |
 | [admission phase](#core-admission-phase) | core | Publisher and platform checks that need published documents or policy. |
-| [agent](#agent-agent) | agent | A durable actor working for an organization as itself. |
+| [agent](#agent-agent) | agent | A durable actor working for an organization by name. |
 | [agent context](#agent-agent-context) | agent | What a harness is handed about who it is. |
 | [agent document](#agent-agent-document) | agent | agent.yaml, the authored half of one agent. |
 | [agent part](#listing-agent-part) | listing | A part of an agent the item can be chosen as. |
@@ -133,6 +134,7 @@ and the words to avoid are enforced in prose by the generated
 | [HTTP-based](#component-http-based) | component | A connection protocol with a locator. |
 | [HTTP-routed](#component-http-routed) | component | HTTP, HTTPS, WS. |
 | [icon](#listing-icon) | listing | The item's square image. |
+| [identity](#agent-identity) | agent | The verified address an agent acts as itself under. |
 | [image repository](#project-image-repository) | project | Where a built image is pushed. |
 | [image source](#component-image-source) | component | An existing OCI image. |
 | [import parameter](#blueprint-import-parameter) | blueprint | One export, `${{ exports.x }}`, bound by property. |
@@ -3518,9 +3520,9 @@ whose vocabulary stays open.
 
 #### <a id="agent-account"></a>account
 
-One identity an agent should have on another system, named by the system, the
-sort of identity it is and the agent's own handle there, whose existence and
-verification are platform state.
+One login of its own that an agent should have on another system, named by the
+system, the sort of login it is and the agent's handle there, whose existence
+and verification are platform state.
 
 - **Part of:** [agent document](#agent-agent-document)
 - **Identifiers:** fields: `system`, `handle`, `account`; values: `USER`, `BOT`,
@@ -3528,6 +3530,23 @@ verification are platform state.
   `AGENT-ACCOUNT`; defs: `AgentAccount`, `AgentSystem`
 - **Source:** [agent v2 §5](../specifications/agent/v2/spec.md#accounts), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: agent, identity.
+
+#### <a id="agent-acts-as"></a>acts as
+
+Whom an agent's work is done as: its sponsor until it has an identity, and
+itself while it has one, held by the platform as organization state and never
+written in an agent document.
+
+- **names:** [sponsor](#agent-sponsor)
+- **follows:** [identity](#agent-identity)
+- **Not to be confused with:** A kind of agent: there is one kind, and an agent
+  changes whom it acts as without becoming another agent.
+- **Not to be confused with:** The account a credential slot acts as (agent v2
+  §6.1), which is one credential's login on one system.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §1.2](../specifications/agent/v2/spec.md#platform-state), [ADR
+  0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md)
 - **Status:** approved, provisional. Tags: agent, identity.
 
 #### <a id="agent-agent"></a>agent
@@ -3538,6 +3557,7 @@ harness, host or channel.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **has:** [sponsor](#agent-sponsor)
+- **has:** [identity](#agent-identity)
 - **runs on:** [deployment](#deployment-deployment)
 - **Identifiers:** values: `AGENT`; defs: `AgentSpec`, `AgentMetadata`
 - **Example:** Dagger II, a product engineer that opens pull requests as its own
@@ -3694,6 +3714,24 @@ context, holds the conversation and calls the tools.
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
 
+#### <a id="agent-identity"></a>identity
+
+The one of an agent's accounts that it acts as itself under: an address,
+verified, that a person named as the agent's, held by the platform as
+organization state and never marked in an agent document.
+
+- **Kind of:** [account](#agent-account)
+- **held by:** [agent](#agent-agent)
+- **Not to be confused with:** A document's identity, its slug (agent v2 §3),
+  which every agent has.
+- **Not to be confused with:** Any other account of the agent, which gives it
+  reach on one system and does not decide whom it acts as.
+- **Not to be confused with:** A profile, the name and picture an agent shows.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §5](../specifications/agent/v2/spec.md#accounts), [ADR
+  0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md)
+- **Status:** approved, provisional. Tags: agent, identity.
+
 #### <a id="agent-part"></a>part
 
 One piece an agent is built from, its harness, model, a memory store, a tool
@@ -3810,13 +3848,15 @@ canvas, with who may watch it there and who may take control.
 The standing of an agent that belongs to an organization, acts as itself and has
 one sponsor, held by an agent rather than being a second kind of document.
 
+- **Deprecated:** An agent has no standing. Say whom it acts as, its sponsor or
+  itself. Use [acts as](#agent-acts-as).
 - **held by:** [agent](#agent-agent)
 - **Not to be confused with:** A kind: the kind is AGENT, and teammate is never
   a field.
 - **Not to be confused with:** A personal agent acting as one member, which is
   an agent but not a teammate.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
-  0065](adr/0065-an-agent-is-a-document-family.md)
+- **Source:** [ADR 0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md)
 - **Status:** approved, provisional. Tags: agent.
 
 ### Desk: an area of work agents staff

@@ -52,11 +52,14 @@ why the line falls there.
   It is valid with no harness, deployment or credential, and it stays the same
   agent across a change of model, harness, host or channel. A session or a
   worker started for one task is work an agent does, not an agent.
-- **Teammate**: an agent that belongs to an organization, acts as itself and
-  has one sponsor. It is a standing an agent has, not a second kind of
-  document.
 - **Sponsor**: the person accountable for an agent. A sponsor is organization
   state on the platform's API and never appears in a document.
+- **Identity**: the one of an agent's accounts ([§5](#accounts)) that it acts as
+  itself under: an address, verified, that a person named as the agent's. An
+  agent may have none.
+- **Acts as**: whom an agent's work is done as. An agent acts for its sponsor
+  until it has an identity, and as itself while it has one. Both are
+  organization state on the platform's API, and neither is a kind of agent.
 - **Harness**: the agent software that drives the model: it reads the agent
   context ([§10](#agent-context)), holds the conversation and calls the tools.
 - **Grounding**: the identity-level inputs a harness consumes to know who the
@@ -92,7 +95,7 @@ NOT carry any of them, and the schema defines no field that could:
 | In the document | On the platform |
 |---|---|
 | Profile, charter, placement | Id, phase (active or suspended), sponsor |
-| Accounts it should have, by system and handle | Whether each account exists and is verified |
+| Accounts it should have, by system and handle | Whether each account exists and is verified, which of them is its identity, and whom it acts as |
 | Requested access | Granted and observed access, including "not checked" |
 | Credential slots by name and purpose | Sealed values, last four characters, expiry, last use |
 | Channels and who is admitted | Connection state |
@@ -271,7 +274,7 @@ A front door the agent never reads is a door nobody answers. Both rules are
 
 ## <a id="accounts"></a>5. Accounts
 
-`accounts` holds the agent's identities on other systems, keyed by a name in
+`accounts` holds the agent's own logins on other systems, keyed by a name in
 the DNS-label grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)),
 at most 32. Each names its `system`, its `type` and its `handle`:
 
@@ -281,8 +284,8 @@ at most 32. Each names its `system`, its `type` and its `handle`:
   that `GitHub` and `github` are not two systems.
 - `type` is `USER`, an account of the sort a person has, such as a GitHub user
   or a Slack member; `BOT`, a bot user an app provides; `APP`, an installed
-  application identity, such as a GitHub App; or `SERVICE`, a machine account
-  of a cloud or a service.
+  application, such as a GitHub App; or `SERVICE`, a machine account of a cloud
+  or a service.
 - `handle` is the account's own login on that system, such as
   `musher-agent-dagger`: at most 256 characters, no whitespace. It is the
   agent's handle and never a person's.
@@ -291,6 +294,10 @@ An account in a document is one the agent *should* have. Whether it exists, and
 whether the platform has verified that the agent controls it, is platform state
 ([§1.2](#platform-state)). An agent acting under an account of its own, rather
 than a person's, is what lets every system it touches attribute its work to it.
+
+Listing an account does not make it the agent's identity ([§1.1](#terms)). The
+document has no field that names one, because an identity rests on a
+verification and a person's decision, and the platform holds both.
 
 Channels and credential slots name the account they use, by its key:
 
@@ -503,8 +510,8 @@ on nothing yet is still an agent. Its `type` is:
   revision.
 - `ELSEWHERE`: the agent runs on a host the platform does not run, such as a
   workspace or a machine of the organization's own, and acts as itself through
-  its own accounts and credentials. It is still an agent, a teammate when it
-  has that standing, and its document describes it as fully as a hosted one's.
+  its own accounts and credentials. It is still an agent, and its document
+  describes it as fully as a hosted one's.
   A person's own AI client acting as that person is not an `ELSEWHERE` agent:
   no agent document describes it ([§1.2](#platform-state)).
 
@@ -662,7 +669,7 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 
 | Not supported | Why | How it closes |
 |---|---|---|
-| A person's own AI client acting as that person | It has no name of its own and acts as someone else, so it is not an agent in [§1.1](#terms)'s sense | A later ADR deciding whether it is a kind of agent or a different document |
+| A person's own AI client acting as that person | It has no name of its own, so it is not an agent in [§1.1](#terms)'s sense, as an agent that acts for its sponsor is | A later ADR deciding whether it is a kind of agent or a different document |
 | Listing an agent in the catalog | Sharing an agent definition is a separate decision ([ADR 0065](../../../docs/adr/0065-an-agent-is-a-document-family.md) §10); this version defines no relation between `agent.yaml` and a `listing.yaml` beside it | Define that relation, and what a listing of an agent presents |
 | A sponsor in the document | A sponsor is a person, and a public document carries no person's identifier ([§1.2](#platform-state)) | An optional field naming the sponsor by role |
 | Behaviour: prompts, schedules, workflows, tool policies | Not identity, and the harness's to hold | A separate document or field family, by ADR |
