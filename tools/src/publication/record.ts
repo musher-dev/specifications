@@ -161,7 +161,8 @@ function main(): void {
     if (error.waitsFor.length > 0) {
       const waiting = `Nothing is wrong: this release waits for ${error.waitsFor.join(', ')} to release first.`
       console.error(`\n${waiting} ${LEDGER_FILE} was not changed.`)
-      if (process.env.GITHUB_ACTIONS === 'true')
+      // Not GITHUB_ACTIONS, which release.yml turns off for this task.
+      if (process.env.GITHUB_RUN_ID !== undefined)
         console.log(`::notice title=Release held by the dependency gate::${waiting}`)
       process.exit(WAITING_EXIT_CODE)
     }

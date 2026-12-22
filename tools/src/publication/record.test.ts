@@ -285,7 +285,9 @@ describe('record', () => {
 
     test('release.yml passes the exit code of a wait, and only that one', async () => {
       const workflow = await Bun.file(join(REPO_ROOT, RELEASE_WORKFLOW_FILE)).text()
-      expect(workflow).toContain('task --exit-code release:record || status=$?')
+      expect(workflow).toContain(
+        'GITHUB_ACTIONS=false task --exit-code release:record || status=$?',
+      )
       expect(workflow).toContain(
         `if [ "$status" -ne ${WAITING_EXIT_CODE} ]; then exit "$status"; fi`,
       )
