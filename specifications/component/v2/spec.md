@@ -120,7 +120,7 @@ written plainly here because v2 declares none of them.
 | target, required on a workload input | `target`, optional, with `ERR_UNUSED_INPUT` for an input nothing reads | An input may exist only to feed a build secret, a probe or an output |
 | target.envVarKey | `target.envVar` | The field names an environment variable, not a key |
 | accessExemptions: {paths, bearer} on an endpoint | `exemptibleRequests: {paths, bearerToken}` | The component offers; the blueprint's `accessExemptions` grants |
-| connection protocols OPENAI_CHAT_COMPLETIONS, ANTHROPIC_MESSAGES | adds `POSTGRES`, `REDIS`, `S3` | Connections for any protocol ([ADR 0039](../../../docs/adr/0039-provenance-is-chosen-at-deployment.md)) |
+| connection protocols OPENAI_CHAT_COMPLETIONS, ANTHROPIC_MESSAGES | adds the databases, caches, object stores, embeddings and messaging services [§6.4](#connection-requirements) lists | Connections for any protocol ([ADR 0039](../../../docs/adr/0039-provenance-is-chosen-at-deployment.md)) |
 | an output forwarding a sensitive member, sensitive by propagation | the output declares `sensitive: true` | The component contract shows the sensitivity |
 | ERR_UNKNOWN_INPUT_REFERENCE | `ERR_UNKNOWN_INPUT` | One code for naming an input the component does not declare; blueprint reuses it |
 | ERR_OUTPUT_NOT_PRODUCIBLE | `ERR_INPUT_NOT_GUARANTEED` | The same condition as for a probe or trust bundle: an input that may be absent |

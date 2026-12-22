@@ -1,6 +1,6 @@
 # Musher Desk Document Specification, version 2
 
-**Status:** Draft
+**Status:** Stable
 **Family:** `desk`
 **Schema:** `https://specifications.musher.dev/desk/v2/desk.schema.json`
 
@@ -37,9 +37,10 @@ platform and by any tool that needs to know the desk.
 
 **The desk describes the work; the agent is the engine.** A desk exists
 whether or not any agent staffs it, and it stays the same desk when the agent
-that staffs it changes. Who an agent is, what it runs on and whom it acts as
-are the agent's, in an [agent document](../../agent/v2/spec.md). A desk
-document names no agent.
+that staffs it changes. Who an agent is and what it asks to run on are in its
+[agent document](../../agent/v2/spec.md), and whom it acts as is platform state
+([agent §1.2](../../agent/v2/spec.md#platform-state)). A desk document names no
+agent.
 
 **The desk is where the work is described.** Its charter and its access
 requirements are authored on the desk, and an agent that staffs it is handed
@@ -167,6 +168,9 @@ the item root [core v2 §4.1](../../core/v2/spec.md#item-directory) defines:
   desk.yaml             this document
   media/                any image the charter shows
 ```
+
+The item directory is named for the item, as here, except in a project, where it
+is `.musher/` ([core v2 §4.1](../../core/v2/spec.md#item-name)).
 
 `metadata.slug` is measured against this root, and every media path is
 resolved within it ([§5](#charter)). This version defines no relation between
