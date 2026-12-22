@@ -389,6 +389,11 @@
       "path": "specifications/core/v2",
       "tree": "a7562cc9d2bce8e80ba1f07835dc9e17b82c5f12"
     },
+    "core/v2.10.0": {
+      "bundleSha256": null,
+      "path": "specifications/core/v2",
+      "tree": "a548c9254467f9b6e0aab91bffb7ad688322a7c5"
+    },
     "core/v2.2.0": {
       "bundleSha256": null,
       "path": "specifications/core/v2",
