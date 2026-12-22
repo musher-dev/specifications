@@ -141,17 +141,17 @@ export const GENERATED_PATH_PATTERNS: readonly string[] = [
 
 /**
  * Every entry the repository root may hold, which `task check:config` enforces
- * as CFG-09 (docs/adr/0024 §1, and docs/adr/0036 §2 and §4 for `.repo` and
- * `AGENTS.md`, which docs/adr/0041 makes the agent brief; `.claude` holds only
- * Claude Code's settings and rules). Visible entries are content a contributor edits or a file a
- * tool or GitHub reads only from the root; dotted entries are the machinery
- * that operates on them. Build output never appears here, because it
- * is gitignored rather than allowed.
+ * as CFG-09 (docs/adr/0024 §1; docs/adr/0036 §2 and §4 for `.repo` and
+ * `AGENTS.md`, which docs/adr/0041 makes the agent brief; docs/adr/0074 §1,
+ * which removed `.devcontainer`; `.claude` holds only Claude Code's settings and
+ * rules). Visible entries are content a contributor edits or a file a tool or
+ * GitHub reads only from the root; dotted entries are the machinery that
+ * operates on them. Build output never appears here, because it is gitignored
+ * rather than allowed.
  */
 export const ROOT_ENTRIES: readonly string[] = [
   '.claude',
   '.config',
-  '.devcontainer',
   '.gitattributes',
   '.github',
   '.gitignore',

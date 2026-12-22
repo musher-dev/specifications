@@ -1,8 +1,8 @@
 name: Setup Tools
 description: >-
   Install the CLIs pinned in .config/mise/config.toml, then the tooling
-  dependencies tools/ declares, so a job runs the same versions as the dev
-  container and a local `task` run (docs/adr/0036 §3).
+  dependencies tools/ declares, so a job runs the same versions as a local
+  `task` run (docs/adr/0036 §3).
 
 inputs:
   install-args:

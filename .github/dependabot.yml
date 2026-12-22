@@ -1,8 +1,6 @@
 # Keeps the supply chain of the non-normative tooling fresh. Nothing here
 # touches the specification itself.
 #
-# - devcontainers  : bumps Features in devcontainer.json AND refreshes
-#                    .devcontainer/devcontainer-lock.json (digest pins).
 # - github-actions : bumps the actions pinned in .github/workflows/ and in the
 #                    composite actions under .github/actions/.
 # - bun            : bumps tools/ dependencies.
@@ -11,7 +9,7 @@
 # appended by `include: 'scope'` -- Dependabot emits the prefix as the type, so
 # a value that is only a valid scope produces a message no gate will accept.
 # `task check:commits` holds these against .config/commits/committed.toml;
-# it was added because `prefix: 'devcontainer'` sat here wrong for months.
+# it was added because a scope sat here as a prefix, wrong for months.
 #
 # `build`, `ci` and `chore` are all hidden in .github/release-please/config.json,
 # so no dependency bump can cut a specification release.
@@ -24,22 +22,6 @@
 # See docs/adr/0016-dependency-update-policy.md.
 version: 2
 updates:
-  - package-ecosystem: 'devcontainers'
-    directory: '/'
-    schedule:
-      interval: 'monthly'
-    cooldown:
-      default-days: 7
-    groups:
-      devcontainers-all:
-        patterns: ['*']
-      devcontainers-security:
-        applies-to: security-updates
-        patterns: ['*']
-    commit-message:
-      prefix: 'build'
-      include: 'scope' # -> build(deps): bump ...
-
   - package-ecosystem: 'github-actions'
     # '/' covers .github/workflows/ only; a composite action is found only in
     # the directory named for it.

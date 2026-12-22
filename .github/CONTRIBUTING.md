@@ -34,14 +34,17 @@ below.
 
 ## Development environment
 
-The supported environment is the dev container:
-
-**Command Palette → Dev Containers: Reopen in Container**
-
-Outside the container, install [mise](https://mise.jdx.dev) and run
-`mise install --locked` at the repository root. It installs every CLI that
+You need git and [mise](https://mise.jdx.dev), on Linux or macOS. At the
+repository root, trust the configuration and install every CLI that
 [`.config/mise/config.toml`](../.config/mise/config.toml) pins, at the pinned
-version. ShellCheck is the one tool `task check` runs that you install yourself.
+version. CI installs from the same file.
+
+```sh
+mise trust
+mise install --locked
+```
+
+Then, in a shell where [mise is activated](https://mise.jdx.dev/getting-started.html#activate-mise):
 
 ```sh
 task setup     # install tool dependencies, the Vale styles and git hooks
@@ -50,6 +53,11 @@ task check     # run every check CI runs, except the CI-only steps
 
 A few steps need a pull request or the network and run only in CI; they are
 listed in [tools/README.md → Runs only in CI](../tools/README.md#ci-only).
+
+This repository has no dev container of its own
+([ADR 0074](../docs/adr/0074-the-repository-has-no-dev-container-of-its-own.md)).
+Musher's own developers work in the organization's shared one, which reads the
+same pins, so nothing in it is needed to contribute here.
 
 The tasks live in [`taskfiles/`](../taskfiles/), included by the root
 `Taskfile.yml`. Every linter, formatter and hook config lives in
@@ -150,7 +158,7 @@ Types: `feat`, `fix`, `perf`, `docs`, `chore`, `refactor`, `test`, `ci`,
 `build`, `style`, `revert`.
 
 Scopes: `core`, `component`, `blueprint`, `listing`, `agent`, `desk`, `project`,
-`conformance`, `tools`, `ci`, `devcontainer`, `docs`, `repo`, `release`, `deps`,
+`conformance`, `tools`, `ci`, `docs`, `repo`, `release`, `deps`,
 `deps-dev`.
 
 Use the family's own scope, such as `component`, for a change under

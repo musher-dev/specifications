@@ -2,7 +2,7 @@
 # dist/, then regenerates the generated docs.
 #
 # Included flattened (TASK-20), so the task answers to the name written here:
-# CI, the dev container and CONTRIBUTING call it `task bundle`.
+# CI and CONTRIBUTING call it `task bundle`.
 #
 # `dir:` is absolute via {{.ROOT_DIR}} throughout this directory. A relative
 # `dir:` in an included taskfile resolves against *that file's* directory.

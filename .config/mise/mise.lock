@@ -263,9 +263,3 @@ url = "https://nodejs.org/dist/v24.18.0/node-v24.18.0-darwin-arm64.tar.gz"
 [tools.node."platforms.macos-x64"]
 checksum = "sha256:dfd0dbd3e721503434df7b7205e719f61b3a3a31b2bcf9729b8b91fea240f080"
 url = "https://nodejs.org/dist/v24.18.0/node-v24.18.0-darwin-x64.tar.gz"
-
-[[tools."npm:@openai/codex"]]
-version = "0.143.0"
-aube = { path = "locks/npm-openai-codex/0.143.0", digest = "sha256:2256484456ae0355f0a171a02e23514093c584e8c7726d61d3201630a15a6f57" }
-backend = "npm:@openai/codex"
-specifiers = ["0.143.0"]

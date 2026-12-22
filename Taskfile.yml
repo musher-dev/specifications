@@ -40,9 +40,9 @@ vars:
     "**/*.md" "#tools/node_modules" "#site" "#.claude/worktrees" "#.github/pull_request_template.md"
     "#specifications/*/v*/CHANGELOG.md" "#.config/prose/styles"
 
-# No `env:` sets BUN_INSTALL_CACHE_DIR: the dev container sets it in
-# devcontainer.json, and anywhere else bun's own default applies. A path into
-# one user's home here would break every other checkout (TASK-16).
+# No `env:` sets BUN_INSTALL_CACHE_DIR: the environment may, and otherwise bun's
+# own default applies. A path into one user's home here would break every other
+# checkout (TASK-16).
 
 # Every fragment is flattened (TASK-20), so each task answers to the name its
 # fragment writes. The fragments write their full names (`check:format`,
@@ -131,7 +131,6 @@ tasks:
       - task: check:md
       - task: check:spelling
       - task: check:prose
-      - task: check:shell
       - task: check:workflow
       - task: check:workflow:security
       - task: check:secrets
@@ -162,19 +161,6 @@ tasks:
         tools/node_modules/.bin/markdownlint-cli2 --fix
         --config .config/markdown/markdownlint.jsonc
         {{.MARKDOWN_GLOBS}}
-
-  # ===========================================================================
-  # Environment
-  # ===========================================================================
-
-  env:check:
-    desc: Verify .devcontainer/.env has every key from .env.example
-    cmds:
-      - |
-        bash -c '
-        source .devcontainer/scripts/lib/env-check.sh
-        env_check_drift .devcontainer/.env .devcontainer/.env.example
-        '
 
   # ===========================================================================
   # Hooks

@@ -1,6 +1,6 @@
-# Every CLI this repository runs, pinned once. The dev container
-# (.devcontainer/scripts/lib/base-setup.sh) and CI (jdx/mise-action, through
-# .github/actions/setup-tools) both install from this file.
+# Every CLI this repository runs, pinned once. A developer's machine and CI
+# (jdx/mise-action, through .github/actions/setup-tools) both install from this
+# file.
 # mise discovers it natively at .config/mise/config.toml, the one config besides
 # lefthook's that no caller passes by path (docs/adr/0036 §3).
 #
@@ -13,11 +13,10 @@
 # GitHub API on every install, so a degraded API takes every job down.
 #
 # Versions stated a second time elsewhere, held equal by
-# `conventions check` (TOOL-04, TOOL-08, TOOL-11):
-#   - min_version, and _MISE_VERSION in .devcontainer/scripts/lib/base-setup.sh
-#     and the `version` of jdx/mise-action in .github/actions/setup-tools
+# `conventions check` (TOOL-04, TOOL-11):
+#   - min_version, and the `version` of jdx/mise-action in
+#     .github/actions/setup-tools
 #   - bun, and tools/.bun-version
-#   - node, and the node Feature in .devcontainer/devcontainer.json
 #   - lefthook, and min_version in .config/lefthook.yml
 #   - engineering-conventions, and the release in the MusherProse URL in
 #     .config/prose/vale.ini (COPY-02)
@@ -51,10 +50,3 @@ node = "24.18.0"
 
 # --- The conventions release this repository is checked against (ADR 0036) --
 "github:musher-dev/engineering-conventions" = "0.10.0"
-
-# --- Opt-in -----------------------------------------------------------------
-# @openai/codex is pinned here but NOT installed by default: it is opt-in via
-# MUSHER_INSTALL_CODEX=1 in .devcontainer/.env, which the setup scripts turn
-# into MISE_DISABLE_TOOLS. The pin stays recorded so enabling it is a one-line
-# change that still resolves to a known version.
-"npm:@openai/codex" = "0.143.0"
