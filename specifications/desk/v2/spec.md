@@ -146,8 +146,8 @@ a system and of a permission name.
 `metadata` carries `slug` and nothing else. `slug` is the desk's **handle**:
 its name in the organization, which never changes. It follows the DNS-label
 grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)) and is bound
-by [`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) to the name of the
-item directory holding `desk.yaml`. It does not change when the desk's name,
+by [`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) to the
+[item name](../../core/v2/spec.md#item-name). It does not change when the desk's name,
 charter or the agent that staffs it does.
 
 A platform holding desks keeps a handle unique in an organization whatever its

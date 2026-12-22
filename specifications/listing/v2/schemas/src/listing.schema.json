@@ -114,7 +114,7 @@
       "description": "Identity block of a listing document. A listing names the catalog item it presents and carries no revision of its own. See spec.md §3.",
       "properties": {
         "slug": {
-          "description": "Item slug, in the DNS-label grammar. Must equal the item directory name.",
+          "description": "Item slug, in the DNS-label grammar. Must equal the item name: the item directory's name, or in .musher/ the slug its config.yaml states.",
           "type": "string",
           "x-musher-grammar": "dns-label"
         }

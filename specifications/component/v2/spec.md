@@ -507,7 +507,8 @@ and the archive root for `upload`. The **source content key** of a `git` or
 `git` or `upload` MUST carry `build`, and one whose source is `image` MUST NOT.
 Structural: `ERR_MISSING_FIELD` at `/spec/workload` when it is missing, and
 `ERR_INVALID_VALUE` at `/spec/workload/build` beside an image. A workload with
-no source yet may carry a build.
+no source yet may carry a build. This specification gives that build no source
+root; in a project, [project §5](../../project/v2/spec.md#building) does.
 
 <a id="COMP-BUILD-002"></a>**`COMP-BUILD-002`**: `build` holds exactly one of
 `dockerfile` and `buildpacks`, and `context` and `dockerfile` are canonical

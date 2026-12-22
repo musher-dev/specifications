@@ -246,7 +246,7 @@ against the item root [§3.1](#item-directory) locates. The first is stated once
 for every family in
 [core v2 §4.2](../../core/v2/spec.md#item-identity):
 [`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) binds `metadata.slug` to
-the item directory name. The second is this family's:
+the [item name](../../core/v2/spec.md#item-name). The second is this family's:
 
 | ID | Rule | Phase | Diagnostic |
 |---|---|---|---|

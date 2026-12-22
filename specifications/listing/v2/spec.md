@@ -150,8 +150,8 @@ of this family was built and tested against is recorded with that release
 
 `metadata` carries `slug` and nothing else. It is bound by the rule stated once
 for every family in [core v2 §4.2](../../core/v2/spec.md#item-identity):
-[`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) binds it to the item
-directory name, measured against the item root [§3.1](#item-directory) locates.
+[`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) binds it to the
+[item name](../../core/v2/spec.md#item-name), measured against the item root [§3.1](#item-directory) locates.
 `slug` follows the DNS-label grammar
 ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)).
 

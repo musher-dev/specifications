@@ -441,7 +441,7 @@
           "type": "integer"
         },
         "slug": {
-          "description": "Item slug, which must equal the item's directory name.",
+          "description": "Item slug, which must equal the item name: the item directory's name, or in .musher/ the slug its config.yaml states.",
           "type": "string",
           "x-musher-grammar": "dns-label"
         }
