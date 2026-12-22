@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.8.0](https://github.com/musher-dev/specifications/compare/blueprint/v2.7.1...blueprint/v2.8.0) (2026-12-22)
+
+
+### Additions
+
+* **blueprint:** defer the source of a component that awaits its build ([#334](https://github.com/musher-dev/specifications/issues/334)) ([6ecde53](https://github.com/musher-dev/specifications/commit/6ecde53fe6422affc3ac7ca48f5c8c046cd23045))
+
+
+### Specification prose
+
+* **component:** say item name where a slug is compared ([#342](https://github.com/musher-dev/specifications/issues/342)) ([75b444a](https://github.com/musher-dev/specifications/commit/75b444af28da44bcd5b663e67bafc4af1836c5fc))
+
 ## [2.7.1](https://github.com/musher-dev/specifications/compare/blueprint/v2.7.0...blueprint/v2.7.1) (2026-12-19)
 
 
