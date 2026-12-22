@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.0](https://github.com/musher-dev/specifications/compare/core/v2.10.0...core/v2.11.0) (2026-12-22)
+
+
+### Additions
+
+* **agent:** define an agent's identity and whom it acts as ([#354](https://github.com/musher-dev/specifications/issues/354)) ([15be70e](https://github.com/musher-dev/specifications/commit/15be70ed2fad84cece5d49633f9db917b4e2d627)), closes [#320](https://github.com/musher-dev/specifications/issues/320)
+
 ## [2.10.0](https://github.com/musher-dev/specifications/compare/core/v2.9.0...core/v2.10.0) (2026-12-22)
 
 
