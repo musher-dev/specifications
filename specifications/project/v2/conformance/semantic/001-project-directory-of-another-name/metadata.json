@@ -1,0 +1,13 @@
+{
+  "id": "semantic-001-project-directory-of-another-name",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/project/v2/spec.md#identity",
+  "requirements": [
+    "PROJ-LOC-001",
+    "PROJ-ID-001",
+    "CORE-ITEM-001"
+  ],
+  "summary": "The slug need not equal the name of the project directory.",
+  "document": "my-clone-2/.musher/config.yaml"
+}

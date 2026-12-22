@@ -19,7 +19,7 @@ Each bundle's `$id` is the URL it is served at. Each exact release URL has a
 `.sha256` file beside it, and `/<family>/versions.json` lists every release of a
 family.
 
-Every kind family has released v2, starting at `2.0.0`, so each has an exact
+Every kind family's v2 starts at `2.0.0`, so each released family has an exact
 release URL to pin, such as
 `https://specifications.musher.dev/component/v2.0.0/component.schema.json`.
 Whether a given version has been released is explained in
@@ -40,6 +40,7 @@ family's alias:
 | component | `# yaml-language-server: $schema=https://specifications.musher.dev/component/v2/component.schema.json` |
 | blueprint | `# yaml-language-server: $schema=https://specifications.musher.dev/blueprint/v2/blueprint.schema.json` |
 | listing | `# yaml-language-server: $schema=https://specifications.musher.dev/listing/v2/listing.schema.json` |
+| project | `# yaml-language-server: $schema=https://specifications.musher.dev/project/v2/project.schema.json` |
 
 Or bind by file name in VS Code's `settings.json`, with the Red Hat YAML
 extension. These are the same patterns the catalog below publishes:
@@ -62,6 +63,9 @@ extension. These are the same patterns the catalog below publishes:
     "https://specifications.musher.dev/listing/v2/listing.schema.json": [
       "**/listing.yaml",
       "**/listing.yml"
+    ],
+    "https://specifications.musher.dev/project/v2/project.schema.json": [
+      "**/.musher/config.yaml"
     ]
   }
 }

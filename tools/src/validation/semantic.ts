@@ -25,8 +25,10 @@ import { deskDiagnostics } from './desk.ts'
 import { type Diagnostic, parseDocumentBytes } from './document.ts'
 import { type LicenseList, MEDIA_BYTES, markdownFields, mediaReferences, walk } from './listing.ts'
 import { MEDIA_PATH, schemeIsPermitted } from './listing-policy.ts'
+import { PROJECT_ITEM_ROOT, projectDiagnostics } from './project.ts'
 import {
   connectionBindingDiagnostics,
+  DNS_LABEL,
   isImportParameter,
   isImportProperty,
   parameterOrigin,
@@ -998,18 +1000,38 @@ function readDocument(path: string): Json | undefined {
 }
 
 /**
- * Core §4.2: an item document's `metadata.slug` MUST equal the item directory
- * name. Blueprint §3 and listing §3 are where each family cites it.
+ * Core §4.1: the item name, which is the item directory's name except in an
+ * item root named `.musher`, where it is the slug its `config.yaml` states. A
+ * config that is absent, resolves outside the item, does not parse or states no
+ * slug in the DNS-label grammar leaves the directory's name standing.
+ */
+function itemName(itemRoot: string): string {
+  const directory = basename(itemRoot)
+  if (directory !== PROJECT_ITEM_ROOT) return directory
+  const config = join(itemRoot, 'config.yaml')
+  if (!contains(resolveReal(itemRoot), resolveReal(config))) return directory
+  const slug = asString(at(readDocument(config), 'metadata', 'slug'))
+  return slug !== undefined && DNS_LABEL.test(slug) ? slug : directory
+}
+
+/**
+ * Core §4.2: an item document's `metadata.slug` MUST equal the item name.
+ * Blueprint §3 and listing §3 are where each family cites it.
  */
 function checkSlug(document: Json, itemRoot: string, out: Diagnostic[]): void {
   const slug = asString(child(child(document, 'metadata'), 'slug'))
-  const directory = basename(itemRoot)
-  if (slug === undefined || slug === directory) return
+  const name = itemName(itemRoot)
+  if (slug === undefined || slug === name) return
   out.push({
     code: 'ERR_SLUG_MISMATCH',
     path: '/metadata/slug',
-    message: `slug "${slug}" disagrees with the item directory "${directory}"`,
+    message: `slug "${slug}" disagrees with the item name "${name}"`,
   })
+}
+
+/** Core §4.1: the component documents of an item, as absolute paths. */
+function componentDocuments(itemRoot: string): string[] {
+  return yamlFiles(itemRoot).filter((path) => at(readDocument(path), 'kind') === 'COMPONENT')
 }
 
 /**
@@ -1043,9 +1065,7 @@ function checkItemType(document: Json, itemRoot: string, out: Diagnostic[]): voi
  */
 function checkComponentCount(document: Json, itemRoot: string, out: Diagnostic[]): void {
   if (asString(child(child(document, 'spec'), 'itemType')) !== 'COMPONENT') return
-  const count = yamlFiles(itemRoot).filter(
-    (path) => at(readDocument(path), 'kind') === 'COMPONENT',
-  ).length
+  const count = componentDocuments(itemRoot).length
   if (count === 1) return
   out.push({
     code: 'ERR_COMPONENT_COUNT',
@@ -1119,6 +1139,20 @@ export function semanticReport(
       checkItemFiles(context.itemRoot, out)
       checkMediaOnDisk(document, context.itemRoot, out)
     } else defer('CORE-ITEM-001', '/metadata/slug', 'itemRoot')
+  }
+  if (family.name === 'project') {
+    if (context.itemRoot) {
+      checkSlug(document, context.itemRoot, out)
+      checkItemFiles(context.itemRoot, out)
+      out.push(
+        ...projectDiagnostics(document, context.itemRoot, componentDocuments(context.itemRoot)),
+      )
+    } else {
+      defer('CORE-ITEM-001', '/metadata/slug', 'itemRoot')
+      defer('PROJ-LOC-001', '', 'itemRoot')
+      if (Object.keys(record(at(document, 'spec', 'images'))).length)
+        defer('PROJ-IMG-002', '/spec/images', 'itemRoot')
+    }
   }
   if (family.name !== 'blueprint')
     return { diagnostics: out, deferred, components: resolved, componentDigests }

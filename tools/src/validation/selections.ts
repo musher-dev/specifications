@@ -144,8 +144,8 @@ export const PARAMETER_ORIGIN_NAMESPACES = [
   'deployment',
   'exports',
 ] as const
-/** Core v2 §5.1: the DNS-label grammar an export name takes (blueprint BP-EXPORT-003). */
-const DNS_LABEL = /^[a-z][a-z0-9-]{0,61}[a-z0-9]$/
+/** Core v2 §5.1: the DNS-label grammar, which an export name (blueprint BP-EXPORT-003) and a slug take. */
+export const DNS_LABEL = /^[a-z][a-z0-9-]{0,61}[a-z0-9]$/
 /** The paths the `deployment` namespace defines (blueprint BP-PARAM-011). */
 export const DEPLOYMENT_FACT_PATHS = ['creator.identity', 'creator.email', 'creator.name']
 export type ParameterOriginNamespace = (typeof PARAMETER_ORIGIN_NAMESPACES)[number]

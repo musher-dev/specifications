@@ -1,0 +1,7 @@
+specVersion: v2
+kind: PROJECT
+metadata:
+  slug: storefront
+spec:
+  images:
+    config: ghcr.io/acme/storefront

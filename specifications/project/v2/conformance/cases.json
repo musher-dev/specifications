@@ -1,0 +1,131 @@
+{
+  "family": "project",
+  "specVersion": "v2",
+  "cases": [
+    {
+      "id": "parser-001-reject-duplicate-keys",
+      "phase": "parser",
+      "path": "parser/001-reject-duplicate-keys"
+    },
+    {
+      "id": "structural-001-minimal-valid",
+      "phase": "structural",
+      "path": "structural/001-minimal-valid"
+    },
+    {
+      "id": "structural-002-wrong-kind",
+      "phase": "structural",
+      "path": "structural/002-wrong-kind"
+    },
+    {
+      "id": "structural-003-unknown-field",
+      "phase": "structural",
+      "path": "structural/003-unknown-field"
+    },
+    {
+      "id": "structural-004-unsupported-spec-version",
+      "phase": "structural",
+      "path": "structural/004-unsupported-spec-version"
+    },
+    {
+      "id": "structural-005-unknown-metadata-field",
+      "phase": "structural",
+      "path": "structural/005-unknown-metadata-field"
+    },
+    {
+      "id": "structural-006-missing-slug",
+      "phase": "structural",
+      "path": "structural/006-missing-slug"
+    },
+    {
+      "id": "structural-007-slug-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/007-slug-outside-the-grammar"
+    },
+    {
+      "id": "structural-008-missing-spec",
+      "phase": "structural",
+      "path": "structural/008-missing-spec"
+    },
+    {
+      "id": "structural-009-null-spec",
+      "phase": "structural",
+      "path": "structural/009-null-spec"
+    },
+    {
+      "id": "structural-010-image-repositories",
+      "phase": "structural",
+      "path": "structural/010-image-repositories"
+    },
+    {
+      "id": "structural-011-image-with-a-tag",
+      "phase": "structural",
+      "path": "structural/011-image-with-a-tag"
+    },
+    {
+      "id": "structural-012-image-with-a-digest",
+      "phase": "structural",
+      "path": "structural/012-image-with-a-digest"
+    },
+    {
+      "id": "structural-013-image-key-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/013-image-key-outside-the-grammar"
+    },
+    {
+      "id": "semantic-001-project-directory-of-another-name",
+      "phase": "semantic",
+      "path": "semantic/001-project-directory-of-another-name"
+    },
+    {
+      "id": "semantic-002-config-outside-musher",
+      "phase": "semantic",
+      "path": "semantic/002-config-outside-musher"
+    },
+    {
+      "id": "semantic-003-config-outside-musher-with-another-slug",
+      "phase": "semantic",
+      "path": "semantic/003-config-outside-musher-with-another-slug"
+    },
+    {
+      "id": "semantic-004-images-name-component-documents",
+      "phase": "semantic",
+      "path": "semantic/004-images-name-component-documents"
+    },
+    {
+      "id": "semantic-005-image-key-names-no-component",
+      "phase": "semantic",
+      "path": "semantic/005-image-key-names-no-component"
+    },
+    {
+      "id": "semantic-006-image-key-names-a-file-that-is-no-component",
+      "phase": "semantic",
+      "path": "semantic/006-image-key-names-a-file-that-is-no-component"
+    },
+    {
+      "id": "semantic-007-image-key-names-two-components",
+      "phase": "semantic",
+      "path": "semantic/007-image-key-names-two-components"
+    },
+    {
+      "id": "semantic-008-component-under-media-is-not-named",
+      "phase": "semantic",
+      "path": "semantic/008-component-under-media-is-not-named"
+    },
+    {
+      "id": "semantic-009-item-file-that-does-not-parse",
+      "phase": "semantic",
+      "path": "semantic/009-item-file-that-does-not-parse"
+    },
+    {
+      "id": "semantic-010-no-item-root",
+      "phase": "semantic",
+      "path": "semantic/010-no-item-root"
+    },
+    {
+      "id": "semantic-011-image-keys-without-an-item-root",
+      "phase": "semantic",
+      "path": "semantic/011-image-keys-without-an-item-root"
+    }
+  ]
+}

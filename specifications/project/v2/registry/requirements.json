@@ -1,0 +1,26 @@
+{
+  "family": "project",
+  "major": "v2",
+  "requirements": [
+    {
+      "id": "PROJ-ID-001",
+      "anchor": "PROJ-ID-001",
+      "section": "identity"
+    },
+    {
+      "id": "PROJ-LOC-001",
+      "anchor": "PROJ-LOC-001",
+      "section": "identity"
+    },
+    {
+      "id": "PROJ-IMG-001",
+      "anchor": "PROJ-IMG-001",
+      "section": "images"
+    },
+    {
+      "id": "PROJ-IMG-002",
+      "anchor": "PROJ-IMG-002",
+      "section": "images"
+    }
+  ]
+}

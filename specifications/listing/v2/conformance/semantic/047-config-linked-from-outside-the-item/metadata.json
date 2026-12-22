@@ -1,0 +1,14 @@
+{
+  "id": "semantic-047-config-linked-from-outside-the-item",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/core/v2/spec.md#item-identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "A config.yaml that resolves outside the item root is not read, so the slug is compared with the directory name.",
+  "document": "shop-main/.musher/listing.yaml",
+  "symlinks": {
+    "shop-main/.musher/config.yaml": "../elsewhere/config.yaml"
+  }
+}

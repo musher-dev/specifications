@@ -1,0 +1,10 @@
+{
+  "id": "structural-010-image-repositories",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/project/v2/spec.md#images",
+  "requirements": [
+    "PROJ-IMG-001"
+  ],
+  "summary": "A repository may name a registry host, a host with a port, or no host."
+}

@@ -70,6 +70,15 @@ location = "https://github.com/musher-dev/specifications/releases"
 docs = "docs/publication.md#release-assets"
 
 [[outputs]]
+id = "project-release"
+kind = "bundle"
+description = "The project family's release archive: prose, schema, examples, corpus and registries."
+source = "specifications/project/v2/"
+publish_workflow = "release.yml"
+location = "https://github.com/musher-dev/specifications/releases"
+docs = "docs/publication.md#release-assets"
+
+[[outputs]]
 id = "site"
 kind = "site"
 description = "specifications.musher.dev: every released schema at its $id URL, with the prose and the catalog."
@@ -157,6 +166,20 @@ standards = [
   { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
   { title = "YAML 1.2.2", url = "https://yaml.org/spec/1.2.2/", version = "1.2.2" },
   { title = "CommonMark 0.31.2", url = "https://spec.commonmark.org/0.31.2/", version = "0.31.2" },
+]
+
+[[interfaces]]
+id = "project-schema"
+format = "json-schema"
+description = "The project config's JSON Schema, for validators and editors."
+definitions = ["specifications/project/v2/schemas/src/"]
+delivered_by = "project-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/using-schemas.md#which-url"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "YAML 1.2.2", url = "https://yaml.org/spec/1.2.2/", version = "1.2.2" },
 ]
 
 # The agent context (docs/adr/0065 §5): the payload a host hands a harness.
@@ -270,6 +293,17 @@ format = "data"
 description = "The desk family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/desk/v2/registry/"]
 delivered_by = "desk-release"
+compatibility = "gated"
+audience = "public"
+generated = true
+docs = "docs/using-schemas.md#registries"
+
+[[interfaces]]
+id = "project-registry"
+format = "data"
+description = "The project family's requirement IDs and every diagnostic code its documents may report, as JSON."
+definitions = ["specifications/project/v2/registry/"]
+delivered_by = "project-release"
 compatibility = "gated"
 audience = "public"
 generated = true

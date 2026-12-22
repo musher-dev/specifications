@@ -1,0 +1,7 @@
+# The project directory is `my-clone-2`, as a second clone might be. The slug
+# names the project wherever it was cloned.
+specVersion: v2
+kind: PROJECT
+metadata:
+  slug: storefront
+spec: {}

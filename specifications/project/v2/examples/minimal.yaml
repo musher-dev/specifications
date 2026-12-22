@@ -1,0 +1,8 @@
+# The smallest project config: the marker and the project's slug (spec.md §3).
+# It lives at .musher/config.yaml, and spec is written {} because there is
+# nothing to configure.
+specVersion: v2
+kind: PROJECT
+metadata:
+  slug: storefront
+spec: {}

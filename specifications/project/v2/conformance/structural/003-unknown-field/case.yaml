@@ -1,0 +1,6 @@
+specVersion: v2
+kind: PROJECT
+metadata:
+  slug: storefront
+spec:
+  replicas: 2

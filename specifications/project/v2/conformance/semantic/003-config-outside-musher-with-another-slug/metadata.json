@@ -1,0 +1,12 @@
+{
+  "id": "semantic-003-config-outside-musher-with-another-slug",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/project/v2/spec.md#identity",
+  "requirements": [
+    "PROJ-LOC-001",
+    "CORE-ITEM-001"
+  ],
+  "summary": "A config outside .musher gives its item no name, so its own slug is compared with the directory name.",
+  "document": "musher/config.yaml"
+}

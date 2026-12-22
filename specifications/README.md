@@ -4,9 +4,10 @@ Each directory here is one **family**: an independently versioned specification
 of one kind of Musher document, or, for `core`, of the rules every kind shares.
 
 <a id="kind-family"></a>A **kind family** is a family whose documents declare a
-`kind`: today `component`, `blueprint`, `listing`, `agent` and `desk`. Each
-publishes a JSON Schema bundle and example documents. Core is the one family that is not a kind
-family, as [How the families relate](#how-the-families-relate) explains.
+`kind`: today `component`, `blueprint`, `listing`, `agent`, `desk` and
+`project`. Each publishes a JSON Schema bundle and example documents. Core is
+the one family that is not a kind family, as
+[How the families relate](#how-the-families-relate) explains.
 
 ## <a id="families"></a>Families
 
@@ -18,6 +19,7 @@ family, as [How the families relate](#how-the-families-relate) explains.
 | [listing](listing/v2/spec.md) | `LISTING` | [`LIST-*`](listing/README.md#requirement-ids) | The catalog entry for a blueprint or component item. | [README](listing/README.md) |
 | [agent](agent/v2/spec.md) | `AGENT` | [`AGENT-*`](agent/README.md#requirement-ids) | An agent: who it is, where it is reached, what it should be given and what it runs on. | [README](agent/README.md) |
 | [desk](desk/v2/spec.md) | `DESK` | [`DESK-*`](desk/README.md#requirement-ids) | A desk: a standing area of work agents staff, its charter, its kinds of work and what any agent that staffs it must reach. | [README](desk/README.md) |
+| [project](project/v2/spec.md) | `PROJECT` | [`PROJ-*`](project/README.md#requirement-ids) | A project config, `.musher/config.yaml`: what marks a directory as a Musher project, its slug, and where its images are pushed. | [README](project/README.md) |
 
 Families version independently. Each major version is a directory, `v<MAJOR>`,
 and the exact releases within it are git tags of the form
@@ -27,17 +29,19 @@ the family's table of its full prefixes.
 v2 is the current major of every family. v1 is a
 [retired major](../docs/publication.md#retired-majors): its directories are gone
 from `main`, and its releases keep serving at their pinned URLs
-([ADR 0038](../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). The agent
-and desk families started at v2 and never had a v1
+([ADR 0038](../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). The agent,
+desk and project families started at v2 and never had a v1
 ([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
-[ADR 0072](../docs/adr/0072-a-desk-is-a-document-family.md) §6). Each
+[ADR 0072](../docs/adr/0072-a-desk-is-a-document-family.md) §6,
+[ADR 0073](../docs/adr/0073-a-project-is-a-document-family.md) §3). Each
 other v2 `spec.md` maps every renamed v1 field, value, code and requirement ID
 in its "Migration from v1" section.
 
 ## <a id="how-the-families-relate"></a>How the families relate
 
 ```
-core ◄─┬── component ◄── blueprint
+core ◄─┬── component ◄─┬── blueprint
+       │               └── project
        ├── listing
        ├── agent ──► listing, component
        └── desk ──► listing, agent
@@ -70,10 +74,16 @@ core ◄─┬── component ◄── blueprint
   rules, and its charter written out fits the agent charter's bound, so it can
   be handed to any agent as its charter. Its access requirements use the agent
   family's system and permission grammars. It names no agent.
+- **Project applies component** as well as core: the image repositories its
+  config names take the name grammar of component's image references, and its
+  project directory is the source root of a component document that has a build
+  recipe and no source yet. It names no blueprint and no listing.
 - **All of them share core's item directory**
   ([core v2 §4.1](core/v2/spec.md#item-directory)): a catalog item is one
   directory, whose `blueprint.yaml` and `listing.yaml` are its item documents
-  and whose component documents sit inside it.
+  and whose component documents sit inside it. In a project that directory is
+  `.musher/`, and its `config.yaml` gives the item its name
+  ([core v2 §4.1](core/v2/spec.md#item-name)).
 
 Each family names what it applies in the "Normative dependencies" table of its
 own §2, and that table, not this diagram, is authoritative.
