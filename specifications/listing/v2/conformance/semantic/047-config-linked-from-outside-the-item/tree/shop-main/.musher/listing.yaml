@@ -1,0 +1,10 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: storefront
+spec:
+  itemType: COMPONENT
+  displayName: Storefront
+  summary: A small shop front
+  category: PRODUCTIVITY
+  lifecycleStage: STABLE

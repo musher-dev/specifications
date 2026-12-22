@@ -1,0 +1,11 @@
+{
+  "id": "semantic-042-slug-equals-the-config-slug",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/core/v2/spec.md#item-identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "In an item root named .musher the item name is the slug of its config.yaml, whatever the directories are called.",
+  "document": "shop-main/.musher/listing.yaml"
+}

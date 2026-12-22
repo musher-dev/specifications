@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-279 record(s). A record marked *proposed* is an open item, not yet a decision.
+280 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -138,6 +138,7 @@ and the words to avoid are enforced in prose by the generated
 | [input](#component-input) | component | A named value a component consumes. |
 | [intake](#desk-intake) | desk | Where a kind of work comes in. |
 | [item document](#core-item-document) | core | A document whose fixed file name marks an item root. |
+| [item name](#core-item-name) | core | The name every item document's slug equals. |
 | [item revision](#blueprint-item-revision) | blueprint | Counts publications of a blueprint item. |
 | [item root](#core-item-root) | core | The directory an item's rules are measured against. |
 | [item type](#listing-item-type) | listing | BLUEPRINT or COMPONENT. |
@@ -237,7 +238,7 @@ and the words to avoid are enforced in prose by the generated
 | [SERVICE](#component-service) | component | Long-running, request-driven. |
 | [service token](#agent-service-token) | agent | A credential for an agent's machine access. |
 | [severity](#core-severity) | core | ERROR or WARNING. |
-| [slug](#core-slug) | core | An item's name, equal to its directory name. |
+| [slug](#core-slug) | core | An item's identity, equal to the item name. |
 | [social preview image](#listing-social-preview-image) | listing | The image a shared link to the item shows. |
 | [source](#component-source) | component | image, git or upload. |
 | [source content key](#component-source-content-key) | component | The commit or upload digest a build reads. |
@@ -348,6 +349,7 @@ blueprint [blueprint.blueprint] (a kind of core.musher-document)
 
 catalog item [catalog.catalog-item]
   - item document [core.item-document] (a kind of core.musher-document)
+  - item name [core.item-name]
   - item root [core.item-root]
   - listing [listing.listing] (a kind of core.musher-document)
     - agent part [listing.agent-part]
@@ -664,14 +666,30 @@ schema bundle.
 
 #### <a id="core-item-document"></a>item document
 
-A document whose file name its family fixes, blueprint.yaml or listing.yaml, so
-that the directory holding it is the root of a catalog item.
+A document whose file name its family fixes, such as blueprint.yaml or
+listing.yaml, so that the directory holding it is the root of a catalog item.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **Part of:** [catalog item](#catalog-catalog-item)
 - **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
   §4.1](../specifications/core/v2/spec.md#item-directory)
 - **Status:** approved, stable. Tags: catalog, document.
+
+#### <a id="core-item-name"></a>item name
+
+What an item document's slug is compared with: the name of the item directory,
+except in an item root named .musher, where it is the slug its config.yaml
+states.
+
+- **Part of:** [catalog item](#catalog-catalog-item)
+- **Example:** The item name of storefront-main/.musher/ is storefront when its
+  config.yaml says so.
+- **Not to be confused with:** A listing's displayName, which is the text people
+  see.
+- **Source:** [core v2 §4.1](../specifications/core/v2/spec.md#item-directory),
+  [core v2 §4.2](../specifications/core/v2/spec.md#item-identity), [ADR
+  0073](adr/0073-a-project-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: catalog, identity.
 
 #### <a id="core-item-root"></a>item root
 
@@ -943,8 +961,8 @@ meet, which never changes the result's status.
 
 #### <a id="core-slug"></a>slug
 
-The identity field of an item document, a DNS label that MUST equal the name of
-the item directory.
+The identity field of an item document, a DNS label that MUST equal the item
+name.
 
 - **Part of:** [metadata](#core-metadata)
 - **Identifiers:** fields: `/metadata/slug`; codes: `ERR_SLUG_MISMATCH`

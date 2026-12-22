@@ -138,7 +138,7 @@ shows every requirement against the clause stating it and the cases pinning it.
 ## <a id="case-trees"></a>Case trees
 
 Some rules are about a document's *surroundings* rather than its contents: that
-its slug matches the directory holding it, that a document reference resolves
+its slug matches the item holding it, that a document reference resolves
 to a file, that a media path stays inside the item. A single `case.yaml` cannot
 state any of them, so a case may instead carry a `tree/`:
 
@@ -154,7 +154,8 @@ specifications/blueprint/v2/conformance/semantic/003-slug-disagrees-with-directo
 ```
 
 The **item root** is the directory containing `document`. `tree/` is its
-parent, not the item root itself: `ERR_SLUG_MISMATCH` tests the item
+parent, not the item root itself: `ERR_SLUG_MISMATCH` tests the
+[item name](../specifications/core/v2/spec.md#item-name), which reads the item
 directory's *name*, so the tree has to contain a directory that has one.
 
 **`case.yaml` is not the legacy form.** It asserts that the document has **no**

@@ -278,7 +278,7 @@ terms:
     display_name: item document
     context: core
     definition: >-
-      A document whose file name its family fixes, blueprint.yaml or
+      A document whose file name its family fixes, such as blueprint.yaml or
       listing.yaml, so that the directory holding it is the root of a catalog
       item.
     shortDefinition: A document whose fixed file name marks an item root.
@@ -303,13 +303,29 @@ terms:
     status: approved
     tags: [catalog]
 
+  - id: core.item-name
+    display_name: item name
+    context: core
+    definition: >-
+      What an item document's slug is compared with: the name of the item
+      directory, except in an item root named .musher, where it is the slug its
+      config.yaml states.
+    shortDefinition: The name every item document's slug equals.
+    part_of: [catalog.catalog-item]
+    example: "The item name of storefront-main/.musher/ is storefront when its config.yaml says so."
+    confusables: ["A listing's displayName, which is the text people see."]
+    source: [core v2 §4.1, core v2 §4.2, ADR 0073]
+    stability: provisional
+    status: approved
+    tags: [catalog, identity]
+
   - id: core.slug
     display_name: slug
     context: core
     definition: >-
       The identity field of an item document, a DNS label that MUST equal the
-      name of the item directory.
-    shortDefinition: An item's name, equal to its directory name.
+      item name.
+    shortDefinition: An item's identity, equal to the item name.
     part_of: [core.metadata]
     identifiers: { fields: [/metadata/slug], codes: [ERR_SLUG_MISMATCH] }
     source: [core v2 §4.2]

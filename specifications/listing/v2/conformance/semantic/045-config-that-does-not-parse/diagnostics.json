@@ -1,0 +1,10 @@
+[
+  {
+    "code": "ERR_SLUG_MISMATCH",
+    "path": "/metadata/slug"
+  },
+  {
+    "code": "ERR_INVALID_YAML",
+    "path": ""
+  }
+]

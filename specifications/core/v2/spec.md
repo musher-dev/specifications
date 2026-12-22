@@ -310,7 +310,7 @@ migration, and each family's "Migration from v1" section, with
 ## <a id="items"></a>4. Items
 
 Some rules are about a document's surroundings rather than its contents: that
-its slug matches the directory holding it, that a path stays inside that
+its slug matches the item holding it, that a path stays inside that item's
 directory, that a sibling a family expects is beside it. This section defines
 the surroundings those rules are measured against, once, and states the one of
 them that every family shares.
@@ -332,6 +332,23 @@ holds them in the same directory, so the directory containing one is the
 directory containing the others, and an item has one item root however many
 item documents it holds. A document whose family names no item document sits
 inside an item rather than at its root, and has no item root of its own.
+
+<a id="item-name"></a>**The item name.** An item has one **item name**, which
+[§4.2](#item-identity) compares an item document's slug with. It is the name of
+the item directory, with one exception: in an item root named `.musher`, it is
+the `metadata.slug` of the `config.yaml` in that root. A directory of that name
+sits inside the thing its documents describe, and every one is called the same,
+so its own name identifies nothing.
+
+The exception applies only when the slug can be read. The item root holds a
+file named exactly `config.yaml`, that file resolves to a location inside the
+item root ([§11](#security)) and parses under the YAML profile
+([§6.2](#yaml-profile)), and its `metadata.slug` is a string in the DNS-label
+grammar ([§5.1](#dns-label-grammar)). Otherwise the item name is the name of
+the item directory, as it is for every other item. `.musher` is outside that
+grammar, so an item document there then fails `CORE-ITEM-001`. Nothing else in
+`config.yaml` is read here, and whether it is a valid document of its own family
+does not change the item name.
 
 **A document with no directory has no item root.** Every rule measured against
 an item root needs one, so an implementation handed a document rather than a
@@ -367,16 +384,18 @@ field the item document's family defines in its `metadata`.
 
 | ID | Rule | Diagnostic |
 |---|---|---|
-| <a id="CORE-ITEM-001"></a>`CORE-ITEM-001` | An item document's `metadata.slug` MUST equal the item directory name. | `ERR_SLUG_MISMATCH` |
+| <a id="CORE-ITEM-001"></a>`CORE-ITEM-001` | An item document's `metadata.slug` MUST equal the item name ([§4.1](#item-name)). | `ERR_SLUG_MISMATCH` |
 
 A document handed over with no directory has no item root, and
-[§4.1](#item-directory) says what that means for this rule.
+[§4.1](#item-directory) says what that means for this rule. A family
+specification that says this rule binds a slug to the item directory's name
+means the item name.
 
 **The item, not its siblings, is what an item document is measured against.**
 An item's documents agree on their identity because each agrees with the one
-directory holding them, never by being compared with one another. Nothing here
+item name, never by each being compared with every other. Nothing here
 requires an item to hold any particular item document, or two of them to agree
-on anything beyond the name they share with their directory. What a family's
+on anything beyond the item name they share. What a family's
 other `metadata` fields count is that family's to say:
 [blueprint §3](../../blueprint/v2/spec.md#identity) says what an item's revision
 counts, and [component §4](../../component/v2/spec.md#metadata) says why a
@@ -838,7 +857,7 @@ code names one condition.
 | `ERR_MISSING_FIELD` | `structural` | A required property is absent. |
 | `ERR_INVALID_TYPE` | `structural` | A value has the wrong type. |
 | `ERR_INVALID_VALUE` | `structural` | A value violates a pattern, enum, or bound. |
-| `ERR_SLUG_MISMATCH` | `semantic` | `metadata.slug` disagrees with the item directory name. |
+| `ERR_SLUG_MISMATCH` | `semantic` | `metadata.slug` disagrees with the item name ([§4.1](#item-name)). |
 | `ERR_MALFORMED_PLACEHOLDER` | `semantic` | An unescaped `${{` does not begin a well-formed placeholder ([§5.2](#placeholder-grammar)). |
 | `ERR_UNKNOWN_PLACEHOLDER_NAMESPACE` | `semantic` | A placeholder names a namespace [§5.2](#placeholder-grammar) does not reserve. |
 | `ERR_NAMESPACE_NOT_PERMITTED` | `semantic` | A placeholder names a reserved namespace the family does not permit at that position. |

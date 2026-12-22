@@ -1,0 +1,12 @@
+# Core §4.1: the item root is `.musher`, so the item name is the slug
+# `config.yaml` states. Neither directory name is read.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: storefront
+spec:
+  itemType: COMPONENT
+  displayName: Storefront
+  summary: A small shop front
+  category: PRODUCTIVITY
+  lifecycleStage: STABLE

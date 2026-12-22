@@ -1,0 +1,11 @@
+{
+  "id": "semantic-046-config-slug-outside-the-grammar",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/core/v2/spec.md#item-identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "A config.yaml whose slug is not a DNS label names nothing, so the slug is compared with the directory name.",
+  "document": "shop-main/.musher/listing.yaml"
+}

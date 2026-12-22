@@ -1,0 +1,11 @@
+{
+  "id": "semantic-043-slug-disagrees-with-the-config-slug",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/core/v2/spec.md#item-identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "A slug that is not the slug of the config.yaml beside it is rejected, even where it equals the directory above.",
+  "document": "shop-main/.musher/listing.yaml"
+}

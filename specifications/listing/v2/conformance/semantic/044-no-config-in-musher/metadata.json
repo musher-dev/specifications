@@ -1,0 +1,11 @@
+{
+  "id": "semantic-044-no-config-in-musher",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/core/v2/spec.md#item-identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "Without a config.yaml the item name is the directory name, .musher, which no slug equals.",
+  "document": "shop-main/.musher/listing.yaml"
+}

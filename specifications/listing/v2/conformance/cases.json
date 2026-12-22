@@ -433,6 +433,36 @@
       "path": "semantic/029-og-image-at-its-size-bound"
     },
     {
+      "id": "semantic-042-slug-equals-the-config-slug",
+      "phase": "semantic",
+      "path": "semantic/042-slug-equals-the-config-slug"
+    },
+    {
+      "id": "semantic-043-slug-disagrees-with-the-config-slug",
+      "phase": "semantic",
+      "path": "semantic/043-slug-disagrees-with-the-config-slug"
+    },
+    {
+      "id": "semantic-044-no-config-in-musher",
+      "phase": "semantic",
+      "path": "semantic/044-no-config-in-musher"
+    },
+    {
+      "id": "semantic-045-config-that-does-not-parse",
+      "phase": "semantic",
+      "path": "semantic/045-config-that-does-not-parse"
+    },
+    {
+      "id": "semantic-046-config-slug-outside-the-grammar",
+      "phase": "semantic",
+      "path": "semantic/046-config-slug-outside-the-grammar"
+    },
+    {
+      "id": "semantic-047-config-linked-from-outside-the-item",
+      "phase": "semantic",
+      "path": "semantic/047-config-linked-from-outside-the-item"
+    },
+    {
       "id": "admission-007-og-image-within-bounds",
       "phase": "admission",
       "path": "admission/007-og-image-within-bounds"

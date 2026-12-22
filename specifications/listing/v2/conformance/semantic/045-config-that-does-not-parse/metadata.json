@@ -1,0 +1,12 @@
+{
+  "id": "semantic-045-config-that-does-not-parse",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/core/v2/spec.md#items",
+  "requirements": [
+    "CORE-ITEM-001",
+    "CORE-ITEM-002"
+  ],
+  "summary": "A config.yaml that does not parse names nothing, so the slug is compared with the directory name.",
+  "document": "shop-main/.musher/listing.yaml"
+}
