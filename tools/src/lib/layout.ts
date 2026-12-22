@@ -63,6 +63,9 @@ export const COMMIT_RULES_FILE = '.config/commits/committed.toml'
  */
 export const DEPENDABOT_FILE = '.github/dependabot.yml'
 export const CONTRIBUTING_FILE = '.github/CONTRIBUTING.md'
+/** The two workflows whose jobs report the required checks. */
+export const VALIDATE_WORKFLOW_FILE = '.github/workflows/validate.yml'
+export const VALIDATE_PULL_REQUEST_WORKFLOW_FILE = '.github/workflows/validate-pull-request.yml'
 /**
  * Which paths wait for a code owner's review. Branch and tag protection are
  * the organization's rulesets, held in musher-dev/.github-private.

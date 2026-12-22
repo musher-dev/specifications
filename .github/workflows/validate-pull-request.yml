@@ -14,13 +14,12 @@ name: Validate Pull Request
 # The retitle below stays a job of its own, because it alone holds a write
 # token.
 #
-# A body-only edit judges nothing new: the title, the base and the commits are
-# what they were. So the Title job skips on it, and the skip reports under
-# another name, `Validate Pull Request / Title (body edit)`. A skipped job
-# reports "Success" even when it is a required check (GitHub's "Using
-# conditions to control job execution"), and under the required name that
-# skip would turn a red title or sign-off green on the same commit. A title or
-# base edit runs everything, as a push does.
+# The job runs on every event, a body-only edit included, and always under the
+# required name. It must not skip one: a skipped job reports success, and
+# under another name it leaves the required context unreported, because required
+# checks "only evaluate the latest check suite for each workflow" (GitHub's
+# "Troubleshooting required status checks"). The first would turn a red title
+# green, the second would block every pull request whose body was edited last.
 #
 # It is a workflow of its own because it must re-run when a title is `edited`:
 # in validate.yml that event would re-run, or through the concurrency group
@@ -46,13 +45,8 @@ on:
 permissions:
   contents: read
 
-# A body-only edit runs in a group of its own: it would otherwise cancel the
-# push's run, whose Title it does not replace.
 concurrency:
-  group: >-
-    ${{ github.workflow }}-${{ github.ref }}${{
-    (github.event.action == 'edited' && !github.event.changes.title && !github.event.changes.base)
-    && format('-body-edit-{0}', github.run_id) || '' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -69,10 +63,7 @@ jobs:
   # its skip on everyone else's.
   dependabot_title:
     name: Title / Dependabot subject case
-    if: >-
-      github.event_name == 'pull_request'
-      && github.event.pull_request.user.login == 'dependabot[bot]'
-      && (github.event.action != 'edited' || github.event.changes.title)
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     permissions:
       pull-requests: write  # gh pr edit retitles the pull request
     runs-on: ubuntu-24.04
@@ -108,13 +99,9 @@ jobs:
   # red it gave the old title. It runs whether the retitle succeeded, failed or
   # was skipped, which is every pull request Dependabot did not open.
   title:
-    name: >-
-      ${{ (github.event.action == 'edited' && !github.event.changes.title && !github.event.changes.base)
-      && 'Validate Pull Request / Title (body edit)' || 'Validate Pull Request / Title' }}
+    name: Validate Pull Request / Title
     needs: dependabot_title
-    if: >-
-      always()
-      && !(github.event.action == 'edited' && !github.event.changes.title && !github.event.changes.base)
+    if: always()
     permissions:
       contents: read  # check out .config/commits/committed.toml and tools/
       pull-requests: read  # read the title through the API

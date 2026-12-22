@@ -19,3 +19,14 @@ profile = "specification"
 # ledger paths already name that directory (docs/adr/0036 §2).
 [layout]
 product = ""
+
+
+# The organization's `required-checks` ruleset requires
+# `Validate Pull Request / Title`, one of the two jobs of its workflow. With
+# no committed ruleset, GHA-12 cannot tell it is required.
+[[waivers]]
+requirement = "GHA-12"
+paths = [".github/workflows/validate-pull-request.yml"]
+reason = "The organization's required-checks ruleset requires Validate Pull Request / Title, which GHA-12 cannot see without a committed ruleset."
+tracking = "https://github.com/musher-dev/engineering-conventions/issues/200"
+expires = "2027-06-12"

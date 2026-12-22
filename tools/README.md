@@ -114,8 +114,8 @@ not run them. Everything else CI runs, `task check` runs locally.
 | `site:fetch`, then `site:build` | `Site / Build` | Every run | `src/publication/fetch.ts`, `src/publication/site.ts` |
 
 The `Commits / Sign-off` and `Title / Conventional Commit` steps run in the
-`Validate Pull Request / Title` job, which skips on an edit that changes only
-the pull request's body. On a pull request Dependabot opened, the
+`Validate Pull Request / Title` job, which runs on every edit of the pull
+request, its body included. On a pull request Dependabot opened, the
 `Title / Dependabot subject case` job lowercases the subject first, and the
 `Title / Conventional Commit` steps read the title from the API after it, so
 they judge the corrected one. Those steps also run
