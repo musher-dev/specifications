@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.2](https://github.com/musher-dev/specifications/compare/listing/v2.3.1...listing/v2.3.2) (2026-12-24)
+
+
+### Specification prose
+
+* **blueprint:** correct prose five families left behind ([#371](https://github.com/musher-dev/specifications/issues/371)) ([ab17f67](https://github.com/musher-dev/specifications/commit/ab17f67d875de728739d3b5ee9d6150ba6a3ffa6))
+
 ## [2.3.1](https://github.com/musher-dev/specifications/compare/listing/v2.3.0...listing/v2.3.1) (2026-12-22)
 
 
