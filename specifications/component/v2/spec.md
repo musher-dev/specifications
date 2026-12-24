@@ -45,6 +45,8 @@ and a blueprint is what gets deployed.
 
 - Placing components as nodes of a node graph: the `blueprint` family
 - Catalog presentation: the `listing` family
+- Where an image built from a component is pushed: the `project` family
+  ([project §4](../../project/v2/spec.md#images))
 - Runtime state, replicas and allocated endpoints: the Musher API
 
 Rules in this document take one form. A requirement ID, then one normative

@@ -42,7 +42,8 @@ deployment.
 - API request and response bodies, including the optimistic-lock row version
   carried by a declarative-apply call: the Musher API. A document a person
   writes into a repository does not carry a row version; see [§3](#identity).
-- The `apiVersion: musher.dev/v1`, `kind: App` shape read by `musher deploy`.
+- The `apiVersion: musher.dev/v1`, `kind: App` shape that `musher deploy` once
+  read. That file no longer deploys; `musher init` converts it to these documents.
   [ADR 0001](../../../docs/adr/0001-canonical-repository-architecture.md) §2
   declines to ratify it. It is superseded by a `blueprint` document paired with
   its `component` documents, which the item-local reference of
