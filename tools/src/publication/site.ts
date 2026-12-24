@@ -349,6 +349,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
   const served: string[] = []
   /** Cache-Control rules, one per published path or per pinned release. */
   const cacheRules: HeaderRule[] = []
+  const pinnedSources = new Set<string>()
 
   const emit = (path: string, contents: string | Buffer): void => {
     write(join(siteDir, ...path.split('/')), contents)
@@ -476,9 +477,11 @@ export function assembleSite(options: SiteOptions): SiteResult {
     emit(`${dir}/${fileName}`, pinnedBytes)
     // Computed from the verified bytes, not copied from the ledger.
     emit(`${dir}/${fileName}.sha256`, checksumFile(sha256(pinnedBytes), fileName))
-    // One rule for the release, not one per file: the sidecar is as immutable
-    // as the bytes it attests, and a directory rule says so in half the budget.
-    cacheRules.push({ source: `/${dir}/*`, headers: [IMMUTABLE] })
+    // One rule for the major, not one per release, so a release never costs a
+    // rule. `v2.*` holds every exact version of the major and its sidecar, and
+    // never the alias: `/<family>/v2/` has a slash where the pattern has a dot.
+    // An unreleased version matches too, but Pages serves every 404 `no-store`.
+    pinnedSources.add(`/${release.family}/${release.major}.*`)
     console.log(`  ✓ /${dir}/${fileName} (immutable)`)
     pinned += 1
 
@@ -809,6 +812,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
   // ---------------------------------------------------------------------------
   // The cache contract.
   // ---------------------------------------------------------------------------
+  for (const source of pinnedSources) cacheRules.push({ source, headers: [IMMUTABLE] })
   const rules = [...SHAPE_RULES, ...cacheRules.sort((a, b) => a.source.localeCompare(b.source))]
   assertNoOverlap(rules, served)
   write(join(siteDir, HEADERS_FILE), renderHeaders(rules))

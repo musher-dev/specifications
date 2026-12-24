@@ -594,6 +594,34 @@ describe('assembleSite', () => {
     }
   })
 
+  test('a release costs no header rule once its major has one', async () => {
+    // Regression: one rule per release took the live file past its budget.
+    const fx = await released()
+    const site = join(fx.root, 'site')
+    assembleSite({ repoRoot: fx.root, siteDir: site })
+    const before = parseHeaders(readSite(fx, '_headers')).length
+
+    await release(
+      fx,
+      'component',
+      'v1',
+      '1.1.0',
+      fx.bundleDoc('component', 'v1', { minProperties: 1 }),
+    )
+    assembleSite({ repoRoot: fx.root, siteDir: site })
+    const rules = parseHeaders(readSite(fx, '_headers'))
+
+    expect(rules).toHaveLength(before)
+    for (const version of ['v1.0.0', 'v1.1.0'])
+      expect(
+        resolve(rules, `/component/${version}/component.schema.json`).get('Cache-Control'),
+      ).toEqual(['public, max-age=31536000, immutable'])
+    // Another major is not this one's: `v1.*` must not reach `v10`.
+    expect(
+      resolve(rules, '/component/v10.0.0/component.schema.json').get('Cache-Control'),
+    ).toBeUndefined()
+  })
+
   test('a pinned path is immutable and its alias is not', async () => {
     const fx = await released()
 

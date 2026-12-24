@@ -291,7 +291,7 @@ so a path's cache policy cannot drift from the path itself.
 | Every path | `Access-Control-Allow-Origin: *`, `X-Content-Type-Options: nosniff` |
 | `*.schema.json` | `Content-Type: application/schema+json; charset=utf-8` |
 | `*.sha256` | `Content-Type: text/plain; charset=utf-8` |
-| `/<family>/v<X.Y.Z>/*` | `Cache-Control: public, max-age=31536000, immutable` |
+| `/<family>/v<N>.*`, which is every exact version of a major | `Cache-Control: public, max-age=31536000, immutable` |
 | Alias bundles, `versions.json`, `catalog.json`, `published.json` | `Cache-Control: public, max-age=300, must-revalidate` |
 | Index pages, `/reference/`, `sitemap.xml`, `robots.txt`, `llms.txt` | No rule. Pages serves `Cache-Control: public, max-age=0, must-revalidate` |
 
