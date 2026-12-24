@@ -555,6 +555,16 @@
       },
       "tree": "3350f23089bd031900e6bb4de648b96081416c82"
     },
+    "desk/v2.1.0": {
+      "bundleSha256": "1334f03a1d49f96c30213f39e5658614fdfe00697edfbaea0bb7f52db708849e",
+      "path": "specifications/desk/v2",
+      "requires": {
+        "agent": "2.2.1",
+        "core": "2.12.0",
+        "listing": "2.3.2"
+      },
+      "tree": "34f2f2927e7f98c6caba60f9c55920e4379bafec"
+    },
     "listing/v1.0.0": {
       "bundleSha256": "8a0ac418d4dacfc998310d11bf8003a1841e10b0869ca6b2b294caafb845305d",
       "path": "specifications/listing/v1",
