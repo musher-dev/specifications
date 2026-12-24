@@ -60,6 +60,7 @@ and the schema defines no field that could:
 | Other projects, as a list of members | Each is marked by its own config. A directory inside a project directory may be a project too, and neither config says anything about the other |
 | Replicas, an environment or any other deployment setting | The deployment, chosen when deploying |
 | A name or a description of the project | The project's other documents |
+| A registry credential, or any other secret ([§9](#security)) | The machine the tool runs on, whose user holds it |
 | The last deployment, a login or other local state | The platform, or the machine the tool runs on |
 | Which other documents the project holds | The item root, whose files a tool reads |
 

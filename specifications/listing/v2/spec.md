@@ -44,7 +44,8 @@ nothing reads it to deploy anything.
   ([core v2 §1.3](../../core/v2/spec.md#terms)), and so is an organization's
   library: an item published only to its library needs no listing.
 - **Storefront**: the interface people browse the catalog in.
-- A catalog item is a blueprint item or a component item. "Catalog item" is
+- A catalog item is a blueprint item or a component item. An agent or a desk is
+  neither, so no listing presents one. "Catalog item" is
   core's term ([core v2 §1.3](../../core/v2/spec.md#terms)), and so is a
   [component document of an item](../../core/v2/spec.md#component-documents).
 - **Blueprint item**: a catalog item whose root holds `blueprint.yaml`.

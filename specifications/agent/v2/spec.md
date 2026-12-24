@@ -101,6 +101,7 @@ NOT carry any of them, and the schema defines no field that could:
 | Channels and who is admitted | Connection state |
 | Surfaces and parts | The deployments it has and runs on |
 | What it asks to run on, and the deployments it asks to be allowed | What it runs on, the revision running, and the deployments it is allowed |
+| — | Which desk it staffs, if any |
 
 Suspending an agent is an action on the platform, not an edit to its document.
 A person's own AI client acting as that person is not an agent and is out of
