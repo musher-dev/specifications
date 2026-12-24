@@ -1,0 +1,7 @@
+{
+  "id": "structural-025-success-criteria-as-text",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#charter",
+  "summary": "Success criteria are a list, never one text."
+}

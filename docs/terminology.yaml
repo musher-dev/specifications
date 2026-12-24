@@ -4426,13 +4426,13 @@ terms:
     display_name: desk charter
     context: desk
     definition: >-
-      A desk's charter in parts, mission first: its mission, what it owns and
-      does not own, its priorities, what it never does and when it stops and
-      asks, each part Markdown in listing's overview Markdown profile, and
+      A desk's charter in parts, mission first: its mission, its success
+      criteria, what it owns and does not own, its priorities, what it never does and when it stops and
+      asks, all of it Markdown in listing's overview Markdown profile, and
       together, written out, a charter an agent can be handed.
     shortDefinition: The agent charter's concept, held by a desk in parts.
     part_of: [desk.desk-document]
-    identifiers: { fields: [mission, owns, doesNotOwn, priorities, never, stopsAndAsks], defs: [DeskCharter], requirement_prefixes: [DESK-CHARTER], codes: [ERR_CHARTER_TOO_LONG] }
+    identifiers: { fields: [mission, successCriteria, owns, doesNotOwn, priorities, never, stopsAndAsks], defs: [DeskCharter], requirement_prefixes: [DESK-CHARTER], codes: [ERR_CHARTER_TOO_LONG] }
     confusables:
       - "An agent's charter, one Markdown text: the same concept with another holder, which a desk charter written out becomes."
       - "A prompt or a playbook, which say how work is gone about."
@@ -4440,6 +4440,42 @@ terms:
     stability: provisional
     status: approved
     tags: [desk, presentation]
+
+  - id: desk.success-criterion
+    display_name: success criterion
+    context: desk
+    definition: >-
+      One line of a desk's charter on how one would know the desk is doing
+      well, told to people and to whoever works the desk.
+    shortDefinition: How one would know a desk is doing well.
+    part_of: [desk.desk-charter]
+    example: "A customer's question is answered the working day it is asked."
+    confusables:
+      - "A kind of work's doneWhen, which says when one piece of work is finished."
+      - "An outcome or a measurement: nothing here says whether a criterion is met."
+    source: [desk v2 §1.1, desk v2 §5, ADR 0077]
+    stability: provisional
+    status: approved
+    tags: [desk, presentation]
+
+  - id: desk.desk-channel
+    display_name: desk channel
+    context: desk
+    definition: >-
+      One place people meet whoever staffs a desk: the system it is in, its
+      name there, a link that opens it and what it is for. It connects nothing
+      and grants nothing.
+    shortDefinition: Where people meet whoever staffs a desk.
+    part_of: [desk.desk-document]
+    identifiers: { fields: [usedFor], defs: [DeskChannel], requirement_prefixes: [DESK-CHANNEL] }
+    example: "Slack, #triage-product, where work is asked for."
+    confusables:
+      - "An agent's channel, which says how one agent is reached and whom it admits."
+      - "An intake, where one kind of work comes in."
+    source: [desk v2 §1.1, desk v2 §5.2, ADR 0077]
+    stability: provisional
+    status: approved
+    tags: [desk]
 
   - id: desk.kind-of-work
     display_name: kind of work
@@ -4511,12 +4547,11 @@ terms:
     context: desk
     definition: >-
       Whether a desk is ready to staff and what it still lacks, read from its
-      mission, its kinds of work and a person's confirmation of its access
-      requirements, and never written in a document.
+      mission and a person's confirmation of its access requirements, and never written in a document.
     shortDefinition: Whether a desk is ready to staff.
     confusables:
       - "A phase: a desk is open or closed, and readiness is read, never kept."
-    source: [desk v2 §1.1, desk v2 §8, ADR 0072]
+    source: [desk v2 §1.1, desk v2 §8, ADR 0072, ADR 0077]
     stability: provisional
     status: approved
     tags: [desk]

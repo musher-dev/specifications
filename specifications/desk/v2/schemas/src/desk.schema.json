@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://specifications.musher.dev/desk/v2/desk",
   "title": "Musher Desk Document",
-  "description": "A desk document: a standing, team-sized area of work an organization hands to agents, described apart from any agent: who it is, its charter, the kinds of work it takes and what any agent that staffs it must be able to reach. Authored and portable; its sponsor, its readiness and who confirmed its access requirements are platform state, and nothing here says who staffs it.",
+  "description": "A desk document: a standing, team-sized area of work an organization hands to agents, described apart from any agent: who it is, its charter, its channels, the kinds of work it takes and what any agent that staffs it must be able to reach. Authored and portable; its sponsor, its readiness and who confirmed its access requirements are platform state, and nothing here says who staffs it.",
   "$comment": "Structural validation only. The written-out charter's length, the charter's Markdown, the media on disk and the rules that compare one access requirement with another are later validation phases. See spec.md §9.",
   "additionalProperties": false,
   "properties": {
@@ -92,8 +92,50 @@
       ],
       "type": "object"
     },
+    "DeskChannel": {
+      "$comment": "spec.md §5.2.",
+      "additionalProperties": false,
+      "description": "One place people meet whoever staffs the desk: the system it is in, its name there, a link to it and what it is for. Told to people and to whoever works the desk; it connects nothing and grants nothing.",
+      "properties": {
+        "link": {
+          "$comment": "Lookahead-free, so it compiles under RE2 as well as ECMA-262. The target is never fetched.",
+          "description": "Where the channel opens, an https URL of at most 2048 characters. Never an address that carries a secret, such as an incoming webhook.",
+          "maxLength": 2048,
+          "pattern": "^https://[^\\s/?#]+[^\\s]*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "The channel's name in its system, such as #triage-product, on one line of at most 200 characters.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "system": {
+          "description": "The system the channel is in, in the author's own words, such as Slack or GitHub, on one line of at most 64 characters.",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "usedFor": {
+          "description": "What the channel is for, such as where work is asked for, where questions go or where news goes, on one line of at most 280 characters.",
+          "maxLength": 280,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "name",
+        "link",
+        "usedFor"
+      ],
+      "type": "object"
+    },
     "DeskCharter": {
-      "$comment": "spec.md §5. Each part is Markdown in listing's overview Markdown profile, a semantic rule. DESK-CHARTER-001, that the parts written out fit the agent charter's 20000 characters, is semantic because it reads every part at once.",
+      "$comment": "spec.md §5. Each part, and each success criterion, is Markdown in listing's overview Markdown profile, a semantic rule. DESK-CHARTER-001, that the parts written out fit the agent charter's 20000 characters, is semantic because it reads every part at once.",
       "additionalProperties": false,
       "description": "The desk's charter in parts, mission first, told to whoever works the desk and shown to people. Written out as Markdown, in this order, it fits the agent charter's 20000 characters, so it can be handed to any agent as its charter. Never an access control and never a prompt. At least one part.",
       "minProperties": 1,
@@ -105,7 +147,7 @@
           "type": "string"
         },
         "mission": {
-          "description": "Why the desk exists, in a sentence or two, as Markdown. Omitted while the desk is set up.",
+          "description": "Why the desk's work matters, in a sentence or two, as Markdown; what the desk does is its purpose. Omitted while the desk is set up.",
           "maxLength": 20000,
           "minLength": 1,
           "type": "string"
@@ -133,6 +175,19 @@
           "maxLength": 20000,
           "minLength": 1,
           "type": "string"
+        },
+        "successCriteria": {
+          "$comment": "spec.md §5 DESK-CHARTER-002.",
+          "description": "How one would know the desk is doing well, one criterion a line, as Markdown. One to 12, each at most 280 characters on one line. Written out as a list after the mission.",
+          "items": {
+            "maxLength": 280,
+            "minLength": 1,
+            "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "type": "array"
         }
       },
       "type": "object"
@@ -171,6 +226,15 @@
           "maxItems": 64,
           "type": "array"
         },
+        "channels": {
+          "$comment": "spec.md §5.2 DESK-CHANNEL-001.",
+          "description": "Where people meet whoever staffs the desk: where work is asked for, where questions go and where news goes. At most ten.",
+          "items": {
+            "$ref": "#/$defs/DeskChannel"
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
         "charter": {
           "$ref": "#/$defs/DeskCharter"
         },
@@ -179,7 +243,7 @@
           "additionalProperties": {
             "$ref": "#/$defs/KindOfWork"
           },
-          "description": "The standing routes through the desk, each one intake and one result, keyed by a key in the DNS-label grammar that is unique in the desk. At most 32.",
+          "description": "The standing routes through the desk, each one intake and one result, keyed by a key in the DNS-label grammar that is unique in the desk. At most 32. Musher no longer reads it; a document may keep it.",
           "maxProperties": 32,
           "propertyNames": {
             "x-musher-grammar": "dns-label"
@@ -194,7 +258,7 @@
           "type": "string"
         },
         "purpose": {
-          "description": "What the desk is for, in one line of plain text of at most 280 characters, never rendered as Markdown.",
+          "description": "What the desk does, in one line of plain text of at most 280 characters, never rendered as Markdown. Why it matters is the charter's mission.",
           "maxLength": 280,
           "minLength": 1,
           "type": "string"

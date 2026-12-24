@@ -103,6 +103,76 @@
       "path": "structural/019-full-desk"
     },
     {
+      "id": "structural-020-success-criteria-at-the-bounds",
+      "phase": "structural",
+      "path": "structural/020-success-criteria-at-the-bounds"
+    },
+    {
+      "id": "structural-021-thirteen-success-criteria",
+      "phase": "structural",
+      "path": "structural/021-thirteen-success-criteria"
+    },
+    {
+      "id": "structural-022-success-criteria-empty",
+      "phase": "structural",
+      "path": "structural/022-success-criteria-empty"
+    },
+    {
+      "id": "structural-023-success-criterion-over-280-characters",
+      "phase": "structural",
+      "path": "structural/023-success-criterion-over-280-characters"
+    },
+    {
+      "id": "structural-024-success-criterion-over-two-lines",
+      "phase": "structural",
+      "path": "structural/024-success-criterion-over-two-lines"
+    },
+    {
+      "id": "structural-025-success-criteria-as-text",
+      "phase": "structural",
+      "path": "structural/025-success-criteria-as-text"
+    },
+    {
+      "id": "structural-026-channels-at-the-bounds",
+      "phase": "structural",
+      "path": "structural/026-channels-at-the-bounds"
+    },
+    {
+      "id": "structural-027-eleven-channels",
+      "phase": "structural",
+      "path": "structural/027-eleven-channels"
+    },
+    {
+      "id": "structural-028-channel-link-not-https",
+      "phase": "structural",
+      "path": "structural/028-channel-link-not-https"
+    },
+    {
+      "id": "structural-029-channel-link-over-2048-characters",
+      "phase": "structural",
+      "path": "structural/029-channel-link-over-2048-characters"
+    },
+    {
+      "id": "structural-030-channel-without-what-it-is-for",
+      "phase": "structural",
+      "path": "structural/030-channel-without-what-it-is-for"
+    },
+    {
+      "id": "structural-031-channel-system-over-64-characters",
+      "phase": "structural",
+      "path": "structural/031-channel-system-over-64-characters"
+    },
+    {
+      "id": "structural-032-channel-name-over-200-characters",
+      "phase": "structural",
+      "path": "structural/032-channel-name-over-200-characters"
+    },
+    {
+      "id": "structural-033-channel-used-for-over-280-characters",
+      "phase": "structural",
+      "path": "structural/033-channel-used-for-over-280-characters"
+    },
+    {
       "id": "semantic-001-full-desk",
       "phase": "semantic",
       "path": "semantic/001-full-desk"
@@ -171,6 +241,21 @@
       "id": "semantic-014-charter-image-absent",
       "phase": "semantic",
       "path": "semantic/014-charter-image-absent"
+    },
+    {
+      "id": "semantic-015-success-criteria-at-the-bound",
+      "phase": "semantic",
+      "path": "semantic/015-success-criteria-at-the-bound"
+    },
+    {
+      "id": "semantic-016-success-criteria-over-the-bound",
+      "phase": "semantic",
+      "path": "semantic/016-success-criteria-over-the-bound"
+    },
+    {
+      "id": "semantic-017-success-criterion-raw-html",
+      "phase": "semantic",
+      "path": "semantic/017-success-criterion-raw-html"
     },
     {
       "id": "admission-001-charter-image-too-large",

@@ -1,0 +1,10 @@
+{
+  "id": "structural-021-thirteen-success-criteria",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#charter",
+  "requirements": [
+    "DESK-CHARTER-002"
+  ],
+  "summary": "A charter holds at most 12 success criteria."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "structural-032-channel-name-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#channels",
+  "summary": "A channel's name longer than 200 characters is rejected."
+}

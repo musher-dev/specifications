@@ -10,9 +10,13 @@ spec:
 
   charter:
     mission: >-
-      Build and run the machinery the other functions ship and observe
-      through: infrastructure, CI, the development environment, the service
-      and host images, and the observability stack.
+      The other functions can only ship as fast and as safely as the
+      machinery beneath them lets them, so it should never be what holds
+      them up.
+    successCriteria:
+      - A broken default branch is green again the same day.
+      - A function that asks for something knows within a working day when it will have it.
+      - A new clone is ready to work in without help.
     owns: |
       - Infrastructure as code, and the changes people apply from it.
       - CI and the workflows every repository runs.
@@ -29,6 +33,12 @@ spec:
       - A pull request touching a code-owned path waits for a code owner's
         review.
       - A change that spends money waits for a person's explicit request.
+
+  channels:
+    - system: Slack
+      name: "#team-platform"
+      link: https://example.slack.com/channels/team-platform
+      usedFor: Where other functions ask for work, and where its news goes.
 
   kindsOfWork:
     platform-request:

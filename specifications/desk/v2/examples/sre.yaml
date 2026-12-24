@@ -13,9 +13,13 @@ spec:
 
   charter:
     mission: >-
-      Guard production's reliability: investigate production behaviour and
-      incidents, turn each failure into an issue, and keep the alert rules,
-      dashboards and runbooks.
+      Customers run their work on Musher, so production has to stay up,
+      and when it does not, people have to know why and what will stop
+      it happening again.
+    successCriteria:
+      - An alert has a person or an agent on it within minutes.
+      - Every incident ends with its cause written down and an issue for each failure.
+      - The same failure does not cause two incidents.
     owns: |
       - Alerts, incidents and investigations in production.
       - The alert rules, dashboards and runbooks.
@@ -32,6 +36,16 @@ spec:
         go-ahead in the incident's thread, unless the lever's runbook makes the
         case standing.
       - A change that spends money waits for a person's explicit request.
+
+  channels:
+    - system: Slack
+      name: "#triage-prod"
+      link: https://example.slack.com/channels/triage-prod
+      usedFor: Where a production symptom or question is raised.
+    - system: Slack
+      name: "#team-sre"
+      link: https://example.slack.com/channels/team-sre
+      usedFor: Where its news and its team's questions go.
 
   kindsOfWork:
     alert:

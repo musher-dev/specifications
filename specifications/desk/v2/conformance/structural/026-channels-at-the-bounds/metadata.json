@@ -1,0 +1,10 @@
+{
+  "id": "structural-026-channels-at-the-bounds",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/desk/v2/spec.md#channels",
+  "requirements": [
+    "DESK-CHANNEL-001"
+  ],
+  "summary": "Ten channels are accepted, one of them with each field at its longest."
+}

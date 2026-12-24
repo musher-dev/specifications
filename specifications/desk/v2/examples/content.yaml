@@ -12,9 +12,12 @@ spec:
 
   charter:
     mission: >-
-      Own the blog's posts and editorial calendar, the build-in-public
-      series, and the brand's voice and look across the marketing site, the
-      blog and social.
+      People decide whether to try Musher from what it says about
+      itself, so what it says has to be true, clear and in one voice.
+    successCriteria:
+      - Every published claim describes something that ships.
+      - A post planned for a week is published in it.
+      - A reader can tell what changed for them from the first paragraph.
     owns: |
       - The blog's posts and its editorial calendar.
       - The build-in-public series.
@@ -31,6 +34,16 @@ spec:
       - A social post waits, as a draft, for a person to publish it.
       - A content pull request merges on green checks once it has read it;
         the sponsor reviews it after the fact.
+
+  channels:
+    - system: Slack
+      name: "#triage-content"
+      link: https://example.slack.com/channels/triage-content
+      usedFor: Where other functions bring material or ask for a post.
+    - system: Slack
+      name: "#team-content"
+      link: https://example.slack.com/channels/team-content
+      usedFor: Where its news and its team's questions go.
 
   kindsOfWork:
     story-request:

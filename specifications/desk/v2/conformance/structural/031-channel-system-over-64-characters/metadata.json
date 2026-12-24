@@ -1,0 +1,7 @@
+{
+  "id": "structural-031-channel-system-over-64-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#channels",
+  "summary": "A channel's system longer than 64 characters is rejected."
+}

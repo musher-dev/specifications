@@ -8,6 +8,8 @@ spec:
   reportsTo: Head of customer success
   charter:
     mission: Answer every customer's question about their deployments within a working day.
+    successCriteria:
+      - Every question is answered the working day it is asked.
     owns: |
       - Questions from customers, by email and in the console.
       - The answers it gives, until the customer has one.
@@ -19,6 +21,11 @@ spec:
       - Promises a date for a fix.
     stopsAndAsks: |
       - A refund, a credit or anything that spends money waits for a person.
+  channels:
+    - system: Email
+      name: The support address
+      link: https://example.com/support
+      usedFor: Where customers ask.
   kindsOfWork:
     customer-question:
       name: Customer question

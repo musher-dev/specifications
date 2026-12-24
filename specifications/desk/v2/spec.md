@@ -30,8 +30,9 @@ appear in all capitals, as shown here.
 ## <a id="scope"></a>1. Scope
 
 A **desk document** describes one desk: a standing, team-sized area of work an
-organization hands to agents. It says who the desk is, its charter, the kinds
-of work it takes and what any agent that staffs it must be able to reach. It is
+organization hands to agents. It says who the desk is, its charter, its
+channels, the kinds of work it takes and what any agent that staffs it must be
+able to reach. It is
 written by a person, reviewed and versioned in a repository, and read by the
 platform and by any tool that needs to know the desk.
 
@@ -66,6 +67,12 @@ the line falls there and why the desk is a family of its own.
 - **Desk charter**: the desk's charter in parts, mission first
   ([§5](#charter)). It is the agent charter's concept with a second holder:
   written out, it is a charter an agent can be handed.
+- **Success criterion**: one line on how one would know the desk is doing well
+  ([§5](#charter)). Nothing measures it and no document says whether it is met.
+- **Desk channel**: one place people meet whoever staffs the desk, with what it
+  is for ([§5.2](#channels)). It is never an agent's channel
+  ([agent §7](../../agent/v2/spec.md#channels)), which says how one agent is
+  reached and whom it admits.
 - **Kind of work**: one standing route through a desk, pairing its intake
   with its result ([§6](#kinds-of-work)).
 - **Intake**: where a kind of work comes in: a system, an event there and an
@@ -92,7 +99,7 @@ NOT carry any of them, and the schema defines no field that could:
 |---|---|
 | Handle, name, purpose, the role it reports to | Id, organization, phase (open or closed), revision, who opened or closed it and when |
 | — | Sponsor: the member who answers for the desk |
-| Charter, kinds of work | Readiness, and what the desk lacks |
+| Charter, channels, kinds of work | Readiness, and what the desk lacks |
 | Access requirements | Who confirmed them as they stand, and when |
 | — | Who staffs the desk, and whether each agent meets each access requirement |
 
@@ -180,15 +187,17 @@ no-directory rule of core v2 §4.1 applies to every rule here that reads one.
 
 ## <a id="details"></a>4. Name, purpose and reports to
 
-`spec` holds the desk's details beside its charter, its kinds of work and its
-access requirements. Two of them are REQUIRED, so a desk is valid from the
-moment it is named, before it has anything else:
+`spec` holds the desk's details beside its charter, its channels, its kinds of
+work and its access requirements. Two of them are REQUIRED, so a desk is valid
+from the moment it is named, before it has anything else:
 
 - `name` is how people name the desk, such as "Product Engineering", plain
   text of at most 200 characters. It need not be unique.
-- `purpose` is what the desk is for, in one line of plain text of at most 280
+- `purpose` is what the desk does, in one line of plain text of at most 280
   characters. It MUST NOT be rendered as Markdown, for the reason listing gives
-  for its `summary` ([listing §4](../../listing/v2/spec.md#presentation)).
+  for its `summary` ([listing §4](../../listing/v2/spec.md#presentation)). Why
+  the work matters is the charter's `mission` ([§5](#charter)), and the two
+  SHOULD NOT repeat each other.
 
 One is OPTIONAL:
 
@@ -200,15 +209,17 @@ One is OPTIONAL:
 
 ## <a id="charter"></a>5. Charter
 
-`charter` is the desk's charter in parts, mission first: what the desk is for,
-what it owns and does not own, what it never does and when it stops and asks.
+`charter` is the desk's charter in parts, mission first: why the desk matters,
+how one would know it is doing well, what it owns and does not own, what it
+never does and when it stops and asks.
 It is told to whoever works the desk and shown to people. It is never an access
 control and never a prompt. It is OPTIONAL, and when present holds at least one
 part. Each part is OPTIONAL:
 
 | Part | Holds | Heading written out |
 |---|---|---|
-| `mission` | Why the desk exists, in a sentence or two | `Mission` |
+| `mission` | Why the desk's work matters, in a sentence or two | `Mission` |
+| `successCriteria` | How one would know the desk is doing well, one criterion a line | `Success criteria` |
 | `owns` | What the desk owns | `Owns` |
 | `doesNotOwn` | What it does not own, and who does | `Does not own` |
 | `priorities` | What comes first when everything cannot | `Priorities` |
@@ -218,11 +229,20 @@ part. Each part is OPTIONAL:
 The mission may be left out while the desk is set up; a desk without one is
 not ready to staff ([§8](#readiness)).
 
-Each part is Markdown, at most 20 000 characters, written in listing's
+`successCriteria` is a list, so that each criterion can be shown and read on its
+own. Every other part is one text.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="DESK-CHARTER-002"></a>`DESK-CHARTER-002` | `successCriteria`, where present, MUST hold one to 12 criteria, each one line of one to 280 characters that neither begins nor ends with white space. | `structural` | `ERR_INVALID_VALUE` | `/spec/charter/successCriteria`, or the criterion at `/spec/charter/successCriteria/<n>` |
+
+Each part, and each success criterion, is Markdown. A part other than
+`successCriteria` is at most 20 000 characters. All of it is written in listing's
 overview Markdown profile
 ([listing §4.1](../../listing/v2/spec.md#overview-markdown)), and every rule of
 that profile applies to it, reported at the part, such as
-`/spec/charter/owns`:
+`/spec/charter/owns`, or at the criterion, such as
+`/spec/charter/successCriteria/0`:
 [`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) (no raw HTML),
 [`LIST-MD-002`](../../listing/v2/spec.md#LIST-MD-002) (link schemes) and
 [`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003) (an image is a media
@@ -248,19 +268,27 @@ A desk's charter is handed to an agent as one Markdown text, an agent's
 desk charter is that text, built as follows:
 
 1. Take the parts present, in the order of [§5](#charter)'s table: `mission`,
-   `owns`, `doesNotOwn`, `priorities`, `never`, `stopsAndAsks`.
+   `successCriteria`, `owns`, `doesNotOwn`, `priorities`, `never`, `stopsAndAsks`.
 2. Write each as a section: two number signs (U+0023) and a space, the part's
    heading from the table, two line feeds (U+000A), then the part's text with
-   any trailing white space removed.
+   any trailing white space removed. The text of `successCriteria` is its
+   criteria in order, each written as a hyphen-minus (U+002D), a space and the
+   criterion, joined with one line feed.
 3. Join the sections with two line feeds.
 
-For a charter holding only `mission: Answer customers.` and
-`never: Promise a date.`, the text written out is:
+For a charter holding only `mission: Customers are never left waiting.`, the
+`successCriteria` `Every question is answered.` and `No question is asked twice.`,
+and `never: Promise a date.`, the text written out is:
 
 ```markdown
 ## Mission
 
-Answer customers.
+Customers are never left waiting.
+
+## Success criteria
+
+- Every question is answered.
+- No question is asked twice.
 
 ## Never
 
@@ -276,15 +304,45 @@ without truncation:
 |---|---|---|---|---|
 | <a id="DESK-CHARTER-001"></a>`DESK-CHARTER-001` | The charter written out ([§5.1](#written-out)) MUST be at most 20 000 characters, counted as Unicode code points, the measure the agent charter's bound uses. | `semantic` | `ERR_CHARTER_TOO_LONG` | `/spec/charter` |
 
-The rule is `semantic` because it reads every part at once. The headings and
-separators count toward the bound, so the parts together hold somewhat less
-than 20 000 characters.
+The rule is `semantic` because it reads every part at once. The headings,
+separators and list markers count toward the bound, so the parts together hold
+somewhat less than 20 000 characters.
+
+### <a id="channels"></a>5.2 Channels
+
+`channels` sits beside the charter in `spec`. It is where people meet whoever
+staffs the desk, whichever agent that is: where work is asked for, where
+questions go and where news goes. It is OPTIONAL, a list of at most ten. Each
+has four fields, all REQUIRED, and each of the first three is one line of plain
+text that neither begins nor ends with white space:
+
+- `system`, the system the channel is in, in the author's own words, such as
+  "Slack", at most 64 characters. It is told to people, so it is not held to
+  the grammar of an access requirement's `system`;
+- `name`, the channel's name there, such as "#triage-product", at most 200
+  characters;
+- `usedFor`, what the channel is for, such as "Where work is asked for", at
+  most 280 characters;
+- `link`, where the channel opens: an `https` URL with a host, its scheme in
+  lowercase, at most 2048 characters.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="DESK-CHANNEL-001"></a>`DESK-CHANNEL-001` | `channels` MUST hold at most ten channels, and each `link` MUST be an `https` URL. | `structural` | `ERR_INVALID_VALUE` | `/spec/channels`, or `/spec/channels/<n>/link` |
+
+A channel describes and does nothing: naming one connects no system, admits
+nobody and grants no access. A validator MUST NOT fetch a `link`. A desk whose
+agent must read or post in a channel says so in its access requirements
+([§7](#access-requirements)). A desk's channels are not part of its charter
+written out ([§5.1](#written-out)).
 
 ## <a id="kinds-of-work"></a>6. Kinds of work
 
 `kindsOfWork` holds the standing routes through the desk, keyed by the kind of
 work's work key (the model's `workKey`), at most 32. A kind of work is a description; a piece of work
-done under it is not in the document. Each has:
+done under it is not in the document. `kindsOfWork` is OPTIONAL, and Musher no
+longer reads it: a document may keep it for its readers, and is valid with it or
+without it. Each has:
 
 - `name`, how people name it, such as "Fix a reported bug", plain text of at
   most 200 characters;
@@ -364,19 +422,17 @@ requirement belongs to that staffing, and is platform state
 
 ## <a id="readiness"></a>8. Readiness
 
-This section is informative. A desk is **ready to staff** while three things
+This section is informative. A desk is **ready to staff** while two things
 hold: its charter has a `mission` that is not blank (left out, or only white
-space, is blank), it has at least one kind of work, and a person has confirmed
-its access requirements as they stand, the list possibly empty. Otherwise it is
-**setting up**.
+space, is blank), and a person has confirmed its access requirements as they
+stand, the list possibly empty. Otherwise it is **setting up**. It needs no kind
+of work, no success criterion and no channel.
 
-The first two can be read from a document. The third cannot: a confirmation is
-a person's act, kept on the platform, and a document carries none
+The first can be read from a document. The second cannot: a confirmation is a
+person's act, kept on the platform, and a document carries none
 ([§1.2](#platform-state)). So readiness is never written in a document, and
-publishing or importing a desk document confirms nothing. A platform that
-takes an added or a changed kind of work withdraws any confirmation of the
-desk's access requirements, which a person then confirms again. Removing a
-kind of work leaves the confirmation as it was.
+publishing or importing a desk document confirms nothing. A change to a kind of
+work leaves the confirmation as it was.
 
 ## <a id="validation-phases"></a>9. Validation phases
 
@@ -388,7 +444,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`DESK-WORK-001`](#DESK-WORK-001) |
+| `structural` | The schema, including [`DESK-CHARTER-002`](#DESK-CHARTER-002), [`DESK-CHANNEL-001`](#DESK-CHANNEL-001) and [`DESK-WORK-001`](#DESK-WORK-001) |
 | `semantic` | [`DESK-CHARTER-001`](#DESK-CHARTER-001), [`DESK-ACCESS-001`](#DESK-ACCESS-001), [`DESK-ACCESS-002`](#DESK-ACCESS-002), [`DESK-ACCESS-003`](#DESK-ACCESS-003), and the listing rules [§5](#charter) applies: [`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) to [`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005), for the charter's images, when a desk document is published |
 
@@ -418,7 +474,8 @@ declare the validation scope it claims, as
 never a passed one.
 
 The corpus carries listing's rules where this family applies them, reported at
-this family's paths: a charter part's Markdown at `/spec/charter/<part>`.
+this family's paths: a charter part's Markdown at `/spec/charter/<part>`, and a
+success criterion's at `/spec/charter/successCriteria/<n>`.
 
 ## <a id="known-debt"></a><a id="not-supported"></a>11. Not supported in v2
 
@@ -430,14 +487,15 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 |---|---|---|
 | Staffing: who staffs a desk, and the trust each staffing holds | Staffing is platform state, and its decision is still to come ([ADR 0072](../../../docs/adr/0072-a-desk-is-a-document-family.md) §7) | Platform state; a document field only by a later ADR |
 | The record of work done at a desk, and a desk's outcomes | Each is a later decision | A later ADR |
-| Desk channels: a front door, a home and who may instruct whoever staffs it | The foundation leaves them on the agent ([agent §7](../../agent/v2/spec.md#channels)) | An optional section, by a later ADR |
+| Who may instruct whoever staffs the desk through one of its channels | Whom an agent admits is its own ([agent §7](../../agent/v2/spec.md#channels)) | An optional field on a channel, by a later ADR |
+| Whether a success criterion is met | A desk's outcomes are a later decision | A later ADR |
 | Resources: a computer or a model spend for an agent hosted for a desk | A hosted agent's, and a later decision | A later ADR |
 | A playbook: entries given with work | How work is gone about is not a charter, and is its own decision | A later ADR |
 | A sponsor in the document | A sponsor is a person ([§1.2](#platform-state)) | An optional field naming the sponsor by role |
 | When an access requirement asked first about may be used without asking | The cases are kept with each runbook today, and have no shape here | An optional field on an access requirement |
 | A grammar for an intake's event or condition | No system's events are this specification's to enumerate | A per-system vocabulary, beside the plain text |
 | A relation between `desk.yaml` and an `agent.yaml` or a `listing.yaml` beside it | A desk names no agent, and is not a catalog item | Define the relation, by ADR |
-| More kinds of work or access requirements than the bounds allow | The bounds in [§6](#kinds-of-work) and [§7](#access-requirements) | Raise the bound |
+| More success criteria, channels, kinds of work or access requirements than the bounds allow | The bounds in [§5](#charter), [§5.2](#channels), [§6](#kinds-of-work) and [§7](#access-requirements) | Raise the bound |
 
 Two rules here bind what an author writes and no validator can check: that no
 plain-text field or charter part carries a credential, and that none carries a
@@ -456,7 +514,10 @@ This section adds what is specific to desks.
 value, or any other secret, in any field of a desk document. An implementation
 that finds a recognisable credential in one SHOULD refuse the document and
 MUST NOT echo the value in a diagnostic
-([core v2 §11](../../core/v2/spec.md#security)).
+([core v2 §11](../../core/v2/spec.md#security)). A channel's `link` opens the
+channel for someone who may already read it. An incoming webhook's address and
+an invitation that carries a token are secrets, and an author MUST NOT write
+either as a `link`.
 
 **A document never identifies a person.** An author MUST NOT write a person's
 name, email address, chat member ID or account handle in a desk document.

@@ -1,0 +1,22 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  charter:
+    successCriteria:
+      - Criterion 1.
+      - Criterion 2.
+      - Criterion 3.
+      - Criterion 4.
+      - Criterion 5.
+      - Criterion 6.
+      - Criterion 7.
+      - Criterion 8.
+      - Criterion 9.
+      - Criterion 10.
+      - Criterion 11.
+      - Criterion 12.
+      - Criterion 13.

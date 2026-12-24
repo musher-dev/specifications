@@ -1,0 +1,10 @@
+{
+  "id": "structural-022-success-criteria-empty",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#charter",
+  "requirements": [
+    "DESK-CHARTER-002"
+  ],
+  "summary": "A charter that carries success criteria holds at least one."
+}
