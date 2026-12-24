@@ -1,6 +1,6 @@
 # ADR 0077: A desk says what success looks like and where it is met
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-24
 - **Refines:** [ADR 0072](0072-a-desk-is-a-document-family.md) §3, §7, what readiness reads, and desk channels
 - **Relies on:** [ADR 0068](0068-an-agent-document-requests-and-the-platform-grants.md) §2, requests and grants
