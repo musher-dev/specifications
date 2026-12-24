@@ -3,9 +3,19 @@
   "major": "v2",
   "requirements": [
     {
+      "id": "DESK-CHARTER-002",
+      "anchor": "DESK-CHARTER-002",
+      "section": "charter"
+    },
+    {
       "id": "DESK-CHARTER-001",
       "anchor": "DESK-CHARTER-001",
       "section": "written-out"
+    },
+    {
+      "id": "DESK-CHANNEL-001",
+      "anchor": "DESK-CHANNEL-001",
+      "section": "channels"
     },
     {
       "id": "DESK-WORK-001",

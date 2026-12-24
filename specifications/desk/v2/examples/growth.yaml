@@ -12,9 +12,13 @@ spec:
 
   charter:
     mission: >-
-      Build and instrument the marketing site's pages, own the analytics
-      instrumentation, funnels and signals go-to-market needs, and run growth
-      experiments.
+      Musher can only learn which people it helps, and how they find it,
+      from what they do on the site, so that has to be measured and
+      tried rather than guessed.
+    successCriteria:
+      - Every experiment ends in a verdict on its issue.
+      - Every page that asks a visitor for something is measured from its first day.
+      - A question about the funnel is answered from data, not from memory.
     owns: |
       - The marketing site's pages and their structure.
       - Analytics instrumentation, funnels, dashboards and experiments.
@@ -30,6 +34,16 @@ spec:
       - Publishing a tag container version changes the live site at once, so
         it waits for a person's explicit request.
       - Anything sent to people waits for a person's explicit request.
+
+  channels:
+    - system: Slack
+      name: "#triage-growth"
+      link: https://example.slack.com/channels/triage-growth
+      usedFor: Where other functions ask for work.
+    - system: Slack
+      name: "#team-growth"
+      link: https://example.slack.com/channels/team-growth
+      usedFor: Where its news and its team's questions go.
 
   kindsOfWork:
     page-request:

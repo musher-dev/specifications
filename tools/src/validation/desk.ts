@@ -12,6 +12,7 @@ import type { Diagnostic } from './document.ts'
 /** Desk §5: the charter's parts in the order they are written out, with their headings. */
 export const CHARTER_PARTS: readonly (readonly [part: string, heading: string])[] = [
   ['mission', 'Mission'],
+  ['successCriteria', 'Success criteria'],
   ['owns', 'Owns'],
   ['doesNotOwn', 'Does not own'],
   ['priorities', 'Priorities'],
@@ -27,16 +28,34 @@ const strings = (value: Json | undefined): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
 
 /**
+ * A charter part's texts, each with its pointer below the part: one for a text
+ * part, one per criterion for `successCriteria`, the one part that is a list.
+ */
+export function charterPartTexts(part: Json | undefined): { below: string; text: string }[] {
+  if (typeof part === 'string') return [{ below: '', text: part }]
+  if (!Array.isArray(part)) return []
+  return part.flatMap((entry, position) =>
+    typeof entry === 'string' ? [{ below: `/${position}`, text: entry }] : [],
+  )
+}
+
+/**
  * Desk §5.1: the charter written out, one `## <heading>` section per part
- * present, in order, each part's trailing white space removed, the sections
- * joined by a blank line. Undefined for a charter with no part.
+ * present, in order, each part's trailing white space removed and the success
+ * criteria a list, the sections joined by a blank line. Undefined for a charter with no part.
  */
 export function charterWrittenOut(charter: Json | undefined): string | undefined {
   const parts = members(charter)
   const sections: string[] = []
   for (const [part, heading] of CHARTER_PARTS) {
-    const text = parts[part]
-    if (typeof text === 'string') sections.push(`## ${heading}\n\n${text.trimEnd()}`)
+    const value = parts[part]
+    const text = Array.isArray(value)
+      ? charterPartTexts(value)
+          .map((criterion) => `- ${criterion.text}`)
+          .join('\n')
+      : value
+    if (typeof text === 'string' && !(Array.isArray(value) && text === ''))
+      sections.push(`## ${heading}\n\n${text.trimEnd()}`)
   }
   return sections.length > 0 ? sections.join('\n\n') : undefined
 }

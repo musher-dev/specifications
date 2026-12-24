@@ -10,7 +10,7 @@ import { closeSync, openSync, readSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { type Node, Parser } from 'commonmark'
 import { isObject, type Json } from '../lib/layout.ts'
-import { CHARTER_PARTS } from './desk.ts'
+import { CHARTER_PARTS, charterPartTexts } from './desk.ts'
 import type { Diagnostic } from './document.ts'
 import { MEDIA_PATH } from './listing-policy.ts'
 
@@ -73,9 +73,8 @@ export function markdownFields(document: Json): { pointer: string; ast: Node }[]
   // agent's charter is a string, which the loop above has already read.
   if (isObject(s.charter))
     for (const [part] of CHARTER_PARTS) {
-      const text = s.charter[part]
-      if (typeof text === 'string')
-        found.push({ pointer: `/spec/charter/${part}`, ast: new Parser().parse(text) })
+      for (const { below, text } of charterPartTexts(s.charter[part]))
+        found.push({ pointer: `/spec/charter/${part}${below}`, ast: new Parser().parse(text) })
     }
   if (Array.isArray(s.faqs))
     for (const [position, faq] of s.faqs.entries()) {

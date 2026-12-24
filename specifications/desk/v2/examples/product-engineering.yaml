@@ -13,8 +13,13 @@ spec:
 
   charter:
     mission: >-
-      Turn specs, bug reports and incident tickets into tested changes,
-      validated on staging, hotfixes included.
+      Customers and the other functions depend on the product doing what
+      it says, so a problem they report or a change they need reaches
+      them soon, and working.
+    successCriteria:
+      - A reported bug is reproduced or answered within a working day.
+      - A merged change is verified on staging the day it merges.
+      - A fixed bug does not come back.
     owns: |
       - The product: its specifications, features, bugs and hotfixes, across
         the domain model, the platform API, the console and the document
@@ -40,6 +45,20 @@ spec:
       - A production change waits for a person's explicit request.
       - When two functions disagree, or the right owner is unclear, it asks
         the sponsor which way to go, with its recommendation.
+
+  channels:
+    - system: Slack
+      name: "#triage-product"
+      link: https://example.slack.com/channels/triage-product
+      usedFor: Where other functions ask for work.
+    - system: Slack
+      name: "#team-product-engineering"
+      link: https://example.slack.com/channels/team-product-engineering
+      usedFor: Where its news and its team's questions go.
+    - system: GitHub
+      name: "musher-dev/platform issues"
+      link: https://github.com/musher-dev/platform/issues
+      usedFor: Where planned work and bug reports are kept.
 
   kindsOfWork:
     planned-change:

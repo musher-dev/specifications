@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-286 record(s). A record marked *proposed* is an open item, not yet a decision.
+288 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -90,6 +90,7 @@ and the words to avoid are enforced in prose by the generated
 | [deployment snapshot](#deployment-deployment-snapshot) | deployment | The private state behind a resolution record. |
 | [deployment-fact parameter](#blueprint-deployment-fact-parameter) | blueprint | One deployment fact, `${{ deployment.creator.x }}`. |
 | [desk](#desk-desk) | desk | A standing area of work agents staff. |
+| [desk channel](#desk-desk-channel) | desk | Where people meet whoever staffs a desk. |
 | [desk charter](#desk-desk-charter) | desk | The agent charter's concept, held by a desk in parts. |
 | [desk document](#desk-desk-document) | desk | desk.yaml, the authored half of one desk. |
 | [diagnostic](#core-diagnostic) | core | Code, severity, phase and path of one condition. |
@@ -263,6 +264,7 @@ and the words to avoid are enforced in prose by the generated
 | [storefront](#catalog-storefront) | catalog | The UI that renders listings. |
 | [structural phase](#core-structural-phase) | core | Checks the document against its family's schema. |
 | [submitted parameter](#blueprint-submitted-parameter) | blueprint | Submitted by the deployer, or its default. |
+| [success criterion](#desk-success-criterion) | desk | How one would know a desk is doing well. |
 | [summary](#listing-summary) | listing | A one-line plain-text tagline. |
 | [surface](#agent-surface) | agent | A computer, browser or canvas people can watch. |
 | [tag](#listing-tag) | listing | An open, kebab-case discovery key. |
@@ -454,7 +456,9 @@ deployment [deployment.deployment]
 
 desk document [desk.desk-document] (a kind of core.musher-document)
   - access requirement [desk.access-requirement]
+  - desk channel [desk.desk-channel]
   - desk charter [desk.desk-charter]
+    - success criterion [desk.success-criterion]
   - kind of work [desk.kind-of-work]
     - intake [desk.intake]
     - result [desk.result]
@@ -3903,17 +3907,35 @@ reach, kept whether or not any agent staffs it.
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk, document.
 
-#### <a id="desk-desk-charter"></a>desk charter
+#### <a id="desk-desk-channel"></a>desk channel
 
-A desk's charter in parts, mission first: its mission, what it owns and does not
-own, its priorities, what it never does and when it stops and asks, each part
-Markdown in listing's overview Markdown profile, and together, written out, a
-charter an agent can be handed.
+One place people meet whoever staffs a desk: the system it is in, its name
+there, a link that opens it and what it is for. It connects nothing and grants
+nothing.
 
 - **Part of:** [desk document](#desk-desk-document)
-- **Identifiers:** fields: `mission`, `owns`, `doesNotOwn`, `priorities`,
-  `never`, `stopsAndAsks`; codes: `ERR_CHARTER_TOO_LONG`; requirement prefixes:
-  `DESK-CHARTER`; defs: `DeskCharter`
+- **Identifiers:** fields: `link`, `usedFor`; requirement prefixes:
+  `DESK-CHANNEL`; defs: `DeskChannel`
+- **Example:** Slack, #triage-product, where work is asked for.
+- **Not to be confused with:** An agent's channel, which says how one agent is
+  reached and whom it admits.
+- **Not to be confused with:** An intake, where one kind of work comes in.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §5.2](../specifications/desk/v2/spec.md#channels), [ADR
+  0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-desk-charter"></a>desk charter
+
+A desk's charter in parts, mission first: its mission, its success criteria,
+what it owns and does not own, its priorities, what it never does and when it
+stops and asks, all of it Markdown in listing's overview Markdown profile, and
+together, written out, a charter an agent can be handed.
+
+- **Part of:** [desk document](#desk-desk-document)
+- **Identifiers:** fields: `mission`, `successCriteria`, `owns`, `doesNotOwn`,
+  `priorities`, `never`, `stopsAndAsks`; codes: `ERR_CHARTER_TOO_LONG`;
+  requirement prefixes: `DESK-CHARTER`; defs: `DeskCharter`
 - **Not to be confused with:** An agent's charter, one Markdown text: the same
   concept with another holder, which a desk charter written out becomes.
 - **Not to be confused with:** A prompt or a playbook, which say how work is
@@ -3933,7 +3955,7 @@ keeps.
 - **Kind of:** [Musher document](#core-musher-document)
 - **describes:** [desk](#desk-desk)
 - **Identifiers:** fields: `name`, `purpose`, `reportsTo`, `charter`,
-  `kindsOfWork`, `accessRequirements`
+  `channels`, `kindsOfWork`, `accessRequirements`
 - **Not to be confused with:** The desk's record on the platform's API, which
   holds its id, phase, sponsor, readiness and who confirmed its access
   requirements.
@@ -3972,15 +3994,16 @@ result: a description, never a piece of work done under it.
 
 #### <a id="desk-readiness"></a>readiness
 
-Whether a desk is ready to staff and what it still lacks, read from its mission,
-its kinds of work and a person's confirmation of its access requirements, and
-never written in a document.
+Whether a desk is ready to staff and what it still lacks, read from its mission
+and a person's confirmation of its access requirements, and never written in a
+document.
 
 - **Not to be confused with:** A phase: a desk is open or closed, and readiness
   is read, never kept.
 - **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
   §8](../specifications/desk/v2/spec.md#readiness), [ADR
-  0072](adr/0072-a-desk-is-a-document-family.md)
+  0072](adr/0072-a-desk-is-a-document-family.md), [ADR
+  0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
 - **Status:** approved, provisional. Tags: desk.
 
 #### <a id="desk-result"></a>result
@@ -4004,6 +4027,22 @@ the platform and never written in a desk document.
 - **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-success-criterion"></a>success criterion
+
+One line of a desk's charter on how one would know the desk is doing well, told
+to people and to whoever works the desk.
+
+- **Part of:** [desk charter](#desk-desk-charter)
+- **Example:** A customer's question is answered the working day it is asked.
+- **Not to be confused with:** A kind of work's doneWhen, which says when one
+  piece of work is finished.
+- **Not to be confused with:** An outcome or a measurement: nothing here says
+  whether a criterion is met.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §5](../specifications/desk/v2/spec.md#charter), [ADR
+  0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
+- **Status:** approved, provisional. Tags: desk, presentation.
 
 ### Project: a directory marked for Musher
 

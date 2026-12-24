@@ -1,0 +1,10 @@
+{
+  "id": "semantic-016-success-criteria-over-the-bound",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#written-out",
+  "requirements": [
+    "DESK-CHARTER-001"
+  ],
+  "summary": "One character more is rejected: the heading, the markers and the line feeds of the success criteria count."
+}

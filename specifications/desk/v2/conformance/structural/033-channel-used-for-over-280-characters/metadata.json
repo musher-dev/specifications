@@ -1,0 +1,7 @@
+{
+  "id": "structural-033-channel-used-for-over-280-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#channels",
+  "summary": "What a channel is for is at most 280 characters."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-020-success-criteria-at-the-bounds",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/desk/v2/spec.md#charter",
+  "requirements": [
+    "DESK-CHARTER-002"
+  ],
+  "summary": "Twelve success criteria, one of them 280 characters, are accepted, and a charter may hold nothing else."
+}

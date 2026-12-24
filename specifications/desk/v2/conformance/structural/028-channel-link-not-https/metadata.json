@@ -1,0 +1,10 @@
+{
+  "id": "structural-028-channel-link-not-https",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#channels",
+  "requirements": [
+    "DESK-CHANNEL-001"
+  ],
+  "summary": "A channel's link is an https URL."
+}

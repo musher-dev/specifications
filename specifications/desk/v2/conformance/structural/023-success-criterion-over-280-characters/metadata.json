@@ -1,0 +1,10 @@
+{
+  "id": "structural-023-success-criterion-over-280-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#charter",
+  "requirements": [
+    "DESK-CHARTER-002"
+  ],
+  "summary": "A success criterion longer than 280 characters is rejected."
+}

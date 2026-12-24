@@ -1,0 +1,10 @@
+{
+  "id": "structural-024-success-criterion-over-two-lines",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#charter",
+  "requirements": [
+    "DESK-CHARTER-002"
+  ],
+  "summary": "A success criterion is one line."
+}

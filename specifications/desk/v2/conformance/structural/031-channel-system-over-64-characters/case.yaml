@@ -1,0 +1,12 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  channels:
+    - system: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      name: "#support"
+      link: https://example.slack.com/channels/support
+      usedFor: Where customers ask.
