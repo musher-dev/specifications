@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.12.0](https://github.com/musher-dev/specifications/compare/core/v2.11.0...core/v2.12.0) (2026-12-24)
+
+
+### Additions
+
+* **desk:** add success criteria and channels ([#368](https://github.com/musher-dev/specifications/issues/368)) ([2667f02](https://github.com/musher-dev/specifications/commit/2667f02a424ddd24f7c58824b1ad0331067438b6))
+
 ## [2.11.0](https://github.com/musher-dev/specifications/compare/core/v2.10.0...core/v2.11.0) (2026-12-22)
 
 
