@@ -3914,8 +3914,8 @@ there, a link that opens it and what it is for. It connects nothing and grants
 nothing.
 
 - **Part of:** [desk document](#desk-desk-document)
-- **Identifiers:** fields: `usedFor`; requirement prefixes: `DESK-CHANNEL`;
-  defs: `DeskChannel`
+- **Identifiers:** fields: `link`, `usedFor`; requirement prefixes:
+  `DESK-CHANNEL`; defs: `DeskChannel`
 - **Example:** Slack, #triage-product, where work is asked for.
 - **Not to be confused with:** An agent's channel, which says how one agent is
   reached and whom it admits.
@@ -3955,7 +3955,7 @@ keeps.
 - **Kind of:** [Musher document](#core-musher-document)
 - **describes:** [desk](#desk-desk)
 - **Identifiers:** fields: `name`, `purpose`, `reportsTo`, `charter`,
-  `kindsOfWork`, `accessRequirements`
+  `channels`, `kindsOfWork`, `accessRequirements`
 - **Not to be confused with:** The desk's record on the platform's API, which
   holds its id, phase, sponsor, readiness and who confirmed its access
   requirements.

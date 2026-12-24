@@ -4400,7 +4400,7 @@ terms:
     kind_of: [core.musher-document]
     associated:
       - { relation: describes, term: desk.desk }
-    identifiers: { fields: [name, purpose, reportsTo, charter, kindsOfWork, accessRequirements] }
+    identifiers: { fields: [name, purpose, reportsTo, charter, channels, kindsOfWork, accessRequirements] }
     confusables:
       - "The desk's record on the platform's API, which holds its id, phase, sponsor, readiness and who confirmed its access requirements."
     source: [desk v2 §1, desk v2 §3, ADR 0072]
@@ -4467,7 +4467,7 @@ terms:
       and grants nothing.
     shortDefinition: Where people meet whoever staffs a desk.
     part_of: [desk.desk-document]
-    identifiers: { fields: [usedFor], defs: [DeskChannel], requirement_prefixes: [DESK-CHANNEL] }
+    identifiers: { fields: [link, usedFor], defs: [DeskChannel], requirement_prefixes: [DESK-CHANNEL] }
     example: "Slack, #triage-product, where work is asked for."
     confusables:
       - "An agent's channel, which says how one agent is reached and whom it admits."

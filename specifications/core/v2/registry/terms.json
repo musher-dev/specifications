@@ -9042,6 +9042,7 @@
           "purpose",
           "reportsTo",
           "charter",
+          "channels",
           "kindsOfWork",
           "accessRequirements"
         ]
@@ -9162,6 +9163,7 @@
       ],
       "identifiers": {
         "fields": [
+          "link",
           "usedFor"
         ],
         "defs": [
