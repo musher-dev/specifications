@@ -798,9 +798,9 @@ decide.
 ## <a id="security"></a>10. Security considerations
 
 [Core v2 §11](../../core/v2/spec.md#security) applies in full: a listing
-document is untrusted input. This section adds what is specific to listing:
-alone among the three kind families, its content is **rendered to other
-people**.
+document is untrusted input. This section adds what is specific to listing: its
+content is **rendered to other people**. The agent and desk families apply it to
+the charters and images they show.
 
 **`overview`, `gettingStarted` and each FAQ answer are a stored-injection
 surface.**
