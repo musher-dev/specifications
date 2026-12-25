@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.13.0](https://github.com/musher-dev/specifications/compare/core/v2.12.0...core/v2.13.0) (2026-12-25)
+
+
+### Additions
+
+* **desk:** say what access the work needs in plain words ([#379](https://github.com/musher-dev/specifications/issues/379)) ([3d5e263](https://github.com/musher-dev/specifications/commit/3d5e2638c8eddbd33cf00b69d930be2f9a492923))
+
 ## [2.12.0](https://github.com/musher-dev/specifications/compare/core/v2.11.0...core/v2.12.0) (2026-12-24)
 
 
