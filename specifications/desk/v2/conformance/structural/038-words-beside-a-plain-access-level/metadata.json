@@ -1,0 +1,10 @@
+{
+  "id": "structural-038-words-beside-a-plain-access-level",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-004"
+  ],
+  "summary": "Words beside a level that says itself are rejected."
+}

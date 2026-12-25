@@ -36,6 +36,16 @@
       "id": "DESK-ACCESS-003",
       "anchor": "DESK-ACCESS-003",
       "section": "access-requirements"
+    },
+    {
+      "id": "DESK-ACCESS-004",
+      "anchor": "DESK-ACCESS-004",
+      "section": "access-requirements"
+    },
+    {
+      "id": "DESK-ACCESS-005",
+      "anchor": "DESK-ACCESS-005",
+      "section": "access-requirements"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "structural-015-access-requirement-without-needs",
   "phase": "structural",
-  "expected": "fail",
+  "expected": "pass",
   "clause": "specifications/desk/v2/spec.md#access-requirements",
-  "summary": "An access requirement says what the work needs."
+  "summary": "An access requirement may name a place and no permission."
 }

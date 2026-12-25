@@ -1,0 +1,11 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: bookkeeping
+spec:
+  name: Bookkeeping
+  purpose: Sends the month's invoices and records what is paid.
+  accessRequirements:
+    - system: invoicing
+      resource: the company's books
+      accessLevel: ADMIN

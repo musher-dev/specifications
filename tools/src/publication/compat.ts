@@ -82,6 +82,22 @@ const RELAXED: ReadonlyMap<string, string> = new Map<string, string>([
     'agent/v2.0.0:structural-005-profile-without-title',
     'agent 2.1.0 makes profile.title optional: an agent that works for one person need not have a job title (docs/adr/0068).',
   ],
+  [
+    'desk/v2.0.0:structural-015-access-requirement-without-needs',
+    'an access requirement may name no permission, and say what it needs in plain words (ADR 0078 §3)',
+  ],
+  [
+    'desk/v2.0.1:structural-015-access-requirement-without-needs',
+    'an access requirement may name no permission, and say what it needs in plain words (ADR 0078 §3)',
+  ],
+  [
+    'desk/v2.0.2:structural-015-access-requirement-without-needs',
+    'an access requirement may name no permission, and say what it needs in plain words (ADR 0078 §3)',
+  ],
+  [
+    'desk/v2.1.0:structural-015-access-requirement-without-needs',
+    'an access requirement may name no permission, and say what it needs in plain words (ADR 0078 §3)',
+  ],
 ])
 
 /**

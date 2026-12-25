@@ -1,0 +1,7 @@
+{
+  "id": "structural-041-level-in-words-over-280-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "summary": "A level said in more than 280 characters is rejected."
+}
