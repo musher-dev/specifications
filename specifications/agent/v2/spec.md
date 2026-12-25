@@ -350,6 +350,9 @@ An action or a privilege is letters, digits and `.`, `_`, `:`, `/`, `*` and
 `-`, beginning with a letter, a digit or `*`, at most 128 characters. Each
 system's permission names are its own, and translating them into a common
 verb list would lose precision both ways; only the frame around them is common.
+A desk may say what its work needs in plain words instead
+([desk §7](../../desk/v2/spec.md#access-requirements)). A grant asks for exact
+permissions, so it names them.
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
