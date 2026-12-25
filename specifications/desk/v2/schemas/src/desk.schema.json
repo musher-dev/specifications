@@ -35,8 +35,21 @@
   "$defs": {
     "AccessRequirement": {
       "additionalProperties": false,
-      "description": "What any agent that staffs the desk must be able to reach at one resource of one system, in that system's own permission names: what it needs, the most it may hold and what it asks a person about first. A demand of the work, whoever does it; never an agent's request or a grant (spec.md §7).",
+      "description": "What any agent that staffs the desk must be able to reach at one resource of one system, in plain words, in that system's own permission names or both: what it needs, the most it may hold and what it asks a person about first. A demand of the work, whoever does it; never an agent's request or a grant (spec.md §7).",
       "properties": {
+        "accessLevel": {
+          "description": "What the work needs to do there, in plain words: READ, READ_AND_CHANGE, or OTHER, which levelInWords says in a line. What the desk expects: it grants nothing, and nothing checks it against the system or the permission names.",
+          "enum": [
+            "READ",
+            "READ_AND_CHANGE",
+            "OTHER"
+          ],
+          "type": "string"
+        },
+        "asksBeforeChanging": {
+          "description": "Whether whoever staffs the desk asks a person before changing anything there. Never true where accessLevel is READ. Omitted, false.",
+          "type": "boolean"
+        },
         "asksFirst": {
           "$comment": "spec.md §7 DESK-ACCESS-002: each entry is an entry of needs. A semantic rule, because it compares two fields.",
           "description": "What it asks a person about before doing, among what it needs, in the system's permission names. At most 32, unique. Omitted, it asks first about nothing.",
@@ -49,7 +62,7 @@
         },
         "ceiling": {
           "$comment": "spec.md §7 DESK-ACCESS-003: every entry of needs is an entry of ceiling. A semantic rule, because it compares two fields.",
-          "description": "The most an agent that staffs the desk may hold there, in the system's permission names; never less than what it needs. One to 32, unique. Omitted, the most it may hold is what it needs.",
+          "description": "The most an agent that staffs the desk may hold there, in the system's permission names; never less than what it needs. One to 32, unique. Omitted, the most it may hold is what it needs. Where it is omitted and no permission is needed by name, accessLevel says the most too.",
           "items": {
             "$ref": "#/$defs/DeskPermission"
           },
@@ -58,8 +71,14 @@
           "type": "array",
           "uniqueItems": true
         },
+        "levelInWords": {
+          "description": "What the work needs to do there, in a line of plain text of at most 280 characters. Present exactly when accessLevel is OTHER.",
+          "maxLength": 280,
+          "minLength": 1,
+          "type": "string"
+        },
         "needs": {
-          "description": "What the work needs to do there, in the system's own permission names, such as contents:write. One to 32, unique.",
+          "description": "What the work needs to do there, in the system's own permission names, such as contents:write. One to 32, unique. Omitted, the author names no permission.",
           "items": {
             "$ref": "#/$defs/DeskPermission"
           },
@@ -87,10 +106,57 @@
       },
       "required": [
         "system",
-        "resource",
-        "needs"
+        "resource"
       ],
-      "type": "object"
+      "type": "object",
+      "allOf": [
+        {
+          "$comment": "spec.md §7 DESK-ACCESS-004. A level of OTHER is said in words; every other level says itself.",
+          "if": {
+            "properties": {
+              "accessLevel": {
+                "const": "OTHER"
+              }
+            },
+            "required": [
+              "accessLevel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "levelInWords": true
+            },
+            "required": [
+              "levelInWords"
+            ]
+          },
+          "else": {
+            "properties": {
+              "levelInWords": false
+            }
+          }
+        },
+        {
+          "$comment": "spec.md §7 DESK-ACCESS-005. Reading changes nothing, so there is nothing to ask before.",
+          "if": {
+            "properties": {
+              "accessLevel": {
+                "const": "READ"
+              }
+            },
+            "required": [
+              "accessLevel"
+            ]
+          },
+          "then": {
+            "properties": {
+              "asksBeforeChanging": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
     },
     "DeskChannel": {
       "$comment": "spec.md §5.2.",

@@ -1,0 +1,10 @@
+{
+  "id": "structural-040-reading-that-asks-before-changing",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-005"
+  ],
+  "summary": "Only reading, and asking before changing, contradict each other."
+}

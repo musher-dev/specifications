@@ -173,6 +173,46 @@
       "path": "structural/033-channel-used-for-over-280-characters"
     },
     {
+      "id": "structural-034-access-in-plain-words",
+      "phase": "structural",
+      "path": "structural/034-access-in-plain-words"
+    },
+    {
+      "id": "structural-035-access-level-beside-permission-names",
+      "phase": "structural",
+      "path": "structural/035-access-level-beside-permission-names"
+    },
+    {
+      "id": "structural-036-access-level-outside-the-choices",
+      "phase": "structural",
+      "path": "structural/036-access-level-outside-the-choices"
+    },
+    {
+      "id": "structural-037-other-access-level-without-words",
+      "phase": "structural",
+      "path": "structural/037-other-access-level-without-words"
+    },
+    {
+      "id": "structural-038-words-beside-a-plain-access-level",
+      "phase": "structural",
+      "path": "structural/038-words-beside-a-plain-access-level"
+    },
+    {
+      "id": "structural-039-words-without-an-access-level",
+      "phase": "structural",
+      "path": "structural/039-words-without-an-access-level"
+    },
+    {
+      "id": "structural-040-reading-that-asks-before-changing",
+      "phase": "structural",
+      "path": "structural/040-reading-that-asks-before-changing"
+    },
+    {
+      "id": "structural-041-level-in-words-over-280-characters",
+      "phase": "structural",
+      "path": "structural/041-level-in-words-over-280-characters"
+    },
+    {
       "id": "semantic-001-full-desk",
       "phase": "semantic",
       "path": "semantic/001-full-desk"

@@ -4527,9 +4527,9 @@ terms:
     context: desk
     definition: >-
       What any agent that staffs a desk must be able to reach at one resource
-      of one system, in that system's permission names: what it needs, the
-      most it may hold and what it asks a person about first; a demand of the
-      work, whoever does it.
+      of one system, in plain words, in that system's permission names or both:
+      what it needs, the most it may hold and what it asks a person about
+      first; a demand of the work, whoever does it.
     shortDefinition: What any agent that staffs a desk must reach.
     part_of: [desk.desk-document]
     identifiers: { fields: [accessRequirements, needs, ceiling, asksFirst, reason], defs: [AccessRequirement, DeskPermission], requirement_prefixes: [DESK-ACCESS], codes: [ERR_DUPLICATE_ACCESS_REQUIREMENT, ERR_ASKS_FIRST_NOT_NEEDED, ERR_NEEDS_EXCEED_CEILING] }
@@ -4537,7 +4537,24 @@ terms:
       - "An agent's grant, one agent's request for access."
       - "Granted access, or whether an agent meets the requirement: both platform state."
       - "A requirement ID, which names a rule of a specification."
-    source: [desk v2 §1.1, desk v2 §7, ADR 0072]
+    source: [desk v2 §1.1, desk v2 §7, ADR 0072, ADR 0078]
+    stability: provisional
+    status: approved
+    tags: [desk, access]
+
+  - id: desk.access-level
+    display_name: access level
+    context: desk
+    definition: >-
+      What the work at a desk needs to do at one resource, said in plain words:
+      read, read and change, or something else in a line.
+    shortDefinition: What a desk's work needs at one resource, in plain words.
+    part_of: [desk.access-requirement]
+    identifiers: { fields: [accessLevel, levelInWords, asksBeforeChanging], values: [READ, READ_AND_CHANGE, OTHER] }
+    confusables:
+      - "A permission name, which is the system's own word and exact."
+      - "Granted access: a level grants nothing, and nothing checks it."
+    source: [desk v2 §1.1, desk v2 §7, ADR 0078]
     stability: provisional
     status: approved
     tags: [desk, access]

@@ -1,0 +1,7 @@
+{
+  "id": "structural-036-access-level-outside-the-choices",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "summary": "An access level outside the three is rejected."
+}

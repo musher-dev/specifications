@@ -385,11 +385,20 @@ reach, a list of at most 64. Each names:
   `resource` is ([agent §6](../../agent/v2/spec.md#access)): a repository such
   as `musher-dev/platform-api`, a pattern such as `musher-dev/*`, an
   environment such as `staging`. At most 256 characters, on one line;
-- `needs`, what the work needs to do there, one to 32 permission names,
-  unique;
+- `accessLevel`, OPTIONAL, what the work needs to do there in plain words, for
+  an author who does not know the system's permission names: `READ`,
+  `READ_AND_CHANGE`, or `OTHER`;
+- `levelInWords`, the same in one line of plain text of at most 280 characters,
+  present exactly when `accessLevel` is `OTHER`, such as "send invoices, never
+  edit them";
+- `asksBeforeChanging`, OPTIONAL, whether whoever staffs the desk asks a person
+  before changing anything there. Left out, it is false;
+- `needs`, OPTIONAL, what the work needs to do there, one to 32 permission
+  names, unique. Left out, the author names none;
 - `ceiling`, OPTIONAL, the most an agent that staffs the desk may hold there,
-  one to 32 permission names, unique. Left out, it is `needs`: the most an
-  agent may hold is what the work needs;
+  one to 32 permission names, unique. Left out, the most an agent may hold is
+  what the work needs, as `needs` names it or, without `needs`, as
+  `accessLevel` says it;
 - `asksFirst`, OPTIONAL, what an agent asks a person about before doing, at
   most 32 permission names, unique. Left out, it asks first about nothing;
 - `reason`, OPTIONAL, why the work needs it, one line of plain text of at most
@@ -406,12 +415,20 @@ own, and only the frame around them is common.
 | <a id="DESK-ACCESS-001"></a>`DESK-ACCESS-001` | No two access requirements MUST name the same `system` and `resource`. Both are compared as written, character for character. | `semantic` | `ERR_DUPLICATE_ACCESS_REQUIREMENT` | `/spec/accessRequirements/<n>`, the later of the two |
 | <a id="DESK-ACCESS-002"></a>`DESK-ACCESS-002` | Each entry of an access requirement's `asksFirst` MUST be an entry of its `needs`. | `semantic` | `ERR_ASKS_FIRST_NOT_NEEDED` | `/spec/accessRequirements/<n>/asksFirst/<i>` |
 | <a id="DESK-ACCESS-003"></a>`DESK-ACCESS-003` | Where an access requirement carries `ceiling`, each entry of its `needs` MUST be an entry of its `ceiling`. | `semantic` | `ERR_NEEDS_EXCEED_CEILING` | `/spec/accessRequirements/<n>/needs/<i>` |
+| <a id="DESK-ACCESS-004"></a>`DESK-ACCESS-004` | An access requirement whose `accessLevel` is `OTHER` MUST carry `levelInWords`, and any other MUST NOT. | `structural` | `ERR_MISSING_FIELD` at the requirement, or `ERR_INVALID_VALUE` at `levelInWords` | `/spec/accessRequirements/<n>` |
+| <a id="DESK-ACCESS-005"></a>`DESK-ACCESS-005` | An access requirement whose `accessLevel` is `READ` MUST NOT carry `asksBeforeChanging: true`. | `structural` | `ERR_INVALID_VALUE` | `/spec/accessRequirements/<n>/asksBeforeChanging` |
 
 **Names are compared as written.** Whether one of a system's permissions
 implies another, as `contents:write` may imply `contents:read`, is the
 system's to say and not this specification's, so `DESK-ACCESS-003` reads
 membership only. An author who means a permission another implies writes it
 out in `ceiling`.
+
+**A level and permission names say one thing at two depths.** Where both are
+there, the names say exactly what the level says in short, and `asksFirst` and
+`asksBeforeChanging` both hold. Only the system knows which of its permissions
+change something, so no validator judges whether the two agree. A requirement
+with neither says only that the work reaches the place.
 
 **An access requirement is a demand, not a grant.** It says what the work
 needs, whoever does it. It is not an agent's requested access, which is one
@@ -444,7 +461,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`DESK-CHARTER-002`](#DESK-CHARTER-002), [`DESK-CHANNEL-001`](#DESK-CHANNEL-001) and [`DESK-WORK-001`](#DESK-WORK-001) |
+| `structural` | The schema, including [`DESK-CHARTER-002`](#DESK-CHARTER-002), [`DESK-CHANNEL-001`](#DESK-CHANNEL-001) [`DESK-WORK-001`](#DESK-WORK-001), [`DESK-ACCESS-004`](#DESK-ACCESS-004) and [`DESK-ACCESS-005`](#DESK-ACCESS-005) |
 | `semantic` | [`DESK-CHARTER-001`](#DESK-CHARTER-001), [`DESK-ACCESS-001`](#DESK-ACCESS-001), [`DESK-ACCESS-002`](#DESK-ACCESS-002), [`DESK-ACCESS-003`](#DESK-ACCESS-003), and the listing rules [§5](#charter) applies: [`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) to [`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005), for the charter's images, when a desk document is published |
 

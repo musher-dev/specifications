@@ -1,0 +1,11 @@
+{
+  "id": "structural-034-access-in-plain-words",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-004",
+    "DESK-ACCESS-005"
+  ],
+  "summary": "Access said in plain words, with no permission name, validates."
+}

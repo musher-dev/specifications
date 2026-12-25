@@ -1,0 +1,20 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: bookkeeping
+spec:
+  name: Bookkeeping
+  purpose: Sends the month's invoices and records what is paid.
+  accessRequirements:
+    - system: invoicing
+      resource: the company's books
+      accessLevel: READ_AND_CHANGE
+      asksBeforeChanging: true
+    - system: bank
+      resource: the business account
+      accessLevel: READ
+      asksBeforeChanging: false
+    - system: email
+      resource: the billing address
+      accessLevel: OTHER
+      levelInWords: Send invoices, never edit or delete a message.

@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-288 record(s). A record marked *proposed* is an open item, not yet a decision.
+289 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -18,6 +18,7 @@ and the words to avoid are enforced in prose by the generated
 |---|---|---|
 | [access](#blueprint-access) | blueprint | OPEN or RESTRICTED. |
 | [access exemption](#blueprint-access-exemption) | blueprint | The grant of an endpoint's exemptible requests. |
+| [access level](#desk-access-level) | desk | What a desk's work needs at one resource, in plain words. |
 | [access policy](#blueprint-access-policy) | blueprint | Which viewers a RESTRICTED endpoint admits. |
 | [access requirement](#desk-access-requirement) | desk | What any agent that staffs a desk must reach. |
 | [account](#agent-account) | agent | A login of the agent's own on another system. |
@@ -456,6 +457,7 @@ deployment [deployment.deployment]
 
 desk document [desk.desk-document] (a kind of core.musher-document)
   - access requirement [desk.access-requirement]
+    - access level [desk.access-level]
   - desk channel [desk.desk-channel]
   - desk charter [desk.desk-charter]
     - success criterion [desk.success-criterion]
@@ -3865,11 +3867,29 @@ one sponsor, held by an agent rather than being a second kind of document.
 
 ### Desk: an area of work agents staff
 
+#### <a id="desk-access-level"></a>access level
+
+What the work at a desk needs to do at one resource, said in plain words: read,
+read and change, or something else in a line.
+
+- **Part of:** [access requirement](#desk-access-requirement)
+- **Identifiers:** fields: `accessLevel`, `levelInWords`, `asksBeforeChanging`;
+  values: `READ`, `READ_AND_CHANGE`, `OTHER`
+- **Not to be confused with:** A permission name, which is the system's own word
+  and exact.
+- **Not to be confused with:** Granted access: a level grants nothing, and
+  nothing checks it.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §7](../specifications/desk/v2/spec.md#access-requirements), [ADR
+  0078](adr/0078-a-desk-says-what-its-access-is-for-in-plain-words.md)
+- **Status:** approved, provisional. Tags: desk, access.
+
 #### <a id="desk-access-requirement"></a>access requirement
 
 What any agent that staffs a desk must be able to reach at one resource of one
-system, in that system's permission names: what it needs, the most it may hold
-and what it asks a person about first; a demand of the work, whoever does it.
+system, in plain words, in that system's permission names or both: what it
+needs, the most it may hold and what it asks a person about first; a demand of
+the work, whoever does it.
 
 - **Part of:** [desk document](#desk-desk-document)
 - **Identifiers:** fields: `accessRequirements`, `needs`, `ceiling`,
@@ -3883,7 +3903,8 @@ and what it asks a person about first; a demand of the work, whoever does it.
   specification.
 - **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
   §7](../specifications/desk/v2/spec.md#access-requirements), [ADR
-  0072](adr/0072-a-desk-is-a-document-family.md)
+  0072](adr/0072-a-desk-is-a-document-family.md), [ADR
+  0078](adr/0078-a-desk-says-what-its-access-is-for-in-plain-words.md)
 - **Status:** approved, provisional. Tags: desk, access.
 
 #### <a id="desk-desk"></a>desk

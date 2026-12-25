@@ -1,0 +1,10 @@
+{
+  "id": "structural-039-words-without-an-access-level",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-004"
+  ],
+  "summary": "Words with no access level are rejected."
+}

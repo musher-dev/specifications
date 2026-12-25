@@ -1,0 +1,10 @@
+{
+  "id": "structural-037-other-access-level-without-words",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "requirements": [
+    "DESK-ACCESS-004"
+  ],
+  "summary": "An access level of OTHER with no words is rejected."
+}
