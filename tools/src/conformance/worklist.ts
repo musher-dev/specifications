@@ -140,6 +140,9 @@ function applyStep(
     const key = sourceKey(step.source)
     const existing = items.find((item) => key !== undefined && sourceKey(item.source) === key)
     if (existing !== undefined) {
+      // A reading older than the one kept changes nothing (DESK-LIST-002).
+      if (instant((step.source as Item).readAt) < instant((existing.source as Item).readAt))
+        return { items, ref: String(existing.ref) }
       const refreshed = { ...existing, source: step.source as Json }
       if (step.reopen === true && !isOpen(existing)) return toBottom(existing, reopened(refreshed))
       // A new `readAt` alone is stored, and is neither a change of the item nor recorded
