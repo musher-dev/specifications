@@ -3955,7 +3955,7 @@ was found to hold, or dropped with a reason.
 #### <a id="desk-delegate"></a>delegate
 
 The agent or worker that does a work item for its holder, as the holder names
-it, and that gains no right from being named.
+it, and that may close the item but gains no other right.
 
 - **works for:** [holder](#desk-holder)
 - **Identifiers:** fields: `delegate`
@@ -4100,8 +4100,8 @@ a code, after which nothing has changed.
 
 - **protects:** [worklist](#desk-worklist)
 - **Identifiers:** values: `NOT_ALLOWED`, `NOT_FOUND`, `WRONG_PHASE`,
-  `ALREADY_TAKEN`, `NOTHING_READY`, `CHECK_SETTLED`, `CONFLICT`, `NOT_SHAPED`,
-  `CHECKS_OPEN`, `RESULT_NEEDED`; defs: `RefusalCode`
+  `ALREADY_TAKEN`, `NOT_HOLDER`, `NOTHING_READY`, `CHECK_SETTLED`, `CONFLICT`,
+  `NOT_SHAPED`, `CHECKS_OPEN`, `RESULT_NEEDED`; defs: `RefusalCode`
 - **Not to be confused with:** A diagnostic, which says a document is wrong, in
   a validation phase.
 - **Source:** [desk v2 §13.4](../specifications/desk/v2/spec.md#refusals), [ADR

@@ -39,6 +39,7 @@
         "NOT_FOUND",
         "WRONG_PHASE",
         "ALREADY_TAKEN",
+        "NOT_HOLDER",
         "CHECK_SETTLED",
         "NOTHING_READY",
         "NOT_SHAPED",
@@ -325,7 +326,7 @@
         },
         "delegate": {
           "$ref": "#/$defs/WorkParty",
-          "description": "The agent or worker doing the item for its holder. It gives no rights."
+          "description": "The agent or worker doing the item for its holder. It may close the item, and being named gives it no other right."
         },
         "generation": {
           "description": "How many times the item has been written: 1 when it is added, and one more at each change of the item.",

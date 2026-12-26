@@ -643,7 +643,8 @@ answers, and the answer is given there, not in the worklist.
 
 **Holder and delegate.** The **holder** is the agent that has taken an item and
 answers for it. The **delegate** is the agent or worker that does it for the holder.
-Both are names the agents report, and neither gives any right.
+Both are names the agents report. They say who may close or return the item
+([`DESK-ITEM-013`](#DESK-ITEM-013)), and give no other right.
 
 **Source.** The **work source** is the thing in another application that an item was
 made from, named by `system` and `externalId`. The rest of it is a copy taken at
@@ -690,6 +691,7 @@ keeps its `checks` as they were.
 | <a id="DESK-ITEM-010"></a>`DESK-ITEM-010` | An item reopened MUST go to `BACKLOG`, at the bottom of the open items, without its `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. | — |
 | <a id="DESK-ITEM-011"></a>`DESK-ITEM-011` | A closed item MUST NOT be described, blocked or moved, nor its checks changed. Describing `title`, `summary` or `notes` MUST name the `generation` the edit was made from, and is refused where that is no longer the item's. `standing` and `links` need none. | `WRONG_PHASE`, `CONFLICT` |
 | <a id="DESK-ITEM-012"></a>`DESK-ITEM-012` | An action that moves an item between phases MUST start from a phase the table above lists for it. | `WRONG_PHASE` |
+| <a id="DESK-ITEM-013"></a>`DESK-ITEM-013` | An item in `IN_PROGRESS` MUST NOT be closed by any agent but its `holder` or its `delegate`, nor returned by any but its `holder`. Agents are compared by `name`. An open item with no holder MAY be closed by any agent the host allows. | `NOT_HOLDER` |
 
 ### <a id="worklist-order"></a>13.3 The list and its order
 
@@ -725,6 +727,7 @@ phase. The codes, in the order they are judged:
 | `NOT_FOUND` | The worklist has no such item, or the item has no such check or block. |
 | `WRONG_PHASE` | The item's phase does not admit the action. |
 | `ALREADY_TAKEN` | Another holder has the item. |
+| `NOT_HOLDER` | The item is in progress, and this agent is not one that may close or return it. |
 | `NOTHING_READY` | No item is `READY` without a block. |
 | `CHECK_SETTLED` | The check is already `MET` or `DROPPED`. |
 | `CONFLICT` | The item changed since the copy the edit was made from. |
@@ -760,6 +763,8 @@ an agent MUST mark that text as coming from outside.
 any member, or a link that carries one.
 
 **A name is not proof.** `holder`, `delegate` and `addedBy` are what an agent said.
-A program MUST NOT grant access because of one.
+A program MUST NOT grant access because of one. [`DESK-ITEM-013`](#DESK-ITEM-013)
+keeps agents from ending each other's work by mistake. It does not stop one that
+gives another's name.
 
 **A worklist names agents, not people.** The names in it SHOULD NOT be a person's.

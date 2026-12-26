@@ -195,6 +195,12 @@ function applyStep(
     return replace(item, { ...item, checks: checks.map((c) => (c === check ? change(c) : c)) })
   }
 
+  // Only those who have an item in progress end it (DESK-ITEM-013).
+  const heldBy = (...parties: (Json | undefined)[]) => {
+    if (!parties.some((party) => isObject(party) && party.name === actor.name))
+      throw new Refusal('NOT_HOLDER')
+  }
+
   switch (step.action) {
     case 'reopen':
       only('CLOSED')
@@ -217,6 +223,7 @@ function applyStep(
     }
     case 'return':
       only('IN_PROGRESS')
+      heldBy(item.holder)
       return replace(item, {
         ...without(item, 'holder', 'delegate'),
         phase: item.shapedAt === undefined ? 'BACKLOG' : 'READY',
@@ -270,6 +277,7 @@ function applyStep(
       return replace(item, { ...item, blocks: blocks.filter((b) => b !== block) })
     }
     case 'close': {
+      if (item.phase === 'IN_PROGRESS') heldBy(item.holder, item.delegate)
       if (step.outcome === 'COMPLETED') {
         if (checks.some((check) => check.state === 'OPEN')) throw new Refusal('CHECKS_OPEN')
         if (!checks.some((check) => check.state === 'MET') && step.result === undefined)

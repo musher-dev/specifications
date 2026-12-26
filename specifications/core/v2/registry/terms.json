@@ -9617,7 +9617,7 @@
       "id": "desk.delegate",
       "display_name": "delegate",
       "context": "desk",
-      "definition": "The agent or worker that does a work item for its holder, as the holder names it, and that gains no right from being named.",
+      "definition": "The agent or worker that does a work item for its holder, as the holder names it, and that may close the item but gains no other right.",
       "shortDefinition": "Who does a work item for its holder.",
       "associated": [
         {
@@ -9701,6 +9701,7 @@
           "NOT_FOUND",
           "WRONG_PHASE",
           "ALREADY_TAKEN",
+          "NOT_HOLDER",
           "NOTHING_READY",
           "CHECK_SETTLED",
           "CONFLICT",

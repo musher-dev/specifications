@@ -4665,7 +4665,7 @@ terms:
     context: desk
     definition: >-
       The agent or worker that does a work item for its holder, as the holder
-      names it, and that gains no right from being named.
+      names it, and that may close the item but gains no other right.
     shortDefinition: Who does a work item for its holder.
     associated:
       - { relation: works-for, term: desk.holder }
@@ -4702,7 +4702,7 @@ terms:
     shortDefinition: Why a change to a worklist was not made.
     associated:
       - { relation: protects, term: desk.worklist }
-    identifiers: { values: [NOT_ALLOWED, NOT_FOUND, WRONG_PHASE, ALREADY_TAKEN, NOTHING_READY, CHECK_SETTLED, CONFLICT, NOT_SHAPED, CHECKS_OPEN, RESULT_NEEDED], defs: [RefusalCode] }
+    identifiers: { values: [NOT_ALLOWED, NOT_FOUND, WRONG_PHASE, ALREADY_TAKEN, NOT_HOLDER, NOTHING_READY, CHECK_SETTLED, CONFLICT, NOT_SHAPED, CHECKS_OPEN, RESULT_NEEDED], defs: [RefusalCode] }
     confusables:
       - "A diagnostic, which says a document is wrong, in a validation phase."
     source: [desk v2 §13.4, ADR 0079]
