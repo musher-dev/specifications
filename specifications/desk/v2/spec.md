@@ -441,12 +441,16 @@ requirement belongs to that staffing, and is platform state
 
 This section is informative. A desk is **ready to staff** while two things
 hold: its charter has a `mission` that is not blank (left out, or only white
-space, is blank), and a person has confirmed its access requirements as they
-stand, the list possibly empty. Otherwise it is **setting up**. It needs no kind
-of work, no success criterion and no channel.
+space, is blank), and its access requirements are confirmed as they stand, the
+list possibly empty. Otherwise it is **setting up**. It needs no kind of work, no
+success criterion and no channel.
 
-The first can be read from a document. The second cannot: a confirmation is a
-person's act, kept on the platform, and a document carries none
+**Confirmed** says who last saved the list on the platform. It is not an
+approval: an access requirement is a demand and grants nothing
+([§7](#access-requirements)), so saving the list needs no person's review.
+
+The first can be read from a document. The second cannot: a confirmation is an
+act kept on the platform, and a document carries none
 ([§1.2](#platform-state)). So readiness is never written in a document, and
 publishing or importing a desk document confirms nothing. A change to a kind of
 work leaves the confirmation as it was.
