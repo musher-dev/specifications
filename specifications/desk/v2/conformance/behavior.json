@@ -725,7 +725,7 @@
     }
   },
   {
-    "id": "worklist-add-the-same-source-read-again-keeps-the-generation",
+    "id": "worklist-add-the-same-source-read-again-stores-only-when",
     "suite": "worklist",
     "operation": "apply",
     "requirements": ["DESK-LIST-002", "DESK-ITEM-003", "DESK-LIST-008"],
@@ -820,7 +820,7 @@
           }
         ]
       },
-      "/changes": [{"ref": "w-7k3f", "actor": {"name": "github-feeder", "role": "FEEDER"}, "at": "2026-03-02T09:30:00Z"}]
+      "/changes": []
     }
   },
   {

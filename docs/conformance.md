@@ -642,7 +642,8 @@ The observation has three members:
 - `worklist`, the list after the last step. An empty `links`, `checks` or `blocks`
   is left out;
 - `changes`, one `{ref, actor, at}` for each step that changed the worklist, in
-  order. A refused step, and one that changed nothing, has none.
+  order. A refused step, one that changed nothing, and one that changed only a
+  source's `readAt` have none.
 
 A step's `at` is the implementation's clock, and the `id`, `ref`, `checkId` and
 `blockId` of what a step adds are what it would have minted. An adapter supplies

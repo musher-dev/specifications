@@ -105,7 +105,10 @@ interface Step extends Item {
 }
 
 /** The worklist after one step, and the item it acted on. Throws a `Refusal`. */
-function applyStep(before: Worklist, step: Step): { items: Item[]; ref: string } {
+function applyStep(
+  before: Worklist,
+  step: Step,
+): { items: Item[]; ref: string; unrecorded?: true } {
   const items = before.items
   const open = items.filter(isOpen)
   const closed = items.filter((item) => !isOpen(item))
@@ -139,13 +142,15 @@ function applyStep(before: Worklist, step: Step): { items: Item[]; ref: string }
     if (existing !== undefined) {
       const refreshed = { ...existing, source: step.source as Json }
       if (step.reopen === true && !isOpen(existing)) return toBottom(existing, reopened(refreshed))
-      // A new `readAt` alone is no change of the item (DESK-ITEM-003).
+      // A new `readAt` alone is stored, and is neither a change of the item nor recorded
+      // (DESK-ITEM-003, DESK-LIST-008).
       const { readAt: _was, ...was } = existing.source as Item
       const { readAt: _now, ...now } = step.source as Item
       return canonicalJson(was) === canonicalJson(now)
         ? {
             items: items.map((item) => (item === existing ? refreshed : item)),
             ref: String(existing.ref),
+            unrecorded: true,
           }
         : replace(existing, refreshed)
     }
@@ -311,11 +316,14 @@ export function applyWorklist(repoRoot: string, major: string, input: Json): Jso
     try {
       if (forbidden.some((f) => f.role === actor.role && f.action === step.action))
         throw new Refusal('NOT_ALLOWED')
-      const { items, ref } = applyStep(worklist, step)
+      const { items, ref, unrecorded } = applyStep(worklist, step)
       const next = { ...worklist, items }
       // A change that would leave the list malformed is refused (DESK-LIST-007).
       if (!acceptsWorklist(repoRoot, major, next as unknown as Json)) throw new Refusal()
-      if (canonicalJson(next as unknown as Json) !== canonicalJson(worklist as unknown as Json))
+      if (
+        unrecorded !== true &&
+        canonicalJson(next as unknown as Json) !== canonicalJson(worklist as unknown as Json)
+      )
         changes.push({ ref, actor, at: step.at as Json })
       const inProgress = items.filter((item) => item.phase === 'IN_PROGRESS').length
       const over =

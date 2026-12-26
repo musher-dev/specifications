@@ -705,7 +705,7 @@ is not a queue: nothing is handed out from it.
 | <a id="DESK-LIST-005"></a>`DESK-LIST-005` | An agent MAY take the next item without naming one. The next item is the first in `READY` that has no block. | `NOTHING_READY` |
 | <a id="DESK-LIST-006"></a>`DESK-LIST-006` | Where the list has a `limit`, a take that leaves more items in `IN_PROGRESS` than it MUST succeed, and MUST warn. Blocked items in progress count. | — |
 | <a id="DESK-LIST-007"></a>`DESK-LIST-007` | A refused action MUST change nothing. So MUST an action that would leave an item or the list not well formed: it is refused. Where more than one refusal applies, the first in the order of [§13.4](#refusals) MUST be the one reported. | Every code |
-| <a id="DESK-LIST-008"></a>`DESK-LIST-008` | Every action that changes a worklist, a move included, MUST be recorded with the item, the agent that made it and the time. No item and no record is ever deleted. | — |
+| <a id="DESK-LIST-008"></a>`DESK-LIST-008` | Every action that changes a worklist, a move included, MUST be recorded with the item, the agent that made it and the time. An action that changes only a source's `readAt` MUST NOT be recorded. No item and no record is ever deleted. | — |
 | <a id="DESK-LIST-009"></a>`DESK-LIST-009` | A host MAY decide which actions each `role` may take. It MUST refuse the others with one code. | `NOT_ALLOWED` |
 
 An agent's `role` is the part it plays: `COORDINATOR` runs the desk's work,
