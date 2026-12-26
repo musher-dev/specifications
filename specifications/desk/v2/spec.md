@@ -703,8 +703,8 @@ is not a queue: nothing is handed out from it.
 | ID | Rule | Refusal |
 |---|---|---|
 | <a id="DESK-LIST-001"></a>`DESK-LIST-001` | `items` MUST hold the open items first, in the list's order, then the closed items, the last closed first. No two items may share an `id`, a `ref` or a source. No two checks, and no two blocks, of one item may share an `id`. The `item` of a block MUST be another item of the list. | — |
-| <a id="DESK-LIST-002"></a>`DESK-LIST-002` | A source, its `system` and `externalId` together, MUST have at most one item. Adding a source that has one MUST NOT add another: it replaces that item's `source` and changes nothing else, the item's own `title` included. A closed item stays closed, unless the agent asks for it to be reopened; that and the new `source` are then one change. A reading whose `readAt` is an earlier instant than the one kept is out of date: the action MUST succeed and answer with that item, and MUST change nothing, reopening included. | — |
-| <a id="DESK-LIST-003"></a>`DESK-LIST-003` | A new item, and one that is reopened, MUST go to the bottom of the open items, or to the top where its source's `priority` is `URGENT`. An item reopened by adding its source again is placed by the new `source`. | — |
+| <a id="DESK-LIST-002"></a>`DESK-LIST-002` | A source, its `system` and `externalId` together, MUST have at most one item. Adding a source that has one MUST NOT add another: it refreshes that item's `source` and changes nothing else, the item's own `title` included. A reading by a `FEEDER` MUST replace the whole `source`, so a member it leaves out is gone. A reading by any other role MUST replace only the members it gives, and keep the rest; where none of them but `readAt` differs, it MUST keep `readAt` too. A closed item stays closed, unless the agent asks for it to be reopened; that and the refreshed `source` are then one change. A reading whose `readAt` is an earlier instant than the one kept is out of date: the action MUST succeed and answer with that item, and MUST change nothing, reopening included. | — |
+| <a id="DESK-LIST-003"></a>`DESK-LIST-003` | A new item, and one that is reopened, MUST go to the bottom of the open items, or to the top where its source's `priority` is `URGENT`. An item reopened by adding its source again is placed by the refreshed `source`. | — |
 | <a id="DESK-LIST-004"></a>`DESK-LIST-004` | An item's place alone MUST decide the order of the open items. Only a move changes it: to the top, to the bottom, or before or after another open item. A source's `priority` MUST NOT move an open item. | `WRONG_PHASE` for a closed item, on either side of the move |
 | <a id="DESK-LIST-005"></a>`DESK-LIST-005` | An agent MAY take the next item without naming one. The next item is the first in `READY` that has no block. | `NOTHING_READY` |
 | <a id="DESK-LIST-006"></a>`DESK-LIST-006` | Where the list has a `limit`, a take that leaves more items in `IN_PROGRESS` than it MUST succeed, and MUST warn. Blocked items in progress count. | — |
@@ -714,7 +714,9 @@ is not a queue: nothing is handed out from it.
 
 An agent's `role` is the part it plays: `COORDINATOR` runs the desk's work,
 `WORKER` does one item of it, and `FEEDER` brings items in from a source. This
-specification gives no role any permission. A `ref` is never used again, which
+specification gives no role any permission. A feeder reads all a source holds, and
+another agent may know only part of it, so their readings are kept differently
+([`DESK-LIST-002`](#DESK-LIST-002)). A `ref` is never used again, which
 follows from nothing being deleted.
 
 ### <a id="refusals"></a>13.4 Refusals

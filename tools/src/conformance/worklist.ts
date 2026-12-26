@@ -152,13 +152,17 @@ function applyStep(
       // A reading older than the one kept changes nothing (DESK-LIST-002).
       if (instant((step.source as Item).readAt) < instant((existing.source as Item).readAt))
         return { items, ref: String(existing.ref) }
-      const refreshed = { ...existing, source: step.source as Json }
+      // A new `readAt` alone is stored from a feeder, and is neither a change of the item nor
+      // recorded (DESK-ITEM-003, DESK-LIST-008). Another role's is not even stored.
+      const kept = existing.source as Item
+      const given = step.source as Item
+      const isFeeder = actor.role === 'FEEDER'
+      const read: Item = isFeeder ? given : { ...kept, ...given }
+      const isSame =
+        canonicalJson(without(kept, 'readAt')) === canonicalJson(without(read, 'readAt'))
+      const refreshed = { ...existing, source: isSame && !isFeeder ? kept : read }
       if (step.reopen === true && !isOpen(existing)) return reopen(existing, refreshed)
-      // A new `readAt` alone is stored, and is neither a change of the item nor recorded
-      // (DESK-ITEM-003, DESK-LIST-008).
-      const { readAt: _was, ...was } = existing.source as Item
-      const { readAt: _now, ...now } = step.source as Item
-      return canonicalJson(was) === canonicalJson(now)
+      return isSame
         ? {
             items: items.map((item) => (item === existing ? refreshed : item)),
             ref: String(existing.ref),
