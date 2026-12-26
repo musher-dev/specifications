@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.13.0](https://github.com/musher-dev/specifications/compare/core/v2.12.0...core/v2.13.0) (2026-12-26)
+
+
+### Additions
+
+* **desk:** say what access the work needs in plain words ([#379](https://github.com/musher-dev/specifications/issues/379)) ([3d5e263](https://github.com/musher-dev/specifications/commit/3d5e2638c8eddbd33cf00b69d930be2f9a492923))
+
+
+### Specification prose
+
+* **agent:** say an agent that runs elsewhere acts as itself once approved ([#386](https://github.com/musher-dev/specifications/issues/386)) ([ec989b1](https://github.com/musher-dev/specifications/commit/ec989b1471c05f55a1fa7646e93d49009522a55b))
+
 ## [2.12.0](https://github.com/musher-dev/specifications/compare/core/v2.11.0...core/v2.12.0) (2026-12-24)
 
 
