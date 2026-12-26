@@ -649,7 +649,9 @@ Both are names the agents report. They say who may close or return the item
 **Source.** The **work source** is the thing in another application that an item was
 made from, named by `system` and `externalId`. The rest of it is a copy taken at
 `readAt`, and the application stays the truth. Its `priority` and `state` are
-information: closing the issue there does not close the item here.
+information: closing the issue there does not close the item here. Its `title` is the
+title the application gives it. The item's own `title` is the agents' to write, and
+the two can differ. A source with no `title` says nothing about it.
 
 **Notes.** `notes` is in listing's overview Markdown profile
 ([listing §4.1](../../listing/v2/spec.md#overview-markdown)), and the renderer
@@ -667,7 +669,7 @@ A change is one **action** by one agent. These move an item between phases:
 | Take | `BACKLOG`, `READY` | `IN_PROGRESS` | Sets `holder`, `delegate` if named, and `startedAt` the first time |
 | Return | `IN_PROGRESS` | `READY` if the item has `shapedAt`, else `BACKLOG` | Clears `holder` and `delegate`. Keeps its place |
 | Close | `BACKLOG`, `READY`, `IN_PROGRESS` | `CLOSED` | Sets `outcome`, `closedAt` and `result` if given. Clears `blocks` |
-| Reopen | `CLOSED` | `BACKLOG` | Clears `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. Goes to the bottom of the open items |
+| Reopen | `CLOSED` | `BACKLOG` | Clears `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. Placed by [`DESK-LIST-003`](#DESK-LIST-003) |
 
 These change an open item, and not its phase: describe (its `title`, `summary`,
 `standing`, `notes` and `links`), add, meet, drop or reword a check, block, unblock,
@@ -688,7 +690,7 @@ keeps its `checks` as they were.
 | <a id="DESK-ITEM-007"></a>`DESK-ITEM-007` | Taking an item makes the agent that takes it the `holder`. The first take wins. The holder MAY take its own item again: that succeeds, and changes nothing but the `delegate`, and that only if it names one. A named item MAY be taken while it is blocked. | `ALREADY_TAKEN` when another holder has it |
 | <a id="DESK-ITEM-008"></a>`DESK-ITEM-008` | An item returned MUST go to `READY` where it has `shapedAt` and to `BACKLOG` where it has none. It keeps its place and its blocks. | — |
 | <a id="DESK-ITEM-009"></a>`DESK-ITEM-009` | An item MUST NOT be closed as `COMPLETED` while a check is `OPEN`. Unless at least one check is `MET`, it MUST be given a `result`: an item with no check needs one, and so does one whose every check is `DROPPED`. Neither applies to another outcome. | `CHECKS_OPEN`, `RESULT_NEEDED` |
-| <a id="DESK-ITEM-010"></a>`DESK-ITEM-010` | An item reopened MUST go to `BACKLOG`, at the bottom of the open items, without its `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. | — |
+| <a id="DESK-ITEM-010"></a>`DESK-ITEM-010` | An item reopened MUST go to `BACKLOG`, placed as a new item is ([`DESK-LIST-003`](#DESK-LIST-003)), without its `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. | — |
 | <a id="DESK-ITEM-011"></a>`DESK-ITEM-011` | A closed item MUST NOT be described, blocked or moved, nor its checks changed. Describing `title`, `summary` or `notes` MUST name the `generation` the edit was made from, and is refused where that is no longer the item's. `standing` and `links` need none. | `WRONG_PHASE`, `CONFLICT` |
 | <a id="DESK-ITEM-012"></a>`DESK-ITEM-012` | An action that moves an item between phases MUST start from a phase the table above lists for it. | `WRONG_PHASE` |
 | <a id="DESK-ITEM-013"></a>`DESK-ITEM-013` | An item in `IN_PROGRESS` MUST NOT be closed by any agent but its `holder` or its `delegate`, nor returned by any but its `holder`. Agents are compared by `name`. An open item with no holder MAY be closed by any agent the host allows. | `NOT_HOLDER` |
@@ -701,9 +703,9 @@ is not a queue: nothing is handed out from it.
 | ID | Rule | Refusal |
 |---|---|---|
 | <a id="DESK-LIST-001"></a>`DESK-LIST-001` | `items` MUST hold the open items first, in the list's order, then the closed items, the last closed first. No two items may share an `id`, a `ref` or a source. No two checks, and no two blocks, of one item may share an `id`. The `item` of a block MUST be another item of the list. | — |
-| <a id="DESK-LIST-002"></a>`DESK-LIST-002` | A source, its `system` and `externalId` together, MUST have at most one item. Adding a source that has one MUST NOT add another: it replaces that item's `source` and changes nothing else. A closed item stays closed, unless the agent asks for it to be reopened; that and the new `source` are then one change. A reading whose `readAt` is an earlier instant than the one kept is out of date: the action MUST succeed and answer with that item, and MUST change nothing, reopening included. | — |
-| <a id="DESK-LIST-003"></a>`DESK-LIST-003` | A new item MUST go to the bottom of the open items, or to the top where its source's `priority` is `URGENT`. | — |
-| <a id="DESK-LIST-004"></a>`DESK-LIST-004` | An item's place alone MUST decide the order of the open items. Only a move changes it: to the top, to the bottom, or before or after another open item. A source's `priority` MUST NOT move an item that is on the list. | `WRONG_PHASE` for a closed item, on either side of the move |
+| <a id="DESK-LIST-002"></a>`DESK-LIST-002` | A source, its `system` and `externalId` together, MUST have at most one item. Adding a source that has one MUST NOT add another: it replaces that item's `source` and changes nothing else, the item's own `title` included. A closed item stays closed, unless the agent asks for it to be reopened; that and the new `source` are then one change. A reading whose `readAt` is an earlier instant than the one kept is out of date: the action MUST succeed and answer with that item, and MUST change nothing, reopening included. | — |
+| <a id="DESK-LIST-003"></a>`DESK-LIST-003` | A new item, and one that is reopened, MUST go to the bottom of the open items, or to the top where its source's `priority` is `URGENT`. An item reopened by adding its source again is placed by the new `source`. | — |
+| <a id="DESK-LIST-004"></a>`DESK-LIST-004` | An item's place alone MUST decide the order of the open items. Only a move changes it: to the top, to the bottom, or before or after another open item. A source's `priority` MUST NOT move an open item. | `WRONG_PHASE` for a closed item, on either side of the move |
 | <a id="DESK-LIST-005"></a>`DESK-LIST-005` | An agent MAY take the next item without naming one. The next item is the first in `READY` that has no block. | `NOTHING_READY` |
 | <a id="DESK-LIST-006"></a>`DESK-LIST-006` | Where the list has a `limit`, a take that leaves more items in `IN_PROGRESS` than it MUST succeed, and MUST warn. Blocked items in progress count. | — |
 | <a id="DESK-LIST-007"></a>`DESK-LIST-007` | A refused action MUST change nothing. So MUST an action that would leave an item or the list not well formed: it is refused. Where more than one refusal applies, the first in the order of [§13.4](#refusals) MUST be the one reported. | Every code |

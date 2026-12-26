@@ -131,10 +131,19 @@ function applyStep(
     ...without(item, 'outcome', 'result', 'closedAt', 'holder', 'delegate', 'shapedAt'),
     phase: 'BACKLOG',
   })
-  const toBottom = (item: Item, next: Item) => ({
-    items: [...open, written(item, next), ...closed.filter((i) => i !== item)],
+  /** Place an item added or reopened: the bottom of the open items, or the top (DESK-LIST-003). */
+  const placed = (item: Item, rest: Item[]) => ({
+    items:
+      isObject(item.source) && item.source.priority === 'URGENT'
+        ? [item, ...open, ...rest]
+        : [...open, item, ...rest],
     ref: String(item.ref),
   })
+  const reopen = (item: Item, next: Item) =>
+    placed(
+      written(item, reopened(next)),
+      closed.filter((i) => i !== item),
+    )
 
   if (step.action === 'add') {
     const key = sourceKey(step.source)
@@ -144,7 +153,7 @@ function applyStep(
       if (instant((step.source as Item).readAt) < instant((existing.source as Item).readAt))
         return { items, ref: String(existing.ref) }
       const refreshed = { ...existing, source: step.source as Json }
-      if (step.reopen === true && !isOpen(existing)) return toBottom(existing, reopened(refreshed))
+      if (step.reopen === true && !isOpen(existing)) return reopen(existing, refreshed)
       // A new `readAt` alone is stored, and is neither a change of the item nor recorded
       // (DESK-ITEM-003, DESK-LIST-008).
       const { readAt: _was, ...was } = existing.source as Item
@@ -168,11 +177,7 @@ function applyStep(
       updatedAt: step.at as Json,
       generation: 1,
     })
-    const urgent = isObject(step.source) && step.source.priority === 'URGENT'
-    return {
-      items: urgent ? [added, ...items] : [...open, added, ...closed],
-      ref: String(step.ref),
-    }
+    return placed(added, closed)
   }
 
   if (step.action === 'take' && step.next === true) {
@@ -207,7 +212,7 @@ function applyStep(
   switch (step.action) {
     case 'reopen':
       only('CLOSED')
-      return toBottom(item, reopened(item))
+      return reopen(item, item)
     case 'shape':
       only('BACKLOG')
       if (item.summary === undefined || checks.length === 0) throw new Refusal('NOT_SHAPED')
