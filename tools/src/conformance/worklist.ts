@@ -138,8 +138,15 @@ function applyStep(before: Worklist, step: Step): { items: Item[]; ref: string }
     const existing = items.find((item) => key !== undefined && sourceKey(item.source) === key)
     if (existing !== undefined) {
       const refreshed = { ...existing, source: step.source as Json }
-      return step.reopen === true && !isOpen(existing)
-        ? toBottom(existing, reopened(refreshed))
+      if (step.reopen === true && !isOpen(existing)) return toBottom(existing, reopened(refreshed))
+      // A new `readAt` alone is no change of the item (DESK-ITEM-003).
+      const { readAt: _was, ...was } = existing.source as Item
+      const { readAt: _now, ...now } = step.source as Item
+      return canonicalJson(was) === canonicalJson(now)
+        ? {
+            items: items.map((item) => (item === existing ? refreshed : item)),
+            ref: String(existing.ref),
+          }
         : replace(existing, refreshed)
     }
     const added: Item = tidy({
@@ -179,6 +186,7 @@ function applyStep(before: Worklist, step: Step): { items: Item[]; ref: string }
   }
   const setCheck = (change: (check: Item) => Item) => {
     const check = oneOf(checks, step.checkId)
+    if (check.state !== 'OPEN') throw new Refusal('CHECK_SETTLED')
     return replace(item, { ...item, checks: checks.map((c) => (c === check ? change(c) : c)) })
   }
 
@@ -241,7 +249,6 @@ function applyStep(before: Worklist, step: Step): { items: Item[]; ref: string }
       }))
     case 'reword-check':
       return setCheck((check) => {
-        if (check.state !== 'OPEN') throw new Refusal()
         return { ...check, ...pick(step, ['sentence']) }
       })
     case 'block': {
@@ -260,7 +267,8 @@ function applyStep(before: Worklist, step: Step): { items: Item[]; ref: string }
     case 'close': {
       if (step.outcome === 'COMPLETED') {
         if (checks.some((check) => check.state === 'OPEN')) throw new Refusal('CHECKS_OPEN')
-        if (checks.length === 0 && step.result === undefined) throw new Refusal('RESULT_NEEDED')
+        if (!checks.some((check) => check.state === 'MET') && step.result === undefined)
+          throw new Refusal('RESULT_NEEDED')
       }
       const next = written(item, {
         ...without(item, 'blocks'),

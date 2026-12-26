@@ -9702,6 +9702,7 @@
           "WRONG_PHASE",
           "ALREADY_TAKEN",
           "NOTHING_READY",
+          "CHECK_SETTLED",
           "CONFLICT",
           "NOT_SHAPED",
           "CHECKS_OPEN",

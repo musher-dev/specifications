@@ -4100,8 +4100,8 @@ a code, after which nothing has changed.
 
 - **protects:** [worklist](#desk-worklist)
 - **Identifiers:** values: `NOT_ALLOWED`, `NOT_FOUND`, `WRONG_PHASE`,
-  `ALREADY_TAKEN`, `NOTHING_READY`, `CONFLICT`, `NOT_SHAPED`, `CHECKS_OPEN`,
-  `RESULT_NEEDED`; defs: `RefusalCode`
+  `ALREADY_TAKEN`, `NOTHING_READY`, `CHECK_SETTLED`, `CONFLICT`, `NOT_SHAPED`,
+  `CHECKS_OPEN`, `RESULT_NEEDED`; defs: `RefusalCode`
 - **Not to be confused with:** A diagnostic, which says a document is wrong, in
   a validation phase.
 - **Source:** [desk v2 §13.4](../specifications/desk/v2/spec.md#refusals), [ADR

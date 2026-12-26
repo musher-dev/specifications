@@ -39,6 +39,7 @@
         "NOT_FOUND",
         "WRONG_PHASE",
         "ALREADY_TAKEN",
+        "CHECK_SETTLED",
         "NOTHING_READY",
         "NOT_SHAPED",
         "CHECKS_OPEN",

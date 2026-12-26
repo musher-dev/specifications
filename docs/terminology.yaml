@@ -4702,7 +4702,7 @@ terms:
     shortDefinition: Why a change to a worklist was not made.
     associated:
       - { relation: protects, term: desk.worklist }
-    identifiers: { values: [NOT_ALLOWED, NOT_FOUND, WRONG_PHASE, ALREADY_TAKEN, NOTHING_READY, CONFLICT, NOT_SHAPED, CHECKS_OPEN, RESULT_NEEDED], defs: [RefusalCode] }
+    identifiers: { values: [NOT_ALLOWED, NOT_FOUND, WRONG_PHASE, ALREADY_TAKEN, NOTHING_READY, CHECK_SETTLED, CONFLICT, NOT_SHAPED, CHECKS_OPEN, RESULT_NEEDED], defs: [RefusalCode] }
     confusables:
       - "A diagnostic, which says a document is wrong, in a validation phase."
     source: [desk v2 §13.4, ADR 0079]

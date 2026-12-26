@@ -680,13 +680,13 @@ keeps its `checks` as they were.
 |---|---|---|
 | <a id="DESK-ITEM-001"></a>`DESK-ITEM-001` | A work item MUST be valid against the schema's `WorkItem`. `READY` needs `shapedAt`; `IN_PROGRESS` needs `holder` and `startedAt`; `CLOSED` needs `outcome` and `closedAt`. `holder` and `delegate` are absent in `BACKLOG` and `READY`, `shapedAt` in `BACKLOG`, and `outcome`, `result` and `closedAt` while the item is open. | None of the codes ([§13.4](#refusals)) |
 | <a id="DESK-ITEM-002"></a>`DESK-ITEM-002` | An action MUST NOT change an item's `id`, `ref`, `addedBy` or `addedAt`, nor its `startedAt` once it is set. | — |
-| <a id="DESK-ITEM-003"></a>`DESK-ITEM-003` | `generation` MUST be 1 when the item is added, and go up by exactly one with each action that changes the item. `updatedAt` is the time of the last such action. An action that leaves the item as it was, or changes only its place, MUST NOT change either. | — |
-| <a id="DESK-ITEM-004"></a>`DESK-ITEM-004` | Adding a check makes it `OPEN`. A check that is met MUST have `evidence` or `evidenceLink`. A check that is dropped MUST have a `reason`. A check that is not `OPEN` MUST NOT be reworded. | None of the codes |
+| <a id="DESK-ITEM-003"></a>`DESK-ITEM-003` | `generation` MUST be 1 when the item is added, and go up by exactly one with each action that changes the item. `updatedAt` is the time of the last such action. An action that leaves the item as it was, changes only its place, or changes only its source's `readAt`, MUST NOT change either. | — |
+| <a id="DESK-ITEM-004"></a>`DESK-ITEM-004` | Adding a check makes it `OPEN`. A check that is met MUST have `evidence` or `evidenceLink`. A check that is dropped MUST have a `reason`. A check that is `MET` or `DROPPED` is settled, and MUST NOT be met, dropped or reworded again; an agent adds a new check instead. | `CHECK_SETTLED`; none of the codes for missing evidence or a missing reason |
 | <a id="DESK-ITEM-005"></a>`DESK-ITEM-005` | A block of `INPUT` MUST have a `link`. A block of `DEPENDENCY` MUST have a `link` or an `item`, and the `item` MUST be in the worklist. Adding or removing a block MUST NOT change the item's phase or its place. Closing an item clears its own blocks and no other item's. | `NOT_FOUND` for the `item`; otherwise none of the codes |
 | <a id="DESK-ITEM-006"></a>`DESK-ITEM-006` | An item MUST have a `summary` and at least one check to be shaped. This is judged once, at the change. | `NOT_SHAPED` |
 | <a id="DESK-ITEM-007"></a>`DESK-ITEM-007` | Taking an item makes the agent that takes it the `holder`. The first take wins. The holder MAY take its own item again: that succeeds, and changes nothing but the `delegate`, and that only if it names one. A named item MAY be taken while it is blocked. | `ALREADY_TAKEN` when another holder has it |
 | <a id="DESK-ITEM-008"></a>`DESK-ITEM-008` | An item returned MUST go to `READY` where it has `shapedAt` and to `BACKLOG` where it has none. It keeps its place and its blocks. | — |
-| <a id="DESK-ITEM-009"></a>`DESK-ITEM-009` | An item MUST NOT be closed as `COMPLETED` while a check is `OPEN`. With no check at all, it MUST be given a `result`. Neither applies to another outcome. | `CHECKS_OPEN`, `RESULT_NEEDED` |
+| <a id="DESK-ITEM-009"></a>`DESK-ITEM-009` | An item MUST NOT be closed as `COMPLETED` while a check is `OPEN`. Unless at least one check is `MET`, it MUST be given a `result`: an item with no check needs one, and so does one whose every check is `DROPPED`. Neither applies to another outcome. | `CHECKS_OPEN`, `RESULT_NEEDED` |
 | <a id="DESK-ITEM-010"></a>`DESK-ITEM-010` | An item reopened MUST go to `BACKLOG`, at the bottom of the open items, without its `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. | — |
 | <a id="DESK-ITEM-011"></a>`DESK-ITEM-011` | A closed item MUST NOT be described, blocked or moved, nor its checks changed. Describing `title`, `summary` or `notes` MUST name the `generation` the edit was made from, and is refused where that is no longer the item's. `standing` and `links` need none. | `WRONG_PHASE`, `CONFLICT` |
 | <a id="DESK-ITEM-012"></a>`DESK-ITEM-012` | An action that moves an item between phases MUST start from a phase the table above lists for it. | `WRONG_PHASE` |
@@ -726,10 +726,11 @@ phase. The codes, in the order they are judged:
 | `WRONG_PHASE` | The item's phase does not admit the action. |
 | `ALREADY_TAKEN` | Another holder has the item. |
 | `NOTHING_READY` | No item is `READY` without a block. |
+| `CHECK_SETTLED` | The check is already `MET` or `DROPPED`. |
 | `CONFLICT` | The item changed since the copy the edit was made from. |
 | `NOT_SHAPED` | The item has no `summary` or no check. |
 | `CHECKS_OPEN` | A check is still `OPEN`. |
-| `RESULT_NEEDED` | The item has no check, and no `result` was given. |
+| `RESULT_NEEDED` | No check is `MET`, and no `result` was given. |
 
 The item the action is for is looked up first. A check, a block or a second item
 the action names is looked up after `WRONG_PHASE` is judged.

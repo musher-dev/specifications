@@ -725,6 +725,105 @@
     }
   },
   {
+    "id": "worklist-add-the-same-source-read-again-keeps-the-generation",
+    "suite": "worklist",
+    "operation": "apply",
+    "requirements": ["DESK-LIST-002", "DESK-ITEM-003", "DESK-LIST-008"],
+    "input": {
+      "worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "BACKLOG",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:01:00Z",
+            "generation": 1,
+            "source": {
+              "system": "github",
+              "externalId": "acme/shop#42",
+              "link": "https://github.example/acme/shop/issues/42",
+              "state": "OPEN",
+              "readAt": "2026-03-02T09:05:00Z"
+            }
+          },
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000002",
+            "ref": "w-9m2q",
+            "title": "Answer the billing question",
+            "phase": "READY",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:02:00Z",
+            "updatedAt": "2026-03-02T09:10:00Z",
+            "generation": 2,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [{"id": "c1", "sentence": "The export keeps every row.", "state": "OPEN"}],
+            "shapedAt": "2026-03-02T09:10:00Z"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": "add",
+          "id": "0195f2a0-0000-7000-8000-000000000009",
+          "ref": "w-2b6c",
+          "title": "Update the price list",
+          "source": {
+            "system": "github",
+            "externalId": "acme/shop#42",
+            "link": "https://github.example/acme/shop/issues/42",
+            "state": "OPEN",
+            "readAt": "2026-03-02T09:30:00Z"
+          },
+          "actor": {"name": "github-feeder", "role": "FEEDER"},
+          "at": "2026-03-02T09:30:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "/results": [{"status": "DONE", "ref": "w-7k3f"}],
+      "/worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "BACKLOG",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:01:00Z",
+            "generation": 1,
+            "source": {
+              "system": "github",
+              "externalId": "acme/shop#42",
+              "link": "https://github.example/acme/shop/issues/42",
+              "state": "OPEN",
+              "readAt": "2026-03-02T09:30:00Z"
+            }
+          },
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000002",
+            "ref": "w-9m2q",
+            "title": "Answer the billing question",
+            "phase": "READY",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:02:00Z",
+            "updatedAt": "2026-03-02T09:10:00Z",
+            "generation": 2,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [{"id": "c1", "sentence": "The export keeps every row.", "state": "OPEN"}],
+            "shapedAt": "2026-03-02T09:10:00Z"
+          }
+        ]
+      },
+      "/changes": [{"ref": "w-7k3f", "actor": {"name": "github-feeder", "role": "FEEDER"}, "at": "2026-03-02T09:30:00Z"}]
+    }
+  },
+  {
     "id": "worklist-add-the-same-source-now-urgent-does-not-move-it",
     "suite": "worklist",
     "operation": "apply",
@@ -2420,7 +2519,159 @@
       ]
     },
     "expect": {
-      "/results/0/status": "REFUSED",
+      "/results": [{"status": "REFUSED", "code": "CHECK_SETTLED"}],
+      "/worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "MET",
+                "evidence": "Exported 10 000 rows and counted them."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "/changes": []
+    }
+  },
+  {
+    "id": "worklist-check-met-once-met",
+    "suite": "worklist",
+    "operation": "apply",
+    "requirements": ["DESK-ITEM-004"],
+    "input": {
+      "worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "MET",
+                "evidence": "Exported 10 000 rows and counted them."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": "meet-check",
+          "ref": "w-7k3f",
+          "checkId": "c1",
+          "evidence": "Ran it again.",
+          "actor": {"name": "dagger", "role": "COORDINATOR"},
+          "at": "2026-03-02T09:30:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "/results": [{"status": "REFUSED", "code": "CHECK_SETTLED"}],
+      "/worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "MET",
+                "evidence": "Exported 10 000 rows and counted them."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "/changes": []
+    }
+  },
+  {
+    "id": "worklist-check-dropped-once-met",
+    "suite": "worklist",
+    "operation": "apply",
+    "requirements": ["DESK-ITEM-004"],
+    "input": {
+      "worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "MET",
+                "evidence": "Exported 10 000 rows and counted them."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": "drop-check",
+          "ref": "w-7k3f",
+          "checkId": "c1",
+          "reason": "Not needed.",
+          "actor": {"name": "dagger", "role": "COORDINATOR"},
+          "at": "2026-03-02T09:30:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "/results": [{"status": "REFUSED", "code": "CHECK_SETTLED"}],
       "/worklist": {
         "desk": "product-engineering",
         "items": [
@@ -2496,7 +2747,7 @@
       ]
     },
     "expect": {
-      "/results/0/status": "REFUSED",
+      "/results": [{"status": "REFUSED", "code": "CHECK_SETTLED"}],
       "/worklist": {
         "desk": "product-engineering",
         "items": [
@@ -2525,6 +2776,235 @@
         ]
       },
       "/changes": []
+    }
+  },
+  {
+    "id": "worklist-check-met-once-dropped",
+    "suite": "worklist",
+    "operation": "apply",
+    "requirements": ["DESK-ITEM-004"],
+    "input": {
+      "worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": "meet-check",
+          "ref": "w-7k3f",
+          "checkId": "c1",
+          "evidence": "Ran it again.",
+          "actor": {"name": "dagger", "role": "COORDINATOR"},
+          "at": "2026-03-02T09:30:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "/results": [{"status": "REFUSED", "code": "CHECK_SETTLED"}],
+      "/worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "/changes": []
+    }
+  },
+  {
+    "id": "worklist-check-dropped-once-dropped",
+    "suite": "worklist",
+    "operation": "apply",
+    "requirements": ["DESK-ITEM-004"],
+    "input": {
+      "worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": "drop-check",
+          "ref": "w-7k3f",
+          "checkId": "c1",
+          "reason": "Not needed.",
+          "actor": {"name": "dagger", "role": "COORDINATOR"},
+          "at": "2026-03-02T09:30:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "/results": [{"status": "REFUSED", "code": "CHECK_SETTLED"}],
+      "/worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "/changes": []
+    }
+  },
+  {
+    "id": "worklist-check-added-beside-a-settled-one",
+    "suite": "worklist",
+    "operation": "apply",
+    "requirements": ["DESK-ITEM-004"],
+    "input": {
+      "worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "MET",
+                "evidence": "Exported 10 000 rows and counted them."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": "add-check",
+          "ref": "w-7k3f",
+          "checkId": "c2",
+          "sentence": "The import keeps every row.",
+          "actor": {"name": "dagger", "role": "COORDINATOR"},
+          "at": "2026-03-02T09:30:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "/results": [{"status": "DONE", "ref": "w-7k3f"}],
+      "/worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:30:00Z",
+            "generation": 4,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "MET",
+                "evidence": "Exported 10 000 rows and counted them."
+              },
+              {"id": "c2", "sentence": "The import keeps every row.", "state": "OPEN"}
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "/changes": [{"ref": "w-7k3f", "actor": {"name": "dagger", "role": "COORDINATOR"}, "at": "2026-03-02T09:30:00Z"}]
     }
   },
   {
@@ -6653,7 +7133,7 @@
     }
   },
   {
-    "id": "worklist-close-as-completed-with-settled-checks-needs-no-result",
+    "id": "worklist-close-as-completed-with-a-met-check-needs-no-result",
     "suite": "worklist",
     "operation": "apply",
     "requirements": ["DESK-ITEM-009"],
@@ -6894,6 +7374,172 @@
         ]
       },
       "/changes": []
+    }
+  },
+  {
+    "id": "worklist-close-as-completed-with-every-check-dropped-and-no-result",
+    "suite": "worklist",
+    "operation": "apply",
+    "requirements": ["DESK-ITEM-009"],
+    "input": {
+      "worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              },
+              {
+                "id": "c2",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": "close",
+          "ref": "w-7k3f",
+          "outcome": "COMPLETED",
+          "actor": {"name": "dagger", "role": "COORDINATOR"},
+          "at": "2026-03-02T09:30:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "/results": [{"status": "REFUSED", "code": "RESULT_NEEDED"}],
+      "/worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              },
+              {
+                "id": "c2",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "/changes": []
+    }
+  },
+  {
+    "id": "worklist-close-as-completed-with-every-check-dropped-and-a-result",
+    "suite": "worklist",
+    "operation": "apply",
+    "requirements": ["DESK-ITEM-009"],
+    "input": {
+      "worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "IN_PROGRESS",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:12:00Z",
+            "generation": 3,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "action": "close",
+          "ref": "w-7k3f",
+          "outcome": "COMPLETED",
+          "result": "The export writes every row.",
+          "actor": {"name": "dagger", "role": "COORDINATOR"},
+          "at": "2026-03-02T09:30:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "/results": [{"status": "DONE", "ref": "w-7k3f"}],
+      "/worklist": {
+        "desk": "product-engineering",
+        "items": [
+          {
+            "id": "0195f2a0-0000-7000-8000-000000000001",
+            "ref": "w-7k3f",
+            "title": "Fix the export that drops rows",
+            "phase": "CLOSED",
+            "addedBy": {"name": "dagger", "role": "COORDINATOR"},
+            "addedAt": "2026-03-02T09:01:00Z",
+            "updatedAt": "2026-03-02T09:30:00Z",
+            "generation": 4,
+            "summary": "Exports hold every row, so reports add up.",
+            "checks": [
+              {
+                "id": "c1",
+                "sentence": "The export keeps every row.",
+                "state": "DROPPED",
+                "reason": "The export is being removed."
+              }
+            ],
+            "shapedAt": "2026-03-02T09:10:00Z",
+            "holder": {"name": "dagger"},
+            "startedAt": "2026-03-02T09:12:00Z",
+            "outcome": "COMPLETED",
+            "closedAt": "2026-03-02T09:30:00Z",
+            "result": "The export writes every row."
+          }
+        ]
+      },
+      "/changes": [{"ref": "w-7k3f", "actor": {"name": "dagger", "role": "COORDINATOR"}, "at": "2026-03-02T09:30:00Z"}]
     }
   },
   {
