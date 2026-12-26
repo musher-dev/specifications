@@ -25,6 +25,7 @@ import { observationProblems, resultSchema, schemaErrors } from '../validation/r
 import { at, record, semanticReport } from '../validation/semantic.ts'
 import { validateDocument } from '../validation/validator.ts'
 import { observeConnectionLifecycle } from './connection-lifecycle.ts'
+import { acceptsWorklist, applyWorklist } from './worklist.ts'
 
 /** The behaviour suites, and the operations each one runs. */
 export const SUITES = {
@@ -32,6 +33,7 @@ export const SUITES = {
   resolution: ['resolve', 'validate', 'record'],
   rendering: ['render', 'form'],
   lifecycle: ['credential', 'revision', 'connection'],
+  worklist: ['apply', 'accept'],
 } as const
 export type Suite = keyof typeof SUITES
 
@@ -48,6 +50,8 @@ export interface BehaviorCase {
     | 'record'
     | 'revision'
     | 'connection'
+    | 'apply'
+    | 'accept'
   requirements: string[]
   tree?: Record<string, string>
   document?: string
@@ -105,6 +109,12 @@ export function observe(family: Family, c: BehaviorCase): Json {
     } as ResolutionContext
     if ('errors' in parsed && c.operation !== 'validate')
       throw new Error('behavior input does not parse')
+    if (c.operation === 'apply')
+      return applyWorklist(family.repoRoot, family.major, c.input ?? null)
+    if (c.operation === 'accept')
+      return {
+        wellFormed: acceptsWorklist(family.repoRoot, family.major, at(c.input, 'worklist') ?? null),
+      }
     if (c.operation === 'connection') return observeConnectionLifecycle(c.input ?? null)
     if (c.operation === 'revision') {
       const revision = Number(at(c.input, 'revision')),

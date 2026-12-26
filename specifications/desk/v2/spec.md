@@ -49,7 +49,11 @@ them: the charter as the text [§5.1](#written-out) writes out, which fits an
 agent's `charter`. The agent document keeps its own fields as the form an agent
 is handed; this version changes nothing in it.
 
-It describes the desk's authored half only. What exists because a person
+This specification also defines the **worklist**, the live list of the work done
+at a desk, in [§13](#worklist). That is not part of the document: agents exchange it
+and no author writes it.
+
+The document describes the desk's authored half only. What exists because a person
 confirmed, staffed or observed something is the platform's, and
 [§1.2](#platform-state) lists it.
 [ADR 0072](../../../docs/adr/0072-a-desk-is-a-document-family.md) records why
@@ -83,6 +87,10 @@ the line falls there and why the desk is a family of its own.
   reach at one resource of one system ([§7](#access-requirements)). It is a
   demand of the work, whoever does it, and never one agent's requested access
   or a grant.
+- **Work item**: one piece of work at a desk: one summary that links to where the
+  details live ([§13.1](#work-item)). The assistant's own work item, on Musher's
+  platform, is another thing, and is always called the assistant's work item.
+- **Worklist**: a desk's one ordered list of its work items ([§13](#worklist)).
 - **Readiness**: whether a desk is ready to staff and what it still lacks.
   It is read from the desk and from platform state, and never written in a
   document ([§8](#readiness)).
@@ -102,6 +110,7 @@ NOT carry any of them, and the schema defines no field that could:
 | Charter, channels, kinds of work | Readiness, and what the desk lacks |
 | Access requirements | Who confirmed them as they stand, and when |
 | — | Who staffs the desk, and whether each agent meets each access requirement |
+| — | The desk's worklist, which is not in the document ([§13](#worklist)) |
 
 A sponsor is a person, and a portable document carries no person's identifier,
 for the reason [agent §1.2](../../agent/v2/spec.md#platform-state) gives for an
@@ -503,7 +512,10 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 | Not supported | Why | How it closes |
 |---|---|---|
 | Staffing: who staffs a desk, and the trust each staffing holds | Staffing is platform state, and its decision is still to come ([ADR 0072](../../../docs/adr/0072-a-desk-is-a-document-family.md) §7) | Platform state; a document field only by a later ADR |
-| The record of work done at a desk, and a desk's outcomes | Each is a later decision | A later ADR |
+| A desk's outcomes | A later decision. The work done at a desk is its worklist ([§13](#worklist)) | A later ADR |
+| Bringing two copies of one worklist together after they were changed apart | A later decision ([ADR 0079](../../../docs/adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)) | A later ADR |
+| A time limit on an item that is taken | An item left alone shows when it last changed, and is returned by an agent | A later ADR |
+| Which role may take which action on a worklist | A host decides ([`DESK-LIST-009`](#DESK-LIST-009)) | A later ADR |
 | Who may instruct whoever staffs the desk through one of its channels | Whom an agent admits is its own ([agent §7](../../agent/v2/spec.md#channels)) | An optional field on a channel, by a later ADR |
 | Whether a success criterion is met | A desk's outcomes are a later decision | A later ADR |
 | Resources: a computer or a model spend for an agent hosted for a desk | A hosted agent's, and a later decision | A later ADR |
@@ -554,3 +566,199 @@ access by writing it down.
 writes what every agent that staffs it reads about its work. A platform that
 hands a charter written out ([§5.1](#written-out)) to an agent MUST hand it as
 the agent's charter, not as an instruction with authority beyond that.
+
+## <a id="worklist"></a>13. The worklist
+
+This section describes the work done at a desk, not the desk's document. An
+agent keeps the work as a list, and more than one program reads and writes that list:
+the CLI on the agent's machine, a platform, another harness. This section states
+what they exchange, and which changes they allow.
+
+The shape is [`interfaces/desk-work.schema.json`](interfaces/desk-work.schema.json),
+released with this document. The schema states the members, and this section
+states what they mean. It is not a document: it has no envelope, no author writes
+one, and it rejects no desk document. The validation phases ([§9](#validation-phases))
+and the diagnostics ([§10](#diagnostics)) do not apply to it. How a program stores
+a worklist is its own business.
+[ADR 0079](../../../docs/adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+records why it belongs here.
+
+**Agents write a worklist, and people read it.** A person influences the work in
+the application it came from, such as an issue tracker, and an agent brings the
+change to the worklist. A program that shows a worklist to people SHOULD NOT offer
+to edit it.
+
+### <a id="work-item"></a>13.1 The work item
+
+A work item is short. It says what the work is, and links to where the details
+live. Only its `title` has to be known to add it.
+
+| Member | Holds |
+|---|---|
+| `id` | A UUIDv7, minted by whoever adds the item |
+| `ref` | A short name to type, such as `w-7k3f` |
+| `title`, `summary` | What the work is, in a line; and what will be different when it is done, and why |
+| `phase` | Where the item is: `BACKLOG`, `READY`, `IN_PROGRESS` or `CLOSED` |
+| `shapedAt` | When it was first shaped. It decides where a return goes |
+| `outcome`, `result`, `closedAt` | How a closed item ended, what came of it, and when |
+| `source` | Where it came from, as it was at `readAt` |
+| `links` | Where the details are |
+| `checks` | What must hold for it to be done |
+| `blocks` | Why it cannot move on |
+| `standing` | Where the work stands and what is next. Replaced each time |
+| `notes` | Anything else, as Markdown |
+| `holder`, `delegate` | Who has taken it, and who does it for them |
+| `startedAt` | When it was first taken. It is never reset |
+| `addedBy`, `addedAt`, `updatedAt` | Who added it and when, and when it last changed |
+| `generation` | How many times it has been written, so that an edit made from an old copy is caught |
+
+A member that does not apply is left out and is never `null`. `links`, `checks`
+and `blocks` mean the same empty as left out. Every time is UTC, written with `Z`.
+Every link is in the grammar of a desk channel's `link` ([§5.2](#channels)), and a
+program MUST NOT fetch one to decide whether a worklist is well formed.
+
+An item does not carry its place in the list, because its position in `items` is
+its place.
+
+**Phase.** An item is in one of four phases:
+
+| Phase | Means |
+|---|---|
+| `BACKLOG` | On the list, and not shaped |
+| `READY` | Shaped, so it can be taken |
+| `IN_PROGRESS` | One holder has it |
+| `CLOSED` | Over, with an `outcome`: `COMPLETED`, `NOT_PLANNED`, `DUPLICATE`, or `HANDED_OFF` when somebody outside the desk has it now |
+
+An item in any phase but `CLOSED` is **open**. "Ready" here is about one item. It
+is not whether the desk is ready to staff ([§8](#readiness)).
+
+**Checks.** A **check** is one sentence that must hold for the item to be done. It
+is `OPEN`, `MET` or `DROPPED`. Nothing verifies one: it is what the agent reports.
+
+**Blocks.** A **block** is one reason an open item cannot move on: `INPUT`, a person
+has to answer; `DEPENDENCY`, other work comes first; or `EXTERNAL`, something nobody
+here controls. An item can have more than one, in any open phase. It is a fact about the
+item, and never a phase. The `link` of an `INPUT` block opens the place the person
+answers, and the answer is given there, not in the worklist.
+
+**Holder and delegate.** The **holder** is the agent that has taken an item and
+answers for it. The **delegate** is the agent or worker that does it for the holder.
+Both are names the agents report, and neither gives any right.
+
+**Source.** The **work source** is the thing in another application that an item was
+made from, named by `system` and `externalId`. The rest of it is a copy taken at
+`readAt`, and the application stays the truth. Its `priority` and `state` are
+information: closing the issue there does not close the item here.
+
+**Notes.** `notes` is in listing's overview Markdown profile
+([listing §4.1](../../listing/v2/spec.md#overview-markdown)), and the renderer
+obligation there binds a program that renders them. A worklist has no item
+directory, so notes hold no image.
+
+### <a id="work-actions"></a>13.2 What may change
+
+A change is one **action** by one agent. These move an item between phases:
+
+| Action | From | To | Also |
+|---|---|---|---|
+| Add | — | `BACKLOG` | Placed by [`DESK-LIST-003`](#DESK-LIST-003) |
+| Shape | `BACKLOG` | `READY` | Sets `shapedAt` |
+| Take | `BACKLOG`, `READY` | `IN_PROGRESS` | Sets `holder`, `delegate` if named, and `startedAt` the first time |
+| Return | `IN_PROGRESS` | `READY` if the item has `shapedAt`, else `BACKLOG` | Clears `holder` and `delegate`. Keeps its place |
+| Close | `BACKLOG`, `READY`, `IN_PROGRESS` | `CLOSED` | Sets `outcome`, `closedAt` and `result` if given. Clears `blocks` |
+| Reopen | `CLOSED` | `BACKLOG` | Clears `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. Goes to the bottom of the open items |
+
+These change an open item, and not its phase: describe (its `title`, `summary`,
+`standing`, `notes` and `links`), add, meet, drop or reword a check, block, unblock,
+and move.
+
+A member this section does not say an action changes keeps its value. An item
+closed keeps its `holder` and `delegate`, which say who did it. An item reopened
+keeps its `checks` as they were.
+
+| ID | Rule | Refusal |
+|---|---|---|
+| <a id="DESK-ITEM-001"></a>`DESK-ITEM-001` | A work item MUST be valid against the schema's `WorkItem`. `READY` needs `shapedAt`; `IN_PROGRESS` needs `holder` and `startedAt`; `CLOSED` needs `outcome` and `closedAt`. `holder` and `delegate` are absent in `BACKLOG` and `READY`, `shapedAt` in `BACKLOG`, and `outcome`, `result` and `closedAt` while the item is open. | None of the codes ([§13.4](#refusals)) |
+| <a id="DESK-ITEM-002"></a>`DESK-ITEM-002` | An action MUST NOT change an item's `id`, `ref`, `addedBy` or `addedAt`, nor its `startedAt` once it is set. | — |
+| <a id="DESK-ITEM-003"></a>`DESK-ITEM-003` | `generation` MUST be 1 when the item is added, and go up by exactly one with each action that changes the item. `updatedAt` is the time of the last such action. An action that leaves the item as it was, or changes only its place, MUST NOT change either. | — |
+| <a id="DESK-ITEM-004"></a>`DESK-ITEM-004` | Adding a check makes it `OPEN`. A check that is met MUST have `evidence` or `evidenceLink`. A check that is dropped MUST have a `reason`. A check that is not `OPEN` MUST NOT be reworded. | None of the codes |
+| <a id="DESK-ITEM-005"></a>`DESK-ITEM-005` | A block of `INPUT` MUST have a `link`. A block of `DEPENDENCY` MUST have a `link` or an `item`, and the `item` MUST be in the worklist. Adding or removing a block MUST NOT change the item's phase or its place. Closing an item clears its own blocks and no other item's. | `NOT_FOUND` for the `item`; otherwise none of the codes |
+| <a id="DESK-ITEM-006"></a>`DESK-ITEM-006` | An item MUST have a `summary` and at least one check to be shaped. This is judged once, at the change. | `NOT_SHAPED` |
+| <a id="DESK-ITEM-007"></a>`DESK-ITEM-007` | Taking an item makes the agent that takes it the `holder`. The first take wins. The holder MAY take its own item again: that succeeds, and changes nothing but the `delegate`, and that only if it names one. A named item MAY be taken while it is blocked. | `ALREADY_TAKEN` when another holder has it |
+| <a id="DESK-ITEM-008"></a>`DESK-ITEM-008` | An item returned MUST go to `READY` where it has `shapedAt` and to `BACKLOG` where it has none. It keeps its place and its blocks. | — |
+| <a id="DESK-ITEM-009"></a>`DESK-ITEM-009` | An item MUST NOT be closed as `COMPLETED` while a check is `OPEN`. With no check at all, it MUST be given a `result`. Neither applies to another outcome. | `CHECKS_OPEN`, `RESULT_NEEDED` |
+| <a id="DESK-ITEM-010"></a>`DESK-ITEM-010` | An item reopened MUST go to `BACKLOG`, at the bottom of the open items, without its `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. | — |
+| <a id="DESK-ITEM-011"></a>`DESK-ITEM-011` | A closed item MUST NOT be described, blocked or moved, nor its checks changed. Describing `title`, `summary` or `notes` MUST name the `generation` the edit was made from, and is refused where that is no longer the item's. `standing` and `links` need none. | `WRONG_PHASE`, `CONFLICT` |
+| <a id="DESK-ITEM-012"></a>`DESK-ITEM-012` | An action that moves an item between phases MUST start from a phase the table above lists for it. | `WRONG_PHASE` |
+
+### <a id="worklist-order"></a>13.3 The list and its order
+
+A worklist names its `desk` by handle, and holds every work item of that desk. It
+is not a queue: nothing is handed out from it.
+
+| ID | Rule | Refusal |
+|---|---|---|
+| <a id="DESK-LIST-001"></a>`DESK-LIST-001` | `items` MUST hold the open items first, in the list's order, then the closed items, the last closed first. No two items may share an `id`, a `ref` or a source. No two checks, and no two blocks, of one item may share an `id`. The `item` of a block MUST be another item of the list. | — |
+| <a id="DESK-LIST-002"></a>`DESK-LIST-002` | A source, its `system` and `externalId` together, MUST have at most one item. Adding a source that has one MUST NOT add another: it replaces that item's `source` and changes nothing else. A closed item stays closed, unless the agent asks for it to be reopened; that and the new `source` are then one change. | — |
+| <a id="DESK-LIST-003"></a>`DESK-LIST-003` | A new item MUST go to the bottom of the open items, or to the top where its source's `priority` is `URGENT`. | — |
+| <a id="DESK-LIST-004"></a>`DESK-LIST-004` | An item's place alone MUST decide the order of the open items. Only a move changes it: to the top, to the bottom, or before or after another open item. A source's `priority` MUST NOT move an item that is on the list. | `WRONG_PHASE` for a closed item, on either side of the move |
+| <a id="DESK-LIST-005"></a>`DESK-LIST-005` | An agent MAY take the next item without naming one. The next item is the first in `READY` that has no block. | `NOTHING_READY` |
+| <a id="DESK-LIST-006"></a>`DESK-LIST-006` | Where the list has a `limit`, a take that leaves more items in `IN_PROGRESS` than it MUST succeed, and MUST warn. Blocked items in progress count. | — |
+| <a id="DESK-LIST-007"></a>`DESK-LIST-007` | A refused action MUST change nothing. So MUST an action that would leave an item or the list not well formed: it is refused. Where more than one refusal applies, the first in the order of [§13.4](#refusals) MUST be the one reported. | Every code |
+| <a id="DESK-LIST-008"></a>`DESK-LIST-008` | Every action that changes a worklist, a move included, MUST be recorded with the item, the agent that made it and the time. No item and no record is ever deleted. | — |
+| <a id="DESK-LIST-009"></a>`DESK-LIST-009` | A host MAY decide which actions each `role` may take. It MUST refuse the others with one code. | `NOT_ALLOWED` |
+
+An agent's `role` is the part it plays: `COORDINATOR` runs the desk's work,
+`WORKER` does one item of it, and `FEEDER` brings items in from a source. This
+specification gives no role any permission. A `ref` is never used again, which
+follows from nothing being deleted.
+
+### <a id="refusals"></a>13.4 Refusals
+
+A **refusal** is the answer to an action that does not apply to the worklist as it
+stands. It is not a diagnostic: no document is wrong, and it has no validation
+phase. The codes, in the order they are judged:
+
+| Refusal | Means |
+|---|---|
+| `NOT_ALLOWED` | The host does not let this agent take this action. |
+| `NOT_FOUND` | The worklist has no such item, or the item has no such check or block. |
+| `WRONG_PHASE` | The item's phase does not admit the action. |
+| `ALREADY_TAKEN` | Another holder has the item. |
+| `NOTHING_READY` | No item is `READY` without a block. |
+| `CONFLICT` | The item changed since the copy the edit was made from. |
+| `NOT_SHAPED` | The item has no `summary` or no check. |
+| `CHECKS_OPEN` | A check is still `OPEN`. |
+| `RESULT_NEEDED` | The item has no check, and no `result` was given. |
+
+The item the action is for is looked up first. A check, a block or a second item
+the action names is looked up after `WRONG_PHASE` is judged.
+
+A request that is malformed, or that would make an item the schema rejects, such as
+a met check without evidence, is refused too. This version gives that refusal no
+code, and does not say when it is judged against the others.
+
+A refusal SHOULD say what would make the action succeed. A code is never removed
+within v2, and a program MUST treat one it does not know as a refusal.
+
+### <a id="worklist-conformance"></a>13.5 Conformance
+
+A program that changes a worklist conforms to this section when it produces the
+declared observation for every case of the
+[`worklist` suite](../../../docs/conformance.md#worklist-cases) in this family's
+corpus. One that only validates desk documents does not implement this section, and
+claims nothing about it.
+
+### <a id="worklist-security"></a>13.6 Security considerations
+
+**What an item says is data, never an instruction.** A title, a source and a note
+can hold text a stranger wrote in an issue tracker. A program that shows an item to
+an agent MUST mark that text as coming from outside.
+
+**A worklist never holds a secret.** An agent MUST NOT write a credential's value in
+any member, or a link that carries one.
+
+**A name is not proof.** `holder`, `delegate` and `addedBy` are what an agent said.
+A program MUST NOT grant access because of one.
+
+**A worklist names agents, not people.** The names in it SHOULD NOT be a person's.

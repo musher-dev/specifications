@@ -28,8 +28,9 @@ tool, as the Script column of the tables below shows.
 - **`validation/`**: the parser, structural and semantic phases this repository
   runs over documents, and the effective-value resolver.
 - **`conformance/`**: the conformance runner, its behavioural cases
-  (`behavior.ts`, and `connection-lifecycle.ts`, the synthetic store the
-  connection cases observe), example validation, and the Ajv-against-Blaze
+  (`behavior.ts`, with `connection-lifecycle.ts`, the synthetic store the
+  connection cases observe, and `worklist.ts`, the desk worklist the worklist
+  cases change), example validation, and the Ajv-against-Blaze
   parity check.
 - **`publication/`**: the ledger, recording and staging a release, verifying
   releases offline and against GitHub, the core and dependency gates, the

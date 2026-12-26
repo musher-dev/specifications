@@ -7,6 +7,10 @@ one result, and what any agent that staffs it must be able to reach. It names
 no agent, and carries no sponsor, no readiness, no confirmation and no state
 the platform keeps.
 
+The specification also defines the desk's worklist: the live list of the work
+done there, which agents write and exchange. It is an interface, not part of the
+document ([§13](v2/spec.md#worklist)).
+
 A desk document is an [item document](../core/v2/spec.md#item-directory),
 `desk.yaml`, at the root of the item that holds it and its media.
 
@@ -35,9 +39,14 @@ every other family's do
 6. [§8 Readiness](v2/spec.md#readiness) and
    [§12 Security considerations](v2/spec.md#security)
 
+7. [§13 The worklist](v2/spec.md#worklist), its schema
+   [`v2/interfaces/desk-work.schema.json`](v2/interfaces/desk-work.schema.json) and
+   its [cases](../../docs/conformance.md#worklist-cases), to keep or show the work
+   at a desk
+
 An implementation implements every section of this specification and of each
 specification it builds on, together with the external specifications they
-cite. The list above is where to begin, not what to implement.
+cite. A program that only validates desk documents leaves out §13. The list above is where to begin, not what to implement.
 
 ## Builds on
 
@@ -51,6 +60,8 @@ name). The authoritative list is the "Normative dependencies" table in
 | Prefix | Covers | Section |
 |---|---|---|
 | `DESK-CHARTER` | The charter written out fits the agent charter's bound | [§5.1](v2/spec.md#written-out) |
+| `DESK-ITEM` | What a work item holds, and the changes it admits | [§13.2](v2/spec.md#work-actions) |
+| `DESK-LIST` | The worklist's order, and how a change to it is accepted or refused | [§13.3](v2/spec.md#worklist-order) |
 | `DESK-WORK` | The keys and the count of kinds of work | [§6](v2/spec.md#kinds-of-work) |
 | `DESK-ACCESS` | One requirement per system and resource, and what it asks first about and holds at most | [§7](v2/spec.md#access-requirements) |
 
