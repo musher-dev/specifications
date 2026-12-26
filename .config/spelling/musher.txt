@@ -12,6 +12,7 @@ submittable
 endpointless
 exposable
 undeployable
+worklist
 
 # --- Specification craft -----------------------------------------------------
 acyclicity
