@@ -491,11 +491,21 @@ jobs:
       # ships SHA256SUMS over them (REL-18, docs/adr/0037).
       # The current release is still a draft; its already-published dependencies
       # are fetched and hash-verified before they are included in its archive.
+      #
+      # The fetch reads main's ledger, not the tag's: when a later family has
+      # published since this tag was cut, the tag's ledger does not name it, and
+      # the fetch refuses a release outside the record. The tag's own ledger is
+      # put back before anything is packaged.
       - name: Fetch dependency artifacts
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ALLOW_PENDING_RELEASES: '1'
-        run: task site:fetch
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git show "refs/remotes/origin/${DEFAULT_BRANCH}:published.json" > published.json
+          task site:fetch
+          git checkout -- published.json
 
       - name: Package the release assets
         id: stage
