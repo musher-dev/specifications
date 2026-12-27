@@ -15,6 +15,7 @@ import {
 interface Step {
   name: string
   id?: string
+  uses?: string
   if?: string
   'continue-on-error'?: unknown
 }
@@ -45,9 +46,19 @@ for (const { file, id, name } of REQUIRED) {
       expect(job.if ?? '').toMatch(/^(always\(\)|\$\{\{ !cancelled\(\) \}\})$/)
     })
 
-    test('no step or job may fail without failing the check', () => {
+    // An artifact upload checks nothing, and GitHub's artifact service has
+    // failed one for reasons of its own (#399). It is the one step that may
+    // fail, and only where a later step reads its outcome and says so.
+    test('no check may fail without failing the job', () => {
       expect(job['continue-on-error']).toBeUndefined()
-      expect(job.steps.filter((step) => step['continue-on-error'] !== undefined)).toEqual([])
+      const lenient = job.steps.filter((step) => step['continue-on-error'] !== undefined)
+      for (const step of lenient) {
+        expect(step.uses).toStartWith('actions/upload-artifact@')
+        const later = job.steps.slice(job.steps.indexOf(step) + 1)
+        expect(later.some((s) => s.if?.includes(`steps.${step.id}.outcome == 'failure'`))).toBe(
+          true,
+        )
+      }
     })
 
     // A step gated on `steps.<id>` skips silently when no step has that id.

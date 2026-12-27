@@ -49,10 +49,11 @@ whatever version is proposed.
    Every run also rebuilds each release pull request that is still open, as one
    commit on the new `main`, even when its notes are unchanged (`always-update`
    in `.github/release-please/config.json`). Any push to `main` leaves the open
-   ones behind it, the strict status policy merges no branch that is behind,
-   and only the App may write `release-please--*` branches, so nobody else could
-   bring them up to date. The rebuild drops the branch's ledger commit, and step
-   2 records the entry again on the new tree.
+   ones behind it, and no ruleset stops a branch that is behind from merging: a
+   release merged that way would carry a ledger entry for an older tree. Only
+   the App may write `release-please--*` branches, so nobody else could bring
+   them up to date. The rebuild drops the branch's ledger commit, and step 2
+   records the entry again on the new tree.
 2. **Ledger entry.** Until its version is recorded, the release pull request is
    red: `task check:published` fails on a manifest version, other than `0.0.0`,
    that is neither tagged nor in `published.json`. The same `release.yml`
@@ -71,8 +72,8 @@ whatever version is proposed.
    release pull request stays red until then. If the job failed, dispatch
    `release.yml` from `main` with any published tag: the dispatch re-verifies
    the tag, changes nothing in it, and records every open release branch again.
-3. **Tag and draft.** The release pull request squash-merges, and the strict
-   status policy means its branch is up to date first. release-please tags the
+3. **Tag and draft.** The release pull request squash-merges, once its required
+   checks pass on the tree step 2 recorded. release-please tags the
    merge commit and creates a **draft** GitHub Release. The tag is forced at
    merge because a draft would otherwise get its tag only when published.
    release-please reads the version from the merged pull request's body, the
