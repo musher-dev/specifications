@@ -11,10 +11,10 @@
  * CONF family, which states the same rules as CONF-01 to CONF-09, became
  * enforced (docs/adr/0037). `task check:conventions` runs them now.
  *
- * NON-NORMATIVE, like everything under tools/.
+ * NON-NORMATIVE, like everything under tests/ and tools/.
  */
-import { git } from '../lib/git.ts'
-import { Failures, REPO_ROOT, ROOT_ENTRIES } from '../lib/layout.ts'
+import { git } from '../../tools/src/lib/git.ts'
+import { Failures, REPO_ROOT, ROOT_ENTRIES } from '../../tools/src/lib/layout.ts'
 
 /**
  * Every root entry git tracks that `ROOT_ENTRIES` does not name, as

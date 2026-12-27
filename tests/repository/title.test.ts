@@ -5,7 +5,6 @@
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { REPO_ROOT } from '../lib/layout.ts'
 import { readVocabulary, titleProblems, type Vocabulary } from './title.ts'
 
 const VOCABULARY: Vocabulary = {
@@ -64,7 +63,7 @@ describe('readVocabulary', () => {
 
 describe('the command line', () => {
   const run = (env: { [key: string]: string }) =>
-    spawnSync('bun', ['run', join(REPO_ROOT, 'tools', 'src', 'policy', 'title.ts')], {
+    spawnSync('bun', ['run', join(import.meta.dir, 'title.ts')], {
       encoding: 'utf8',
       env: { PATH: process.env.PATH ?? '', ...env },
     })

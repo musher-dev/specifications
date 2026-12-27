@@ -12,10 +12,10 @@
  * generated beside it are generated but deliberately committed, so they are not
  * build output here; `task check:docs` holds them current.
  *
- * NON-NORMATIVE, like everything under tools/.
+ * NON-NORMATIVE, like everything under tests/ and tools/.
  */
-import { git } from '../lib/git.ts'
-import { Failures, GENERATED_PATH_PATTERNS, REPO_ROOT } from '../lib/layout.ts'
+import { git } from '../../tools/src/lib/git.ts'
+import { Failures, GENERATED_PATH_PATTERNS, REPO_ROOT } from '../../tools/src/lib/layout.ts'
 
 /** Every tracked path that is build output, repo-relative and sorted. */
 export function trackedBuildOutput(repoRoot: string): string[] {

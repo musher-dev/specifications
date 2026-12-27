@@ -35,7 +35,6 @@ import {
   ADR_DIR,
   CORE_FAMILY,
   discoverFamilies,
-  Failures,
   type Family,
   familyPaths,
   inRepo,
@@ -870,16 +869,3 @@ export function runTerms(repoRoot: string = REPO_ROOT): TermsReport {
     warnings: identifiers.discouraged,
   }
 }
-
-function main(): void {
-  const report = runTerms()
-  for (const warning of report.warnings) console.warn(`  ! ${warning}`)
-  const failures = new Failures()
-  for (const problem of report.records) failures.add(problem)
-  for (const finding of report.findings) failures.add(finding)
-  failures.report(
-    `${TERMINOLOGY_FILE} is valid, and every identifier and defined term has a record.`,
-  )
-}
-
-if (import.meta.main) main()

@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test'
-import { discoverFamilies, Failures, familyPaths, type Json } from '../lib/layout.ts'
-import { FixtureRepo } from '../testing/fixture.ts'
-import { Pipeline } from '../testing/pipeline.ts'
+import { discoverFamilies, Failures, familyPaths, type Json } from '../../tools/src/lib/layout.ts'
+import { readLedger, taggedEntries } from '../../tools/src/publication/ledger.ts'
+import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
+import { Pipeline } from '../../tools/src/testing/pipeline.ts'
 import { replayRelease } from './compat.ts'
-import { readLedger, taggedEntries } from './ledger.ts'
 
 const repos: FixtureRepo[] = []
 afterEach(() => {

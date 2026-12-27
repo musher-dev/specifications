@@ -18,7 +18,7 @@
  * The CLI is AGPL-3.0. It is used as a development and CI tool only; nothing it
  * produces is distributed, and no schema in this repository derives from it.
  *
- * NON-NORMATIVE, like everything under tools/.
+ * NON-NORMATIVE, like everything under tests/ and tools/.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -31,8 +31,8 @@ import {
   relativeToRepo,
   sourceModules,
   walkObjects,
-} from '../lib/layout.ts'
-import { ensureBundleFile, familyBundle } from './bundle.ts'
+} from '../../tools/src/lib/layout.ts'
+import { ensureBundleFile, familyBundle } from '../../tools/src/schema/bundle.ts'
 
 /**
  * Sourcemeta lint rules this repository does not adopt, and why.
@@ -202,7 +202,7 @@ function main(): void {
       if (rule === undefined || EXCLUDED_RULES.has(rule)) continue
       failures.add(
         `${relativeToRepo(bundlePath)}: ${line.trim()}\n` +
-          `      Fix it, or add "${rule}" to EXCLUDED_RULES in tools/src/schema/standards.ts ` +
+          `      Fix it, or add "${rule}" to EXCLUDED_RULES in tests/specifications/standards.ts ` +
           'with a reason a reviewer can disagree with.',
       )
     }

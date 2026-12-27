@@ -18,7 +18,7 @@
  * it can still run `task check`. Under `CI=true` an absent CLI fails instead:
  * CI installs it, and a skip there would pass a gate that never ran.
  *
- * NON-NORMATIVE, like everything under tools/.
+ * NON-NORMATIVE, like everything under tests/ and tools/.
  */
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -37,11 +37,11 @@ import {
   REPO_ROOT,
   readJson,
   relativeToRepo,
-} from '../lib/layout.ts'
-import { ensureBundleFile } from '../schema/bundle.ts'
-import { reportAbsentCli } from '../schema/standards.ts'
-import { parseDocument } from '../validation/document.ts'
-import { compileFamily } from '../validation/validator.ts'
+} from '../../tools/src/lib/layout.ts'
+import { ensureBundleFile } from '../../tools/src/schema/bundle.ts'
+import { parseDocument } from '../../tools/src/validation/document.ts'
+import { compileFamily } from '../../tools/src/validation/validator.ts'
+import { reportAbsentCli } from './standards.ts'
 
 interface Subject {
   readonly path: string
