@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.4](https://github.com/musher-dev/specifications/compare/listing/v2.3.3...listing/v2.3.4) (2026-12-27)
+
+
+### Specification prose
+
+* **component:** say where work is kept in the five families that follow core ([#398](https://github.com/musher-dev/specifications/issues/398)) ([eca8336](https://github.com/musher-dev/specifications/commit/eca8336de7f76ff13b4cf2d23acfd14407cb2eda))
+
 ## [2.3.3](https://github.com/musher-dev/specifications/compare/listing/v2.3.2...listing/v2.3.3) (2026-12-27)
 
 
