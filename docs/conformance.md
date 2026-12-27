@@ -344,7 +344,7 @@ client is permitted to run conforms at `document`. This is a claim about adapter
 behaviour across the corpus, not proof that every document it encounters has
 sufficient context.
 
-The behaviour suites `normalization`, `rendering` and `lifecycle` are claimed
+The behaviour suites `normalization`, `rendering`, `lifecycle` and `worklist` are claimed
 beside a scope, never instead of one ([Behavioural cases](#behavioural-cases)).
 
 ### Reporting a result
@@ -424,6 +424,8 @@ testing sensitivity.
 | `rendering` | `form` | Ordered array of `name`, `label`, `control`, `order` (null when omitted), and effective `prominence`; a field whose `control` is `options` also carries `options`, as authored, and effective `editable` |
 | `lifecycle` | `revision` | `VALID` when `input.revision` exceeds `input.highestPublishedRevision`; otherwise `INVALID` with `ERR_REVISION_NOT_INCREASING` at `/metadata/revision` |
 | `lifecycle` | `credential` | Count `generated` and ordered `values` for `input.steps`, each `{deployment, parameter, rotation}` |
+| `worklist` | `apply` | `results`, one entry a step, the `worklist` they leave, and `changes`, one entry a step that changed it ([Worklist cases](#worklist-cases)) |
+| `worklist` | `accept` | `wellFormed`: whether `input.worklist` is a well-formed worklist ([Worklist cases](#worklist-cases)) |
 | `lifecycle` | `connection` | Counts `issued` and `persisted`, and ordered `observations` (`status`, and for a selection its `identity`, `version`, `credential` and `rotation`) for `input.steps`, each `{deployment, parameter, generation?, defaultVersion?, fault?, revoked?}` |
 
 ### <a id="resolution-context"></a>Resolution context
@@ -597,6 +599,98 @@ A profile is available in the region when one of its hosts is in it, and a
 node's placement is satisfiable when one such host meets every constraint at
 once. Every value is synthetic: a fixture describes a platform, never a real
 one.
+
+### <a id="worklist-cases"></a>Worklist cases
+
+The `worklist` suite pins how a desk's worklist changes
+([desk v2 §13](../specifications/desk/v2/spec.md#worklist)). Its cases are in the
+desk family's `behavior.json`, and no other family has any.
+
+**`apply`** starts from a worklist and takes steps in order. `input` has:
+
+| Key | Shape |
+|---|---|
+| `worklist` | The worklist before the first step, valid against the [desk-work schema](../specifications/desk/v2/interfaces/desk-work.schema.json) and well formed |
+| `steps` | The steps, each with an `action`, the `actor` that takes it (`name` and `role`), the time `at` it is taken, and the action's own keys below |
+| `notAllowed` | Optional list of `{role, action}`: what the host does not let a role do. Left out, every role may do everything |
+
+| `action` | Its keys |
+|---|---|
+| `add` | `id`, `ref`, `title`; optional `summary`, `notes`, `links`, `source`, `checks` as `{id, sentence}`, and `reopen`, true to reopen a closed item of the same source |
+| `describe` | `ref`; optional `generation`, `title`, `summary`, `standing`, `notes`, `links`. A key given replaces the member, and one left out leaves it |
+| `add-check`, `reword-check` | `ref`, `checkId`, `sentence` |
+| `meet-check` | `ref`, `checkId`, and `evidence` or `evidenceLink` |
+| `drop-check` | `ref`, `checkId`, `reason` |
+| `block` | `ref`, `blockId`, `reason`, `note`; optional `link`, `item` |
+| `unblock` | `ref`, `blockId` |
+| `shape`, `return`, `reopen` | `ref` |
+| `take` | `ref`, or `next` as `true` for the next item; optional `delegate` |
+| `close` | `ref`, `outcome`; optional `result` |
+| `move` | `ref`, and one of `to` (`top` or `bottom`), `before` or `after` (another item's `ref`) |
+
+A step may leave out a key it needs. That is a malformed request, and the case
+pins that it is refused.
+
+The observation has three members:
+
+- `results`, one entry a step. `{"status": "DONE", "ref": …}` names the item the
+  step acted on, with `"overLimit": true` when a take leaves more in progress than
+  the list's `limit`. `{"status": "REFUSED", "code": …}` carries the code
+  [desk v2 §13.4](../specifications/desk/v2/spec.md#refusals) gives the refusal. A
+  case for a refusal that section gives no code pins `/results/0/status` alone, so
+  an implementation may report what it likes beside it;
+- `worklist`, the list after the last step. An empty `links`, `checks` or `blocks`
+  is left out;
+- `changes`, one `{ref, actor, at}` for each step that changed the worklist, in
+  order. A refused step, one that changed nothing, and one that changed only a
+  source's `readAt` have none.
+
+A step's `at` is the implementation's clock, and the `id`, `ref`, `checkId` and
+`blockId` of what a step adds are what it would have minted. An adapter supplies
+them in place of its own. One whose implementation cannot take them maps its own
+identifiers and times to the case's before it compares.
+
+An adapter whose host has a fixed policy runs a case with `notAllowed` when that
+policy refuses the same action to the same role, and otherwise reports it as
+skipped.
+
+**`accept`** reads `input.worklist` and observes `wellFormed`: whether it is valid
+against the schema and meets
+[`DESK-LIST-001`](../specifications/desk/v2/spec.md#DESK-LIST-001). A list that is
+not well formed breaks one rule and no other.
+
+This case takes an item nobody holds:
+
+```json
+{
+  "id": "worklist-example",
+  "suite": "worklist",
+  "operation": "apply",
+  "requirements": ["DESK-ITEM-007"],
+  "input": {
+    "worklist": { "desk": "product-engineering", "items": ["…"] },
+    "steps": [
+      {
+        "action": "take",
+        "ref": "w-7k3f",
+        "actor": { "name": "dagger", "role": "COORDINATOR" },
+        "at": "2026-03-02T09:30:00Z"
+      }
+    ]
+  },
+  "expect": {
+    "/results": [{ "status": "DONE", "ref": "w-7k3f" }],
+    "/worklist": { "desk": "product-engineering", "items": ["…"] },
+    "/changes": [
+      {
+        "ref": "w-7k3f",
+        "actor": { "name": "dagger", "role": "COORDINATOR" },
+        "at": "2026-03-02T09:30:00Z"
+      }
+    ]
+  }
+}
+```
 
 ### Resolution observations
 

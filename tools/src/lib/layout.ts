@@ -351,11 +351,12 @@ const ABSENT_BY_ROLE: { readonly [role in FamilyRole]: readonly FamilyPart[] } =
  * Parts only some families carry, with the families that do. A part not named
  * here is carried by every family its role allows. `interfaces/` holds the
  * schemas of what is not an authored document: core's registry and result
- * schemas, blueprint's connection evidence and agent's agent context. `protocols/` is component's
- * connection protocol registry (docs/adr/0043, docs/adr/0045).
+ * schemas, blueprint's connection evidence, agent's agent context and desk's
+ * worklist (docs/adr/0079). `protocols/` is component's connection protocol
+ * registry (docs/adr/0043, docs/adr/0045).
  */
 const PART_FAMILIES: { readonly [part in FamilyPart]?: readonly string[] } = {
-  interfaces: [CORE_FAMILY, 'blueprint', 'agent'],
+  interfaces: [CORE_FAMILY, 'blueprint', 'agent', 'desk'],
   protocols: ['component'],
 }
 
@@ -380,6 +381,19 @@ export const PART_SINCE: { readonly [part in FamilyPart]?: string } = {
  * first release, so `PART_SINCE` does not apply to it.
  */
 const FLOORED_FAMILIES: readonly string[] = [CORE_FAMILY, 'component', 'blueprint', 'listing']
+
+/**
+ * Floors of a part one family gained after its own first release, where that is
+ * not the part's floor. Desk released without `interfaces/` until its worklist
+ * (docs/adr/0079 §3). Set each to the version of the release that first carries
+ * the part, before merging it: a release below the floor that did carry the part
+ * would be staged without it.
+ */
+const FAMILY_PART_SINCE: {
+  readonly [family: string]: { readonly [part in FamilyPart]?: string }
+} = {
+  desk: { interfaces: '2.3.0' },
+}
 
 /**
  * Family versions that legitimately lack a part beyond their role, keyed
@@ -439,7 +453,9 @@ export function hasPart(name: string, major: string, part: FamilyPart, version?:
   if (ABSENT_BY_ROLE[familyRole(name)].includes(part)) return false
   const carriers = PART_FAMILIES[part]
   if (carriers !== undefined && !carriers.includes(name)) return false
-  const since = FLOORED_FAMILIES.includes(name) ? PART_SINCE[part] : undefined
+  const since =
+    FAMILY_PART_SINCE[name]?.[part] ??
+    (FLOORED_FAMILIES.includes(name) ? PART_SINCE[part] : undefined)
   if (version !== undefined && since !== undefined && !versionAtLeast(version, since)) return false
   return !(ABSENT_PARTS[`${name}/${major}`] ?? []).includes(part)
 }
@@ -935,4 +951,9 @@ export const VALIDATION_RESULT_SCHEMA_FILE = 'validation-result.schema.json'
 /** Absolute path of core `<major>`'s validation result schema in `repoRoot`. */
 export function validationResultSchemaPath(repoRoot: string, major: string): string {
   return join(repoRoot, familyPaths(CORE_FAMILY, major).interfaces, VALIDATION_RESULT_SCHEMA_FILE)
+}
+
+/** Absolute path of desk `<major>`'s worklist schema in `repoRoot` (docs/adr/0079). */
+export function deskWorkSchemaPath(repoRoot: string, major: string): string {
+  return join(repoRoot, familyPaths('desk', major).interfaces, 'desk-work.schema.json')
 }

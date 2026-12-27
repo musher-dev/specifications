@@ -191,6 +191,7 @@ describe('hasPart', () => {
     expect(hasPart(CORE_FAMILY, 'v2', 'interfaces')).toBe(true)
     expect(hasPart('blueprint', 'v2', 'interfaces')).toBe(true)
     expect(hasPart('agent', 'v2', 'interfaces')).toBe(true)
+    expect(hasPart('desk', 'v2', 'interfaces')).toBe(true)
     expect(hasPart('component', 'v2', 'interfaces')).toBe(false)
     expect(hasPart('listing', 'v2', 'interfaces')).toBe(false)
     expect(hasPart('component', 'v2', 'protocols')).toBe(true)
@@ -218,6 +219,14 @@ describe('hasPart', () => {
     expect(hasPart('agent', 'v2', 'registry', '2.0.0')).toBe(true)
     expect(hasPart('agent', 'v2', 'interfaces', '2.0.0')).toBe(true)
     expect(hasPart('agent', 'v2', 'protocols', '2.0.0')).toBe(false)
+  })
+
+  test('desk gained its interface after its first releases, and has a floor of its own', () => {
+    // docs/adr/0079 §3: the releases before the worklist carry a registry and no interface.
+    expect(hasPart('desk', 'v2', 'registry', '2.0.0')).toBe(true)
+    for (const version of ['2.0.0', '2.1.0', '2.2.0'])
+      expect(hasPart('desk', 'v2', 'interfaces', version)).toBe(false)
+    expect(hasPart('desk', 'v2', 'interfaces', '2.3.0')).toBe(true)
   })
 })
 

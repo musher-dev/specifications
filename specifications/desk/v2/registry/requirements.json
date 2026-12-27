@@ -46,6 +46,121 @@
       "id": "DESK-ACCESS-005",
       "anchor": "DESK-ACCESS-005",
       "section": "access-requirements"
+    },
+    {
+      "id": "DESK-ITEM-001",
+      "anchor": "DESK-ITEM-001",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-002",
+      "anchor": "DESK-ITEM-002",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-003",
+      "anchor": "DESK-ITEM-003",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-004",
+      "anchor": "DESK-ITEM-004",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-005",
+      "anchor": "DESK-ITEM-005",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-006",
+      "anchor": "DESK-ITEM-006",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-007",
+      "anchor": "DESK-ITEM-007",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-008",
+      "anchor": "DESK-ITEM-008",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-009",
+      "anchor": "DESK-ITEM-009",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-010",
+      "anchor": "DESK-ITEM-010",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-011",
+      "anchor": "DESK-ITEM-011",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-012",
+      "anchor": "DESK-ITEM-012",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-013",
+      "anchor": "DESK-ITEM-013",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-ITEM-014",
+      "anchor": "DESK-ITEM-014",
+      "section": "work-actions"
+    },
+    {
+      "id": "DESK-LIST-001",
+      "anchor": "DESK-LIST-001",
+      "section": "worklist-order"
+    },
+    {
+      "id": "DESK-LIST-002",
+      "anchor": "DESK-LIST-002",
+      "section": "worklist-order"
+    },
+    {
+      "id": "DESK-LIST-003",
+      "anchor": "DESK-LIST-003",
+      "section": "worklist-order"
+    },
+    {
+      "id": "DESK-LIST-004",
+      "anchor": "DESK-LIST-004",
+      "section": "worklist-order"
+    },
+    {
+      "id": "DESK-LIST-005",
+      "anchor": "DESK-LIST-005",
+      "section": "worklist-order"
+    },
+    {
+      "id": "DESK-LIST-006",
+      "anchor": "DESK-LIST-006",
+      "section": "worklist-order"
+    },
+    {
+      "id": "DESK-LIST-007",
+      "anchor": "DESK-LIST-007",
+      "section": "worklist-order"
+    },
+    {
+      "id": "DESK-LIST-008",
+      "anchor": "DESK-LIST-008",
+      "section": "worklist-order"
+    },
+    {
+      "id": "DESK-LIST-009",
+      "anchor": "DESK-LIST-009",
+      "section": "worklist-order"
     }
   ]
 }

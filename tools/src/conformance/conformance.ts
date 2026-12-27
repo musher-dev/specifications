@@ -1222,6 +1222,12 @@ function checkCoverage(family: Family, exercised: ReadonlySet<string>, failures:
  */
 const UNPINNED: ReadonlyMap<string, string> = new Map([
   [
+    'DESK-ITEM-014',
+    'Returning the work of an agent that was removed is an act of the host, decided from the ' +
+      'identity it authenticated; the worklist operation applies actions by agents only and ' +
+      'observes neither a removal nor an identity',
+  ],
+  [
     'COMP-JOB-001',
     'When an unscheduled JOB runs (once per rollout, ordered against nothing), that its ' +
       'outcome is recorded, that it is not retried and that its failure blocks no other ' +

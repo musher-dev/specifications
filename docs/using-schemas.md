@@ -127,12 +127,15 @@ the prose by hand, as JSON
 | `interfaces/registry/*.schema.json` | core | The schema each registry file and the term records are valid against. |
 | `protocols/*.json` | component | One record per connection protocol, with its members, and `categories.json` ([ADR 0045](adr/0045-connection-protocols-are-a-registry.md)). |
 | `interfaces/connection-evidence.schema.json` | blueprint | The shape of the `connections` resolution context, generated from component's protocol records. |
+| `interfaces/agent-context.schema.json` | agent | The payload a host hands a harness when it runs an agent. |
+| `interfaces/desk-work.schema.json` | desk, from the first release that carries it | A desk's worklist and its work items ([ADR 0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)). |
 
 Each is part of a gated interface in `.repo/outputs.toml`: `core-registry`,
 `component-registry`, `blueprint-registry` and `listing-registry` for each
 family's `registry/`, `core-validation-result` and `core-registry-schemas` for
 core's `interfaces/`, `component-protocols` for `protocols/`, and
-`blueprint-connection-evidence` for blueprint's `interfaces/`. Each is listed
+`blueprint-connection-evidence`, `agent-context` and `desk-work` for the
+`interfaces/` of blueprint, agent and desk. Each is listed
 with every file's SHA-256 in the archive's `release.json`, so a vendored copy is checked offline
 like the bundle. `spec.md` stays normative: a registry is generated from it by
 `task docs`, and `task check:docs` fails when the two disagree. Within a major

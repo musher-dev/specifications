@@ -9396,6 +9396,341 @@
       ]
     },
     {
+      "id": "desk.work-item",
+      "display_name": "work item",
+      "context": "desk",
+      "definition": "One piece of work at a desk, from when it is added until it is closed: a short summary that links to where the details live, in one of four phases.",
+      "shortDefinition": "One piece of work at a desk.",
+      "part_of": [
+        "desk.worklist"
+      ],
+      "identifiers": {
+        "fields": [
+          "id",
+          "ref",
+          "title",
+          "summary",
+          "phase",
+          "shapedAt",
+          "outcome",
+          "result",
+          "closedAt",
+          "links",
+          "standing",
+          "notes",
+          "startedAt",
+          "addedBy",
+          "addedAt",
+          "updatedAt",
+          "generation",
+          "state",
+          "role"
+        ],
+        "values": [
+          "BACKLOG",
+          "READY",
+          "IN_PROGRESS",
+          "CLOSED",
+          "COMPLETED",
+          "NOT_PLANNED",
+          "DUPLICATE",
+          "HANDED_OFF",
+          "COORDINATOR",
+          "WORKER",
+          "FEEDER"
+        ],
+        "defs": [
+          "WorkItem",
+          "WorkItemRef",
+          "WorkOutcome",
+          "WorkLink",
+          "WorkUrl",
+          "WorkTime",
+          "WorkActor",
+          "WorkPartId"
+        ],
+        "requirement_prefixes": [
+          "DESK-ITEM"
+        ]
+      },
+      "example": "Fix the export that drops rows, linked to its issue.",
+      "confusables": [
+        "The assistant's work item, on Musher's platform, which is always called that.",
+        "A kind of work, one standing route through a desk, described in the desk's document.",
+        "A catalog item, a directory of documents."
+      ],
+      "source": [
+        "desk v2 §1.1",
+        "desk v2 §13.1",
+        "ADR 0079"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "desk"
+      ]
+    },
+    {
+      "id": "desk.worklist",
+      "display_name": "worklist",
+      "context": "desk",
+      "definition": "The one ordered list of a desk's work items, which agents write and people read: the open ones in order, then the closed ones, newest first.",
+      "shortDefinition": "A desk's one ordered list of its work.",
+      "associated": [
+        {
+          "relation": "belongs-to",
+          "term": "desk.desk"
+        }
+      ],
+      "identifiers": {
+        "fields": [
+          "desk",
+          "items",
+          "limit"
+        ],
+        "requirement_prefixes": [
+          "DESK-LIST"
+        ]
+      },
+      "confusables": [
+        "A queue, which hands its items out; an agent takes an item from this.",
+        "A desk document, which an author writes and which carries no work."
+      ],
+      "source": [
+        "desk v2 §1",
+        "desk v2 §1.1",
+        "desk v2 §13",
+        "ADR 0079"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "desk"
+      ]
+    },
+    {
+      "id": "desk.check",
+      "display_name": "check",
+      "context": "desk",
+      "definition": "One sentence that must hold for a work item to be done: open, met with how it was found to hold, or dropped with a reason.",
+      "shortDefinition": "What must hold for a work item to be done.",
+      "part_of": [
+        "desk.work-item"
+      ],
+      "identifiers": {
+        "fields": [
+          "checks",
+          "sentence",
+          "evidence",
+          "evidenceLink"
+        ],
+        "values": [
+          "OPEN",
+          "MET",
+          "DROPPED"
+        ],
+        "defs": [
+          "WorkCheck"
+        ]
+      },
+      "example": "The export keeps every row.",
+      "confusables": [
+        "A success criterion, which is about how well the whole desk does.",
+        "A repository check, such as one CI runs."
+      ],
+      "source": [
+        "desk v2 §13.1",
+        "ADR 0079"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "desk"
+      ]
+    },
+    {
+      "id": "desk.block",
+      "display_name": "block",
+      "context": "desk",
+      "definition": "One reason an open work item cannot move on, and since when: a person has to answer, other work comes first, or something outside is in the way.",
+      "shortDefinition": "Why a work item cannot move on.",
+      "part_of": [
+        "desk.work-item"
+      ],
+      "identifiers": {
+        "fields": [
+          "blocks",
+          "note",
+          "item",
+          "since"
+        ],
+        "values": [
+          "INPUT",
+          "DEPENDENCY",
+          "EXTERNAL"
+        ],
+        "defs": [
+          "WorkBlock"
+        ]
+      },
+      "confusables": [
+        "A phase: an item keeps its phase and its place while it has one.",
+        "A YAML mapping under one key, such as a component's workload block."
+      ],
+      "source": [
+        "desk v2 §13.1",
+        "ADR 0079"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "desk"
+      ]
+    },
+    {
+      "id": "desk.holder",
+      "display_name": "holder",
+      "context": "desk",
+      "definition": "The agent that has taken a work item and answers for it, by the name it reports.",
+      "shortDefinition": "The agent that has taken a work item.",
+      "associated": [
+        {
+          "relation": "takes",
+          "term": "desk.work-item"
+        }
+      ],
+      "identifiers": {
+        "fields": [
+          "holder"
+        ],
+        "defs": [
+          "WorkParty"
+        ]
+      },
+      "source": [
+        "desk v2 §13.1",
+        "ADR 0079"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "desk"
+      ]
+    },
+    {
+      "id": "desk.delegate",
+      "display_name": "delegate",
+      "context": "desk",
+      "definition": "The agent or worker that does a work item for its holder, as the holder names it, and that may close the item but gains no other right.",
+      "shortDefinition": "Who does a work item for its holder.",
+      "associated": [
+        {
+          "relation": "works-for",
+          "term": "desk.holder"
+        }
+      ],
+      "identifiers": {
+        "fields": [
+          "delegate"
+        ]
+      },
+      "source": [
+        "desk v2 §13.1",
+        "ADR 0079"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "desk"
+      ]
+    },
+    {
+      "id": "desk.work-source",
+      "display_name": "work source",
+      "context": "desk",
+      "definition": "The thing in another application that a work item was made from, such as an issue, named by its system and its identifier there.",
+      "shortDefinition": "Where a work item came from.",
+      "associated": [
+        {
+          "relation": "origin-of",
+          "term": "desk.work-item"
+        }
+      ],
+      "identifiers": {
+        "fields": [
+          "source",
+          "externalId",
+          "priority",
+          "readAt"
+        ],
+        "values": [
+          "URGENT",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "defs": [
+          "WorkSource"
+        ]
+      },
+      "confusables": [
+        "A component's source, where its code or image comes from.",
+        "An intake, where one kind of work comes in."
+      ],
+      "source": [
+        "desk v2 §13.1",
+        "ADR 0079"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "desk"
+      ]
+    },
+    {
+      "id": "desk.refusal",
+      "display_name": "refusal",
+      "context": "desk",
+      "definition": "The answer to an action that does not apply to a worklist as it stands, given as a code, after which nothing has changed.",
+      "shortDefinition": "Why a change to a worklist was not made.",
+      "associated": [
+        {
+          "relation": "protects",
+          "term": "desk.worklist"
+        }
+      ],
+      "identifiers": {
+        "values": [
+          "NOT_ALLOWED",
+          "NOT_FOUND",
+          "WRONG_PHASE",
+          "ALREADY_TAKEN",
+          "NOT_HOLDER",
+          "NOTHING_READY",
+          "CHECK_SETTLED",
+          "CONFLICT",
+          "NOT_SHAPED",
+          "CHECKS_OPEN",
+          "RESULT_NEEDED"
+        ],
+        "defs": [
+          "RefusalCode"
+        ]
+      },
+      "confusables": [
+        "A diagnostic, which says a document is wrong, in a validation phase."
+      ],
+      "source": [
+        "desk v2 §13.4",
+        "ADR 0079"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "desk"
+      ]
+    },
+    {
       "id": "project.project",
       "display_name": "project",
       "context": "project",

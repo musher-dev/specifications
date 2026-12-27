@@ -130,7 +130,8 @@ as `component-v2/`. A kind family archive's directory holds:
 - the bundle, `spec.md`, `examples/` and `conformance/`;
 - from 2.1.0, `registry/`, with the family's requirement IDs and every
   diagnostic code its documents may report, and `protocols/` for component or
-  `interfaces/` for blueprint
+  `interfaces/` for blueprint, agent and, from the first release that carries its
+  worklist, desk
   ([ADR 0043](adr/0043-registries-are-released-data-interfaces.md));
 - each transitive dependency under its family name (`core/`, `component/`),
   with specification, conformance corpus and fixture format, and examples,
@@ -149,7 +150,8 @@ as `component-v2/`. A kind family archive's directory holds:
   its files: the family's schema interface (`<family>-schema`) as the bundle,
   and from 2.1.0 its registry (`<family>-registry`) as one entry per file,
   with component's protocol records (`component-protocols`) and blueprint's
-  connection-evidence schema (`blueprint-connection-evidence`) beside it. From
+  connection-evidence schema (`blueprint-connection-evidence`), agent's context
+  (`agent-context`) and desk's worklist (`desk-work`) beside it. From
   the first release after
   [ADR 0076](adr/0076-a-familys-prose-is-a-released-interface.md), its prose
   (`<family>-prose`) lists `spec.md` and each example. A

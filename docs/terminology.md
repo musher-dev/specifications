@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-289 record(s). A record marked *proposed* is an open item, not yet a decision.
+297 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -38,6 +38,7 @@ and the words to avoid are enforced in prose by the generated
 | [artifact digest](#deployment-artifact-digest) | deployment | SHA-256 of a resolved component document. |
 | [behaviour suite](#repository-behaviour-suite) | repository | A claimable group of behavioural cases. |
 | [binding](#blueprint-binding) | blueprint | Supplies one input of one node from one origin. |
+| [block](#desk-block) | desk | Why a work item cannot move on. |
 | [blueprint](#blueprint-blueprint) | blueprint | The unit of deployment. |
 | [blueprint item](#catalog-blueprint-item) | catalog | blueprint.yaml and the components it uses, and listing.yaml once listed. |
 | [build argument](#component-build-argument) | component | A build-time literal. |
@@ -53,6 +54,7 @@ and the words to avoid are enforced in prose by the generated
 | [category](#listing-category) | listing | The closed-vocabulary shelf of a listing. |
 | [channel](#agent-channel) | agent | Where an agent is reached or posts. |
 | [charter](#agent-charter) | agent | Responsibilities and hard lines, in Markdown. |
+| [check](#desk-check) | desk | What must hold for a work item to be done. |
 | [checked API key](#blueprint-checked-api-key) | blueprint | A generated key the platform checks for machine clients. |
 | [command](#component-command) | component | Exec-form CMD replacement. |
 | [completed](#blueprint-completed) | blueprint | A rollout that is active or has failed. |
@@ -83,6 +85,7 @@ and the words to avoid are enforced in prose by the generated
 | [credential secret](#blueprint-credential-secret) | blueprint | A secret member the credential carries, never a view. |
 | [credential slot](#agent-credential-slot) | agent | A credential the agent needs, by name, never its value. |
 | [deferred obligation](#core-deferred-obligation) | core | A rule left undecided for lack of context. |
+| [delegate](#desk-delegate) | desk | Who does a work item for its holder. |
 | [deploy form](#blueprint-deploy-form) | blueprint | The form a deployer fills in. |
 | [deployer](#deployment-deployer) | deployment | Who creates or changes a deployment. |
 | [deployment](#deployment-deployment) | deployment | A blueprint revision instantiated for an organization. |
@@ -133,6 +136,7 @@ and the words to avoid are enforced in prose by the generated
 | [guaranteed input](#component-guaranteed-input) | component | Required, or with a default. |
 | [harness](#agent-harness) | agent | The software that drives the model for an agent. |
 | [hash parameter](#blueprint-hash-parameter) | blueprint | A persisted hash of a generated parameter. |
+| [holder](#desk-holder) | desk | The agent that has taken a work item. |
 | [HTTP-based](#component-http-based) | component | A connection protocol with a locator. |
 | [HTTP-routed](#component-http-routed) | component | HTTP, HTTPS, WS. |
 | [icon](#listing-icon) | listing | The item's square image. |
@@ -221,6 +225,7 @@ and the words to avoid are enforced in prose by the generated
 | [readiness](#desk-readiness) | desk | Whether a desk is ready to staff. |
 | [readiness probe](#component-readiness-probe) | component | Gates traffic, without restart. |
 | [record stage](#deployment-record-stage) | deployment | Persists the snapshot, writes the record. |
+| [refusal](#desk-refusal) | desk | Why a change to a worklist was not made. |
 | [registry](#repository-registry) | repository | A released JSON projection of a family version's IDs, codes or lists. |
 | [release](#repository-release) | repository | One tagged, immutable version of a family. |
 | [replica](#deployment-replica) | deployment | One running copy of a workload. |
@@ -301,7 +306,10 @@ and the words to avoid are enforced in prose by the generated
 | [volume allocation](#blueprint-volume-allocation) | blueprint | The size and class a node gives a volume. |
 | [what a family fixes](#core-family-parameter) | core | The choices core leaves to each family's §2. |
 | [what belongs in core](#core-membership-test) | core | The three conditions for a rule to live in core. |
+| [work item](#desk-work-item) | desk | One piece of work at a desk. |
+| [work source](#desk-work-source) | desk | Where a work item came from. |
 | [WORKER](#component-worker) | component | Long-running, not request-driven. |
+| [worklist](#desk-worklist) | desk | A desk's one ordered list of its work. |
 | [workload](#component-workload) | component | How the platform runs a component. |
 | [workload security](#component-workload-security) | component | Container settings within the allowlists. |
 | [YAML document](#core-yaml-document) | core | One parsed YAML tree, before any schema applies. |
@@ -499,6 +507,11 @@ validation result [core.validation-result]
 
 value input [component.value-input] (a kind of component.input)
   - presentation hint [component.presentation-hint]
+
+worklist [desk.worklist]
+  - work item [desk.work-item]
+    - block [desk.block]
+    - check [desk.check]
 ```
 
 ## Terms by context
@@ -3915,6 +3928,49 @@ the work, whoever does it.
   0078](adr/0078-a-desk-says-what-its-access-is-for-in-plain-words.md)
 - **Status:** approved, provisional. Tags: desk, access.
 
+#### <a id="desk-block"></a>block
+
+One reason an open work item cannot move on, and since when: a person has to
+answer, other work comes first, or something outside is in the way.
+
+- **Part of:** [work item](#desk-work-item)
+- **Identifiers:** fields: `blocks`, `note`, `item`, `since`; values: `INPUT`,
+  `DEPENDENCY`, `EXTERNAL`; defs: `WorkBlock`
+- **Not to be confused with:** A phase: an item keeps its phase and its place
+  while it has one.
+- **Not to be confused with:** A YAML mapping under one key, such as a
+  component's workload block.
+- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+  0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-check"></a>check
+
+One sentence that must hold for a work item to be done: open, met with how it
+was found to hold, or dropped with a reason.
+
+- **Part of:** [work item](#desk-work-item)
+- **Identifiers:** fields: `checks`, `sentence`, `evidence`, `evidenceLink`;
+  values: `OPEN`, `MET`, `DROPPED`; defs: `WorkCheck`
+- **Example:** The export keeps every row.
+- **Not to be confused with:** A success criterion, which is about how well the
+  whole desk does.
+- **Not to be confused with:** A repository check, such as one CI runs.
+- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+  0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-delegate"></a>delegate
+
+The agent or worker that does a work item for its holder, as the holder names
+it, and that may close the item but gains no other right.
+
+- **works for:** [holder](#desk-holder)
+- **Identifiers:** fields: `delegate`
+- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+  0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+- **Status:** approved, provisional. Tags: desk.
+
 #### <a id="desk-desk"></a>desk
 
 A standing, team-sized area of work an organization hands to agents: what comes
@@ -3993,6 +4049,16 @@ keeps.
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk, document.
 
+#### <a id="desk-holder"></a>holder
+
+The agent that has taken a work item and answers for it, by the name it reports.
+
+- **takes:** [work item](#desk-work-item)
+- **Identifiers:** fields: `holder`; defs: `WorkParty`
+- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+  0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+- **Status:** approved, provisional. Tags: desk.
+
 #### <a id="desk-intake"></a>intake
 
 The source of a kind of work's work: the system it arrives from, the event there
@@ -4035,6 +4101,21 @@ document.
   0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
 - **Status:** approved, provisional. Tags: desk.
 
+#### <a id="desk-refusal"></a>refusal
+
+The answer to an action that does not apply to a worklist as it stands, given as
+a code, after which nothing has changed.
+
+- **protects:** [worklist](#desk-worklist)
+- **Identifiers:** values: `NOT_ALLOWED`, `NOT_FOUND`, `WRONG_PHASE`,
+  `ALREADY_TAKEN`, `NOT_HOLDER`, `NOTHING_READY`, `CHECK_SETTLED`, `CONFLICT`,
+  `NOT_SHAPED`, `CHECKS_OPEN`, `RESULT_NEEDED`; defs: `RefusalCode`
+- **Not to be confused with:** A diagnostic, which says a document is wrong, in
+  a validation phase.
+- **Source:** [desk v2 §13.4](../specifications/desk/v2/spec.md#refusals), [ADR
+  0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+- **Status:** approved, provisional. Tags: desk.
+
 #### <a id="desk-result"></a>result
 
 What a kind of work gives back: what goes out, and when the work is done.
@@ -4072,6 +4153,63 @@ to people and to whoever works the desk.
   §5](../specifications/desk/v2/spec.md#charter), [ADR
   0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
 - **Status:** approved, provisional. Tags: desk, presentation.
+
+#### <a id="desk-work-item"></a>work item
+
+One piece of work at a desk, from when it is added until it is closed: a short
+summary that links to where the details live, in one of four phases.
+
+- **Part of:** [worklist](#desk-worklist)
+- **Identifiers:** fields: `id`, `ref`, `title`, `summary`, `phase`, `shapedAt`,
+  `outcome`, `result`, `closedAt`, `links`, `standing`, `notes`, `startedAt`,
+  `addedBy`, `addedAt`, `updatedAt`, `generation`, `state`, `role`; values:
+  `BACKLOG`, `READY`, `IN_PROGRESS`, `CLOSED`, `COMPLETED`, `NOT_PLANNED`,
+  `DUPLICATE`, `HANDED_OFF`, `COORDINATOR`, `WORKER`, `FEEDER`; requirement
+  prefixes: `DESK-ITEM`; defs: `WorkItem`, `WorkItemRef`, `WorkOutcome`,
+  `WorkLink`, `WorkUrl`, `WorkTime`, `WorkActor`, `WorkPartId`
+- **Example:** Fix the export that drops rows, linked to its issue.
+- **Not to be confused with:** The assistant's work item, on Musher's platform,
+  which is always called that.
+- **Not to be confused with:** A kind of work, one standing route through a
+  desk, described in the desk's document.
+- **Not to be confused with:** A catalog item, a directory of documents.
+- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+  0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-work-source"></a>work source
+
+The thing in another application that a work item was made from, such as an
+issue, named by its system and its identifier there.
+
+- **origin of:** [work item](#desk-work-item)
+- **Identifiers:** fields: `source`, `externalId`, `priority`, `readAt`; values:
+  `URGENT`, `HIGH`, `MEDIUM`, `LOW`; defs: `WorkSource`
+- **Not to be confused with:** A component's source, where its code or image
+  comes from.
+- **Not to be confused with:** An intake, where one kind of work comes in.
+- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+  0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-worklist"></a>worklist
+
+The one ordered list of a desk's work items, which agents write and people read:
+the open ones in order, then the closed ones, newest first.
+
+- **belongs to:** [desk](#desk-desk)
+- **Identifiers:** fields: `desk`, `items`, `limit`; requirement prefixes:
+  `DESK-LIST`
+- **Not to be confused with:** A queue, which hands its items out; an agent
+  takes an item from this.
+- **Not to be confused with:** A desk document, which an author writes and which
+  carries no work.
+- **Source:** [desk v2 §1](../specifications/desk/v2/spec.md#scope), [desk v2
+  §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
+  §13](../specifications/desk/v2/spec.md#worklist), [ADR
+  0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
+- **Status:** approved, provisional. Tags: desk.
 
 ### Project: a directory marked for Musher
 
