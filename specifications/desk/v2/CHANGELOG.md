@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.2.0](https://github.com/musher-dev/specifications/compare/desk/v2.1.0...desk/v2.2.0) (2026-12-27)
+
+
+### Additions
+
+* **desk:** say what access the work needs in plain words ([#379](https://github.com/musher-dev/specifications/issues/379)) ([3d5e263](https://github.com/musher-dev/specifications/commit/3d5e2638c8eddbd33cf00b69d930be2f9a492923))
+
+
+### Specification prose
+
+* **desk:** say a confirmed access list is a saved one ([#385](https://github.com/musher-dev/specifications/issues/385)) ([7911e29](https://github.com/musher-dev/specifications/commit/7911e29bb4582103e47da3d62ed0cb3bc3199051))
+
 ## [2.1.0](https://github.com/musher-dev/specifications/compare/desk/v2.0.2...desk/v2.1.0) (2026-12-24)
 
 
