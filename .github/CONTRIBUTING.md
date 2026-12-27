@@ -165,8 +165,8 @@ Use the family's own scope, such as `component`, for a change under
 `specifications/<family>/`, conformance cases included. `conformance` is for
 `docs/conformance.md`, the fixture format, alone.
 
-`release` is release-please's: it titles each release pull request
-`chore(release): release <family> <version>`.
+`release` is release-please's: it titles its release pull request
+`chore(release): release specifications from main`.
 
 `deps` and `deps-dev` are Dependabot's: a dependency update arrives as
 `build(deps):`, `build(deps-dev):`, or `ci(deps):`. See
@@ -208,7 +208,11 @@ Pick the type by what the change does to a package:
 `revert` releases nothing, because `.github/release-please/config.json` gives it
 no changelog section. To undo a rule that has been released, use `fix`.
 
-A commit touching two families enters both releases. A breaking change carries
+Every family a commit touches enters the next release, and one pull request
+releases them all ([Publication → From commit to release](../docs/publication.md#from-commit-to-release)).
+A change to a family also changes `dependencies.json` in each family built on it,
+once you run `task docs`, so they release with it and need no commit of their own.
+They take the commit's type too: a `feat` in core is a minor release of each. A breaking change carries
 `!` or a `BREAKING CHANGE:` footer, whatever its type, and a `Release-As: X.Y.Z`
 footer makes any commit releasable. A footer counts only in the squash commit's
 trailer block. `main` builds the squash message from the branch's commit

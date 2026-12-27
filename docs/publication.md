@@ -40,25 +40,27 @@ whatever version is proposed.
 
 1. **Release pull request.** Every push to `main` runs `release.yml`.
    release-please authenticates as the release GitHub App and opens or updates
-   one pull request per package that has releasable commits
-   ([CONTRIBUTING → Commit messages](../.github/CONTRIBUTING.md#commit-messages)).
-   It titles each `chore(release): release <family> <version>` and signs it off as
-   the App. The App token matters here, because a push made with `GITHUB_TOKEN`
+   one pull request, which releases every package that has releasable commits: the
+   **set** ([ADR 0082](adr/0082-the-families-that-changed-release-as-one-set.md),
+   [CONTRIBUTING → Commit messages](../.github/CONTRIBUTING.md#commit-messages)).
+   It titles it `chore(release): release specifications from main` and signs it off
+   as the App. The App token matters here, because a push made with `GITHUB_TOKEN`
    triggers no workflow, and a release pull request would then never report its
    required checks.
-   Every run also rebuilds each release pull request that is still open, as one
-   commit on the new `main`, even when its notes are unchanged (`always-update`
-   in `.github/release-please/config.json`). Any push to `main` leaves the open
-   ones behind it, and no ruleset stops a branch that is behind from merging: a
-   release merged that way would carry a ledger entry for an older tree. Only
-   the App may write `release-please--*` branches, so nobody else could bring
-   them up to date. The rebuild drops the branch's ledger commit, and step 2
-   records the entry again on the new tree.
-2. **Ledger entry.** Until its version is recorded, the release pull request is
+   Every run also rebuilds that pull request while it is open, as one commit on
+   the new `main`, even when its notes are unchanged (`always-update` in
+   `.github/release-please/config.json`). Any push to `main` leaves it behind, and
+   no ruleset stops a branch that is behind from merging: a release merged that
+   way would carry a ledger entry for an older tree. So the run turns its
+   auto-merge off first, and on again after step 2. Only the App may write
+   `release-please--*` branches, so nobody else could bring it up to date. The
+   rebuild drops the branch's ledger commit, and step 2 records the entries again
+   on the new tree. The `release-hold` label holds the whole set.
+2. **Ledger entries.** Until its versions are recorded, the release pull request is
    red: `task check:published` fails on a manifest version, other than `0.0.0`,
    that is neither tagged nor in `published.json`. The same `release.yml`
    run, in its `ledger` job after release-please, runs `task release:record`
-   on every open release branch
+   on the release branch
    ([ADR 0071](adr/0071-the-ledger-entry-is-recorded-by-the-release-workflow.md)).
    For each manifest version that
    has no tag yet, it inserts or updates the pending entry in `published.json`,
@@ -66,20 +68,23 @@ whatever version is proposed.
    App, with git hooks disabled (`-c core.hooksPath=/dev/null` and
    `--no-verify`), so no hook runs while the App token is in scope. That push
    re-runs the required checks, and `task check:published` re-derives the entry
-   and fails if it is stale. A release the dependency gate holds, because
-   another family has to release first, is not a failure: the job records
+   and fails if it is stale. A release the dependency gate holds, because a
+   family it needs is not in the set, is not a failure: the job records
    nothing, passes, and says in a notice which families it waits for. The
    release pull request stays red until then. If the job failed, dispatch
-   `release.yml` from `main` with any published tag: the dispatch re-verifies
-   the tag, changes nothing in it, and records every open release branch again.
+   `release.yml` from `main`: it records the open release branch again.
 3. **Tag and draft.** The release pull request squash-merges, once its required
-   checks pass on the tree step 2 recorded. release-please tags the
-   merge commit and creates a **draft** GitHub Release. The tag is forced at
-   merge because a draft would otherwise get its tag only when published.
-   release-please reads the version from the merged pull request's body, the
-   `## X.Y.Z` heading between its two `---` lines, so never rewrite that body
-   by hand: a body it cannot parse tags nothing.
-4. **Stage.** The `artifacts` job refuses to continue unless immutable releases
+   checks pass on the tree step 2 recorded. release-please tags the merge commit
+   once for each family in the set, and creates a **draft** GitHub Release for
+   each. The tag is forced at merge because a draft would otherwise get its tag
+   only when published. release-please reads the versions from the merged pull
+   request's body, between its two `---` lines, so never rewrite that body by
+   hand: a body it cannot parse tags nothing.
+4. **Plan.** The run finishes every tag the ledger records that has no published
+   release, whichever run tagged it, and orders them so each comes after what it
+   requires (`task release:plan`).
+5. **Stage.** Each release has an `artifacts` job of its own, side by side. It
+   refuses to continue unless immutable releases
    are enabled on the repository. It checks out the tag and applies the **tag
    guard**: on a push, the tag's commit must be an ancestor of the pushed commit
    (`GITHUB_SHA`), because a later push may pick up the release an earlier merge
@@ -94,18 +99,21 @@ whatever version is proposed.
    - runs the tagged core gate;
    - rebuilds the pinned bundle and requires its SHA-256 to equal `bundleSha256`;
    - stages the assets into `dist/release/`.
-5. **Attest and upload.** Every staged file gets a SLSA provenance attestation
-   and is uploaded to the draft.
-6. **Publish immutable.** The job publishes the draft, without marking it
-   latest, since four release lines share the repository. It then reads the
-   release back and requires `immutable: true` and each asset's `digest` to equal
-   the local file's SHA-256. From here on, neither the tag nor the assets can
-   change.
-7. **Deploy.** The last job of `release.yml` calls `deploy.yml`, which runs, in
+6. **Attest and upload.** Every staged file gets a SLSA provenance attestation
+   and is uploaded to the draft, `SHA256SUMS` last.
+7. **Publish immutable.** The `publish` job takes the releases tagged at one
+   commit together. It publishes none of them unless every draft holds the files
+   its family ships with the digests its `SHA256SUMS` names. It publishes a
+   dependency before what is built on it, and marks none as latest, since every
+   family shares the repository. It then reads each release back and
+   requires `immutable: true` and the assets the draft held. From here on, neither
+   the tag nor the assets can change. The run's summary says how long after the
+   merge the set was out.
+8. **Deploy.** The last job of `release.yml` calls `deploy.yml`, which runs, in
    order, `task check:published`, `task site:fetch`, `task site:build`,
    `task site:deploy` and `task site:verify-live`. It runs on every push, after
-   any release that push cut, when the run was not cancelled and the `plan` and
-   `artifacts` jobs each succeeded or were skipped. A failed `release-please`
+   any release that push cut, when the run was not cancelled and the `plan`,
+   `artifacts` and `publish` jobs each succeeded or were skipped. A failed `release-please`
    job does not block it: nothing partial exists when release-please fails, so
    `main` still deploys, and the failure is reported red on its own job. Both
    `release.yml` and `deploy.yml` refuse a manual dispatch from any ref other
@@ -383,8 +391,9 @@ and its bytes are checked on GitHub.
 
 The normative dependencies table in each family's §2 is the only place
 dependencies are declared. Recording selects exact versions from those declared
-major versions. Each dependency must already have a tag and an immutable ledger
-entry matching its own tagged tree. Missing dependencies, undeclared pins, wrong
+major versions. Each dependency must either have a tag and an immutable ledger
+entry matching its own tagged tree, or be pending in the same ledger with the
+tree `HEAD` holds, which is how a set releases together. Missing dependencies, undeclared pins, wrong
 major versions, cycles, and conflicting transitive releases fail. In particular,
 blueprint's core pin must agree with its selected component release's core pin.
 
@@ -392,25 +401,23 @@ A dependency's major has released only when its manifest key reads a version
 of that major. A key that reads `0.0.0`, or a version of another major, has
 never released, and recording fails with "releases first".
 
-A dependency with unreleased normative changes must release first. Pending
+A dependency with unreleased normative changes must release first, or in the same
+set. Pending
 checks and tag-owned staging classify changes; historical verification checks
 pins and ancestry without reclassifying history. Archives carry the full
 closure, so publishing component 1.1.0 cannot change blueprint 1.0.0's component
 1.0.0 schema, specification or corpus.
 
-The release order is core, then component, then blueprint, listing and project,
-then agent, then desk. A dependent's release pull request cannot be recorded,
-and stays red, until its dependencies are tagged. Nobody refreshes it by hand:
-the run that tags a dependency rebuilds every open release pull request on the
-new `main` ([step 1](#from-commit-to-release)), and recording it again then pins
-the new tag.
+The families are recorded and published in this order: core, then component,
+then blueprint, listing and project, then agent, then desk.
 
 <a id="core-release-alignment"></a>**Every core release re-releases every
-dependent family in the same release set.** A core release is followed, before
-any other release, by a release of component, blueprint and listing recorded
-against it, so no two families sit on different core releases. A dependent
-family with no change of its own still releases a patch recorded against the
-new core release, made releasable by a commit under its own directory
+dependent family in the same release set**, so no two families sit on different
+core releases. `dependencies.json` in each kind family is what makes that
+happen: it holds a hash of every specification the family depends on, so a commit
+that changes core changes a file in each family built on it, and release-please
+releases them together. `task docs` writes it, and `task check:docs` fails when
+it is stale
 ([CONTRIBUTING → How a commit reaches a release](../.github/CONTRIBUTING.md#how-a-commit-reaches-a-release)).
 
 ### Core-specific checks
@@ -484,27 +491,30 @@ follow-up 1).
 If `release.yml` fails after the tag exists but before the release is
 published, the version is tagged but not released. Every deploy then fails at
 `task site:fetch`, because deploying without the release would drop a pinned
-path. Recover by dispatching the release workflow from `main` with the tag:
+path. The next push to `main` finishes it. To finish it at once, re-run the failed
+jobs, or dispatch the release workflow from `main`:
 
 ```sh
-gh workflow run release.yml --repo musher-dev/specifications --ref main -f tag=component/v2.0.0
+gh workflow run release.yml --repo musher-dev/specifications --ref main
 ```
 
-A dispatched run skips release-please, finds the release by listing releases,
-and does only what is undone:
+A dispatched run skips release-please, finishes every release that is not
+published, and does only what is undone:
 
 - recreates a missing draft;
 - replaces any draft asset whose bytes differ;
-- verifies a release that is already published, without changing it.
+- with `-f tag=component/v2.0.0`, verifies that release again when it is already
+  published, without changing it.
 
 It checks out the tag and uses the tag's tooling and Bun version, so a dispatch
 from a newer `main` still builds what the tag describes. The tag guard requires
 the tag to be an ancestor of `origin/main`. Re-running it is safe.
 
 If a release pull request merges and nothing is tagged, release-please could not
-read the version from its body, and the next run opens a pull request for the
-version after it. Restore the body to release-please's form, with the notes
-from the merged `CHANGELOG.md` under a `## X.Y.Z` heading. Then re-run that
+read the versions from its body, and the next run opens a pull request for the
+versions after them. Restore the body to release-please's form: for each family,
+a `<details><summary><family>: X.Y.Z</summary>` block holding the notes from its
+merged `CHANGELOG.md`. Then re-run that
 push's release workflow with `gh run rerun <run-id>`, and close the pull request
 it opened by mistake.
 
@@ -514,9 +524,7 @@ dispatch cannot help either, because it only finishes a tag that exists. The
 merged pull request still carries the `autorelease: pending` label, and
 release-please tags every such pull request at its own merge commit on the next
 push to `main`. Merge any ready pull request, and that push's run tags and
-publishes the missed release. Merge no later release pull request of a family
-that depends on it first: its ledger entry cannot be recorded until the missed
-tag exists.
+publishes the missed set.
 
 ## Prerequisites before the first tag
 

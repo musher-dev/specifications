@@ -4,22 +4,28 @@ name: Release
 # and every run ends by deploying the site exactly once. See
 # docs/adr/0023-published-bytes-are-immutable-release-assets.md.
 #
-#   release_please  opens release pull requests and rebuilds every open one on
-#                   the new main (always-update); on a merged one, forces the
-#                   tag at the merge commit and creates a DRAFT release.
+#   release_please  turns auto-merge off on the open release pull request, then
+#                   opens it or rebuilds it on the new main (always-update). It
+#                   holds every family that changed (docs/adr/0082). Once it
+#                   merged, forces each family's tag at the merge commit and
+#                   creates a DRAFT release for each.
 #   ledger_plan     lists the release pull requests that are open.
-#   ledger          records each one's pending release in published.json, on
-#                   its release-please branch, before the tag exists.
-#   plan            one matrix entry {tag, release_id} per release to finish.
-#   artifacts       stages the assets and their SHA256SUMS, attests them and
-#                   uploads them to the draft, then publishes it as the release
-#                   App and proves GitHub made it immutable.
+#   ledger          records the set's pending releases in published.json, on
+#                   its release-please branch, before the tags exist.
+#   auto_merge      turns auto-merge on again.
+#   plan            every tag with no published release, in dependency order.
+#   artifacts       for each, stages the assets and their SHA256SUMS, attests
+#                   them and uploads them to the draft.
+#   publish         publishes each set, in order and only when every draft in it
+#                   is complete, as the release App, and proves GitHub made each
+#                   release immutable.
 #   deploy          deploy.yml, last, unless a release in this run failed.
 #
-# A run that fails between the tag and the publication leaves a tag with no
-# published release, and every later deploy fails site:fetch until it is
-# recovered: dispatch this workflow with that tag. Each step below is written
-# to be repeated, so a recovery does only what the failed run left undone.
+# A run that fails between the tag and the publication leaves tags with no
+# published release, and every deploy fails site:fetch until they have one. The
+# next run finishes them, whatever started it; a dispatch starts one at once.
+# Each step below is written to be repeated, so a later run does only what the
+# failed one left undone.
 
 on:
   push:
@@ -27,8 +33,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to finish or re-verify, e.g. component/v2.0.0
-        required: true
+        description: Release tag to verify again, e.g. component/v2.0.0; every unfinished release is finished anyway
+        required: false
         type: string
 
 permissions:
@@ -46,7 +52,8 @@ concurrency:
 # before it can read it.
 jobs:
   # ---------------------------------------------------------------------------
-  # release-please opens (and on merge, tags) a release PR per family. Tags land
+  # release-please opens (and on merge, tags) one release PR for every family that
+  # changed (docs/adr/0082). Tags land
   # as <family>/v<MAJOR>.<MINOR>.<PATCH>; see .github/release-please/config.json.
   #
   # It authenticates as the release GitHub App, not with GITHUB_TOKEN. A push
@@ -104,7 +111,30 @@ jobs:
           fi
           echo "Release commits are signed off as ${expected}"
 
-      - name: Open or update the release pull requests
+      # Rebuilt below, then given its ledger entries by the ledger job. Until
+      # then the branch says one thing and main another, so it must not merge.
+      # The auto_merge job turns this on again; a run that fails before it leaves
+      # it off, and the next run turns it on.
+      - name: Cancel auto-merge while the open release pull request is rebuilt
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --state open --limit 200 \
+            --json number,headRefName,isCrossRepository,autoMergeRequest --jq \
+            '.[] | select((.isCrossRepository | not) and (.headRefName | startswith("release-please--"))
+               and .autoMergeRequest != null) | .number')"
+          for number in $prs; do
+            if gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --disable-auto; then
+              echo "#${number} waits until it is rebuilt."
+            elif [ "$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json state --jq .state)" = 'MERGED' ]; then
+              echo "#${number} merged first; release-please tags it now."
+            else
+              exit 1
+            fi
+          done
+
+      - name: Open or update the release pull request
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
         with:
@@ -132,8 +162,8 @@ jobs:
           echo "Released: ${releases}"
 
   # ---------------------------------------------------------------------------
-  # Record each pending release in published.json, on its release-please
-  # branch, before the tag exists.
+  # Record the set's pending releases in published.json, on its release-please
+  # branch, before the tags exist.
   #
   # The placement is the whole design. The organization's rulesets
   # (musher-dev/.github-private) allow only squash merges, and do not require an
@@ -224,10 +254,10 @@ jobs:
       # values rather than keeping stale ones.
       #
       # 75 is WAITING_EXIT_CODE in tools/src/publication/record.ts: every
-      # refusal is a wait for another family to release first, which is the
+      # refusal is a wait for a family that is not in the set, which is the
       # dependency gate working. The step then passes, with the notice the task
-      # printed, and the release pull request stays red until the run that tags
-      # the last of those families records it. Any other failure is a failure.
+      # printed, and the release pull request stays red until a commit brings
+      # that family into the set. Any other failure is a failure.
       #
       # GITHUB_ACTIONS=false for the task alone: Task otherwise adds an error
       # annotation for every non-zero exit, a wait included. The runner still
@@ -301,7 +331,7 @@ jobs:
             -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
             push --no-verify origin "HEAD:refs/heads/${BRANCH}"
 
-  # Turns auto-merge on for the open release pull requests: each merges once its
+  # Turns auto-merge on for the open release pull request: it merges once its
   # required checks pass, unless it has the `release-hold` label
   # (engineering-conventions decision 0054).
   # After the ledger job, whose commit moves the release branch.
@@ -320,10 +350,11 @@ jobs:
       release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
   # ---------------------------------------------------------------------------
-  # The matrix of releases to finish. On a push, what release-please just cut.
-  # On a dispatch, the one tag named. Because the tags endpoint cannot see
-  # a draft, its release is found by listing releases, and recreated as a draft
-  # if the failed run never got as far as creating it.
+  # The releases to finish: every tag the ledger records that has no published
+  # release, whichever run tagged it, and the tag a dispatch names
+  # (docs/adr/0082 §4). tools/src/publication/release-plan.ts chooses and orders
+  # them. The tags endpoint cannot see a draft, so it is given a listing of every
+  # release; a tag with no release at all gets a draft here.
   # ---------------------------------------------------------------------------
   plan:
     name: Plan
@@ -335,7 +366,7 @@ jobs:
       # Listing draft releases, and creating one, both need write access.
       contents: write
     outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
+      matrix: ${{ steps.drafts.outputs.matrix }}
     steps:
       # A dispatch runs from the ref it was started on, and every job after this
       # one trusts that ref: the release matrix, the deploy of its tree. Refuse
@@ -345,54 +376,65 @@ jobs:
           REF: ${{ github.ref }}
         run: |
           if [ "$REF" != 'refs/heads/main' ]; then
-            echo "::error::release.yml runs only from refs/heads/main, not ${REF}. Dispatch it from main with the tag to recover." >&2
+            echo "::error::release.yml runs only from refs/heads/main, not ${REF}. Dispatch it from main." >&2
             exit 1
           fi
 
+      # Every tag, the ones release_please has just created among them.
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the pinned tools
+        uses: ./.github/actions/setup-tools
+        with:
+          install-args: aqua:oven-sh/bun node aqua:go-task/task
+
+      - name: List every release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # --paginate prints one array per page; -s gathers them into one.
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            | jq -s '[.[][] | {id, tag_name, draft}]' > "${RUNNER_TEMP}/releases.json"
+
+      # Without a token: it reads the ledger, the tags and that listing.
       - name: Build the release matrix
         id: plan
         env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          RELEASES: ${{ needs.release_please.outputs.releases }}
+          CUT: ${{ needs.release_please.outputs.releases }}
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          if [ "$EVENT" != 'workflow_dispatch' ]; then
-            matrix="${RELEASES:-[]}"
-          else
-            if [[ ! "$TAG" =~ ^[a-z][a-z0-9-]*/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-              echo "::error::'${TAG}' is not a release tag (<family>/v<MAJOR>.<MINOR>.<PATCH>)" >&2
-              exit 1
-            fi
-            if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" >/dev/null; then
-              echo "::error::${TAG} does not exist. Recovery finishes a tagged release; it never creates a tag." >&2
-              exit 1
-            fi
+          plan="${RUNNER_TEMP}/plan.json"
+          task release:plan RELEASES="${RUNNER_TEMP}/releases.json" PLAN="$plan"
+          echo "planned=$(cat "$plan")" >> "$GITHUB_OUTPUT"
 
-            # --paginate prints one array per page; -s gathers them into one.
-            ids="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-              | jq -sc --arg tag "$TAG" '[.[][] | select(.tag_name == $tag) | .id]')"
-            count="$(jq length <<<"$ids")"
-            if [ "$count" -gt 1 ]; then
-              echo "::error::${TAG} has ${count} releases; resolve by hand before recovering" >&2
-              exit 1
-            elif [ "$count" -eq 1 ]; then
-              id="$(jq '.[0]' <<<"$ids")"
-            else
-              id="$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
-                -f tag_name="$TAG" -f name="$TAG" -F draft=true \
-                -f body="Recreated by release.yml recovery for ${TAG}." --jq .id)"
-              echo "Recreated the missing draft for ${TAG} as release ${id}"
-            fi
-            matrix="$(jq -cn --arg tag "$TAG" --arg id "$id" '[{tag: $tag, release_id: $id}]')"
-          fi
+      - name: Create the missing drafts
+        id: drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLANNED: ${{ steps.plan.outputs.planned }}
+        run: |
+          set -euo pipefail
+          matrix="$PLANNED"
+          for tag in $(jq -r '.[] | select(.release_id == null) | .tag' <<<"$PLANNED"); do
+            id="$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
+              -f tag_name="$tag" -f name="$tag" -F draft=true \
+              -f body="Recreated by release.yml for ${tag}." --jq .id)"
+            echo "Recreated the missing draft for ${tag} as release ${id}"
+            matrix="$(jq -c --arg tag "$tag" --argjson id "$id" \
+              'map(if .tag == $tag then .release_id = $id else . end)' <<<"$matrix")"
+          done
           echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
-          echo "Matrix: ${matrix}"
 
   # ---------------------------------------------------------------------------
-  # For each release: build its assets with the tag's own tooling, attach them
-  # to the draft, publish it, and prove GitHub holds it immutably.
+  # For each release: build its assets with the tag's own tooling and attach them
+  # to its draft. Side by side: a release built on another in the same set builds
+  # that one's bundle itself (docs/adr/0082 §3). Nothing is published here.
   #
   # Data artifacts only: no binaries, no generated language bindings. See
   # docs/governance.md → Binary policy.
@@ -450,8 +492,8 @@ jobs:
 
       # The assets are published as a description of the tag, so the tag must
       # belong to this run. On a push it must be an ancestor of the pushed
-      # commit, not equal to it: release-please may pick up a release an
-      # earlier merge left untagged, on a later push. On a dispatch it must be
+      # commit, not equal to it: a run also finishes what an earlier one left. On
+      # a dispatch it must be
       # an ancestor of origin/main. Either way it must be on the default branch:
       # a tag cut from anywhere else is not a release of this repository.
       - name: Check the tag points at the tree being built
@@ -507,8 +549,8 @@ jobs:
       # names are the convention, not configuration: a kind family ships its
       # bundle and its archive, core ships the archive alone, and every release
       # ships SHA256SUMS over them (REL-18, docs/adr/0037).
-      # The current release is still a draft; its already-published dependencies
-      # are fetched and hash-verified before they are included in its archive.
+      # The current set is still in draft. A dependency outside it is published
+      # already, and is fetched and hash-verified before it goes in the archive.
       #
       # The fetch reads main's ledger, not the tag's: when a later family has
       # published since this tag was cut, the tag's ledger does not name it, and
@@ -571,6 +613,48 @@ jobs:
         with:
           subject-checksums: dist/release/SHA256SUMS
 
+      # A kind family names every exact dependency it was built against, read from the
+      # specification.json inside the archive just staged (release.json in an
+      # archive cut before docs/adr/0037). The body is edited only
+      # while the release is a draft, and only once.
+      - name: Record the specification dependencies
+        if: steps.stage.outputs.family != 'core'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.tag }}
+          RELEASE_ID: ${{ matrix.release_id }}
+          FAMILY: ${{ steps.stage.outputs.family }}
+          MAJOR: ${{ steps.stage.outputs.major }}
+          ARCHIVE: ${{ steps.stage.outputs.archive }}
+        run: |
+          set -euo pipefail
+          root="${FAMILY}-${MAJOR}"
+          if tar -tzf "$ARCHIVE" "${root}/specification.json" >/dev/null 2>&1; then
+            meta="$(tar -xzOf "$ARCHIVE" "${root}/specification.json")"
+          else
+            meta="$(tar -xzOf "$ARCHIVE" "${root}/release.json")"
+          fi
+          core_release="$(jq -r '.requires.core // ""' <<<"$meta")"
+          if [[ ! "$core_release" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::${ARCHIVE}'s specification record names no core release: ${meta}" >&2
+            exit 1
+          fi
+          note="Specification dependencies: $(jq -r '.requires | to_entries | sort_by(.key) | map(.key + "/v" + .value) | join(", ")' <<<"$meta")"
+
+          api="repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"
+          release="$(gh api "$api")"
+          body="$(jq -r '.body // ""' <<<"$release")"
+          if grep -qF "$note" <<<"$body"; then
+            echo "Already noted: ${note}"
+          elif [ "$(jq -r .draft <<<"$release")" != 'true' ]; then
+            echo "::warning::the published release does not carry '${note}'"
+          else
+            # tag_name on every edit: GitHub moves a draft edited without it to an
+            # untagged-<hash> tag, and publishing then creates that tag instead.
+            gh api -X PATCH "$api" -f tag_name="$TAG" -f body="${body}"$'\n\n'"${note}" >/dev/null
+            echo "Noted: ${note}"
+          fi
+
       # By release id, because the tags endpoint cannot see a draft. While the
       # release is a draft its assets are still ours to correct: an asset whose
       # digest already matches is left alone, one that differs is replaced, and
@@ -579,6 +663,10 @@ jobs:
       # build stopped being deterministic, and deserves a red X. The one
       # exception is SHA256SUMS on a release published before docs/adr/0037,
       # which never carried it: that release is verified on its other assets.
+      #
+      # SHA256SUMS goes last, and this step is the job's last: a draft whose
+      # SHA256SUMS names exactly its other assets is complete, which is what the
+      # publish job goes by.
       - name: Upload assets to the draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -633,52 +721,27 @@ jobs:
             done
           fi
 
-      # A kind family names every exact dependency it was built against, read from the
-      # specification.json inside the archive just staged (release.json in an
-      # archive cut before docs/adr/0037). The body is edited only
-      # while the release is a draft, and only once.
-      - name: Record the specification dependencies
-        if: steps.stage.outputs.family != 'core'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ matrix.tag }}
-          RELEASE_ID: ${{ matrix.release_id }}
-          FAMILY: ${{ steps.stage.outputs.family }}
-          MAJOR: ${{ steps.stage.outputs.major }}
-          ARCHIVE: ${{ steps.stage.outputs.archive }}
-        run: |
-          set -euo pipefail
-          root="${FAMILY}-${MAJOR}"
-          if tar -tzf "$ARCHIVE" "${root}/specification.json" >/dev/null 2>&1; then
-            meta="$(tar -xzOf "$ARCHIVE" "${root}/specification.json")"
-          else
-            meta="$(tar -xzOf "$ARCHIVE" "${root}/release.json")"
-          fi
-          core_release="$(jq -r '.requires.core // ""' <<<"$meta")"
-          if [[ ! "$core_release" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::${ARCHIVE}'s specification record names no core release: ${meta}" >&2
-            exit 1
-          fi
-          note="Specification dependencies: $(jq -r '.requires | to_entries | sort_by(.key) | map(.key + "/v" + .value) | join(", ")' <<<"$meta")"
-
-          api="repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"
-          release="$(gh api "$api")"
-          body="$(jq -r '.body // ""' <<<"$release")"
-          if grep -qF "$note" <<<"$body"; then
-            echo "Already noted: ${note}"
-          elif [ "$(jq -r .draft <<<"$release")" != 'true' ]; then
-            echo "::warning::the published release does not carry '${note}'"
-          else
-            # tag_name on every edit: GitHub moves a draft edited without it to an
-            # untagged-<hash> tag, and publishing then creates that tag instead.
-            gh api -X PATCH "$api" -f tag_name="$TAG" -f body="${body}"$'\n\n'"${note}" >/dev/null
-            echo "Noted: ${note}"
-          fi
-
+  # ---------------------------------------------------------------------------
+  # Publish, a set at a time: the releases tagged at one commit. A set is published
+  # only when every draft in it is complete, so a reader never finds a family
+  # whose dependency is missing, and a set one failure holds back does not hold
+  # back another. Within a set, a dependency is published first.
+  #
+  # It runs when an artifacts job failed, because the other set may be whole, and
+  # then fails itself for the set that is not.
+  # ---------------------------------------------------------------------------
+  publish:
+    name: Publish
+    needs: [plan, artifacts]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && needs.plan.outputs.matrix != '[]' && (needs.artifacts.result == 'success' || needs.artifacts.result == 'failure') }}
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
       # Published as the release App, not with GITHUB_TOKEN: a release published
       # with GITHUB_TOKEN starts no workflow on its `published` event (REL-19).
-      # A token minted for this step alone, with contents: write and nothing
-      # else.
       - name: Mint the release App token
         id: publisher
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
@@ -687,61 +750,102 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
 
-      # Not marked latest: four trains share one repository, and whichever
-      # released last is not the one a reader wants. Then read the release back:
-      # publication is only done when GitHub reports it immutable and holds
-      # exactly the staged assets and SHA256SUMS under the staged digests.
-      - name: Publish and verify immutability
+      # Not marked latest: every family shares one repository, and whichever
+      # released last is not the one a reader wants. Then each release is read
+      # back: publication is only done when GitHub reports it immutable and it
+      # holds the assets that were staged, under the same digests.
+      - name: Publish each complete set and verify immutability
         env:
           GH_TOKEN: ${{ steps.publisher.outputs.token }}
-          TAG: ${{ matrix.tag }}
-          RELEASE_ID: ${{ matrix.release_id }}
-          SUBJECTS: ${{ steps.stage.outputs.subjects }}
-          SUMS: ${{ steps.stage.outputs.sums }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
         run: |
           set -euo pipefail
-          api="repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"
-          mapfile -t subjects <<<"$SUBJECTS"
-          # SHA256SUMS is expected unless the release was published before
-          # docs/adr/0037 without it (see the upload step).
-          if [ "$(gh api "$api" --jq .draft)" = 'true' ] ||
-             grep -qxF "$(basename "$SUMS")" < <(gh api "$api" --jq '.assets[].name'); then
-            subjects+=("$SUMS")
-          fi
-          if [ "$(gh api "$api" --jq .draft)" = 'true' ]; then
-            gh api -X PATCH "$api" -f tag_name="$TAG" -F draft=false -f make_latest=false >/dev/null
-            echo "Published ${TAG}"
-          fi
+          releases="repos/${GITHUB_REPOSITORY}/releases"
 
-          release="$(gh api "$api")"
+          # The assets of a release as `<name> <digest>` lines, sorted.
+          assets() { jq -r '.assets[] | "\(.name) \(.digest)"' <<<"$1" | sort; }
+
+          # Says what is missing from a draft, or nothing when it is complete: it
+          # holds the files its family ships, SHA256SUMS names each of the
+          # others, and every digest is the one named there.
+          missing() {
+            local release="$1" tag="$2" family version names sums id
+            family="${tag%%/*}" version="${tag#*/v}"
+            names="${family}-v${version}.tar.gz"
+            if [ "$family" != 'core' ]; then names="${family}.schema.json"$'\n'"$names"; fi
+            id="$(jq -r '.assets[] | select(.name == "SHA256SUMS") | .id' <<<"$release")"
+            if [ -z "$id" ]; then echo 'it has no SHA256SUMS'; return; fi
+            sums="$(gh api -H 'Accept: application/octet-stream' "${releases}/assets/${id}")" || return 1
+            if [ "$(awk '{print $2}' <<<"$sums" | sort)" != "$(sort <<<"$names")" ]; then
+              echo 'SHA256SUMS does not name the files this family ships'
+            elif [ "$(awk '{print $2 " sha256:" $1}' <<<"$sums" | sort)" != \
+                   "$(assets "$release" | grep -v '^SHA256SUMS ')" ]; then
+              echo 'its assets are not the ones SHA256SUMS names'
+            fi
+          }
+
           failed=0
-          if [ "$(jq -r .tag_name <<<"$release")" != "$TAG" ]; then
-            echo "::error::release ${RELEASE_ID} was published as $(jq -r .tag_name <<<"$release"), not ${TAG}" >&2; failed=1
-          fi
-          if [ "$(jq -r .draft <<<"$release")" != 'false' ]; then
-            echo "::error::${TAG} is still a draft" >&2; failed=1
-          fi
-          if [ "$(jq -r .immutable <<<"$release")" != 'true' ]; then
-            echo "::error::${TAG} was published but GitHub does not report it immutable" >&2; failed=1
-          fi
+          for set in $(jq -r 'reduce .[].set as $s ([]; if index($s) then . else . + [$s] end) | .[]' <<<"$MATRIX"); do
+            merged="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${set}" --jq .commit.committer.date)"
+            mapfile -t members < <(jq -r --arg set "$set" '.[] | select(.set == $set) | "\(.tag) \(.release_id)"' <<<"$MATRIX")
 
-          expected="$(for path in "${subjects[@]}"; do
-            printf '%s\tsha256:%s\n' "$(basename "$path")" "$(sha256sum "$path" | cut -d' ' -f1)"
-          done | sort)"
-          actual="$(jq -r '.assets[] | "\(.name)\t\(.digest)"' <<<"$release" | sort)"
-          if ! diff <(printf '%s\n' "$expected") <(printf '%s\n' "$actual"); then
-            echo "::error::${TAG} assets do not match what was staged" >&2
-            failed=1
-          fi
+            whole=true
+            declare -A staged=()
+            for member in "${members[@]}"; do
+              read -r tag id <<<"$member"
+              release="$(gh api "${releases}/${id}")"
+              if [ "$(jq -r .tag_name <<<"$release")" != "$tag" ]; then
+                echo "::error::release ${id} is for $(jq -r .tag_name <<<"$release"), not ${tag}" >&2
+                whole=false
+              elif [ "$(jq -r .draft <<<"$release")" = 'true' ]; then
+                problem="$(missing "$release" "$tag")"
+                if [ -n "$problem" ]; then
+                  echo "::error::${tag} is not complete: ${problem}" >&2
+                  whole=false
+                fi
+              fi
+              staged[$tag]="$(assets "$release")"
+            done
+            if [ "$whole" != 'true' ]; then
+              echo "::error::Nothing tagged at ${set} was published. The next run of this workflow finishes it." >&2
+              failed=1
+              continue
+            fi
 
-          if [ "$failed" -ne 0 ]; then exit 1; fi
-          echo "${TAG} is published, immutable, and holds:"
-          printf '%s\n' "$actual"
+            for member in "${members[@]}"; do
+              read -r tag id <<<"$member"
+              if [ "$(gh api "${releases}/${id}" --jq .draft)" = 'true' ]; then
+                # tag_name on every edit: GitHub moves a draft edited without it to
+                # an untagged-<hash> tag, and publishing then creates that tag.
+                gh api -X PATCH "${releases}/${id}" -f tag_name="$tag" -F draft=false -f make_latest=false >/dev/null
+                echo "Published ${tag}"
+              fi
+              release="$(gh api "${releases}/${id}")"
+              state="$(jq -r '"\(.tag_name) draft=\(.draft) immutable=\(.immutable)"' <<<"$release")"
+              if [ "$state" != "${tag} draft=false immutable=true" ]; then
+                echo "::error::${tag} was published, but GitHub reports ${state}" >&2
+                exit 1
+              fi
+              if ! diff <(printf '%s\n' "${staged[$tag]}") <(assets "$release"); then
+                echo "::error::${tag} assets do not match what was staged" >&2
+                exit 1
+              fi
+              echo "${tag} is published, immutable, and holds:"
+              assets "$release"
+            done
+            minutes=$(( ($(date +%s) - $(date -d "$merged" +%s)) / 60 ))
+            {
+              echo "### Published $(printf '%s, ' "${members[@]% *}" | sed 's/, $//')"
+              echo
+              echo "Tagged at \`${set:0:7}\`, merged ${minutes} minutes before."
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$failed"
 
   # ---------------------------------------------------------------------------
   # Deploy, once per run and always last, so the site a push produces includes
-  # every release that push published. It runs only when plan and artifacts
-  # each succeeded or were skipped: a release that failed stops the deploy, as
+  # every release that push published. It runs only when plan, artifacts and
+  # publish each succeeded or were skipped: a release that failed stops the deploy, as
   # site:fetch would refuse its unpublished tag anyway, and the red X belongs on
   # the job that can be recovered. A failed release_please job does not block
   # it (plan is then skipped and nothing partial exists), and is reported red
@@ -750,8 +854,8 @@ jobs:
   # ---------------------------------------------------------------------------
   deploy:
     name: Deploy
-    needs: [plan, artifacts]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.plan.result == 'success' || needs.plan.result == 'skipped') && (needs.artifacts.result == 'success' || needs.artifacts.result == 'skipped') }}
+    needs: [plan, artifacts, publish]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.plan.result == 'success' || needs.plan.result == 'skipped') && (needs.artifacts.result == 'success' || needs.artifacts.result == 'skipped') && (needs.publish.result == 'success' || needs.publish.result == 'skipped') }}
     permissions:
       contents: read
     # A reusable workflow inherits no secrets by default. Without this the
