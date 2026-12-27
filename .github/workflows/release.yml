@@ -301,6 +301,24 @@ jobs:
             -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
             push --no-verify origin "HEAD:refs/heads/${BRANCH}"
 
+  # Turns auto-merge on for the open release pull requests: each merges once its
+  # required checks pass, unless it has the `release-hold` label
+  # (engineering-conventions decision 0054).
+  # After the ledger job, whose commit moves the release branch.
+  auto_merge:
+    name: Auto Merge
+    needs: [release_please, ledger]
+    if: ${{ !cancelled() && needs.release_please.result == 'success' && (needs.ledger.result == 'success' || needs.ledger.result == 'skipped') }}
+    permissions:
+      contents: write  # declared by the called workflow
+      pull-requests: write  # declared by the called workflow
+    # v0.11.5, the release whose commit 80687eb is
+    uses: musher-dev/engineering-conventions/.github/workflows/reusable-release-auto-merge.yml@80687ebe2a8bfceb4e997a470f50fec6eac3609b
+    with:
+      environment: release
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
   # ---------------------------------------------------------------------------
   # The matrix of releases to finish. On a push, what release-please just cut.
   # On a dispatch, the one tag named. Because the tags endpoint cannot see
