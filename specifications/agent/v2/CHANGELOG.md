@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.2](https://github.com/musher-dev/specifications/compare/agent/v2.2.1...agent/v2.2.2) (2026-12-27)
+
+
+### Specification prose
+
+* **agent:** say an agent that runs elsewhere acts as itself once approved ([#386](https://github.com/musher-dev/specifications/issues/386)) ([ec989b1](https://github.com/musher-dev/specifications/commit/ec989b1471c05f55a1fa7646e93d49009522a55b))
+* **component:** correct prose in the five families that follow core ([#382](https://github.com/musher-dev/specifications/issues/382)) ([605ede2](https://github.com/musher-dev/specifications/commit/605ede26505aef97d998d2217168a23e9d63abdd)), refs [#378](https://github.com/musher-dev/specifications/issues/378)
+
 ## [2.2.1](https://github.com/musher-dev/specifications/compare/agent/v2.2.0...agent/v2.2.1) (2026-12-24)
 
 
