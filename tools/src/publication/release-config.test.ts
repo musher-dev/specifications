@@ -14,8 +14,9 @@ const config = JSON.parse(
 describe(RELEASE_PLEASE_CONFIG_FILE, () => {
   // Without it, release-please rebuilds an open release pull request only when
   // its body (the changelog) changes. Every push to main leaves the others
-  // behind main, which the strict status policy will not merge, and a dependent
-  // release's ledger entry is never re-recorded once its dependency is tagged.
+  // behind main, where they would merge with a ledger entry for an older tree,
+  // and a dependent release's entry is never re-recorded once its dependency is
+  // tagged.
   // Only the release App may write those branches, so nobody else can refresh
   // them (docs/publication.md → From commit to release).
   test('rebuilds every open release pull request on main on each run', () => {

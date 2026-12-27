@@ -6,7 +6,8 @@ name: Validate
 # a red step here. The one context the organization's `required-checks` ruleset
 # requires from here is `Validate / Required`. It runs every check of the tree
 # as a step, on every change, and fails unless every check passed. On a push to
-# main, a failure opens or updates a "main is red" issue (the Report job).
+# main, a failure opens or updates a "main is red" issue, and the next pass
+# closes it (the Report job).
 #
 # A check added here is a step of `Validate / Required`, and so required with
 # no ruleset change (docs/adr/0036 §5). A check that runs for over a minute or
@@ -146,22 +147,16 @@ jobs:
           key: releases-${{ hashFiles('published.json') }}
           restore-keys: releases-
 
-      # Online, with a read-only token: the same verification the deploy runs.
-      # ALLOW_PENDING_RELEASES covers the draft window: the push that tags a
-      # release runs this before release.yml has published it, so a tagged
-      # entry whose release is not yet published warns and is left out.
-      - name: Fetch and verify the release assets (Site / Build)
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          ALLOW_PENDING_RELEASES: '1'
-        run: task site:fetch
-
-      # No `task bundle` first, and these steps run before Specifications /
-      # Schema's, which writes dist/: pinned paths come from the verified cache
-      # and every untagged alias is built in memory, which proves a clean
-      # checkout needs nothing more. site:build fetches again when the ledger has a
-      # tagged entry, so it gets the same token and flag.
+      # site:build first runs site:fetch, the same online verification the deploy
+      # runs, with a read-only token. ALLOW_PENDING_RELEASES covers the draft
+      # window: the push that tags a release runs this before release.yml has
+      # published it, so a tagged entry whose release is not yet published
+      # warns and is left out.
+      #
+      # No `task bundle` first, and this runs before Specifications / Schema's
+      # steps, which write dist/: pinned paths come from the verified cache and
+      # every untagged alias is built in memory, which proves a clean checkout
+      # needs nothing more.
       - name: Build the publication tree (Site / Build)
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         env:
@@ -202,13 +197,24 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: task changes BASE="origin/$BASE_REF" -- --diff >> "$GITHUB_STEP_SUMMARY"
 
+      # Reporting only, so it never decides the verdict: a failed or slow upload
+      # is a warning (#399, where GitHub's artifact service failed after 11
+      # minutes and a green main was reported red).
       - name: Upload the built bundles (Specifications / Schema)
+        id: upload
         if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        timeout-minutes: 2
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: dist
           path: dist/
           if-no-files-found: error
+
+      - name: Report a failed upload (Specifications / Schema)
+        if: ${{ !cancelled() && steps.upload.outcome == 'failure' }}
+        run: |
+          echo "::warning title=The built bundles were not uploaded::Every check decides on its own; run 'task bundle' to build dist/ locally."
 
       # A run cancelled while its checks ran has proved nothing, and a job whose
       # remaining steps all skipped must not pass.
@@ -219,40 +225,60 @@ jobs:
           exit 1
 
   # ===========================================================================
-  # Report: a red main alerts. Only on a push to main, only when Required
-  # failed, it opens one "main is red" issue or comments on the open one,
-  # naming the commit (whose subject names the merged pull request). The
-  # policy is to revert that squash commit first; any teammate may.
+  # Report: a red main alerts, and a green one clears the alert. Only on a push
+  # to main. When Required failed, it opens one "main is red" issue or comments
+  # on the open one, naming the commit (whose subject names the merged pull
+  # request); the policy is to revert that squash commit first, and any teammate
+  # may. When Required passed, it closes that issue, naming the run that passed.
+  # Runs on main are serialized (concurrency above), so the last word is the
+  # newest commit's.
   # ===========================================================================
   report:
     name: Report
     needs: [required]
-    if: failure() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: main is red
     steps:
-      - name: Open or update the "main is red" issue
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-          MESSAGE: ${{ github.event.head_commit.message }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      - name: Find the open "main is red" issue
+        id: issue
         run: |
           set -euo pipefail
-          title="main is red"
+          number="$(gh issue list --state open --search "\"${TITLE}\" in:title" --json number,title \
+            --jq 'map(select(.title == env.TITLE)) | first | .number // empty')"
+          echo "number=${number}" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the "main is red" issue
+        if: needs.required.result == 'failure'
+        env:
+          NUMBER: ${{ steps.issue.outputs.number }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
           subject="${MESSAGE%%$'\n'*}"
           body="Validate failed on main at ${SHA}: ${subject}
 
           Run: ${RUN_URL}
 
           Revert that squash commit first, then fix forward; any teammate may revert."
-          number="$(gh issue list --state open --search "\"${title}\" in:title" --json number,title \
-            --jq "map(select(.title == \"${title}\")) | first | .number // empty")"
-          if [ -n "${number}" ]; then
-            gh issue comment "${number}" --body "${body}"
+          if [ -n "${NUMBER}" ]; then
+            gh issue comment "${NUMBER}" --body "${body}"
           else
-            gh issue create --title "${title}" --body "${body}"
+            gh issue create --title "${TITLE}" --body "${body}"
           fi
+
+      - name: Report that main is green, on the "main is red" issue
+        if: needs.required.result == 'success' && steps.issue.outputs.number != ''
+        env:
+          NUMBER: ${{ steps.issue.outputs.number }}
+        run: |
+          gh issue close "${NUMBER}" --reason completed \
+            --comment "Validate passed on main at ${SHA}. Run: ${RUN_URL}"
