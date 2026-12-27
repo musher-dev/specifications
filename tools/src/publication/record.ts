@@ -36,7 +36,7 @@ import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { assertCoreGatePending, type PendingKindRelease } from './core-gate.ts'
 import { assertDependencyContent, selectDependencies } from './dependency-gate.ts'
-import { type LedgerEntry, readLedger, sameEntry, serializeLedger } from './ledger.ts'
+import { type Ledger, type LedgerEntry, readLedger, sameEntry, serializeLedger } from './ledger.ts'
 import {
   isCore,
   parseReleaseTag,
@@ -135,19 +135,30 @@ export function record(repoRoot: string): RecordResult {
   }
 
   const warnings: string[] = []
-  assertCoreGatePending(repoRoot, failures, warnings, gated)
+  // The gates read the entries of this whole set, which are not written yet.
+  const next: Ledger = { version: 2, releases }
+  assertCoreGatePending(repoRoot, failures, warnings, gated, next)
   for (const pending of gated) {
     const requires = releases[pending.tag]?.requires
     if (requires !== undefined)
-      assertDependencyContent(repoRoot, pending.tag, pending.path, requires, failures, warnings)
+      assertDependencyContent(
+        repoRoot,
+        pending.tag,
+        pending.path,
+        requires,
+        failures,
+        warnings,
+        'HEAD',
+        next,
+      )
   }
   if (failures.count > 0) throw new RecordError(failures)
 
   const path = inRepo(repoRoot, LEDGER_FILE)
-  const next = serializeLedger({ version: 2, releases })
+  const text = serializeLedger(next)
   const current = existsSync(path) ? readFileSync(path, 'utf8') : ''
-  const changed = current !== next
-  if (changed) writeFileSync(path, next, 'utf8')
+  const changed = current !== text
+  if (changed) writeFileSync(path, text, 'utf8')
   return { ...result, changed, warnings }
 }
 

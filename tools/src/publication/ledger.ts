@@ -25,7 +25,7 @@
  * NON-NORMATIVE, like everything under tools/.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { assertCommit, listTags, readBlobAtRef } from '../lib/git.ts'
+import { assertCommit, listTags, readBlobAtRef, tagExists, treeId } from '../lib/git.ts'
 import {
   canonicalJson,
   Failures,
@@ -197,6 +197,20 @@ export function sameEntry(a: LedgerEntry, b: LedgerEntry): boolean {
     a.bundleSha256 === b.bundleSha256 &&
     canonicalJson(a.requires ?? {}) === canonicalJson(b.requires ?? {}) &&
     (a.requires === undefined) === (b.requires === undefined)
+  )
+}
+
+/**
+ * Whether `tag` is a pending release whose recorded tree is HEAD's own: one that
+ * the merge of this commit will tag, beside every other in the ledger that is
+ * (docs/adr/0082 §3).
+ */
+export function pendingAtHead(repoRoot: string, tag: string, ledger: Ledger): boolean {
+  const entry = ledger.releases[tag]
+  return (
+    entry !== undefined &&
+    !tagExists(repoRoot, tag) &&
+    treeId(repoRoot, 'HEAD', entry.path) === entry.tree
   )
 }
 

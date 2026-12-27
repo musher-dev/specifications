@@ -20,7 +20,8 @@
  * the family version's `registry/`, `interfaces/` and `protocols/` where it
  * carries them, dependency specifications, corpora and those same parts read
  * from their exact tags, plus dependency schemas read from verified published
- * assets (never rebuilt), `LICENSE`, `NOTICE`, `specification.json` (this
+ * assets (never rebuilt, but for one tagged at the same commit, which is built
+ * and held to its recorded hash, docs/adr/0082 §3), `LICENSE`, `NOTICE`, `specification.json` (this
  * repository's record: tag, commit and dependency closure) and `release.json`
  * (the conventions' release record of the interfaces the archive delivers,
  * docs/adr/0037). Core stages only its archive. From 2.1.0 it carries its
@@ -85,7 +86,11 @@ import {
 import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { assertCoreGateTaggedContent } from './core-gate.ts'
-import { assertDependencyContent, dependencyClosure } from './dependency-gate.ts'
+import {
+  assertDependencyContent,
+  dependencyClosure,
+  type PinnedDependency,
+} from './dependency-gate.ts'
 import { readCachedBundle, readPendingReleases } from './fetch.ts'
 import { type Ledger, ledgerAtRef, sameEntry } from './ledger.ts'
 import {
@@ -310,6 +315,30 @@ function readLedgerAt(repoRoot: string, ref: string): Ledger {
   }
 }
 
+/**
+ * The bundle of a dependency tagged at the commit being staged. It may not be
+ * published yet, so it is built here, and its own ledger entry says what the
+ * bytes must be: the ones its release publishes.
+ */
+function siblingBundle(
+  repoRoot: string,
+  tag: string,
+  released: { readonly family: string; readonly major: string; readonly version: string },
+  dependency: PinnedDependency,
+): Buffer {
+  const { family: name, major, version } = released
+  const reader = gitReader(repoRoot, dependency.tag)
+  const bundle = pinnedBundle({ name, major, repoRoot }, version, { reader })
+  if (bundle === null || sha256(bundle) !== dependency.entry.bundleSha256) {
+    throw new StageError(
+      `${tag}: ${dependency.tag}, of the same set, builds a bundle that hashes to ` +
+        `${bundle === null ? '<none>' : sha256(bundle)}, but the ledger records ` +
+        `${dependency.entry.bundleSha256}`,
+    )
+  }
+  return Buffer.from(bundle)
+}
+
 export function stageRelease(
   repoRoot: string,
   tag: string,
@@ -421,7 +450,10 @@ export function stageRelease(
       const dependencyManifest: Record<string, Json> = {}
       const pendingDependencies = readPendingReleases(inRepo(repoRoot, RELEASE_CACHE_DIR))
       for (const [family, dependency] of dependencies) {
-        if (pendingDependencies.has(dependency.tag))
+        // Tagged at this very commit: one of the same set, staged beside this
+        // release and published with it (docs/adr/0082 §3, §4).
+        const sibling = tagCommit(repoRoot, dependency.tag) === commit
+        if (!sibling && pendingDependencies.has(dependency.tag))
           throw new StageError(`${tag}: dependency ${dependency.tag} has not been published`)
         const paths = releaseDirPaths(dependency.entry.path)
         requireFile(repoRoot, dependency.tag, paths.spec, join(root, family, 'spec.md'))
@@ -438,11 +470,13 @@ export function stageRelease(
           throw new StageError(`${tag}: ${dependency.tag} is not a release tag`)
         copyDataParts(repoRoot, dependency.tag, released, dependency.entry.path, join(root, family))
         if (dependency.entry.bundleSha256 !== null) {
-          const bytes = readCachedBundle(
-            inRepo(repoRoot, RELEASE_CACHE_DIR),
-            dependency.tag,
-            dependency.entry.bundleSha256,
-          )
+          const bytes = sibling
+            ? siblingBundle(repoRoot, tag, released, dependency)
+            : readCachedBundle(
+                inRepo(repoRoot, RELEASE_CACHE_DIR),
+                dependency.tag,
+                dependency.entry.bundleSha256,
+              )
           if (bytes === null)
             throw new StageError(
               `${tag}: verified dependency bundle ${dependency.tag} is missing; run task site:fetch`,

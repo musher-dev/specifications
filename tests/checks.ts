@@ -113,7 +113,7 @@ export const CHECKS: readonly Check[] = [
     task: 'check:docs',
     group: 'contracts',
     proves:
-      "Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, and each family version's `registry/`",
+      "Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, each family version's `registry/` and each kind family's `dependencies.json`",
   },
   {
     task: 'check:compat',
