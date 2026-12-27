@@ -57,9 +57,11 @@ why the line falls there.
 - **Identity**: the one of an agent's accounts ([§5](#accounts)) that it acts as
   itself under: an address, verified, that a person named as the agent's. An
   agent may have none.
-- **Acts as**: whom an agent's work is done as. An agent acts for its sponsor
-  until it has an identity, and as itself while it has one. Both are
-  organization state on the platform's API, and neither is a kind of agent.
+- **Acts as**: whom an agent's work is done as, its sponsor or itself. An agent
+  acts as itself while it has an identity or, when it runs elsewhere
+  ([§9](#runs-on)), while a member's approval of its sign-in as itself stands.
+  Otherwise it acts for its sponsor. Identity and acts as are organization state
+  on the platform's API, and neither is a kind of agent.
 - **Harness**: the agent software that drives the model: it reads the agent
   context ([§10](#agent-context)), holds the conversation and calls the tools.
 - **Grounding**: the identity-level inputs a harness consumes to know who the
@@ -95,7 +97,7 @@ NOT carry any of them, and the schema defines no field that could:
 | In the document | On the platform |
 |---|---|
 | Profile, charter, placement | Id, phase (active or suspended), sponsor |
-| Accounts it should have, by system and handle | Whether each account exists and is verified, which of them is its identity, and whom it acts as |
+| Accounts it should have, by system and handle | Whether each account exists and is verified, which of them is its identity, whom it acts as, and who approved its sign-in |
 | Requested access | Granted and observed access, including "not checked" |
 | Credential slots by name and purpose | Sealed values, last four characters, expiry, last use |
 | Channels and who is admitted | Connection state |
@@ -350,6 +352,9 @@ An action or a privilege is letters, digits and `.`, `_`, `:`, `/`, `*` and
 `-`, beginning with a letter, a digit or `*`, at most 128 characters. Each
 system's permission names are its own, and translating them into a common
 verb list would lose precision both ways; only the frame around them is common.
+A desk may say what its work needs in plain words instead
+([desk §7](../../desk/v2/spec.md#access-requirements)). A grant asks for exact
+permissions, so it names them.
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
@@ -510,9 +515,11 @@ on nothing yet is still an agent. Its `type` is:
   asks for; left out, the agent asks for the blueprint's current published
   revision.
 - `ELSEWHERE`: the agent runs on a host the platform does not run, such as a
-  workspace or a machine of the organization's own, and acts as itself through
-  its own accounts and credentials. It is still an agent, and its document
-  describes it as fully as a hosted one's.
+  workspace or a machine of the organization's own. It signs itself in to the
+  platform, and a member approves it to act as itself or as them; acting as
+  itself needs no identity ([§1.1](#terms)). On other systems it uses its own
+  accounts and credentials. It is still an agent, and its document describes it
+  as fully as a hosted one's.
   A person's own AI client acting as that person is not an `ELSEWHERE` agent:
   no agent document describes it ([§1.2](#platform-state)).
 

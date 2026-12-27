@@ -4076,7 +4076,8 @@ terms:
       - "A document's identity, its slug (agent v2 §3), which every agent has."
       - "Any other account of the agent, which gives it reach on one system and does not decide whom it acts as."
       - "A profile, the name and picture an agent shows."
-    source: [agent v2 §1.1, agent v2 §5, ADR 0075]
+      - "An approved sign-in, which lets an agent that runs elsewhere act as itself with no address."
+    source: [agent v2 §1.1, agent v2 §5, ADR 0075, ADR 0080]
     stability: provisional
     status: approved
     tags: [agent, identity]
@@ -4085,8 +4086,9 @@ terms:
     display_name: acts as
     context: agent
     definition: >-
-      Whom an agent's work is done as: its sponsor until it has an identity,
-      and itself while it has one, held by the platform as organization state
+      Whom an agent's work is done as, its sponsor or itself: itself while it
+      has an identity or, when it runs elsewhere, while a member's approval of
+      its sign-in as itself stands. Held by the platform as organization state
       and never written in an agent document.
     shortDefinition: Whom an agent works as, its sponsor or itself.
     associated:
@@ -4095,7 +4097,7 @@ terms:
     confusables:
       - "A kind of agent: there is one kind, and an agent changes whom it acts as without becoming another agent."
       - "The account a credential slot acts as (agent v2 §6.1), which is one credential's login on one system."
-    source: [agent v2 §1.1, agent v2 §1.2, ADR 0075]
+    source: [agent v2 §1.1, agent v2 §1.2, agent v2 §9, ADR 0075, ADR 0080]
     stability: provisional
     status: approved
     tags: [agent, identity]

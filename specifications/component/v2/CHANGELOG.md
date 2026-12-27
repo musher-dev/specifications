@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.5](https://github.com/musher-dev/specifications/compare/component/v2.7.4...component/v2.7.5) (2026-12-27)
+
+
+### Specification prose
+
+* **component:** correct prose in the five families that follow core ([#382](https://github.com/musher-dev/specifications/issues/382)) ([605ede2](https://github.com/musher-dev/specifications/commit/605ede26505aef97d998d2217168a23e9d63abdd)), refs [#378](https://github.com/musher-dev/specifications/issues/378)
+
 ## [2.7.4](https://github.com/musher-dev/specifications/compare/component/v2.7.3...component/v2.7.4) (2026-12-24)
 
 

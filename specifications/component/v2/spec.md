@@ -2627,7 +2627,6 @@ evidence.
 | Viewer assertions signed with an algorithm other than RS256 | A new optional field |
 | OpenID Connect post-logout redirects | A new optional field on `oidc` |
 | Schedule time zones | A new optional field on `schedule` |
-| Ordering a job against other nodes | A new optional field |
 | `capabilities` for a protocol other than a language model's | Permit `capabilities` on that protocol, with new values |
 | A connection member its protocol does not define | A new optional member with a default ([§6.4](#members)): every existing connection takes the default |
 | A connection protocol the protocol registry does not define | A new protocol record, in a minor release ([ADR 0045](../../../docs/adr/0045-connection-protocols-are-a-registry.md)) |

@@ -3553,9 +3553,10 @@ and verification are platform state.
 
 #### <a id="agent-acts-as"></a>acts as
 
-Whom an agent's work is done as: its sponsor until it has an identity, and
-itself while it has one, held by the platform as organization state and never
-written in an agent document.
+Whom an agent's work is done as, its sponsor or itself: itself while it has an
+identity or, when it runs elsewhere, while a member's approval of its sign-in as
+itself stands. Held by the platform as organization state and never written in
+an agent document.
 
 - **names:** [sponsor](#agent-sponsor)
 - **follows:** [identity](#agent-identity)
@@ -3564,8 +3565,11 @@ written in an agent document.
 - **Not to be confused with:** The account a credential slot acts as (agent v2
   §6.1), which is one credential's login on one system.
 - **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §1.2](../specifications/agent/v2/spec.md#platform-state), [ADR
-  0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md)
+  v2 §1.2](../specifications/agent/v2/spec.md#platform-state), [agent v2
+  §9](../specifications/agent/v2/spec.md#runs-on), [ADR
+  0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md),
+  [ADR
+  0080](adr/0080-an-agent-that-runs-elsewhere-acts-as-itself-once-a-member-approves-its-sign-in.md)
 - **Status:** approved, provisional. Tags: agent, identity.
 
 #### <a id="agent-agent"></a>agent
@@ -3746,9 +3750,13 @@ organization state and never marked in an agent document.
 - **Not to be confused with:** Any other account of the agent, which gives it
   reach on one system and does not decide whom it acts as.
 - **Not to be confused with:** A profile, the name and picture an agent shows.
+- **Not to be confused with:** An approved sign-in, which lets an agent that
+  runs elsewhere act as itself with no address.
 - **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
   v2 §5](../specifications/agent/v2/spec.md#accounts), [ADR
-  0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md)
+  0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md),
+  [ADR
+  0080](adr/0080-an-agent-that-runs-elsewhere-acts-as-itself-once-a-member-approves-its-sign-in.md)
 - **Status:** approved, provisional. Tags: agent, identity.
 
 #### <a id="agent-part"></a>part
