@@ -3,10 +3,21 @@
  * has gone stale.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { ADR_DIR, ADR_INDEX_FILE, TRACEABILITY_FILE } from '../lib/layout.ts'
-import { buildAdrIndex, INDEX_END, INDEX_START } from '../render/adr-index.ts'
-import { buildMatrix } from '../render/traceability.ts'
-import { FixtureRepo } from '../testing/fixture.ts'
+import { readFileSync } from 'node:fs'
+import {
+  ADR_DIR,
+  ADR_INDEX_FILE,
+  inRepo,
+  REPO_ROOT,
+  TERMINOLOGY_FILE,
+  TERMINOLOGY_SCHEMA_FILE,
+  TRACEABILITY_FILE,
+  VALE_TERMS_FILE,
+} from '../../tools/src/lib/layout.ts'
+import { buildAdrIndex, INDEX_END, INDEX_START } from '../../tools/src/render/adr-index.ts'
+import { terminologyOutputs } from '../../tools/src/render/terminology.ts'
+import { buildMatrix } from '../../tools/src/render/traceability.ts'
+import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
 import { staleDocs } from './docs.ts'
 
 let repo: FixtureRepo | null = null
@@ -56,6 +67,17 @@ describe('staleDocs', () => {
     const problems = staleDocs(repo.root)
     expect(problems).toHaveLength(1)
     expect(problems[0]).toStartWith(`${TRACEABILITY_FILE} is stale`)
+  })
+
+  test('names a glossary output that was edited by hand', () => {
+    repo = freshRepo()
+    for (const file of [TERMINOLOGY_SCHEMA_FILE, TERMINOLOGY_FILE])
+      repo.writeFile(file, readFileSync(inRepo(REPO_ROOT, file), 'utf8'))
+    for (const [path, build] of terminologyOutputs(repo.root)) repo.writeFile(path, build())
+    const glossary = `${VALE_TERMS_FILE} is stale. Run \`task docs\` and commit the result.`
+    expect(staleDocs(repo.root)).not.toContain(glossary)
+    repo.writeFile(VALE_TERMS_FILE, 'hand edit\n')
+    expect(staleDocs(repo.root)).toContain(glossary)
   })
 
   test('reports an index whose markers are gone, rather than throwing', () => {

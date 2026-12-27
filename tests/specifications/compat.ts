@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative } from 'node:path'
-import { runBehaviorCases } from '../conformance/behavior.ts'
+import { runBehaviorCases } from '../../tools/src/conformance/behavior.ts'
 import {
   type CaseIndexEntry,
   type CaseMetadata,
@@ -13,8 +13,8 @@ import {
   IMPLEMENTED_PHASES,
   loadContext,
   runCase,
-} from '../conformance/conformance.ts'
-import { listTreeFiles, readTreeAtRef } from '../lib/git.ts'
+} from '../../tools/src/conformance/conformance.ts'
+import { listTreeFiles, readTreeAtRef } from '../../tools/src/lib/git.ts'
 import {
   BEHAVIOR_FILE,
   CASE_DIAGNOSTICS_FILE,
@@ -33,10 +33,14 @@ import {
   REPO_ROOT,
   releaseDirPaths,
   requireTreeAtRef,
-} from '../lib/layout.ts'
-import { parseDocumentBytes } from '../validation/document.ts'
-import { compileFamily } from '../validation/validator.ts'
-import { type RecordedRelease, readLedger, taggedEntries } from './ledger.ts'
+} from '../../tools/src/lib/layout.ts'
+import {
+  type RecordedRelease,
+  readLedger,
+  taggedEntries,
+} from '../../tools/src/publication/ledger.ts'
+import { parseDocumentBytes } from '../../tools/src/validation/document.ts'
+import { compileFamily } from '../../tools/src/validation/validator.ts'
 
 /**
  * Documents a release asserted were valid: its examples, and every conformance

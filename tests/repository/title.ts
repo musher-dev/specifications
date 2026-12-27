@@ -23,10 +23,10 @@
  * retitle corrected is the one judged. Unset is a failure, never a pass: the
  * check is only run where a title exists.
  *
- * NON-NORMATIVE, like everything under tools/.
+ * NON-NORMATIVE, like everything under tests/ and tools/.
  */
-import { COMMIT_RULES_FILE, REPO_ROOT } from '../lib/layout.ts'
-import { readCommitRules } from './commits.ts'
+import { COMMIT_RULES_FILE, REPO_ROOT } from '../../tools/src/lib/layout.ts'
+import { readCommitRules } from '../../tools/src/policy/commits.ts'
 
 export interface Vocabulary {
   readonly types: readonly string[]

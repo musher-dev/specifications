@@ -11,7 +11,7 @@ conventions' CONF-* rules. At 0.7.0, CONF-01..CONF-09 retired this
 repository's CFG-01..CFG-08
 ([ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)).
 `task check:config`, implemented in
-[`tools/src/policy/config.ts`](../tools/src/policy/config.ts), is CFG-09 alone:
+[`tests/repository/config.ts`](../tests/repository/config.ts), is CFG-09 alone:
 it holds the repository root to `ROOT_ENTRIES`.
 
 The convention is shared with `musher-dev/development-container` and

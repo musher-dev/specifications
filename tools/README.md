@@ -23,20 +23,17 @@ tool, as the Script column of the tables below shows.
   `bindings.ts` reads what a kind family's §2 fixes and the specifications it
   depends on, `references.ts` parses the `${{ }}` placeholder grammar, and
   `protocols.ts` reads and checks component's connection protocol registry.
-- **`schema/`**: the bundler (`bundle.ts`, `sources.ts`), the schema policy
-  lint (`lint.ts`), and the independent meta-validation (`standards.ts`).
+- **`schema/`**: the bundler (`bundle.ts`, `sources.ts`) and the schema policy
+  lint (`lint.ts`).
 - **`validation/`**: the parser, structural and semantic phases this repository
   runs over documents, and the effective-value resolver.
 - **`conformance/`**: the conformance runner, its behavioural cases
   (`behavior.ts`, with `connection-lifecycle.ts`, the synthetic store the
   connection cases observe, and `worklist.ts`, the desk worklist the worklist
-  cases change), example validation, and the Ajv-against-Blaze
-  parity check.
+  cases change).
 - **`publication/`**: the ledger, recording and staging a release, verifying
-  releases offline and against GitHub, the core and dependency gates, the
-  compatibility replay, the compatibility gate for registries and interface
-  schemas (`compat-registry.ts`), the change report, the catalog, and the site
-  assembler.
+  releases offline and against GitHub, the core and dependency gates, the change
+  report, the catalog, and the site assembler.
 - **`render/`**: generated pages and documents: the connection protocol
   registry's projections (`protocols.ts`), the traceability matrix, the
   ADR index, the glossary and its Vale styles (`terminology.ts`), each family
@@ -44,14 +41,14 @@ tool, as the Script column of the tables below shows.
   (`dependencies.ts`), the prose and
   field reference, the page chrome they share (`html.ts`), and the post-deploy
   live check.
-- **`policy/`**: repository rules: the root's entries, the review gate, commit
-  vocabulary and pull request titles (`commits.ts`, `title.ts`), tracked build
-  output, generated-document freshness, the term records (`terms.ts`), links,
-  and ADRs.
+- **`policy/`**: the rules other code reads as well as a check: the commit
+  vocabulary (`commits.ts`), the term records (`terms.ts`) and the ADRs
+  (`adr.ts`).
 - **`testing/`**: test support only. No task runs anything here.
 
 ## <a id="checks"></a>Checks
 
+The checks themselves are in [`tests/`](../tests/README.md), over the code here.
 Every check, what a pass proves and the group CI runs it in are listed in
 [tests/README.md](../tests/README.md), generated from
 [`tests/checks.ts`](../tests/checks.ts). Every group runs in the `Validate /
@@ -78,7 +75,7 @@ not run them. Everything else CI runs, `task check` runs locally.
 | Step | Steps named | When | Script |
 |---|---|---|---|
 | DCO sign-off on every commit | `Commits / Sign-off` | Pull requests | `.github/workflows/validate-pull-request.yml` |
-| committed, then `check:title`: the pull request title passes `.config/commits/committed.toml`, and has a listed scope and a lowercase subject | `Title / Conventional Commit` | Pull requests | `committed`, `src/policy/title.ts` |
+| committed, then `check:title`: the pull request title passes `.config/commits/committed.toml`, and has a listed scope and a lowercase subject | `Title / Conventional Commit` | Pull requests | `committed`, `tests/repository/title.ts` |
 | `check:ledger`: `published.json` edits no entry the base branch holds | `Site / Build` | Pull requests | `src/publication/ledger.ts check` |
 | `site:fetch`, then `site:build` | `Site / Build` | Every run | `src/publication/fetch.ts`, `src/publication/site.ts` |
 
@@ -101,7 +98,7 @@ the command line) and environment variables shown.
 | `bundle` | Builds every bundle and the catalog into `dist/`, then runs `docs` | `src/schema/bundle.ts` | — |
 | `docs` | Regenerates the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, every family version's `registry/`, and every kind family's `dependencies.json` | `src/render/protocols.ts`, `src/render/traceability.ts`, `src/render/adr-index.ts`, `src/render/terminology.ts`, `src/render/registry.ts`, `src/render/dependencies.ts` | — |
 | `changes` | Reports what the branch does to the published contract | `src/publication/changes.ts` | `BASE` variable, default `origin/main`; `-- --diff` |
-| `check:title` | Fails unless the pull request title is a Conventional Commit with a type and a scope from `.config/commits/committed.toml` | `src/policy/title.ts` | `PR_TITLE` environment variable, required |
+| `check:title` | Fails unless the pull request title is a Conventional Commit with a type and a scope from `.config/commits/committed.toml` | [`tests/repository/title.ts`](../tests/repository/title.ts) | `PR_TITLE` environment variable, required |
 | `check:ledger` | Fails if `published.json` changed a recorded entry | `src/publication/ledger.ts check` | `BASE_REF` environment variable; without it, only parses |
 | `check:published:online` | Verifies every tagged release's GitHub release and assets, without caching | `src/publication/fetch.ts --verify-only` | `GITHUB_TOKEN`, else `gh auth token`; `GITHUB_REPOSITORY` |
 | `release:record` | Records every pending release in `published.json`, applying the dependency gate. Exits 75, not 1, when all that is in the way is another family that has to release first | `src/publication/record.ts` | — |

@@ -19,7 +19,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { git, readTreeAtRef } from '../lib/git.ts'
-import { ADR_DIR, ADR_INDEX_FILE, Failures, REPO_ROOT } from '../lib/layout.ts'
+import { ADR_DIR, ADR_INDEX_FILE, REPO_ROOT } from '../lib/layout.ts'
 
 /** The index `render/adr-index.ts` generates, which is not itself an ADR. */
 const INDEX_NAME = ADR_INDEX_FILE.slice(ADR_DIR.length + 1)
@@ -273,19 +273,3 @@ export function adrViolations(
   if (baseRef !== null) problems.push(...immutabilityViolations(repoRoot, baseRef))
   return problems
 }
-
-function main(): void {
-  const baseRef = resolveBaseRef()
-  if (baseRef === null) {
-    console.log('BASE_REF not set and origin/main absent; skipping ADR-04.')
-  }
-  const failures = new Failures()
-  for (const problem of adrViolations(REPO_ROOT, baseRef)) failures.add(problem)
-  failures.report(
-    baseRef === null
-      ? `${ADR_DIR}/ is intact (ADR-01..ADR-03).`
-      : `${ADR_DIR}/ is intact against ${baseRef} (ADR-01..ADR-04).`,
-  )
-}
-
-if (import.meta.main) main()

@@ -7,7 +7,7 @@
  * checks the `.config/` layout now.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { FixtureRepo } from '../testing/fixture.ts'
+import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
 import { configViolations } from './config.ts'
 
 let repo: FixtureRepo | null = null

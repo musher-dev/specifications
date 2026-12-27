@@ -34,6 +34,7 @@ import {
 } from './layout.ts'
 
 const SOURCE_ROOT = join(REPO_ROOT, 'tools', 'src')
+const TESTS_ROOT = join(REPO_ROOT, 'tests')
 
 /** Files allowed to spell a repository path: this module, its test, and fixtures. */
 const EXEMPT_FILES = new Set(['lib/layout.ts', 'lib/layout.test.ts'])
@@ -65,7 +66,7 @@ function typescriptFiles(dir: string): string[] {
 function pathLiterals(): { scanned: number; offenders: string[] } {
   const offenders: string[] = []
   let scanned = 0
-  for (const file of typescriptFiles(SOURCE_ROOT)) {
+  for (const file of [...typescriptFiles(SOURCE_ROOT), ...typescriptFiles(TESTS_ROOT)]) {
     const rel = relative(SOURCE_ROOT, file).split(sep).join('/')
     if (EXEMPT_FILES.has(rel) || EXEMPT_DIRS.some((dir) => rel.startsWith(dir))) continue
     scanned += 1
@@ -332,7 +333,6 @@ describe('requireAtRef', () => {
 })
 
 describe('the line between tests/ and tools/ (docs/adr/0081 §4)', () => {
-  const TESTS_ROOT = join(REPO_ROOT, 'tests')
   const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*['"]([^'"]+)['"]/g
   const imports = (file: string): string[] =>
     [...readFileSync(file, 'utf8').matchAll(IMPORT)].map(([, name]) => name as string)

@@ -9,14 +9,13 @@ import Ajv2020 from 'ajv/dist/2020.js'
 import { type FamilyBindings, readBindings } from '../lib/bindings.ts'
 import {
   discoverFamilies,
-  Failures,
+  type Failures,
   type Family,
   familyPaths,
   interfaceSchemaFiles,
   isObject,
   type Json,
   METASCHEMA,
-  REPO_ROOT,
   readJson,
   relativeToRepo,
   SCHEMA_ORIGIN,
@@ -130,16 +129,6 @@ export function lintFamilies(
   return { moduleCount, familyCount: families.length }
 }
 
-function main(): void {
-  const failures = new Failures()
-  const { moduleCount, familyCount } = lintFamilies(REPO_ROOT, failures)
-  if (moduleCount === 0 && failures.count === 0) {
-    console.log('No schema modules authored yet, so nothing to lint.')
-    return
-  }
-  failures.report(`Linted ${moduleCount} schema module(s) across ${familyCount} family tree(s).`)
-}
-
 /**
  * Core ships no document schema (docs/adr/0022), so it carries no `schemas/`.
  *
@@ -207,7 +196,7 @@ const ENVELOPE_PROPERTIES = ['specVersion', 'kind', 'metadata', 'spec'] as const
  * and `kind` a constant.
  *
  * `specVersion` is a single-value `enum` today, and `enum_to_const` in
- * standards.ts explains why it must stay one: the validator maps `enum` and
+ * tests/specifications/standards.ts explains why it must stay one: the validator maps `enum` and
  * `const` to different codes. A `const` is accepted here as the same statement,
  * so this check describes the envelope rather than re-deciding that choice.
  *
@@ -634,5 +623,3 @@ function checkExtensionKeywords(doc: { [k: string]: Json }, rel: string, failure
     }
   }
 }
-
-if (import.meta.main) main()

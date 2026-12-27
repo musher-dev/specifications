@@ -2,8 +2,8 @@
  * Build output must never be tracked, wherever it would be written.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { CATALOG_FILE, CATALOG_NAME, familyPaths } from '../lib/layout.ts'
-import { FixtureRepo } from '../testing/fixture.ts'
+import { CATALOG_FILE, CATALOG_NAME, familyPaths } from '../../tools/src/lib/layout.ts'
+import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
 import { trackedBuildOutput } from './generated.ts'
 
 const COMPONENT = familyPaths('component', 'v1')

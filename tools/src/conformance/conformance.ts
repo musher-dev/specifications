@@ -59,7 +59,7 @@ import {
   type ValidationScope,
   validateDocument,
 } from '../validation/validator.ts'
-import { runBehaviorCases, SUITES, type Suite } from './behavior.ts'
+import { runBehaviorCases, type Suite } from './behavior.ts'
 
 export interface CaseIndexEntry {
   readonly id: string
@@ -1738,18 +1738,3 @@ export function runConformance(
     requirements: context.requirements.size,
   }
 }
-
-function main(): void {
-  const result = runConformance()
-  const suffix = result.skipped > 0 ? ` (${result.skipped} skipped)` : ''
-  const scope = scopeFor(IMPLEMENTED_PHASES, new Set(Object.keys(SUITES) as Suite[])) ?? 'none'
-  const corpora = [...result.corpora].map(([key, count]) => `${key} ${count}`).join(', ')
-  result.failures.report(
-    result.ran === 0
-      ? `No conformance cases executed${suffix}.`
-      : `${result.ran} conformance case(s) passed${suffix}; scope: ${scope}; ` +
-          `${result.pinned}/${result.requirements} requirement(s) pinned. Cases per corpus: ${corpora}.`,
-  )
-}
-
-if (import.meta.main) main()

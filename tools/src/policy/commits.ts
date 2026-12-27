@@ -28,7 +28,7 @@ import {
   COMMIT_RULES_FILE,
   CONTRIBUTING_FILE,
   DEPENDABOT_FILE,
-  Failures,
+  type Failures,
   inRepo,
   REPO_ROOT,
 } from '../lib/layout.ts'
@@ -180,11 +180,3 @@ export function checkCopies(repoRoot: string, failures: Failures): string {
     `${scopes.length} scope(s), ${prefixes.length} Dependabot prefix(es).`
   )
 }
-
-function main(): void {
-  const failures = new Failures()
-  const summary = checkCopies(REPO_ROOT, failures)
-  failures.report(summary)
-}
-
-if (import.meta.main) main()

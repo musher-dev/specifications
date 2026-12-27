@@ -11,7 +11,6 @@ import {
   type Json,
   REPO_ROOT,
   readJson,
-  SPECIFICATIONS_ROOT,
   TERMINOLOGY_DOC_FILE,
   TERMINOLOGY_FILE,
   TERMINOLOGY_SCHEMA_FILE,
@@ -25,7 +24,6 @@ import {
   terminologyOutputs,
 } from '../render/terminology.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
-import { staleDocs } from './docs.ts'
 import {
   checkDefinedTerms,
   checkIdentifiers,
@@ -593,20 +591,8 @@ describe('the generator', () => {
     expect(() => buildTerminologyDoc(repo?.root)).toThrow('core.a: kind_of names core.gone')
   })
 
-  test('check:docs names a stale glossary output, and has none without records', () => {
+  test('the glossary has three outputs, and none without records', () => {
     repo = glossaryRepo(GLOSSARY)
-    for (const [path, build] of terminologyOutputs(repo.root)) repo.writeFile(path, build())
-    const fresh = staleDocs(repo.root).filter(
-      (p) =>
-        !p.startsWith('docs/traceability') &&
-        !p.startsWith('docs/adr') &&
-        !p.startsWith(SPECIFICATIONS_ROOT),
-    )
-    expect(fresh).toEqual([])
-    repo.writeFile(VALE_TERMS_FILE, 'hand edit\n')
-    expect(staleDocs(repo.root)).toContain(
-      `${VALE_TERMS_FILE} is stale. Run \`task docs\` and commit the result.`,
-    )
     expect(terminologyOutputs(repo.root).map(([path]) => path)).toEqual([
       TERMINOLOGY_DOC_FILE,
       VALE_TERMS_FILE,

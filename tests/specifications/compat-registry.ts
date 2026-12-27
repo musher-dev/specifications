@@ -42,10 +42,10 @@
  * proves those trees are what the ledger recorded, and the archive copies
  * them verbatim, so they are the bytes the release delivered.
  *
- * NON-NORMATIVE, like everything under tools/.
+ * NON-NORMATIVE, like everything under tests/ and tools/.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { listTreeFiles, readTreeAtRef } from '../lib/git.ts'
+import { listTreeFiles, readTreeAtRef } from '../../tools/src/lib/git.ts'
 import {
   DIAGNOSTICS_REGISTRY_FILE,
   discoverFamilies,
@@ -67,9 +67,13 @@ import {
   VALIDATION_RESULT_SCHEMA_FILE,
   VOCABULARY_REGISTRY_FILE,
   walkObjects,
-} from '../lib/layout.ts'
-import { type RecordedRelease, readLedger, taggedEntries } from './ledger.ts'
-import { compareVersions } from './releases.ts'
+} from '../../tools/src/lib/layout.ts'
+import {
+  type RecordedRelease,
+  readLedger,
+  taggedEntries,
+} from '../../tools/src/publication/ledger.ts'
+import { compareVersions } from '../../tools/src/publication/releases.ts'
 
 type Obj = { [k: string]: Json }
 

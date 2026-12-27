@@ -3,9 +3,15 @@
  * the registries has nothing to compare.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { CORE_FAMILY, Failures, familyPaths, type Json, registrySchemaDir } from '../lib/layout.ts'
-import { FixtureRepo } from '../testing/fixture.ts'
-import { Pipeline } from '../testing/pipeline.ts'
+import {
+  CORE_FAMILY,
+  Failures,
+  familyPaths,
+  type Json,
+  registrySchemaDir,
+} from '../../tools/src/lib/layout.ts'
+import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
+import { Pipeline } from '../../tools/src/testing/pipeline.ts'
 import {
   checkNewProtocol,
   compareDiagnostics,

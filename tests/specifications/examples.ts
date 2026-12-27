@@ -7,9 +7,14 @@
  * README can promise the quick-start actually works.
  */
 import { readFileSync } from 'node:fs'
-import { discoverFamilies, exampleFiles, Failures, relativeToRepo } from '../lib/layout.ts'
-import { familyBundle } from '../schema/bundle.ts'
-import { validateDocument } from '../validation/validator.ts'
+import {
+  discoverFamilies,
+  exampleFiles,
+  Failures,
+  relativeToRepo,
+} from '../../tools/src/lib/layout.ts'
+import { familyBundle } from '../../tools/src/schema/bundle.ts'
+import { validateDocument } from '../../tools/src/validation/validator.ts'
 
 function main(): void {
   const failures = new Failures()

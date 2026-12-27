@@ -7,10 +7,11 @@
  * regressed. These tests hold that a missing corpus is a failure instead.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { discoverKinds, Failures, familyPaths, LayoutError } from '../lib/layout.ts'
-import { FixtureRepo } from '../testing/fixture.ts'
-import { Pipeline } from '../testing/pipeline.ts'
-import { pipelineTemplate, releaseCore } from '../testing/template.ts'
+import { discoverKinds, Failures, familyPaths, LayoutError } from '../../tools/src/lib/layout.ts'
+import { readLedger, taggedEntries } from '../../tools/src/publication/ledger.ts'
+import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
+import { Pipeline } from '../../tools/src/testing/pipeline.ts'
+import { pipelineTemplate, releaseCore } from '../../tools/src/testing/template.ts'
 import {
   Candidate,
   type ReplayCount,
@@ -18,7 +19,6 @@ import {
   replayConcurrently,
   replayRelease,
 } from './compat.ts'
-import { readLedger, taggedEntries } from './ledger.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
 
@@ -281,11 +281,11 @@ describe('a case two releases carry', () => {
   const CASE = 'structural-001-shared'
   const CASE_DIR = `${COMPONENT.conformance}/structural/001-shared`
 
-  /** Component 1.0.0 and 1.1.0, whose case, unless `edit`ed between them, is the same bytes. */
-  function cutTwice(edit?: (fx: FixtureRepo) => void): FixtureRepo {
-    const fx = new FixtureRepo()
-    repo = fx
-    const p = new Pipeline(fx)
+  const OPTIONS = { skeleton: false, publish: false }
+
+  /** Component 1.0.0, carrying the case. */
+  const onceTemplate = pipelineTemplate((p) => {
+    const { fx } = p
     p.releaseCore('1.0.0')
     fx.writeFamilySkeleton('component', 'v1')
     fx.writeFile(`${CASE_DIR}/case.yaml`, 'kind: COMPONENT\n')
@@ -299,11 +299,16 @@ describe('a case two releases carry', () => {
         cases: [{ id: CASE, phase: 'structural', path: 'structural/001-shared' }],
       }),
     )
-    const options = { skeleton: false, publish: false }
-    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), options)
-    edit?.(fx)
-    p.releaseKind('component', 'v1', '1.1.0', fx.bundleDoc('component', 'v1'), options)
-    return fx
+    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), OPTIONS)
+  })
+
+  /** Then component 1.1.0, whose case, unless `edit`ed first, is the same bytes. */
+  async function cutTwice(edit?: (fx: FixtureRepo) => void): Promise<FixtureRepo> {
+    const p = await onceTemplate()
+    repo = p.fx
+    edit?.(p.fx)
+    p.releaseKind('component', 'v1', '1.1.0', p.fx.bundleDoc('component', 'v1'), OPTIONS)
+    return p.fx
   }
 
   function replayBoth(fx: FixtureRepo, relaxed?: ReadonlyMap<string, string>) {
@@ -320,21 +325,21 @@ describe('a case two releases carry', () => {
     return { candidate, failures, counts }
   }
 
-  test('is evaluated once, and counted for both', () => {
-    const { candidate, failures, counts } = replayBoth(cutTwice())
+  test('is evaluated once, and counted for both', async () => {
+    const { candidate, failures, counts } = replayBoth(await cutTwice())
     expect(failures.messages).toEqual([])
     expect(counts).toEqual([2, 2])
     // The case and the example.
     expect(candidate.evaluated).toBe(2)
   })
 
-  test('is evaluated again when one byte of it changed', () => {
-    const fx = cutTwice((fx) => fx.writeFile(`${CASE_DIR}/case.yaml`, 'kind:  COMPONENT\n'))
+  test('is evaluated again when one byte of it changed', async () => {
+    const fx = await cutTwice((fx) => fx.writeFile(`${CASE_DIR}/case.yaml`, 'kind:  COMPONENT\n'))
     expect(replayBoth(fx).candidate.evaluated).toBe(3)
   })
 
-  test('is reported for each release when the candidate rejects it', () => {
-    const fx = cutTwice()
+  test('is reported for each release when the candidate rejects it', async () => {
+    const fx = await cutTwice()
     const stricter = { properties: { absent: { type: 'string' } }, required: ['absent'] }
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', stricter))
     const { messages } = replayBoth(fx).failures
@@ -342,11 +347,12 @@ describe('a case two releases carry', () => {
       expect(messages.some((m) => m.startsWith(`${tag}: `) && m.includes(CASE))).toBe(true)
   })
 
-  test('is relaxed only for the release that declared it', () => {
+  test('is relaxed only for the release that declared it', async () => {
+    const fx = await cutTwice()
     const relaxed = new Map([[`component/v1.0.0:${CASE}`, 'a relaxation of a case it accepted']])
-    expect(thrown(() => replayBoth(cutTwice(), relaxed))).toBeInstanceOf(LayoutError)
+    expect(thrown(() => replayBoth(fx, relaxed))).toBeInstanceOf(LayoutError)
     const later = new Map([[`component/v1.1.0:${CASE}`, 'the later release only']])
-    const error = thrown(() => replayBoth(cutTwice(), later))
+    const error = thrown(() => replayBoth(fx, later))
     expect((error as Error).message).toContain('component/v1.1.0 relaxes')
   })
 })

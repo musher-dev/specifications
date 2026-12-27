@@ -5,7 +5,6 @@
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { REPO_ROOT } from '../lib/layout.ts'
 import { absentCliIsFailure, orphanDefinitions } from './standards.ts'
 
 describe('absentCliIsFailure', () => {
@@ -22,7 +21,7 @@ describe('absentCliIsFailure', () => {
 
 describe('reportAbsentCli', () => {
   const script = [
-    `import { reportAbsentCli } from ${JSON.stringify(join(REPO_ROOT, 'tools', 'src', 'schema', 'standards.ts'))}`,
+    `import { reportAbsentCli } from ${JSON.stringify(join(import.meta.dir, 'standards.ts'))}`,
     "reportAbsentCli('check:parity', '/nowhere/jsonschema')",
     "console.log('returned')",
   ].join('\n')

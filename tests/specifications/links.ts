@@ -18,7 +18,7 @@
  * nothing to do with this repository, and a check that goes red because someone
  * else's site is down teaches people to ignore it.
  *
- * NON-NORMATIVE, like everything under tools/.
+ * NON-NORMATIVE, like everything under tests/ and tools/.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -28,7 +28,7 @@ import {
   REPO_ROOT,
   relativeToRepo,
   VALE_STYLES_ROOT,
-} from '../lib/layout.ts'
+} from '../../tools/src/lib/layout.ts'
 
 /** `[text](target)`, skipping image embeds and reference definitions. */
 const MARKDOWN_LINK = /\[(?:[^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g

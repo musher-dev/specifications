@@ -38,7 +38,7 @@ tasks:
     desc: Verify the repository root holds only ROOT_ENTRIES (CFG-09)
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/policy/config.ts
+      - bun run ../tests/repository/config.ts
 
   check:conventions:
     desc: Check the repository against the pinned engineering-conventions release
@@ -57,37 +57,37 @@ tasks:
     desc: Meta-validate schema modules, $id uniqueness, and $ref locality
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/schema/lint.ts
+      - bun run ../tests/specifications/schema.ts
 
   check:generated:
     desc: Fail if git tracks any build output (dist/, schemas/dist, a root catalog.json)
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/policy/generated.ts
+      - bun run ../tests/repository/generated.ts
 
   check:examples:
     desc: Validate every example document against its family bundle
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/conformance/examples.ts
+      - bun run ../tests/specifications/examples.ts
 
   check:conformance:
     desc: Execute the conformance corpus
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/conformance/conformance.ts
+      - bun run ../tests/specifications/conformance.ts
 
   check:standards:
     desc: Meta-validate schemas with an independent JSON Schema toolchain
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/schema/standards.ts
+      - bun run ../tests/specifications/standards.ts
 
   check:parity:
     desc: Require Ajv and Blaze to agree on every structural verdict
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/conformance/parity.ts
+      - bun run ../tests/specifications/parity.ts
 
   check:test:
     desc: Run the unit tests of tools/ and tests/
@@ -136,7 +136,7 @@ tasks:
     desc: Replay every released version's accepted documents against the candidate schema
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/publication/compat.ts
+      - bun run ../tests/specifications/compat.ts
 
   check:compat:registry:
     desc: Fail a registry, protocol or interface schema change that drops or narrows what its last release delivered
@@ -145,7 +145,7 @@ tasks:
       # Offline: each family version's registry/, interfaces/ and protocols/
       # against its newest tag (docs/adr/0043 §7). A release before 2.1.0
       # carries none, so there is nothing to compare.
-      - bun run src/publication/compat-registry.ts
+      - bun run ../tests/specifications/compat-registry.ts
 
   # --- Prose, workflows, and shell -------------------------------------------
 
@@ -153,7 +153,7 @@ tasks:
     desc: Hold every copy of the commit vocabulary in step with .config/commits/committed.toml
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/policy/commits.ts
+      - bun run ../tests/repository/commits.ts
 
   check:title:
     desc: Validate a pull request title's type, scope and subject against .config/commits/committed.toml (PR_TITLE=<title>)
@@ -161,14 +161,14 @@ tasks:
     cmds:
       # CI only, on pull requests: not part of `task check`, which has no title.
       # PR_TITLE is read from the environment and fails when unset.
-      - bun run src/policy/title.ts
+      - bun run ../tests/repository/title.ts
 
   check:docs:
     desc: Fail if docs/traceability.md, the ADR index, docs/terminology.md and its Vale styles, or a registry differ from a fresh generation
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
       # Regenerates each in memory and writes nothing; `task docs` is the fix.
-      - bun run src/policy/docs.ts
+      - bun run ../tests/specifications/docs.ts
 
   check:terms:
     desc: Hold the term records, the schema identifiers and the defined terms of each spec.md together
@@ -176,20 +176,20 @@ tasks:
     cmds:
       # Record validity, the identifier scope and the defined terms all fail
       # the check (docs/adr/0038).
-      - bun run src/policy/terms.ts
+      - bun run ../tests/specifications/terms.ts
 
   check:links:
     desc: Resolve every internal Markdown link and anchor
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
-      - bun run src/policy/links.ts
+      - bun run ../tests/specifications/links.ts
 
   check:adr:
     desc: Verify ADR numbering and relations, and hold accepted ADRs to link-target-only edits (ADR-01..ADR-04)
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
       # ADR-04 compares against BASE_REF when set, else origin/main, else skips.
-      - bun run src/policy/adr.ts
+      - bun run ../tests/repository/adr.ts
 
   check:md:
     desc: Lint Markdown against .config/markdown/markdownlint.jsonc

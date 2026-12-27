@@ -12,16 +12,22 @@
  * it is current, so this regenerates each in memory and compares them with the
  * working tree. It writes nothing: `task docs` is the fix.
  *
- * NON-NORMATIVE, like everything under tools/.
+ * NON-NORMATIVE, like everything under tests/ and tools/.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { ADR_INDEX_FILE, Failures, inRepo, REPO_ROOT, TRACEABILITY_FILE } from '../lib/layout.ts'
-import { buildAdrIndex } from '../render/adr-index.ts'
-import { dependencyOutputs } from '../render/dependencies.ts'
-import { protocolOutputs } from '../render/protocols.ts'
-import { registryOutputs } from '../render/registry.ts'
-import { terminologyOutputs } from '../render/terminology.ts'
-import { buildMatrix } from '../render/traceability.ts'
+import {
+  ADR_INDEX_FILE,
+  Failures,
+  inRepo,
+  REPO_ROOT,
+  TRACEABILITY_FILE,
+} from '../../tools/src/lib/layout.ts'
+import { buildAdrIndex } from '../../tools/src/render/adr-index.ts'
+import { dependencyOutputs } from '../../tools/src/render/dependencies.ts'
+import { protocolOutputs } from '../../tools/src/render/protocols.ts'
+import { registryOutputs } from '../../tools/src/render/registry.ts'
+import { terminologyOutputs } from '../../tools/src/render/terminology.ts'
+import { buildMatrix } from '../../tools/src/render/traceability.ts'
 
 /** Every generated document, repo-relative, with the bytes it should hold. */
 function generatedDocs(repoRoot: string): [string, () => string][] {
