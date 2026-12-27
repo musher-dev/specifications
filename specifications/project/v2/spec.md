@@ -116,7 +116,8 @@ build recipe and its source root.
 
 `config.yaml` is this family's item document, so `.musher/` is the item root
 [core v2 §4.1](../../core/v2/spec.md#item-directory) defines, and the project's
-other item documents sit beside the config in it.
+other item documents sit beside the config in it, whichever families they are
+of: a blueprint and its listing, an agent document or a desk document.
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
