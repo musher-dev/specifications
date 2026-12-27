@@ -80,6 +80,16 @@
       },
       "tree": "08007c9580a222e57432e028a20f63441828b3c7"
     },
+    "agent/v2.2.3": {
+      "bundleSha256": "7134889a595eaba7b05de16346e4d0b72544ef1fec81cc6f2f779a2c43e71038",
+      "path": "specifications/agent/v2",
+      "requires": {
+        "component": "2.7.6",
+        "core": "2.14.0",
+        "listing": "2.3.4"
+      },
+      "tree": "42ea69cf0e0570383147fcbfedd9ef9e3e36b032"
+    },
     "blueprint/v1.0.0": {
       "bundleSha256": "4233cc2d744824fc5384bdbc72465eda6fbb0c0f87377c19793ec6b0ef568945",
       "path": "specifications/blueprint/v1",
