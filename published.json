@@ -791,6 +791,15 @@
         "core": "2.13.0"
       },
       "tree": "8a5f2ac67e9bfc41491e8288bce11adbcf767fbe"
+    },
+    "project/v2.0.4": {
+      "bundleSha256": "3e333a3a5728376933485ab5c223188482d44700299a62e18837e898386dfe9c",
+      "path": "specifications/project/v2",
+      "requires": {
+        "component": "2.7.6",
+        "core": "2.14.0"
+      },
+      "tree": "ef2c71db194220452c7ab9d220f6b4e23e73c22c"
     }
   },
   "version": 2
