@@ -63,6 +63,7 @@ and the schema defines no field that could:
 | A registry credential, or any other secret ([§9](#security)) | The machine the tool runs on, whose user holds it |
 | The last deployment, a login or other local state | The platform, or the machine the tool runs on |
 | Which other documents the project holds | The item root, whose files a tool reads |
+| The work being done on the project | A desk's worklist ([desk §13](../../desk/v2/spec.md#worklist)), or the application the work came from |
 
 ## <a id="envelope"></a>2. Document envelope
 

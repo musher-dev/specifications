@@ -1439,6 +1439,9 @@ rollout. A failed run that no `startAfter` names, and that carries none, neither
 blocks nor fails the rollout of any other node, which is what ordering against
 nothing means.
 
+The platform runs a job. A piece of work an agent takes at a desk is not one: it
+is a work item ([desk §13.1](../../desk/v2/spec.md#work-item)).
+
 ```yaml
 spec:
   type: JOB

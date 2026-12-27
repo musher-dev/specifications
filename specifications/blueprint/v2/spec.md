@@ -42,6 +42,8 @@ deployment.
 - Who an agent is and what it asks to run on: the `agent` family. A hosted
   agent names the blueprint it asks to run on
   ([agent §9](../../agent/v2/spec.md#runs-on)), and a blueprint names no agent.
+- The work agents do, and the worklist it is kept on: the `desk` family
+  ([desk §13](../../desk/v2/spec.md#worklist)).
 - API request and response bodies, including the optimistic-lock row version
   carried by a declarative-apply call: the Musher API. A document a person
   writes into a repository does not carry a row version; see [§3](#identity).
