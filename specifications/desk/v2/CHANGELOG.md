@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/musher-dev/specifications/compare/desk/v2.2.0...desk/v2.3.0) (2026-12-27)
+
+
+### Additions
+
+* **desk:** define the worklist and its work items ([#384](https://github.com/musher-dev/specifications/issues/384)) ([2998a30](https://github.com/musher-dev/specifications/commit/2998a307d2835c3994c92707712ff1aab8b6bdf9))
+
 ## [2.2.0](https://github.com/musher-dev/specifications/compare/desk/v2.1.0...desk/v2.2.0) (2026-12-27)
 
 
