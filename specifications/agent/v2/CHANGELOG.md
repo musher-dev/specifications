@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.3](https://github.com/musher-dev/specifications/compare/agent/v2.2.2...agent/v2.2.3) (2026-12-27)
+
+
+### Specification prose
+
+* **component:** say where work is kept in the five families that follow core ([#398](https://github.com/musher-dev/specifications/issues/398)) ([eca8336](https://github.com/musher-dev/specifications/commit/eca8336de7f76ff13b4cf2d23acfd14407cb2eda))
+
 ## [2.2.2](https://github.com/musher-dev/specifications/compare/agent/v2.2.1...agent/v2.2.2) (2026-12-27)
 
 
