@@ -47,7 +47,7 @@ belongs here and which in `tools/` is in
 | `check:schema` | `contracts:check` | Every source module is valid JSON Schema 2020-12, `$id`s are unique and canonical, no `$ref` is remote, and repository naming holds |
 | `check:generated` | `contracts:check` | No build output is tracked: nothing under `dist/`, no `schemas/dist/`, no root `catalog.json` |
 | `check:examples` | `contracts:check` | Every example validates against its family's bundle |
-| `check:docs` | `contracts:check` | Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, and each family version's `registry/` |
+| `check:docs` | `contracts:check` | Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, each family version's `registry/` and each kind family's `dependencies.json` |
 | `check:compat` | `contracts:breaking` | No released version's accepted documents are rejected by the candidate schema, nor its rejected ones accepted unless declared |
 | `check:compat:registry` | `contracts:breaking` | No registry, protocol record or interface schema drops or narrows what its family version's newest release delivered, and no released prose or example file is gone |
 | `check:conformance` | `ci:test` | Every case produces its declared outcome, and every declared diagnostic code and requirement ID has a case or a written exclusion |

@@ -10,7 +10,8 @@
  */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { resolve } from 'node:path'
+import { existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
 /**
  * The environment every git call runs in.
@@ -135,6 +136,16 @@ export function listTags(repoRoot: string): string[] {
 /** The commit a ref resolves to, peeling an annotated tag. */
 export function tagCommit(repoRoot: string, ref: string): string {
   return git(repoRoot, ['rev-parse', `${ref}^{commit}`])
+}
+
+/**
+ * Every file under `path` in the working tree that git tracks or would, sorted.
+ * A file deleted and not yet staged is not there, so it is left out.
+ */
+export function listWorkingFiles(repoRoot: string, path: string): string[] {
+  const args = ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', path]
+  const files = new Set(git(repoRoot, args).split('\0'))
+  return [...files].filter((file) => file !== '' && existsSync(join(repoRoot, file))).sort()
 }
 
 /** Every file under `path` as of a ref, repo-relative, sorted by git. */

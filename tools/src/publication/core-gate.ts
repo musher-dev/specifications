@@ -8,7 +8,9 @@
  * rules the family was not tested against. So:
  *
  *   pending   core's manifest must have released; `core/v<requires.core>` must
- *             exist; and no releasable commit may touch core since that tag.
+ *             exist, or be pending in the same ledger at HEAD's own tree, to be
+ *             tagged with it (docs/adr/0082 §3); and no releasable commit may
+ *             touch core since that tag.
  *             A non-releasable core commit warns: release-please opens no core
  *             release for it, so blocking would deadlock every kind family on
  *             the one change that alters no rule.
@@ -47,7 +49,7 @@ import {
   releaseDirPaths,
 } from '../lib/layout.ts'
 import { assertDependencyContent } from './dependency-gate.ts'
-import { readLedger } from './ledger.ts'
+import { type Ledger, pendingAtHead, readLedger } from './ledger.ts'
 import {
   compareVersions,
   isCore,
@@ -265,6 +267,7 @@ export function assertCoreGatePending(
   failures: Failures,
   warnings: string[],
   pending: readonly PendingKindRelease[] = pendingKindReleases(repoRoot),
+  ledger: Ledger = readLedger(repoRoot),
 ): void {
   if (pending.length === 0) return
   const types = releasableTypes(repoRoot)
@@ -315,6 +318,7 @@ export function assertCoreGatePending(
     }
 
     const coreTag = releaseTag(CORE_FAMILY, requiresCore)
+    if (pendingAtHead(repoRoot, coreTag, ledger)) continue
     if (!tagExists(repoRoot, coreTag)) {
       failures.add(
         `${tag}: requires core ${requiresCore}, but ${coreTag} does not exist. ` +

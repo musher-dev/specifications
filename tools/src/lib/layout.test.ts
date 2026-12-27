@@ -122,6 +122,8 @@ describe('familyPaths', () => {
       registry: 'specifications/component/v1/registry',
       interfaces: 'specifications/component/v1/interfaces',
       protocols: 'specifications/component/v1/protocols',
+      dependencies: 'specifications/component/v1/dependencies.json',
+      changelog: 'specifications/component/v1/CHANGELOG.md',
       manifestKey: 'specifications/component/v1',
     })
   })

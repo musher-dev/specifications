@@ -11,7 +11,14 @@ import {
   releaseDirPaths,
 } from '../lib/layout.ts'
 import { classifyCommit, releasableTypes } from './core-gate.ts'
-import { type Ledger, type LedgerEntry, ledgerAtRef, readLedger, sameEntry } from './ledger.ts'
+import {
+  type Ledger,
+  type LedgerEntry,
+  ledgerAtRef,
+  pendingAtHead,
+  readLedger,
+  sameEntry,
+} from './ledger.ts'
 import { compareVersions, readManifest, releasedManifestVersion, releaseTag } from './releases.ts'
 
 export type Dependencies = NonNullable<LedgerEntry['requires']>
@@ -76,7 +83,14 @@ export function selectDependencies(
   return selected as Dependencies
 }
 
-/** Verify the pinned graph without rebuilding or reclassifying historical artifacts. */
+/**
+ * Verify the pinned graph without rebuilding or reclassifying historical artifacts.
+ *
+ * Seen from HEAD, a dependency may be pending in the same ledger rather than
+ * tagged, when the tree recorded for it is HEAD's: the two are then released as
+ * one set and tagged at one commit (docs/adr/0082 §3). Seen from a tag, every
+ * dependency is tagged.
+ */
 export function dependencyClosure(
   repoRoot: string,
   tag: string,
@@ -107,11 +121,12 @@ export function dependencyClosure(
       else failures.addWait(stale, message)
       return
     }
-    if (!tagExists(repoRoot, dependencyTag)) {
+    const sibling = consumerRef === 'HEAD' && pendingAtHead(repoRoot, dependencyTag, ledger)
+    if (!sibling && !tagExists(repoRoot, dependencyTag)) {
       failures.add(`${tag}: ${dependencyTag} does not exist; release dependencies first`)
       return
     }
-    if (!isAncestor(repoRoot, dependencyTag, consumerRef)) {
+    if (!sibling && !isAncestor(repoRoot, dependencyTag, consumerRef)) {
       failures.add(`${tag}: ${dependencyTag} is not an ancestor of it (${consumerRef})`)
     }
     if (previous !== undefined) return
@@ -120,20 +135,22 @@ export function dependencyClosure(
       failures.add(`${tag}: ${dependencyTag} has no ledger entry`)
       return
     }
-    const own = ledgerAtRef(repoRoot, dependencyTag).releases[dependencyTag]
-    if (
-      own === undefined ||
-      !sameEntry(own, entry) ||
-      treeId(repoRoot, dependencyTag, entry.path) !== entry.tree
-    ) {
-      failures.add(`${tag}: ${dependencyTag} does not match its immutable ledger and tree`)
-      return
+    if (!sibling) {
+      const own = ledgerAtRef(repoRoot, dependencyTag).releases[dependencyTag]
+      if (
+        own === undefined ||
+        !sameEntry(own, entry) ||
+        treeId(repoRoot, dependencyTag, entry.path) !== entry.tree
+      ) {
+        failures.add(`${tag}: ${dependencyTag} does not match its immutable ledger and tree`)
+        return
+      }
     }
     found.set(family, { tag: dependencyTag, entry })
     pins.set(family, consumer === undefined ? { version } : { version, consumer })
     active.add(dependencyTag)
     for (const [nextFamily, nextVersion] of Object.entries(entry.requires ?? {})) {
-      visit(nextFamily, nextVersion, dependencyTag, family)
+      visit(nextFamily, nextVersion, sibling ? 'HEAD' : dependencyTag, family)
     }
     active.delete(dependencyTag)
   }
@@ -150,6 +167,7 @@ export function assertDependencyContent(
   failures: Failures,
   warnings: string[],
   ref = 'HEAD',
+  ledger: Ledger = readLedger(repoRoot),
 ): void {
   const declared = declarations(repoRoot, path, failures, ref === 'HEAD' ? undefined : ref)
   const names = new Set(declared.map((dependency) => dependency.family))
@@ -163,11 +181,13 @@ export function assertDependencyContent(
   for (const family of Object.keys(requires)) {
     if (!names.has(family)) failures.add(`${tag}: undeclared dependency ${family}`)
   }
-  const closure = dependencyClosure(repoRoot, tag, requires, failures, readLedger(repoRoot), ref)
+  const closure = dependencyClosure(repoRoot, tag, requires, failures, ledger, ref)
   const types = releasableTypes(repoRoot)
   for (const [family, dependency] of closure) {
     // Existing core gate retains its more specific diagnostics and warning contract.
     if (family === 'core') continue
+    // Pending in this set, at HEAD's own tree: nothing can have changed since.
+    if (!tagExists(repoRoot, dependency.tag)) continue
     const changes = logRange(repoRoot, dependency.tag, ref, dependency.entry.path)
     const releasable = changes.filter(
       (change) => classifyCommit(change.subject, change.body, types) === 'releasable',

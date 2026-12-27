@@ -182,12 +182,15 @@ describe('record', () => {
       expect(readLedger(fx.root).releases).toEqual({})
     })
 
-    test('refuses when the core tag it would require does not exist', async () => {
+    test('accepts a core release pending in the same set, and records both', async () => {
       const { fx } = await ready({ core: false })
       fx.writeCoreSkeleton('v1')
       fx.setManifestVersion(CORE.manifestKey, '1.0.0')
-      fx.commit('chore: core manifest ahead of its tag')
-      expect(refusal(() => record(fx.root))).toContain('core/v1.0.0 does not exist')
+      fx.commit('chore(release): core and component')
+      record(fx.root)
+      const { releases } = readLedger(fx.root)
+      expect(Object.keys(releases).sort()).toEqual(['component/v1.0.0', 'core/v1.0.0'])
+      expect(releases['component/v1.0.0']?.requires).toEqual({ core: '1.0.0' })
     })
 
     const releasable: [string, string?][] = [
@@ -273,14 +276,6 @@ describe('record', () => {
       expect(error.message).toContain('releasable commit(s) since core/v1.0.0')
       expect(error.message).toContain('uncommitted changes')
       expect(error.waitsFor).toEqual([])
-    })
-
-    test('nothing, when the manifest names a core release that was never tagged', async () => {
-      const { fx } = await ready({ core: false })
-      fx.writeCoreSkeleton('v1')
-      fx.setManifestVersion(CORE.manifestKey, '1.0.0')
-      fx.commit('chore: core manifest ahead of its tag')
-      expect(refused(() => record(fx.root)).waitsFor).toEqual([])
     })
 
     test('release.yml passes the exit code of a wait, and only that one', async () => {

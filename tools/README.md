@@ -40,7 +40,8 @@ tool, as the Script column of the tables below shows.
 - **`render/`**: generated pages and documents: the connection protocol
   registry's projections (`protocols.ts`), the traceability matrix, the
   ADR index, the glossary and its Vale styles (`terminology.ts`), each family
-  version's registries (`registry.ts`), the prose and
+  version's registries (`registry.ts`), each kind family's dependency hashes
+  (`dependencies.ts`), the prose and
   field reference, the page chrome they share (`html.ts`), and the post-deploy
   live check.
 - **`policy/`**: repository rules: the root's entries, the review gate, commit
@@ -98,7 +99,7 @@ the command line) and environment variables shown.
 | Task | What it does | Script | Takes |
 |---|---|---|---|
 | `bundle` | Builds every bundle and the catalog into `dist/`, then runs `docs` | `src/schema/bundle.ts` | — |
-| `docs` | Regenerates the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, and every family version's `registry/` | `src/render/protocols.ts`, `src/render/traceability.ts`, `src/render/adr-index.ts`, `src/render/terminology.ts`, `src/render/registry.ts` | — |
+| `docs` | Regenerates the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, every family version's `registry/`, and every kind family's `dependencies.json` | `src/render/protocols.ts`, `src/render/traceability.ts`, `src/render/adr-index.ts`, `src/render/terminology.ts`, `src/render/registry.ts`, `src/render/dependencies.ts` | — |
 | `changes` | Reports what the branch does to the published contract | `src/publication/changes.ts` | `BASE` variable, default `origin/main`; `-- --diff` |
 | `check:title` | Fails unless the pull request title is a Conventional Commit with a type and a scope from `.config/commits/committed.toml` | `src/policy/title.ts` | `PR_TITLE` environment variable, required |
 | `check:ledger` | Fails if `published.json` changed a recorded entry | `src/publication/ledger.ts check` | `BASE_REF` environment variable; without it, only parses |
