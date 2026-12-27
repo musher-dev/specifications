@@ -1,51 +1,24 @@
-# CI: the two entry points .github/workflows/validate.yml calls, `ci:lint` and
-# `ci:test`.
+# CI: two of the entry points .github/workflows/validate.yml calls.
 #
-# They exist so the workflow names one task per check rather than a list of
-# checks: a check added to one is added here, where a developer can run the
-# same check locally, instead of only in YAML nobody executes before pushing.
+# Each runs one group of the list in tests/checks.ts, which `task check` runs
+# whole. The workflow's other groups are `contracts:check` and
+# `contracts:breaking`, on its command line because the conventions look for
+# those names there (IFACE-12), `check:published` and `check:conventions`.
 #
-# `task check` runs everything; these two are its share of the Tools / Lint and
-# Specifications / Schema steps of the `Validate / Required` job, and every
-# check in either must also be in `check`. The rest of `check` runs in its Site
-# / Build steps (check:published) and its Conventions / Check step
-# (check:conventions). Like `check`, each runs its checks as parallel deps. The
-# one exception to one task per check: Specifications / Schema also names
-# `contracts:check contracts:breaking` on its command line, which is where the
-# conventions look for them (IFACE-12).
-#
-# Every fragment is included flattened (TASK-20), so a reference such as
-# `task: check:format` names the task exactly as its fragment writes it.
+# Included flattened (TASK-20), so each task answers to the name written here.
 version: '3'
 
 tasks:
   ci:lint:
-    desc: Lint suite as run in CI
-    deps:
-      - task: check:format
-      - task: check:types
-      - task: check:config
-      - task: check:commits
-      - task: check:docs
-      - task: check:terms
-      - task: check:links
-      - task: check:adr
-      - task: check:md
-      - task: check:spelling
-      - task: check:prose
-      - task: check:workflow
-      - task: check:workflow:security
-      - task: check:secrets
+    desc: Run the lint group of the checks, as CI does
+    dir: '{{.ROOT_DIR}}'
+    interactive: true
+    cmds:
+      - bun run tests/run.ts lint
 
-  # The interface checks, check:schema, check:generated, check:examples,
-  # check:compat and check:compat:registry, run in the same job as `task
-  # contracts:check contracts:breaking`, the names the conventions look for
-  # (IFACE-12).
   ci:test:
-    desc: Schema and conformance suite as run in CI, beside contracts:check and contracts:breaking
-    deps:
-      - task: check:conformance
-      - task: check:standards
-      - task: check:parity
-      - task: check:editions
-      - task: check:test
+    desc: Run the test group of the checks, as CI does
+    dir: '{{.ROOT_DIR}}'
+    interactive: true
+    cmds:
+      - bun run tests/run.ts test

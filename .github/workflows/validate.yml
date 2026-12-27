@@ -110,10 +110,7 @@ jobs:
           key: vale-styles-${{ hashFiles('.config/prose/vale.ini') }}
 
       # BASE_REF is empty on a push, where check:adr falls back to origin/main.
-      # The suite includes check:docs, which fails when docs/traceability.md,
-      # the ADR index, or docs/terminology.md and its Vale styles are stale;
-      # check:terms, which holds the term records to the schemas and each
-      # spec.md; and check:types, which typechecks the tooling.
+      # tests/README.md lists what the group holds.
       - name: Lint the repository (Tools / Lint)
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         env:
@@ -177,6 +174,26 @@ jobs:
       - name: Check the schemas, examples and conformance corpora (Specifications / Schema)
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: task contracts:check contracts:breaking ci:test
+
+      # Reporting only: how long each check took, which tests/run.ts writes, so
+      # a change to the checks is judged on figures (docs/adr/0081). One step
+      # runs a whole group, so GitHub's own step times cannot say it.
+      - name: Upload the time of each check
+        id: check_times
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        timeout-minutes: 2
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: check-times
+          path: .cache/checks/
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Report a failed upload of the check times
+        if: ${{ !cancelled() && steps.check_times.outcome == 'failure' }}
+        run: |
+          echo "::warning title=The check times were not uploaded::The step summary shows the same figures."
 
       # Build output for reviewers: dist/ holds every bundle and the catalog,
       # uploaded below, so the bytes a pull request would publish can be read

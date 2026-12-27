@@ -10,9 +10,8 @@
 
 version: '3'
 
-# The aggregates below run their checks as parallel deps, so each task's output
-# is held until it finishes and printed in one block rather than interleaved.
-# Under GitHub Actions each block is a collapsible log group.
+# Each task's output is held until it finishes and printed in one block rather
+# than interleaved. Under GitHub Actions each block is a collapsible log group.
 output:
   group:
     begin: '{{if .GITHUB_ACTIONS}}::group::{{end}}task: {{.TASK}}'
@@ -102,38 +101,16 @@ tasks:
       - task: setup:prose
       - task: setup:hooks
 
-  # Every check reads the tree and writes only to its own scratch directory, so
-  # they run as parallel deps: a failure in one does not stop the others, and
-  # the run fails once all of them have finished and reported.
+  # The list of checks is tests/checks.ts (docs/adr/0081), and tests/run.ts runs
+  # them at once: every check reads the tree and writes only to its own scratch
+  # directory. The aggregates in ci.Taskfile.yml and contracts.Taskfile.yml each
+  # run one group of the same list. `interactive` prints each check's block as
+  # it finishes; without it Task would hold them all until the run ended.
   check:
-    desc: Run every check CI runs, in parallel
-    deps:
-      - task: check:format
-      - task: check:config
-      - task: check:conventions
-      - task: check:types
-      - task: check:schema
-      - task: check:generated
-      - task: check:examples
-      - task: check:conformance
-      - task: check:standards
-      - task: check:parity
-      - task: check:published
-      - task: check:editions
-      - task: check:compat
-      - task: check:compat:registry
-      - task: check:test
-      - task: check:commits
-      - task: check:docs
-      - task: check:terms
-      - task: check:links
-      - task: check:adr
-      - task: check:md
-      - task: check:spelling
-      - task: check:prose
-      - task: check:workflow
-      - task: check:workflow:security
-      - task: check:secrets
+    desc: Run every check CI runs, in parallel, and list what each one cost
+    interactive: true
+    cmds:
+      - bun run tests/run.ts all
 
   lint:
     desc: Run the lint suite CI runs
@@ -149,6 +126,7 @@ tasks:
     dir: '{{.TOOLS_DIR}}'
     cmds:
       - bun run biome format --write .
+      - bun run biome format --write --config-path=../tests ../tests
 
   fmt:md:
     desc: Apply the Markdown fixes markdownlint can make itself

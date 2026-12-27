@@ -26,10 +26,10 @@ pre-commit:
     # setting it costs nothing and keeps the hook correct if the task ever
     # starts writing.
     - name: format
-      glob: 'tools/**/*.{ts,json}'
+      glob: '{tools,tests}/**/*.{ts,json}'
       run: task check:format
       stage_fixed: true
-      fail_text: "Formatting or lint of tools/ failed. Run 'task fmt', then 'task check:format' for what is left."
+      fail_text: "Formatting or lint of tools/ or tests/ failed. Run 'task fmt', then 'task check:format' for what is left."
 
     - name: schema
       glob: 'specifications/**/*.schema.json'

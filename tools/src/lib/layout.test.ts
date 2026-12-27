@@ -328,3 +328,35 @@ describe('requireAtRef', () => {
     )
   })
 })
+
+describe('the line between tests/ and tools/ (docs/adr/0081 §4)', () => {
+  const TESTS_ROOT = join(REPO_ROOT, 'tests')
+  const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*['"]([^'"]+)['"]/g
+  const imports = (file: string): string[] =>
+    [...readFileSync(file, 'utf8').matchAll(IMPORT)].map(([, name]) => name as string)
+  const within = (file: string, name: string, root: string): boolean =>
+    !relative(root, join(file, '..', name)).startsWith('..')
+
+  test('tests/ imports only built-ins, its own files and tools/src/', () => {
+    const files = typescriptFiles(TESTS_ROOT)
+    expect(files.length).toBeGreaterThan(0)
+    const strays = files.flatMap((file) =>
+      imports(file)
+        .filter((name) => !/^(node|bun):/.test(name))
+        .filter(
+          (name) =>
+            !name.startsWith('.') ||
+            !(within(file, name, TESTS_ROOT) || within(file, name, SOURCE_ROOT)),
+        )
+        .map((name) => `${relative(REPO_ROOT, file)} imports ${name}`),
+    )
+    expect(strays).toEqual([])
+  })
+
+  test('tools/src/ never imports tests/', () => {
+    const strays = typescriptFiles(SOURCE_ROOT).filter((file) =>
+      imports(file).some((name) => name.startsWith('.') && within(file, name, TESTS_ROOT)),
+    )
+    expect(strays.map((file) => relative(REPO_ROOT, file))).toEqual([])
+  })
+})

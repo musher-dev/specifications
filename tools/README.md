@@ -51,54 +51,21 @@ tool, as the Script column of the tables below shows.
 
 ## <a id="checks"></a>Checks
 
-`task check` runs these steps in parallel, as Task `deps`: every step reads
-the tree and writes only to a scratch directory of its own, or, for the two
-that hand a bundle to another program, to `dist/` by an atomic rename, so none
-depends on another's result. Each step's output is printed in one block when it
-finishes, a failing step does not stop the others, and the run fails once all
-have reported. CI runs the same steps in the `Validate / Required` job of the
-Validate workflow, as groups of steps named for the check, each group's tasks
-in parallel: **Conventions / Check** runs `check:conventions`, **Tools / Lint**
-runs `task ci:lint`, **Site / Build** runs `check:published`, then the CI-only
-steps listed [below](#ci-only), and **Specifications / Schema** runs `task
-contracts:check contracts:breaking ci:test`. Every group runs even when an
-earlier one failed.
-Every step must pass before a pull request merges. `check:conventions` fails on
-any finding, warnings included
-([ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)).
+Every check, what a pass proves and the group CI runs it in are listed in
+[tests/README.md](../tests/README.md), generated from
+[`tests/checks.ts`](../tests/checks.ts). Every group runs in the `Validate /
+Required` job, even when an earlier one failed, and every check must pass
+before a pull request merges.
+
+Each check reads the tree and writes only to a scratch directory of its own,
+or, for the two that hand a bundle to another program, to `dist/` by an atomic
+rename, so none depends on another's result.
 
 Two steps also spread their own work across cores. `check:parity` runs its
 Blaze batches concurrently, and `check:compat` replays each release in a
 process of its own; both report in the order they would sequentially.
 
-| Task | What it enforces | Script | Rule IDs |
-|---|---|---|---|
-| `check:format` | Biome formatting and lint of `tools/`, warnings included | `biome ci --error-on-warnings .` | — |
-| `check:config` | The repository root holds only `ROOT_ENTRIES`. The `.config/` layout, CFG-01..CFG-08 until [ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md), is the conventions' CONF family now | `src/policy/config.ts` | CFG-09 |
-| `check:conventions` | The repository against the pinned engineering-conventions release, every family enforced: any finding not waived in `.repo/conventions.toml` fails ([ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)) | `conventions check --fail-on warning` | The release's own |
-| `check:types` | TypeScript typecheck of `tools/` | `tsc --noEmit` | — |
-| `check:schema` | Every source module is valid JSON Schema 2020-12, `$id`s are unique and canonical, no `$ref` is remote, and repository naming holds | `src/schema/lint.ts` | — |
-| `check:generated` | No build output is tracked: nothing under `dist/`, no `schemas/dist/`, no root `catalog.json` | `src/policy/generated.ts` | — |
-| `check:examples` | Every example validates against its family's bundle | `src/conformance/examples.ts` | — |
-| `check:conformance` | Every case produces its declared outcome, and every declared diagnostic code and requirement ID has a case or a written exclusion | `src/conformance/conformance.ts` | — |
-| `check:standards` | An independent JSON Schema toolchain accepts every module and bundle | `src/schema/standards.ts` | — |
-| `check:parity` | Ajv and Blaze agree on every structural verdict | `src/conformance/parity.ts` | — |
-| `check:published` | Every ledger entry matches git: a tagged entry its tag's tree and ledger, a pending entry `HEAD` and a fresh build | `src/publication/verify.ts` | — |
-| `check:editions` | Where core stands, and the core gate on every pending kind family release | `src/publication/core-gate.ts` | — |
-| `check:compat` | No released version's accepted documents are rejected by the candidate schema | `src/publication/compat.ts` | — |
-| `check:compat:registry` | No registry, protocol record or interface schema drops or narrows what its family version's newest release delivered, and no released prose or example file is gone | `src/publication/compat-registry.ts` | — |
-| `check:test` | The tooling test suite | `bun test` | — |
-| `check:commits` | Every copy of the commit vocabulary agrees with `.config/commits/committed.toml` | `src/policy/commits.ts` | — |
-| `check:docs` | The protocol registry's projections (the component schema's protocol and member enums, the spec.md member and view tables, blueprint's connection-evidence schema), `docs/traceability.md`, the ADR index, `docs/terminology.md` with its generated Vale styles, and every family version's `registry/` match a fresh generation | `src/policy/docs.ts` | — |
-| `check:terms` | Term records in `docs/terminology.yaml` are valid, every v2 identifier is claimed by a record, no banned alias is used, and every defined term has a record | `src/policy/terms.ts` | — |
-| `check:links` | Every internal Markdown link and anchor resolves | `src/policy/links.ts` | — |
-| `check:adr` | ADR numbering, headers and relations, and link-target-only edits to accepted ADRs | `src/policy/adr.ts` | ADR-01..ADR-04 |
-| `check:md` | markdownlint over every Markdown file | `markdownlint-cli2` | — |
-| `check:spelling` | Prose, tooling sources and schema descriptions spell-check clean | `cspell` | — |
-| `check:prose` | Every README, the guides under `docs/` and the v2 specifications pass Vale with the conventions' MusherProse package and this repository's MusherSpecifications style, as `.config/prose/vale.ini` sets them (COPY-01..COPY-04). The decision records, the CHANGELOGs and the two generated pages are left out. Any alert fails. It first runs `setup:prose`, which runs `vale sync` only when `vale.ini` changed since the last sync, and retries a failed download | `vale` | — |
-| `check:workflow` | actionlint over `.github/workflows` | `actionlint` | — |
-
-A step named by a tool rather than a script reads its configuration from
+A check that runs a tool rather than a script reads its configuration from
 [`.config/`](../.config/README.md), or from `biome.json` and `tsconfig.json` here.
 
 ### <a id="ci-only"></a>Runs only in CI
@@ -189,8 +156,8 @@ contract to build a base commit's bundle with that commit's own bundler.
 
 Tests sit beside the code they test, most as `<module>.test.ts`. A few are
 named for what they cover across modules instead, such as
-`publication/e2e.test.ts`, the whole release flow in order. `bun test` from
-`tools/` runs them all (`task check:test`). Nothing in a test touches this
+`publication/e2e.test.ts`, the whole release flow in order. `task check:test`
+runs them all. Nothing in a test touches this
 repository's own history. The support modules in `src/testing/` provide what the
 tests need instead:
 

@@ -54,6 +54,7 @@ family version are normative in
 specifications/   one directory per family; each major version, v<N>/, releases under its own tag prefix
 docs/             guides, governance, the fixture format, traceability, and decisions
 tools/            non-normative build and check scripts (Bun and TypeScript)
+tests/            the one list of checks, and what runs them
 taskfiles/        the task fragments Taskfile.yml includes, one per area
 .config/          every linter, formatter, and hook configuration, and the tool pins
 .github/          contributing, security, CODEOWNERS, and workflows

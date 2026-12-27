@@ -2,9 +2,9 @@
 #
 # Included flattened (TASK-20), so each task answers to the name written here.
 #
-# The aggregate entry point is `task check`, defined in the root Taskfile.yml:
-# it runs all of these at once, as parallel deps. None may depend on another's
-# result or write outside a scratch directory of its own.
+# tests/checks.ts lists them all, with what each proves and its group, and
+# `task check`, defined in the root Taskfile.yml, runs that list at once. None
+# may depend on another's result or write outside a scratch directory of its own.
 #
 # Each check names its config with the tool's own flag. Default discovery is
 # never relied on -- see .config/README.md and docs/adr/0011.
@@ -24,6 +24,9 @@ tasks:
       # --error-on-warnings: `biome ci` alone passes with warnings, which then
       # accumulate unread behind a green job.
       - bun run biome ci --error-on-warnings .
+      # tests/ has a config of its own, extending this one: biome reads nothing
+      # above the directory its config is in.
+      - bun run biome ci --error-on-warnings --config-path=../tests ../tests
 
   check:types:
     desc: Typecheck the tooling sources
@@ -87,15 +90,15 @@ tasks:
       - bun run src/conformance/parity.ts
 
   check:test:
-    desc: Run the tooling test suite
-    dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
+    desc: Run the unit tests of tools/ and tests/
+    dir: '{{.ROOT_DIR}}'
     # Test files run in four worker processes, each file in a fresh global
     # object (--parallel implies --isolate). No file shares state with another:
     # every fixture is a directory of its own under the system temp directory.
     # Four, not bun's default of one per core, bounds memory on a shared
     # machine. publication/site.test.ts, the longest file, sets the floor.
     cmds:
-      - bun test --timeout 30000 --parallel=4
+      - bun test --timeout 30000 --parallel=4 tools/src/ tests/
 
   # --- The publication record ------------------------------------------------
 
@@ -207,7 +210,7 @@ tasks:
     cmds:
       - >-
         tools/node_modules/.bin/cspell --dot --no-progress --no-summary --unique
-        --config .config/spelling/cspell.json "**/*.md" "tools/src/**/*.ts" "**/*.schema.json"
+        --config .config/spelling/cspell.json "**/*.md" "tools/src/**/*.ts" "tests/**/*.ts" "**/*.schema.json"
 
   check:prose:
     desc: Lint the published prose with Vale against .config/prose/vale.ini (COPY-01..COPY-04)

@@ -20,6 +20,11 @@ profile = "specification"
 [layout]
 product = ""
 
+# The checks judge specifications/, docs/ and tools/ alike, and with no product
+# directory there is nowhere further in for them (docs/adr/0081).
+[layout.root_exceptions]
+tests = "The checks over every specification, and the one list of them: they judge specifications/, docs/ and tools/ alike, and this repository has no product directory to hold them."
+
 
 # The organization's `required-checks` ruleset requires
 # `Validate Pull Request / Title`, one of the two jobs of its workflow. With

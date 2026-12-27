@@ -111,7 +111,8 @@ the generated `/reference/` pages are informative; see
   modules, `$id`s and case IDs. Field and value naming is
   [ADR 0007](docs/adr/0007-naming-conventions.md)
 - [Contributing](.github/CONTRIBUTING.md): making a change, commit types, sign-off
-- [Tools](tools/README.md): what each `task check` step enforces
+- [Checks](tests/README.md): what each `task check` step proves, and its time
+- [Tools](tools/README.md): the scripts, and the build and release tasks
 - [Publication](docs/publication.md): releases, the ledger, the core gate and
   cache policy
 - [Fixture format](docs/conformance.md), shared by every corpus
