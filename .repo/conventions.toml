@@ -35,3 +35,10 @@ paths = [".github/workflows/validate-pull-request.yml"]
 reason = "The organization's required-checks ruleset requires Validate Pull Request / Title, which GHA-12 cannot see without a committed ruleset."
 tracking = "https://github.com/musher-dev/engineering-conventions/issues/200"
 expires = "2027-06-12"
+
+[[waivers]]
+requirement = "REL-06"
+paths = [".github/release-please/config.json"]
+reason = "Each family pins the exact versions of the ones it is built on, so those that changed release as one set, from one pull request (docs/adr/0082)."
+tracking = "https://github.com/musher-dev/engineering-conventions/issues/223"
+expires = "2027-06-12"

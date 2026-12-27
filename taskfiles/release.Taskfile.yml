@@ -11,6 +11,16 @@
 version: '3'
 
 tasks:
+  release:plan:
+    desc: Write which releases release.yml finishes, in order, from GitHub's list of them (RELEASES=<file> PLAN=<file>)
+    dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
+    requires:
+      vars: [RELEASES, PLAN]
+    cmds:
+      # Reads TAG and CUT from the environment. Writes a file, because Task puts
+      # its own lines on stdout.
+      - bun run src/publication/release-plan.ts '{{.RELEASES}}' '{{.PLAN}}'
+
   release:record:
     desc: Record every pending release in published.json, enforcing the core gate
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
