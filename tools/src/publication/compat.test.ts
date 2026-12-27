@@ -11,7 +11,13 @@ import { discoverKinds, Failures, familyPaths, LayoutError } from '../lib/layout
 import { FixtureRepo } from '../testing/fixture.ts'
 import { Pipeline } from '../testing/pipeline.ts'
 import { pipelineTemplate, releaseCore } from '../testing/template.ts'
-import { type ReplayCount, replayAll, replayConcurrently, replayRelease } from './compat.ts'
+import {
+  Candidate,
+  type ReplayCount,
+  replayAll,
+  replayConcurrently,
+  replayRelease,
+} from './compat.ts'
 import { readLedger, taggedEntries } from './ledger.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
@@ -264,5 +270,83 @@ describe('a declared relaxation', () => {
     const error = thrown(() => replay(cutWithCase('pass'), new Failures(), RELAXATIONS))
     expect(error).toBeInstanceOf(LayoutError)
     expect((error as Error).message).toContain('moves a verdict from fail to pass')
+  })
+})
+
+/**
+ * Two releases that carry the same case share one evaluation of it. What must
+ * not be shared is the report: a break is named for every release it breaks.
+ */
+describe('a case two releases carry', () => {
+  const CASE = 'structural-001-shared'
+  const CASE_DIR = `${COMPONENT.conformance}/structural/001-shared`
+
+  /** Component 1.0.0 and 1.1.0, whose case, unless `edit`ed between them, is the same bytes. */
+  function cutTwice(edit?: (fx: FixtureRepo) => void): FixtureRepo {
+    const fx = new FixtureRepo()
+    repo = fx
+    const p = new Pipeline(fx)
+    p.releaseCore('1.0.0')
+    fx.writeFamilySkeleton('component', 'v1')
+    fx.writeFile(`${CASE_DIR}/case.yaml`, 'kind: COMPONENT\n')
+    fx.writeFile(
+      `${CASE_DIR}/metadata.json`,
+      JSON.stringify({ id: CASE, phase: 'structural', expected: 'pass' }, null, 2),
+    )
+    fx.writeFile(
+      `${COMPONENT.conformance}/cases.json`,
+      JSON.stringify({
+        cases: [{ id: CASE, phase: 'structural', path: 'structural/001-shared' }],
+      }),
+    )
+    const options = { skeleton: false, publish: false }
+    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), options)
+    edit?.(fx)
+    p.releaseKind('component', 'v1', '1.1.0', fx.bundleDoc('component', 'v1'), options)
+    return fx
+  }
+
+  function replayBoth(fx: FixtureRepo, relaxed?: ReadonlyMap<string, string>) {
+    const family = discoverKinds(fx.root).find((f) => f.name === 'component')
+    if (family === undefined) throw new Error('fixture has no component')
+    const releases = taggedEntries(fx.root, readLedger(fx.root)).filter(
+      (r) => r.release.family === 'component',
+    )
+    const candidate = new Candidate(fx.root, family)
+    const failures = new Failures()
+    const counts = releases.map(
+      (r) => replayRelease(fx.root, family, r, failures, relaxed, candidate).count,
+    )
+    return { candidate, failures, counts }
+  }
+
+  test('is evaluated once, and counted for both', () => {
+    const { candidate, failures, counts } = replayBoth(cutTwice())
+    expect(failures.messages).toEqual([])
+    expect(counts).toEqual([2, 2])
+    // The case and the example.
+    expect(candidate.evaluated).toBe(2)
+  })
+
+  test('is evaluated again when one byte of it changed', () => {
+    const fx = cutTwice((fx) => fx.writeFile(`${CASE_DIR}/case.yaml`, 'kind:  COMPONENT\n'))
+    expect(replayBoth(fx).candidate.evaluated).toBe(3)
+  })
+
+  test('is reported for each release when the candidate rejects it', () => {
+    const fx = cutTwice()
+    const stricter = { properties: { absent: { type: 'string' } }, required: ['absent'] }
+    fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', stricter))
+    const { messages } = replayBoth(fx).failures
+    for (const tag of ['component/v1.0.0', 'component/v1.1.0'])
+      expect(messages.some((m) => m.startsWith(`${tag}: `) && m.includes(CASE))).toBe(true)
+  })
+
+  test('is relaxed only for the release that declared it', () => {
+    const relaxed = new Map([[`component/v1.0.0:${CASE}`, 'a relaxation of a case it accepted']])
+    expect(thrown(() => replayBoth(cutTwice(), relaxed))).toBeInstanceOf(LayoutError)
+    const later = new Map([[`component/v1.1.0:${CASE}`, 'the later release only']])
+    const error = thrown(() => replayBoth(cutTwice(), later))
+    expect((error as Error).message).toContain('component/v1.1.0 relaxes')
   })
 })

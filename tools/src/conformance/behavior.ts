@@ -6,7 +6,14 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { canonicalJson, discoverKinds, type Family, isObject, type Json } from '../lib/layout.ts'
+import {
+  BEHAVIOR_FILE,
+  canonicalJson,
+  discoverKinds,
+  type Family,
+  isObject,
+  type Json,
+} from '../lib/layout.ts'
 import { familyBundle } from '../schema/bundle.ts'
 import { type Phase, parseDocumentBytes, type Severity } from '../validation/document.ts'
 import { normalizeDocument } from '../validation/normalization.ts'
@@ -258,7 +265,7 @@ export function runBehaviorCases(
    */
   options: { readonly checkResults?: boolean } = {},
 ) {
-  const path = join(family.conformanceDir, 'behavior.json')
+  const path = join(family.conformanceDir, BEHAVIOR_FILE)
   const result = {
     ran: 0,
     requirements: new Set<string>(),

@@ -368,7 +368,7 @@ export interface Context {
   readonly reach: ReadonlyMap<string, Reach>
 }
 
-function familyKey(family: { readonly name: string; readonly major: string }): string {
+export function familyKey(family: { readonly name: string; readonly major: string }): string {
   return `${family.name}/${family.major}`
 }
 

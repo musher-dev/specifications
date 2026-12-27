@@ -40,6 +40,8 @@ export const CONFORMANCE_FORMAT_ARCHIVE_PATH = 'conformance/README.md'
  * and each case's declared outcome and declared diagnostics.
  */
 export const CASE_INDEX_FILE = 'cases.json'
+/** A corpus's behavioural cases, all in one file at its root. */
+export const BEHAVIOR_FILE = 'behavior.json'
 export const CASE_METADATA_FILE = 'metadata.json'
 export const CASE_DIAGNOSTICS_FILE = 'diagnostics.json'
 /**

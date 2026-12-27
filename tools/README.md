@@ -62,8 +62,9 @@ or, for the two that hand a bundle to another program, to `dist/` by an atomic
 rename, so none depends on another's result.
 
 Two steps also spread their own work across cores. `check:parity` runs its
-Blaze batches concurrently, and `check:compat` replays each release in a
-process of its own; both report in the order they would sequentially.
+Blaze batches concurrently, and `check:compat` replays each family
+version's releases in a process of its own, evaluating once a case
+that more than one release carries; both report in the order they would sequentially.
 
 A check that runs a tool rather than a script reads its configuration from
 [`.config/`](../.config/README.md), or from `biome.json` and `tsconfig.json` here.
