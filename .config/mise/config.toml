@@ -29,7 +29,7 @@ min_version = "2026.12.10"
 # --- Runtimes --------------------------------------------------------------
 # Bun runs tools/. Node runs the npm CLIs Bun installs under tools/node_modules
 # (cspell, markdownlint-cli2, jsonschema), whose shebangs name node.
-"aqua:oven-sh/bun" = "1.3.14"
+"aqua:oven-sh/bun" = "1.5.0"
 node = "24.24.0"
 
 # --- Task runner, hooks, linters --------------------------------------------
