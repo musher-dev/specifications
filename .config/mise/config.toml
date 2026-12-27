@@ -23,30 +23,30 @@
 # and one held equal by hand:
 #   - task, and go-task/setup-task in .github/workflows/release.yml, which
 #     builds a tag's own tree and so cannot count on this file being there
-min_version = "2026.9.12"
+min_version = "2026.12.10"
 
 [tools]
 # --- Runtimes --------------------------------------------------------------
 # Bun runs tools/. Node runs the npm CLIs Bun installs under tools/node_modules
 # (cspell, markdownlint-cli2, jsonschema), whose shebangs name node.
 "aqua:oven-sh/bun" = "1.3.14"
-node = "24.18.0"
+node = "24.24.0"
 
 # --- Task runner, hooks, linters --------------------------------------------
-"aqua:go-task/task" = "3.52.0"
-"aqua:evilmartians/lefthook" = "2.1.10"
-"aqua:rhysd/actionlint" = "1.7.11"
+"aqua:go-task/task" = "3.55.0"
+"aqua:evilmartians/lefthook" = "2.3.3"
+"aqua:rhysd/actionlint" = "1.7.12"
 # zizmor: `task check:workflow:security`. gitleaks: the staged-diff pre-commit
 # hook and `task check:secrets`, with .config/security/gitleaks.toml.
-"aqua:zizmorcore/zizmor" = "1.30.1"
+"aqua:zizmorcore/zizmor" = "1.33.1"
 "aqua:gitleaks/gitleaks" = "8.30.1"
 # Checks every commit message and pull request title against
 # .config/commits/committed.toml (COMMIT-02). The github: backend, because
 # aqua's registry entry lists no linux/arm64 asset.
-"github:crate-ci/committed" = "1.1.11"
+"github:crate-ci/committed" = "1.1.12"
 # Lints the prose against .config/prose/vale.ini (`task check:prose`,
 # COPY-01..04). The same version bin/conventions runs for `conventions prose`.
-"aqua:vale-cli/vale" = "3.22.0"
+"aqua:vale-cli/vale" = "3.32.0"
 
 # --- The conventions release this repository is checked against (ADR 0036) --
-"github:musher-dev/engineering-conventions" = "0.11.0"
+"github:musher-dev/engineering-conventions" = "0.11.5"

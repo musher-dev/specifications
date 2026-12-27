@@ -7,7 +7,7 @@
 #
 # Keep min_version equal to the lefthook version .config/mise/config.toml pins
 # (HOOKS-02).
-min_version: 2.1.10
+min_version: 2.3.3
 
 # Where lefthook itself is missing, fail rather than skip every hook in silence.
 assert_lefthook_installed: true
