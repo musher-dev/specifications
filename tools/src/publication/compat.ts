@@ -1,19 +1,22 @@
 /** Historical acceptance, effective values and observable behavior under pinned context. */
 
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { runBehaviorCases } from '../conformance/behavior.ts'
 import {
   type CaseIndexEntry,
   type CaseMetadata,
+  familyKey,
   IMPLEMENTED_PHASES,
   loadContext,
   runCase,
 } from '../conformance/conformance.ts'
 import { listTreeFiles, readTreeAtRef } from '../lib/git.ts'
 import {
+  BEHAVIOR_FILE,
   CASE_DIAGNOSTICS_FILE,
   CASE_INDEX_FILE,
   CASE_METADATA_FILE,
@@ -152,6 +155,62 @@ function requiredBlob(snapshot: ReadonlyMap<string, Buffer>, tag: string, path: 
   return bytes
 }
 
+/** What replaying one case, behavioural case or example said, whichever tag holds it. */
+interface Verdict {
+  readonly outcome: 'ran' | 'skipped' | 'failed'
+  readonly failures: readonly string[]
+  /** How many documents it counts as: one, or none for a behavioural case that failed. */
+  readonly count: number
+}
+
+/**
+ * One family's candidate, and every verdict it has given.
+ *
+ * Releases of a family carry mostly the same documents: a case written for
+ * 2.0.0 is byte for byte in every release after it. The candidate is one
+ * working tree, so the same bytes always get the same verdict, and each distinct
+ * input is evaluated once and its verdict counted for every tag that holds it.
+ * What identifies an input is everything its evaluation reads: each file's path
+ * and bytes, and, for a case, its index entry and whether it is relaxed.
+ */
+export class Candidate {
+  readonly #verdicts = new Map<string, Verdict>()
+  #context: ReturnType<typeof loadContext> | null = null
+  #validate: ReturnType<typeof compileFamily> | null = null
+
+  constructor(
+    readonly repoRoot: string,
+    readonly family: Family,
+  ) {}
+
+  /** Distinct inputs evaluated so far. */
+  get evaluated(): number {
+    return this.#verdicts.size
+  }
+
+  context(failures: Failures): ReturnType<typeof loadContext> {
+    this.#context ??= loadContext(this.repoRoot, failures)
+    return this.#context
+  }
+
+  accepts(document: Json): boolean {
+    this.#validate ??= compileFamily(this.family)
+    return this.#validate(document) as boolean
+  }
+
+  verdict(input: readonly (string | Buffer)[], evaluate: () => Verdict): Verdict {
+    const hash = createHash('sha256')
+    // Each part's length first, so no two inputs run together into one.
+    for (const part of input) hash.update(`${Buffer.byteLength(part)}:`).update(part)
+    const key = hash.digest('hex')
+    const known = this.#verdicts.get(key)
+    if (known !== undefined) return known
+    const verdict = evaluate()
+    this.#verdicts.set(key, verdict)
+    return verdict
+  }
+}
+
 /** What replaying one release checked, and what it could not run here. */
 export interface ReplayCount {
   /** Documents and cases replayed against the candidate. */
@@ -170,7 +229,8 @@ export interface ReplayCount {
  * historical tooling, and never substitute today's fixture contents.
  *
  * `relaxed` is the set of declared relaxations, keyed as `RELAXED` is. Only a
- * test passes another.
+ * test passes another. `candidate` carries verdicts from one release of the
+ * family to the next.
  */
 export function replayRelease(
   repoRoot: string,
@@ -178,6 +238,7 @@ export function replayRelease(
   recorded: RecordedRelease,
   failures: Failures,
   relaxed: ReadonlyMap<string, string> = RELAXED,
+  candidate: Candidate = new Candidate(repoRoot, family),
 ): ReplayCount {
   const { release, entry } = recorded
   const scratch = mkdtempSync(join(tmpdir(), 'musher-compat-'))
@@ -186,21 +247,31 @@ export function replayRelease(
   try {
     const corpusPath = releaseDirPaths(entry.path).conformance
     const corpus = partSnapshot(repoRoot, recorded, 'conformance')
+    // Each case's own files, by its directory; a case reads no others.
+    const filesUnder = new Map<string, { readonly rel: string; readonly bytes: Buffer }[]>()
     for (const path of corpus.files) {
       const rel = relative(corpusPath, path)
       if (rel === '..' || rel.startsWith('../') || isAbsolute(rel))
         throw new LayoutError('historical fixture escapes corpus')
+      const file = { rel, bytes: requiredBlob(corpus.bytes, release.tag, path) }
+      for (let dir = dirname(rel); dir !== '.'; dir = dirname(dir)) {
+        const files = filesUnder.get(dir)
+        if (files === undefined) filesUnder.set(dir, [file])
+        else files.push(file)
+      }
+    }
+    const write = (rel: string, bytes: Buffer): void => {
       const target = join(scratch, rel)
       mkdirSync(dirname(target), { recursive: true })
-      writeFileSync(target, requiredBlob(corpus.bytes, release.tag, path))
+      writeFileSync(target, bytes)
     }
     const index = JSON.parse(
       requiredBlob(corpus.bytes, release.tag, `${corpusPath}/${CASE_INDEX_FILE}`).toString('utf8'),
     ) as Json
     if (!isObject(index) || !Array.isArray(index.cases))
       throw new LayoutError(`${release.tag} has an invalid conformance index`)
-    const context = loadContext(repoRoot, failures)
-    const candidate = { ...family, conformanceDir: scratch }
+    const context = candidate.context(failures)
+    const historical = { ...family, conformanceDir: scratch }
     for (const raw of index.cases) {
       if (
         !isObject(raw) ||
@@ -209,42 +280,85 @@ export function replayRelease(
         typeof raw.phase !== 'string'
       )
         throw new LayoutError(`${release.tag} has an invalid case entry`)
-      if (raw.path.split('/').some((p) => p === '..') || isAbsolute(raw.path))
+      const { path: casePath } = raw
+      if (casePath.split('/').some((p) => p === '..') || isAbsolute(casePath))
         throw new LayoutError('historical case escapes corpus')
+      const files = filesUnder.get(join(casePath)) ?? []
       const metadata = JSON.parse(
-        readFileSync(join(scratch, raw.path, CASE_METADATA_FILE), 'utf8'),
+        requiredBlob(
+          corpus.bytes,
+          release.tag,
+          `${corpusPath}/${join(casePath)}/${CASE_METADATA_FILE}`,
+        ).toString('utf8'),
       ) as CaseMetadata
-      relax(scratch, release.tag, raw.path, metadata, relaxed)
+      const input = [
+        'case',
+        JSON.stringify(raw),
+        String(relaxed.has(`${release.tag}:${metadata.id}`)),
+        ...files.flatMap((file) => [file.rel, file.bytes]),
+      ]
       // Rejections also pin observable meaning; replay all implemented cases.
-      const outcome = runCase(
-        context,
-        candidate,
-        raw as unknown as CaseIndexEntry,
-        failures,
-        new Set(),
-        new Set(),
-        () => {},
-      )
+      const { outcome, failures: found } = candidate.verdict(input, () => {
+        for (const file of files) write(file.rel, file.bytes)
+        relax(scratch, release.tag, casePath, metadata, relaxed)
+        const own = new Failures()
+        const outcome = runCase(
+          context,
+          historical,
+          raw as unknown as CaseIndexEntry,
+          own,
+          new Set(),
+          new Set(),
+          () => {},
+        )
+        return { outcome, failures: own.messages, count: 1 }
+      })
+      for (const message of found) failures.add(`${release.tag}: ${message}`)
       if (outcome !== 'skipped') count++
       else if (IMPLEMENTED_PHASES.has(metadata.phase))
         failures.add(`${release.tag} historical obligation cannot be checked: ${metadata.id}`)
       else unrunnable++
     }
-    const behavior = runBehaviorCases(candidate, () => {})
-    count += behavior.ran
-    for (const failure of behavior.failures)
-      failures.add(`${release.tag} behavioural regression: ${failure}`)
+    const behaviorFile = corpus.bytes.get(`${corpusPath}/${BEHAVIOR_FILE}`)
+    if (behaviorFile !== undefined) {
+      const cases = JSON.parse(behaviorFile.toString('utf8')) as Json
+      if (!Array.isArray(cases))
+        throw new LayoutError(`${release.tag} has an invalid ${BEHAVIOR_FILE}`)
+      // Each case is observed on its own, so one is its own input. That ids are
+      // unique is the one thing the file says as a whole.
+      const ids = cases.map((c) => (isObject(c) ? c.id : undefined))
+      if (new Set(ids).size !== ids.length)
+        failures.add(`${release.tag} behavioural regression: ${BEHAVIOR_FILE} repeats a case id`)
+      for (const behaviorCase of cases) {
+        const alone = JSON.stringify([behaviorCase])
+        const verdict = candidate.verdict(['behavior', alone], () => {
+          write(BEHAVIOR_FILE, Buffer.from(alone))
+          const { ran, failures: found } = runBehaviorCases(historical, () => {})
+          return { outcome: found.length === 0 ? 'ran' : 'failed', failures: found, count: ran }
+        })
+        count += verdict.count
+        for (const failure of verdict.failures)
+          failures.add(`${release.tag} behavioural regression: ${failure}`)
+      }
+    }
     if (family.role !== 'core') {
-      const validate = compileFamily(family)
       const examples = partSnapshot(repoRoot, recorded, 'examples')
       for (const path of examples.files) {
         if (!isExampleFile(path)) continue
-        const parsed = parseDocumentBytes(requiredBlob(examples.bytes, release.tag, path))
+        const bytes = requiredBlob(examples.bytes, release.tag, path)
+        const { failures: found } = candidate.verdict(['example', bytes], () => {
+          const parsed = parseDocumentBytes(bytes)
+          const problem =
+            'errors' in parsed
+              ? ['parser rejects it']
+              : candidate.accepts(parsed.value)
+                ? []
+                : ['schema rejects it']
+          return { outcome: problem.length === 0 ? 'ran' : 'failed', failures: problem, count: 1 }
+        })
         count++
-        if ('errors' in parsed)
-          failures.add(`${release.tag} accepted ${path}, but the candidate parser rejects it`)
-        else if (!validate(parsed.value))
-          failures.add(`${release.tag} accepted ${path}, but the candidate schema rejects it`)
+        for (const problem of found)
+          failures.add(`${release.tag} accepted ${path}, but the candidate ${problem}`)
       }
     }
     return { count, unrunnable }
@@ -298,13 +412,17 @@ export function replayAll(
 ): { replayed: number; checked: number } {
   let replayed = 0
   let checked = 0
+  const candidates = new Map<Family, Candidate>()
   for (const planned of plan(repoRoot)) {
     if (!planned.replay) {
       if (planned.failure) failures.add(planned.note)
       else console.log(`  · ${planned.note}`)
       continue
     }
-    const result = replayRelease(repoRoot, planned.family, planned.recorded, failures)
+    const { family, recorded } = planned
+    const candidate = candidates.get(family) ?? new Candidate(repoRoot, family)
+    candidates.set(family, candidate)
+    const result = replayRelease(repoRoot, family, recorded, failures, RELAXED, candidate)
     console.log(`  ✓ ${replayedLine(planned.recorded.release.tag, result)}`)
     replayed += result.count
     checked += 1
@@ -322,77 +440,88 @@ function replayedLine(tag: string, result: ReplayCount): string {
 
 /** What one release's replay reports back to the process that asked for it. */
 interface Replayed extends ReplayCount {
+  readonly tag: string
   readonly failures: readonly string[]
   readonly layoutError?: string
 }
 
-const RELEASE_FLAG = '--release'
+const FAMILY_FLAG = '--family'
 const ROOT_FLAG = '--root'
 
-/** Replay one release in this process and print its result as one line of JSON. */
-function replayOne(repoRoot: string, tag: string): void {
-  const planned = plan(repoRoot).find((p) => p.replay && p.recorded.release.tag === tag)
-  if (planned === undefined || !planned.replay) throw new Error(`${tag} is not a replayed release`)
-  const failures = new Failures()
-  let result: Replayed
-  try {
-    const replayed = replayRelease(repoRoot, planned.family, planned.recorded, failures)
-    result = { ...replayed, failures: failures.messages }
-  } catch (error) {
-    if (!(error instanceof LayoutError)) throw error
-    result = { count: 0, unrunnable: 0, failures: [], layoutError: error.message }
+/** Replay one family version's releases in this process, printing a line of JSON for each. */
+function replayFamily(repoRoot: string, key: string): void {
+  const releases = plan(repoRoot).filter((p) => p.replay && familyKey(p.family) === key)
+  let candidate: Candidate | null = null
+  for (const planned of releases) {
+    if (!planned.replay) continue
+    const { family, recorded } = planned
+    const { tag } = recorded.release
+    candidate ??= new Candidate(repoRoot, family)
+    const failures = new Failures()
+    let result: Replayed
+    try {
+      const replayed = replayRelease(repoRoot, family, recorded, failures, RELAXED, candidate)
+      result = { tag, ...replayed, failures: failures.messages }
+    } catch (error) {
+      if (!(error instanceof LayoutError)) throw error
+      result = { tag, count: 0, unrunnable: 0, failures: [], layoutError: error.message }
+    }
+    console.log(JSON.stringify(result))
   }
-  console.log(JSON.stringify(result))
+}
+
+/** Replay one family version in a process of its own. */
+function askFamily(repoRoot: string, key: string): Promise<Replayed[]> {
+  return new Promise((done, fail) => {
+    const child = spawn(
+      process.execPath,
+      [import.meta.path, ROOT_FLAG, repoRoot, FAMILY_FLAG, key],
+      { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'inherit'] },
+    )
+    let output = ''
+    child.stdout.setEncoding('utf8').on('data', (text: string) => {
+      output += text
+    })
+    child.on('error', fail)
+    child.on('close', (status) => {
+      if (status !== 0) return fail(new Error(`${key}: replay exited ${status}`))
+      try {
+        done(
+          output
+            .trim()
+            .split('\n')
+            .map((line) => JSON.parse(line) as Replayed),
+        )
+      } catch {
+        fail(new Error(`${key}: replay printed no result: ${output.trim()}`))
+      }
+    })
+  })
 }
 
 /**
- * Replay each release in a process of its own, a core's worth at a time.
+ * Replay each family version in a process of its own, a core's worth at a time.
  *
- * A release's replay rebuilds its corpus in a scratch directory and shares
- * nothing with another's, and each one is minutes of synchronous validation,
- * so separate processes are what let them use more than one core. The result
- * is the one `replayAll` gives, reported in ledger order.
+ * One family's replay shares nothing with another's, and each is seconds of
+ * synchronous validation, so separate processes are what let them use more than
+ * one core. A family's releases stay together, because they share their
+ * verdicts (`Candidate`). The result is the one `replayAll` gives, reported in
+ * ledger order.
  */
 export async function replayConcurrently(
   repoRoot: string,
   failures: Failures,
 ): Promise<{ replayed: number; checked: number }> {
   const planned = plan(repoRoot)
-  const replays = planned.flatMap((p) => (p.replay ? [p.recorded.release.tag] : []))
+  const keys = [...new Set(planned.flatMap((p) => (p.replay ? [familyKey(p.family)] : [])))]
   const results = new Map<string, Replayed>()
-  const ask = (tag: string): Promise<Replayed> =>
-    new Promise((done, fail) => {
-      const child = spawn(
-        process.execPath,
-        [import.meta.path, ROOT_FLAG, repoRoot, RELEASE_FLAG, tag],
-        {
-          cwd: process.cwd(),
-          stdio: ['ignore', 'pipe', 'inherit'],
-        },
-      )
-      let output = ''
-      child.stdout.setEncoding('utf8').on('data', (text: string) => {
-        output += text
-      })
-      child.on('error', fail)
-      child.on('close', (status) => {
-        const line = output.trim().split('\n').pop() ?? ''
-        if (status !== 0) return fail(new Error(`${tag}: replay exited ${status}`))
-        try {
-          done(JSON.parse(line) as Replayed)
-        } catch {
-          fail(new Error(`${tag}: replay printed no result: ${output.trim()}`))
-        }
-      })
-    })
   let next = 0
   const worker = async (): Promise<void> => {
-    while (next < replays.length) {
-      const tag = replays[next++] as string
-      results.set(tag, await ask(tag))
-    }
+    while (next < keys.length)
+      for (const result of await askFamily(repoRoot, keys[next++] as string))
+        results.set(result.tag, result)
   }
-  const pool = Math.max(1, Math.min(availableParallelism(), replays.length))
+  const pool = Math.max(1, Math.min(availableParallelism(), keys.length))
   await Promise.all(Array.from({ length: pool }, worker))
 
   let replayed = 0
@@ -404,7 +533,8 @@ export async function replayConcurrently(
       continue
     }
     const tag = p.recorded.release.tag
-    const result = results.get(tag) as Replayed
+    const result = results.get(tag)
+    if (result === undefined) throw new Error(`${tag}: its family's replay reported nothing for it`)
     if (result.layoutError !== undefined) throw new LayoutError(result.layoutError)
     for (const message of result.failures) failures.add(message)
     console.log(`  ✓ ${replayedLine(tag, result)}`)
@@ -415,10 +545,10 @@ export async function replayConcurrently(
 }
 
 async function main(): Promise<void> {
-  const flag = process.argv.indexOf(RELEASE_FLAG)
+  const flag = process.argv.indexOf(FAMILY_FLAG)
   if (flag !== -1) {
     const root = process.argv.indexOf(ROOT_FLAG)
-    replayOne(
+    replayFamily(
       root === -1 ? REPO_ROOT : String(process.argv[root + 1]),
       String(process.argv[flag + 1]),
     )

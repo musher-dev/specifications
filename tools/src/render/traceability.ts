@@ -14,6 +14,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import {
+  BEHAVIOR_FILE,
   CASE_INDEX_FILE,
   CASE_METADATA_FILE,
   conformanceLink,
@@ -90,7 +91,7 @@ function citations(repoRoot: string): Map<string, Citation[]> {
     const index = readJson(indexPath)
     const cases = isObject(index) && Array.isArray(index.cases) ? index.cases : []
 
-    const behaviorPath = join(family.conformanceDir, 'behavior.json')
+    const behaviorPath = join(family.conformanceDir, BEHAVIOR_FILE)
     if (existsSync(behaviorPath)) {
       const behavior = readJson(behaviorPath)
       if (Array.isArray(behavior))
@@ -101,7 +102,7 @@ function citations(repoRoot: string): Map<string, Citation[]> {
               const citation = {
                 family: family.name,
                 major: family.major,
-                path: 'behavior.json',
+                path: BEHAVIOR_FILE,
                 behaviorId: c.id,
               }
               cited.set(requirement, [...(cited.get(requirement) ?? []), citation])
