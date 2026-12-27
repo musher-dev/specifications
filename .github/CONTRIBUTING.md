@@ -137,8 +137,8 @@ it, and docs/governance.md still asks for a maintainer's eyes on a change of
 consequence even where nothing blocks the merge.
 
 `task check` runs every step CI runs except the
-[CI-only steps](../tools/README.md#ci-only). What each step enforces, and the
-script behind it, are listed in [tools/README.md → Checks](../tools/README.md#checks).
+[CI-only steps](../tools/README.md#ci-only). What each one
+proves is listed in [tests/README.md](../tests/README.md).
 
 ## Commit messages
 

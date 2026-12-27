@@ -32,8 +32,10 @@ every guide by who it is for.
 - [Contributing](../.github/CONTRIBUTING.md): environment, making a change,
   commit messages, and sign-off.
 - [Repository conventions](conventions.md): how repository artifacts are named.
-- [Tools](../tools/README.md): what each `task check` step enforces, the script
-  behind it, and how the tooling is organized.
+- [Checks](../tests/README.md): what each `task check` step proves, and how to
+  add one.
+- [Tools](../tools/README.md): the scripts behind the checks, the build and the
+  releases, and how they are organized.
 - [ADR 0007](adr/0007-naming-conventions.md): how fields and values are named.
 - [Compatibility review](governance.md#compatibility-review): what counts as
   a breaking change.

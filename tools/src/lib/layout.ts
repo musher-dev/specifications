@@ -166,6 +166,7 @@ export const ROOT_ENTRIES: readonly string[] = [
   'docs',
   SPECIFICATIONS_ROOT,
   'taskfiles',
+  'tests',
   'tools',
 ]
 
