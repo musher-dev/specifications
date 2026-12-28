@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.0](https://github.com/musher-dev/specifications/compare/desk/v2.5.0...desk/v2.6.0) (2026-12-28)
+
+
+### Additions
+
+* **desk:** say how a host keeps a copy of an agent's worklist ([#428](https://github.com/musher-dev/specifications/issues/428)) ([3e52d0d](https://github.com/musher-dev/specifications/commit/3e52d0d6db6a3509a032ee4de9dd16c5334d16fd))
+
 ## [2.5.0](https://github.com/musher-dev/specifications/compare/desk/v2.4.0...desk/v2.5.0) (2026-12-28)
 
 
