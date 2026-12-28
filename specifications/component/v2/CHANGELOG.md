@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.0](https://github.com/musher-dev/specifications/compare/component/v2.7.6...component/v2.8.0) (2026-12-28)
+
+
+### Additions
+
+* **agent:** let an agent ask whom it acts as, and brief a running one ([#419](https://github.com/musher-dev/specifications/issues/419)) ([5c716b6](https://github.com/musher-dev/specifications/commit/5c716b60d2043fe8dbf0ba5abad0d96de91b78e6))
+
 ## [2.7.6](https://github.com/musher-dev/specifications/compare/component/v2.7.5...component/v2.7.6) (2026-12-27)
 
 

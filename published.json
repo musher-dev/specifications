@@ -90,6 +90,16 @@
       },
       "tree": "42ea69cf0e0570383147fcbfedd9ef9e3e36b032"
     },
+    "agent/v2.3.0": {
+      "bundleSha256": "a36a952aa8293332e80d5f91d60f9309f9bea74b5623c77ba03127e50149dafe",
+      "path": "specifications/agent/v2",
+      "requires": {
+        "component": "2.8.0",
+        "core": "2.15.0",
+        "listing": "2.4.0"
+      },
+      "tree": "80e71f66b132380583d65b599541824b3fe20dab"
+    },
     "blueprint/v1.0.0": {
       "bundleSha256": "4233cc2d744824fc5384bdbc72465eda6fbb0c0f87377c19793ec6b0ef568945",
       "path": "specifications/blueprint/v1",
@@ -315,6 +325,15 @@
       },
       "tree": "136d278fd3ae9f8d57fa684c26b7290c51f6bf42"
     },
+    "blueprint/v2.9.0": {
+      "bundleSha256": "c9deca4c15c50044452bc94cf49260175bec7dc26adac5889fad81599cbb44a1",
+      "path": "specifications/blueprint/v2",
+      "requires": {
+        "component": "2.8.0",
+        "core": "2.15.0"
+      },
+      "tree": "d12d745d248ce3ae31e83a88dd315f95a4741e92"
+    },
     "component/v1.0.0": {
       "bundleSha256": "8bbbf9bbcb282991f5157732bfd92b3481692390e582f29c6e9f91c472ac124c",
       "path": "specifications/component/v1",
@@ -499,6 +518,14 @@
       },
       "tree": "886c6a3c7f481b02c05f90d9ca507eb50b266280"
     },
+    "component/v2.8.0": {
+      "bundleSha256": "8bfdfc989841c05de5a8ce433ab56cdaa6b45839d52e673f0e10c9bd4edc32d7",
+      "path": "specifications/component/v2",
+      "requires": {
+        "core": "2.15.0"
+      },
+      "tree": "46d89b216ab12a05aa386380e771ac4d8b00093e"
+    },
     "core/v1.0.0": {
       "bundleSha256": null,
       "path": "specifications/core/v1",
@@ -548,6 +575,11 @@
       "bundleSha256": null,
       "path": "specifications/core/v2",
       "tree": "46fb166e4bfa686945f9af65677a4724a5432340"
+    },
+    "core/v2.15.0": {
+      "bundleSha256": null,
+      "path": "specifications/core/v2",
+      "tree": "21d874a275baef19dedadc0cab446b36b8c2dec5"
     },
     "core/v2.2.0": {
       "bundleSha256": null,
@@ -648,6 +680,16 @@
         "listing": "2.3.4"
       },
       "tree": "0fe0450144a0ce9811227eedcad0f231022ffcf5"
+    },
+    "desk/v2.4.0": {
+      "bundleSha256": "76ea177015c29a60cc3810a7b45c667d58b9531ff48ddac8b832d2935c2a6a9e",
+      "path": "specifications/desk/v2",
+      "requires": {
+        "agent": "2.3.0",
+        "core": "2.15.0",
+        "listing": "2.4.0"
+      },
+      "tree": "ca95566c0e2f5c29553cef73efb3be5cdb30ff77"
     },
     "listing/v1.0.0": {
       "bundleSha256": "8a0ac418d4dacfc998310d11bf8003a1841e10b0869ca6b2b294caafb845305d",
@@ -785,6 +827,14 @@
       },
       "tree": "2f90435cf1a6f3f6326451d512d40fbda898b82e"
     },
+    "listing/v2.4.0": {
+      "bundleSha256": "3384681510d16430941e80f668baf8426629200df0e7de2fdae98b7962b2a47c",
+      "path": "specifications/listing/v2",
+      "requires": {
+        "core": "2.15.0"
+      },
+      "tree": "298cb4e9cb1e156df405dd8807fc4d6ca89ad535"
+    },
     "project/v2.0.0": {
       "bundleSha256": "72b0efd58ffbca3adcdbe5b8febd1ef3d6a1bfa179dc65a62b608341edcc8421",
       "path": "specifications/project/v2",
@@ -829,6 +879,15 @@
         "core": "2.14.0"
       },
       "tree": "ef2c71db194220452c7ab9d220f6b4e23e73c22c"
+    },
+    "project/v2.1.0": {
+      "bundleSha256": "0e823e1e6c9e0405db20bbb9a7dc665d05ea43f3f27e94285822047035c364c7",
+      "path": "specifications/project/v2",
+      "requires": {
+        "component": "2.8.0",
+        "core": "2.15.0"
+      },
+      "tree": "1438f0d5ffe1623a9abdd9a24bb850a747108efc"
     }
   },
   "version": 2

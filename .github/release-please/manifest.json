@@ -1,9 +1,9 @@
 {
-  "specifications/core/v2": "2.14.0",
-  "specifications/component/v2": "2.7.6",
-  "specifications/blueprint/v2": "2.8.4",
-  "specifications/listing/v2": "2.3.4",
-  "specifications/agent/v2": "2.2.3",
-  "specifications/desk/v2": "2.3.0",
-  "specifications/project/v2": "2.0.4"
+  "specifications/core/v2": "2.15.0",
+  "specifications/component/v2": "2.8.0",
+  "specifications/blueprint/v2": "2.9.0",
+  "specifications/listing/v2": "2.4.0",
+  "specifications/agent/v2": "2.3.0",
+  "specifications/desk/v2": "2.4.0",
+  "specifications/project/v2": "2.1.0"
 }
