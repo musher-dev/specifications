@@ -209,7 +209,10 @@ function conceptTree(terms: readonly Term[]): string[] {
 /** The generated glossary page. */
 export function buildTerminologyDoc(repoRoot: string = REPO_ROOT): string {
   const { terms } = loadTerminology(repoRoot)
-  const sorted = [...terms].sort(byName)
+  // A deprecated record is released data and cannot go within its major. The
+  // page lists it once, apart from the words a reader should use.
+  const sorted = terms.filter((t) => t.deprecated === undefined).sort(byName)
+  const deprecated = terms.filter((t) => t.deprecated !== undefined).sort(byName)
   const index = new Map(terms.map((t) => [t.id, t]))
   const source = posix.relative(DOC_DIR, TERMINOLOGY_FILE)
 
@@ -270,12 +273,6 @@ export function buildTerminologyDoc(repoRoot: string = REPO_ROOT): string {
         )
       }
       const facts: string[] = []
-      if (term.deprecated !== undefined) {
-        const by = term.deprecated.replaced_by
-        facts.push(
-          `**Deprecated:** ${term.deprecated.note}${by === undefined ? '' : ` Use ${termLink(by, index)}.`}`,
-        )
-      }
       if (term.kind_of !== undefined)
         facts.push(`**Kind of:** ${term.kind_of.map((id) => termLink(id, index)).join(', ')}`)
       if (term.part_of !== undefined)
@@ -293,6 +290,24 @@ export function buildTerminologyDoc(repoRoot: string = REPO_ROOT): string {
       }
       facts.push(`**Status:** ${term.status}, ${term.stability}. Tags: ${term.tags.join(', ')}.`)
       for (const fact of facts) lines.push(...wrap(prose(fact), '- ', '  '))
+    }
+  }
+
+  if (deprecated.length > 0) {
+    lines.push(
+      '',
+      '## Deprecated terms',
+      '',
+      'Kept so that an earlier release can still be read. Do not use them.',
+      '',
+      '| Term | Why | Use instead |',
+      '|---|---|---|',
+    )
+    for (const term of deprecated) {
+      const by = term.deprecated?.replaced_by
+      lines.push(
+        `| <a id="${termAnchor(term.id)}"></a>${cell(term.display_name)} | ${cell(term.deprecated?.note ?? '')} | ${by === undefined ? '—' : termLink(by, index)} |`,
+      )
     }
   }
 

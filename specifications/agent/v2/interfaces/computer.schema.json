@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specifications.musher.dev/agent/v2/computer",
+  "title": "Musher Computer",
+  "description": "One running computer an agent works on, as its host observes it (agent §10.2). A fact the host does not know is left out, never guessed. Not what a computer is built from.",
+  "$comment": "Not a document schema: no author writes one. Closed, and no member is required, because a host may know none of them. agent-briefing.schema.json holds a copy as BriefingComputer; a test holds the two equal.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "isolation": {
+      "description": "The innermost layer the agent runs in: NONE, directly on the machine's own operating system; CONTAINER; VIRTUAL_MACHINE; or OTHER, a layer that is none of these. A container on a virtual machine is CONTAINER.",
+      "enum": [
+        "NONE",
+        "CONTAINER",
+        "VIRTUAL_MACHINE",
+        "OTHER"
+      ],
+      "type": "string"
+    },
+    "devContainer": {
+      "description": "Whether the container was made from a devcontainer.json. true only where isolation is CONTAINER or left out.",
+      "type": "boolean"
+    },
+    "os": {
+      "$ref": "#/$defs/ComputerOperatingSystem"
+    },
+    "cpuArchitecture": {
+      "description": "The processor's instruction set. Left out for any other.",
+      "enum": [
+        "x86_64",
+        "arm64"
+      ],
+      "type": "string"
+    },
+    "vcpus": {
+      "description": "The virtual CPUs the agent may use, which a limit may set below what the machine has.",
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "memoryMiB": {
+      "description": "The memory the agent may use, in MiB, which a limit may set below what the machine has.",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "diskGiB": {
+      "description": "The size in GiB of the disk the agent's work is kept on.",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "accelerator": {
+      "$ref": "#/$defs/ComputerAccelerator"
+    }
+  },
+  "if": {
+    "properties": {
+      "devContainer": {
+        "const": true
+      }
+    },
+    "required": [
+      "devContainer"
+    ]
+  },
+  "then": {
+    "properties": {
+      "isolation": {
+        "const": "CONTAINER"
+      }
+    }
+  },
+  "$defs": {
+    "ComputerAccelerator": {
+      "additionalProperties": false,
+      "description": "The accelerators the agent may use, all of one kind.",
+      "properties": {
+        "count": {
+          "description": "How many it may use.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "memoryGiB": {
+          "description": "The memory of each one, in GiB.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The accelerator's product name, such as NVIDIA L4.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ComputerOperatingSystem": {
+      "additionalProperties": false,
+      "description": "The operating system the agent sees, which in a container is the container's.",
+      "properties": {
+        "family": {
+          "description": "LINUX, MACOS, WINDOWS or OTHER.",
+          "enum": [
+            "LINUX",
+            "MACOS",
+            "WINDOWS",
+            "OTHER"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "The system's own name, such as Ubuntu.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "description": "Its version, as the system states it, such as 24.04.",
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+  parts:
+    model:
+      protocol: ANTHROPIC_MESSAGES
+      preferred: [claude-opus-5-6, claude-opus-5-6]

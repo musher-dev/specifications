@@ -18,6 +18,11 @@
       "section": "placement"
     },
     {
+      "id": "AGENT-ACTS-001",
+      "anchor": "AGENT-ACTS-001",
+      "section": "acts-as"
+    },
+    {
       "id": "AGENT-ACCOUNT-001",
       "anchor": "AGENT-ACCOUNT-001",
       "section": "accounts"
@@ -55,6 +60,11 @@
     {
       "id": "AGENT-PART-002",
       "anchor": "AGENT-PART-002",
+      "section": "parts"
+    },
+    {
+      "id": "AGENT-PART-003",
+      "anchor": "AGENT-PART-003",
       "section": "parts"
     },
     {

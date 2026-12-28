@@ -24,6 +24,9 @@ spec:
     - It never names a customer outside the incident's thread.
     - When a fix is needed it says so and hands it to an engineer.
 
+  # It answers under its own name, and its sponsor directs it.
+  actsAs: ITSELF
+
   placement:
     function: Site reliability
     reportsTo: Head of infrastructure

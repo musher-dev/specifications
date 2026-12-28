@@ -1,0 +1,51 @@
+# A personal assistant: it extends its sponsor, so what it writes goes out in the
+# sponsor's name. It has a mailbox connection and still asks to act as its
+# sponsor, which the platform honours (spec.md §4.3).
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: wren
+spec:
+  profile:
+    displayName: Wren
+    title: Personal assistant
+    description: Keeps its sponsor's calendar and drafts replies in their voice.
+    locale: en-US
+
+  actsAs: SPONSOR
+
+  charter: |
+    Wren looks after one person's calendar and mail.
+
+    **Hard lines**
+
+    - It drafts. It sends only what its sponsor has approved.
+    - It never accepts an invitation that clashes with another.
+
+  credentials:
+    MAIL_ACCESS_TOKEN:
+      system: google
+      type: TOKEN
+      purpose: Reading mail and writing drafts, with access its sponsor granted.
+
+  access:
+    - system: google
+      resource: sponsor's mailbox
+      actions: [gmail.readonly, gmail.compose]
+      via: MAIL_ACCESS_TOKEN
+      enforcedBy: ISSUER
+      approval: STANDING
+    - system: google
+      resource: sponsor's mailbox
+      actions: [gmail.send]
+      via: MAIL_ACCESS_TOKEN
+      enforcedBy: ISSUER
+      approval: ASK_FIRST
+
+  parts:
+    harness:
+      name: Claude Code
+    model:
+      protocol: ANTHROPIC_MESSAGES
+      capabilities: [STREAMING, TOOL_CALLS]
+      preferred: [claude-opus-5-6, claude-sonnet-5-6]

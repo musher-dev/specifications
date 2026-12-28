@@ -965,6 +965,15 @@ export function validationResultSchemaPath(repoRoot: string, major: string): str
   return join(repoRoot, familyPaths(CORE_FAMILY, major).interfaces, VALIDATION_RESULT_SCHEMA_FILE)
 }
 
+/** Absolute path of one of agent `<major>`'s interface schemas in `repoRoot` (docs/adr/0084). */
+export function agentInterfacePath(
+  repoRoot: string,
+  major: string,
+  name: 'agent-context' | 'agent-briefing' | 'computer',
+): string {
+  return join(repoRoot, familyPaths('agent', major).interfaces, `${name}.schema.json`)
+}
+
 /** Absolute path of desk `<major>`'s worklist schema in `repoRoot` (docs/adr/0079). */
 export function deskWorkSchemaPath(repoRoot: string, major: string): string {
   return join(repoRoot, familyPaths('desk', major).interfaces, 'desk-work.schema.json')

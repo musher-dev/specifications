@@ -48,25 +48,31 @@ why the line falls there.
 
 ### <a id="terms"></a>1.1 Terms
 
-- **Agent**: a durable actor that works for an organization under its own name.
-  It is valid with no harness, deployment or credential, and it stays the same
-  agent across a change of model, harness, host or channel. A session or a
-  worker started for one task is work an agent does, not an agent.
-- **Sponsor**: the person accountable for an agent. A sponsor is organization
-  state on the platform's API and never appears in a document.
+- **Agent**: a durable actor that works for an organization, either as an
+  extension of its sponsor or as itself. It is valid with no harness, deployment
+  or credential, and it stays the same agent across a change of model, harness,
+  computer or channel. A session or a worker started for one task is work an
+  agent does, not an agent.
+- **Instance**: one running copy of an agent. An agent may have none, one or
+  many at once, and they are all the same agent. A copy of its document under
+  another slug is another agent.
+- **Sponsor**: the person who directs an agent and is accountable for it. A
+  sponsor is organization state on the platform's API and never appears in a
+  document.
 - **Identity**: the one of an agent's accounts ([§5](#accounts)) that it acts as
   itself under: an address, verified, that a person named as the agent's. An
-  agent may have none.
-- **Acts as**: whom an agent's work is done as, its sponsor or itself. An agent
-  acts as itself while it has an identity or, when it runs elsewhere
-  ([§9](#runs-on)), while a member's approval of its sign-in as itself stands.
-  Otherwise it acts for its sponsor. Identity and acts as are organization state
-  on the platform's API, and neither is a kind of agent.
+  agent has at most one, and an identity belongs to one agent. A credential
+  proves an identity and may be replaced without changing it.
+- **Acts as**: whom an agent's work is done as, its sponsor or itself. A document
+  may ask for either, and the platform decides which is in effect
+  ([§4.3](#acts-as)). Neither is a kind of agent.
 - **Harness**: the agent software that drives the model: it reads the agent
   context ([§10](#agent-context)), holds the conversation and calls the tools.
-- **Grounding**: the identity-level inputs a harness consumes to know who the
-  agent is and where it stands: its profile, charter and placement. Never
-  behaviour.
+- **Computer**: the running machine a harness runs on, whatever isolates it: a
+  container, a virtual machine or nothing ([§10.2](#computer)).
+- **Grounding**: everything a running agent is told about who it is and where it
+  stands. Its own part comes from its document, and the rest from the platform
+  and the host ([§10.1](#briefing)). Never behaviour.
 - **Grant**: one entry of `access`, what the agent asks to be able to do on one
   resource of one system ([§6](#access)).
 - **Credential slot**: one entry of `credentials`, a credential the agent
@@ -82,6 +88,15 @@ why the line falls there.
 - **Agent context**: the payload a host hands a harness, described by
   [`interfaces/agent-context.schema.json`](interfaces/agent-context.schema.json)
   ([§10](#agent-context)).
+- **Agent briefing**: the agent context with what the platform and the host know
+  about where the agent stands, described by
+  [`interfaces/agent-briefing.schema.json`](interfaces/agent-briefing.schema.json)
+  ([§10.1](#briefing)).
+
+A running agent is an agent, driven by a harness, using a
+model, on a computer. Change any of the last three and it is still the same
+agent. [Concepts](../../../docs/concepts.md) draws this and compares it with a
+person at work.
 
 An agent has deployments and runs on one; it never owns them. Neither
 an agent nor its document is owned: an organization's agent has a sponsor.
@@ -97,7 +112,8 @@ NOT carry any of them, and the schema defines no field that could:
 | In the document | On the platform |
 |---|---|
 | Profile, charter, placement | Id, phase (active or suspended), sponsor |
-| Accounts it should have, by system and handle | Whether each account exists and is verified, which of them is its identity, whom it acts as, and who approved its sign-in |
+| Accounts it should have, by system and handle | Whether each account exists and is verified, which of them is its identity, and who approved its sign-in |
+| Whom it asks to act as | Whom it acts as |
 | Requested access | Granted and observed access, including "not checked" |
 | Credential slots by name and purpose | Sealed values, last four characters, expiry, last use |
 | Channels and who is admitted | Connection state |
@@ -275,6 +291,39 @@ field is OPTIONAL.
 
 A front door the agent never reads is a door nobody answers. Both rules are
 `semantic` because each compares two parts of the document.
+
+An agent that staffs a desk stands where the desk is. Where the desk and
+`placement` state the same fact, the desk's is the one in effect
+([§10.1](#briefing)).
+
+### <a id="acts-as"></a>4.3 Acts as
+
+`actsAs` says whom the agent asks to act as. It is OPTIONAL:
+
+- `SPONSOR`: the agent extends its sponsor, as a personal assistant does. Its
+  work carries the sponsor's name, and the record still shows that the agent did
+  it.
+- `ITSELF`: the agent represents itself. Its work carries its own name, and its
+  sponsor directs it.
+
+It is a request, as access is. What is in effect is platform state:
+
+| The document asks for | What the agent has | In effect |
+|---|---|---|
+| `SPONSOR` | Anything | `SPONSOR` |
+| `ITSELF`, or nothing | An identity or, when it runs elsewhere ([§9](#runs-on)), a member's standing approval of its sign-in as itself | `ITSELF` |
+| `ITSELF`, or nothing | Neither | `SPONSOR` |
+
+A platform SHOULD say what is missing when a document asks for `ITSELF` and
+`SPONSOR` is in effect.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="AGENT-ACTS-001"></a>`AGENT-ACTS-001` | `actsAs` MUST be `SPONSOR` or `ITSELF`. | `structural` | `ERR_INVALID_VALUE` | `/spec/actsAs` |
+
+Whom an agent acts as decides whose name its work carries, and nothing else.
+What it may do is decided grant by grant ([§6](#access)). Its sponsor is
+accountable for it either way.
 
 ## <a id="accounts"></a>5. Accounts
 
@@ -486,12 +535,16 @@ The model is a connection requirement by protocol, never a catalog reference: a
 model is reached, not deployed. `model` carries the `connection` shape a
 component's connection input carries
 ([component §6.4](../../component/v2/spec.md#connection-requirements)): a
-`protocol`, and the `capabilities` the agent needs of it.
+`protocol`, and the `capabilities` the agent needs of it. `preferred`, OPTIONAL,
+names the models the agent was written for, best first, each by its provider's
+own name for it. It is advice: a host that offers none of them still runs the
+agent on a model that meets the requirement.
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
 | <a id="AGENT-PART-001"></a>`AGENT-PART-001` | A part other than `model` MUST carry exactly one of `componentRef` and `name`, and MAY carry `revision` only beside `componentRef`. `componentRef` is a lowercase UUID, `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. | `structural` | `ERR_INVALID_VALUE` at the part, or `ERR_MISSING_FIELD` at the part for a `revision` without `componentRef` | the part |
 | <a id="AGENT-PART-002"></a>`AGENT-PART-002` | `model.protocol` MUST be a protocol of component's [protocol registry](../../component/v2/spec.md#protocol-registry) whose record lists capabilities, and each member of `model.capabilities` one of them, at most once. | `structural` | `ERR_INVALID_VALUE` | the field |
+| <a id="AGENT-PART-003"></a>`AGENT-PART-003` | `model.preferred` MUST hold one to eight names, none repeated. | `structural` | `ERR_INVALID_VALUE` | `/spec/parts/model/preferred` |
 
 **Parts describe; they do not deploy.** A hosted agent runs on the blueprint
 `runsOn` names ([§9](#runs-on)), and that blueprint's nodes are what the
@@ -518,7 +571,7 @@ on nothing yet is still an agent. Its `type` is:
 - `ELSEWHERE`: the agent runs on a host the platform does not run, such as a
   workspace or a machine of the organization's own. It signs itself in to the
   platform, and a member approves it to act as itself or as them; acting as
-  itself needs no identity ([§1.1](#terms)). On other systems it uses its own
+  itself needs no identity ([§4.3](#acts-as)). On other systems it uses its own
   accounts and credentials. It is still an agent, and its document describes it
   as fully as a hosted one's.
   A person's own AI client acting as that person is not an `ELSEWHERE` agent:
@@ -581,7 +634,8 @@ catalog, is platform policy decided when the request is granted, as it is for
 ## <a id="agent-context"></a>10. The agent context
 
 The **agent context** is the payload a host hands a harness when it runs an
-agent: the grounding, and the names of the channels and surfaces the agent has.
+agent: the part of its grounding that is its own, and the names of its channels
+and surfaces.
 Its shape is [`interfaces/agent-context.schema.json`](interfaces/agent-context.schema.json),
 released with this document: that schema states the members and this section
 states what they mean. It is not a document. No author writes one, and it
@@ -608,7 +662,69 @@ makes the document a deployable unit rather than one product's configuration.
 Release 2.0.0 required it in both, so a harness written against that release
 has to read a context without one.
 
-### <a id="projections"></a>10.1 Projections
+### <a id="briefing"></a>10.1 The agent briefing
+
+The agent context says who the agent is. A running agent also needs to know
+where it stands, and an **agent briefing** carries both. Its shape is
+[`interfaces/agent-briefing.schema.json`](interfaces/agent-briefing.schema.json).
+No author writes one.
+
+One question sorts what goes where: *would this still be true if the agent moved
+to another desk or another computer tomorrow?* If so, it is the agent's own.
+
+```text
+  the agent's own          passed in from outside
+ +-----------------+  +--------------+--------------+--------------+
+ | agent           |  | assignment   | computer     | engine       |
+ | profile         |  | organization | isolation    | harness      |
+ | charter         |  | desk         | system, CPU  | model        |
+ | channels        |  | sponsor      | memory, disk |              |
+ | surfaces        |  | acts as      |              |              |
+ +-----------------+  +--------------+--------------+--------------+
+   agent document       platform       host, observed  host
+```
+
+| Member | Holds | From |
+|---|---|---|
+| `agent` | An agent context, as above. The only required member | The agent document |
+| `assignment` | The organization, the desk it staffs, its sponsor, and whom it acts as in effect | The platform |
+| `computer` | The machine the harness runs on ([§10.2](#computer)) | The host |
+| `engine` | The harness and the model in use | The host |
+
+A host MUST leave out a fact it does not know, and MUST NOT put a credential's
+value or a grant in a briefing. A briefing informs and permits nothing: what the
+agent can do comes from the credentials its environment holds.
+
+`agent` carries the document's `placement`. Where `assignment.desk` states the
+same fact, a harness MUST use the desk's.
+
+### <a id="computer"></a>10.2 The computer
+
+[`interfaces/computer.schema.json`](interfaces/computer.schema.json) describes
+one running computer as its host observes it, and is the shape of a briefing's
+`computer`. Every member is OPTIONAL.
+
+| Member | Says |
+|---|---|
+| `isolation` | The innermost layer the agent runs in: `NONE`, `CONTAINER`, `VIRTUAL_MACHINE` or `OTHER` |
+| `devContainer` | Whether that container was made from a `devcontainer.json` |
+| `os` | The operating system the agent sees: its `family`, `name` and `version` |
+| `cpuArchitecture` | `x86_64` or `arm64` |
+| `vcpus`, `memoryMiB`, `diskGiB` | How much the agent may use, which a limit may set below what the machine has |
+| `accelerator` | The accelerators it may use: `name`, `count` and `memoryGiB` of each |
+
+| The agent runs in | `isolation` | `devContainer` |
+|---|---|---|
+| A person's laptop, directly | `NONE` | — |
+| A server with no virtual machine and no container | `NONE` | — |
+| A virtual machine | `VIRTUAL_MACHINE` | — |
+| A container, on a virtual machine or not | `CONTAINER` | `false` |
+| A dev container | `CONTAINER` | `true` |
+
+`parts.computer` ([§8](#parts)) names what the author asks for. This is what the
+agent got.
+
+### <a id="projections"></a>10.3 Projections
 
 This section is informative. Two outside formats describe a face of an agent,
 and an implementation that projects to either SHOULD project as follows, so that
@@ -635,7 +751,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-RUN-001`](#AGENT-RUN-001) and [`AGENT-ALLOW-001`](#AGENT-ALLOW-001) |
+| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-ACTS-001`](#AGENT-ACTS-001), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-PART-003`](#AGENT-PART-003), [`AGENT-RUN-001`](#AGENT-RUN-001) and [`AGENT-ALLOW-001`](#AGENT-ALLOW-001) |
 | `semantic` | [`AGENT-PLACE-001`](#AGENT-PLACE-001), [`AGENT-PLACE-002`](#AGENT-PLACE-002), [`AGENT-ACCOUNT-001`](#AGENT-ACCOUNT-001), [`AGENT-ACCESS-001`](#AGENT-ACCESS-001), and the listing rules [§4](#profile) and [§4.1](#charter) apply: [`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) to [`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005), for the avatar and the charter's images, when an agent document is published |
 
@@ -678,7 +794,7 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 
 | Not supported | Why | How it closes |
 |---|---|---|
-| A person's own AI client acting as that person | It has no name of its own, so it is not an agent in [§1.1](#terms)'s sense, as an agent that acts for its sponsor is | A later ADR deciding whether it is a kind of agent or a different document |
+| A person's own AI client acting as that person | It is the person's own tool: nobody sponsors it and the organization keeps no record of it, unlike an agent that acts as its sponsor ([§4.3](#acts-as)) | A later ADR deciding whether it is a kind of agent or a different document |
 | Listing an agent in the catalog | Sharing an agent definition is a separate decision ([ADR 0065](../../../docs/adr/0065-an-agent-is-a-document-family.md) §10); this version defines no relation between `agent.yaml` and a `listing.yaml` beside it | Define that relation, and what a listing of an agent presents |
 | A sponsor in the document | A sponsor is a person, and a public document carries no person's identifier ([§1.2](#platform-state)) | An optional field naming the sponsor by role |
 | Behaviour: prompts, schedules, workflows, tool policies | Not identity, and the harness's to hold | A separate document or field family, by ADR |
@@ -734,3 +850,8 @@ author give an agent access by writing it down.
 **The agent context carries no secret.** A host builds it from the document
 alone ([§10](#agent-context)), so a harness that logs or forwards it discloses
 nothing a reader of the document could not already see.
+
+**A briefing is private.** It names the sponsor and describes the machine, which
+a document may not. A harness SHOULD NOT send one outside the organization or
+write one to a public log. Its text comes from authored documents and is
+untrusted input to the harness, as the documents are.

@@ -1,0 +1,10 @@
+{
+  "id": "structural-038-asks-to-act-as-itself-with-no-account",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#acts-as",
+  "requirements": [
+    "AGENT-ACTS-001"
+  ],
+  "summary": "An agent asking to act as itself validates with no account: what it has is the platform's to check."
+}

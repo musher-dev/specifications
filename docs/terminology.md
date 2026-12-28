@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-297 record(s). A record marked *proposed* is an open item, not yet a decision.
+302 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -27,7 +27,8 @@ and the words to avoid are enforced in prose by the generated
 | [active](#blueprint-active) | blueprint | A rollout that has finished starting. |
 | [acts as](#agent-acts-as) | agent | Whom an agent works as, its sponsor or itself. |
 | [admission phase](#core-admission-phase) | core | Publisher and platform checks that need published documents or policy. |
-| [agent](#agent-agent) | agent | A durable actor working for an organization by name. |
+| [agent](#agent-agent) | agent | A durable actor working for an organization. |
+| [agent briefing](#agent-agent-briefing) | agent | What a running agent is told, as one payload. |
 | [agent context](#agent-agent-context) | agent | What a harness is handed about who it is. |
 | [agent document](#agent-agent-document) | agent | agent.yaml, the authored half of one agent. |
 | [agent part](#listing-agent-part) | listing | A part of an agent the item can be chosen as. |
@@ -70,6 +71,7 @@ and the words to avoid are enforced in prose by the generated
 | [compute requirement](#component-compute-requirement) | component | The vCPUs and memory a workload needs. |
 | [compute size](#blueprint-compute-size) | blueprint | nano, small, medium, large, xlarge. |
 | [compute tier](#blueprint-compute-tier) | blueprint | economy, standard, performance, premium. |
+| [computer](#agent-computer) | agent | The running machine a harness runs on. |
 | [conformance case](#repository-conformance-case) | repository | One fixture with a declared outcome. |
 | [conformance corpus](#repository-conformance-corpus) | repository | Every case one family version ships. |
 | [connection](#blueprint-connection) | blueprint | The members of one protocol, acquired together. |
@@ -97,6 +99,7 @@ and the words to avoid are enforced in prose by the generated
 | [desk channel](#desk-desk-channel) | desk | Where people meet whoever staffs a desk. |
 | [desk charter](#desk-desk-charter) | desk | The agent charter's concept, held by a desk in parts. |
 | [desk document](#desk-desk-document) | desk | desk.yaml, the authored half of one desk. |
+| [dev container](#agent-dev-container) | agent | A container made from a devcontainer.json. |
 | [diagnostic](#core-diagnostic) | core | Code, severity, phase and path of one condition. |
 | [diagnostic code](#core-diagnostic-code) | core | The stable name of one condition. |
 | [diagnostic registry](#core-diagnostic-registry) | core | Every code a family may report, with its phases. |
@@ -131,7 +134,7 @@ and the words to avoid are enforced in prose by the generated
 | [git source](#component-git-source) | component | A repository the platform builds. |
 | [grant](#agent-grant) | agent | One request for access, never access granted. |
 | [granted](#blueprint-granted) | blueprint | An existing managed connection, scoped on acquisition. |
-| [grounding](#agent-grounding) | agent | Profile, charter and placement, as a harness reads them. |
+| [grounding](#agent-grounding) | agent | What a running agent is told about itself. |
 | [gRPC probe](#component-grpc-probe) | component | A gRPC health check of a named endpoint. |
 | [guaranteed input](#component-guaranteed-input) | component | Required, or with a default. |
 | [harness](#agent-harness) | agent | The software that drives the model for an agent. |
@@ -145,7 +148,9 @@ and the words to avoid are enforced in prose by the generated
 | [image source](#component-image-source) | component | An existing OCI image. |
 | [import parameter](#blueprint-import-parameter) | blueprint | One export, `${{ exports.x }}`, bound by property. |
 | [input](#component-input) | component | A named value a component consumes. |
+| [instance](#agent-instance) | agent | One running copy of an agent. |
 | [intake](#desk-intake) | desk | Where a kind of work comes in. |
+| [isolation](#agent-isolation) | agent | What separates a computer from the machine beneath. |
 | [item document](#core-item-document) | core | A document whose fixed file name marks an item root. |
 | [item name](#core-item-name) | core | The name every item document's slug equals. |
 | [item revision](#blueprint-item-revision) | blueprint | Counts publications of a blueprint item. |
@@ -261,7 +266,7 @@ and the words to avoid are enforced in prose by the generated
 | [specification](#repository-specification) | repository | A family version's normative spec.md. |
 | [specification releases](#deployment-specification-releases) | deployment | The exact family releases a resolution used. |
 | [specVersion](#core-spec-version) | core | The major version a document declares. |
-| [sponsor](#agent-sponsor) | agent | The person accountable for an agent. |
+| [sponsor](#agent-sponsor) | agent | The person who directs an agent and answers for it. |
 | [staffs](#desk-staffs) | desk | What an agent does to the desk it works. |
 | [stage](#deployment-resolution-stage) | deployment | One ordered step of resolution. |
 | [start order](#blueprint-start-order) | blueprint | What a node waits for before it starts. |
@@ -276,7 +281,6 @@ and the words to avoid are enforced in prose by the generated
 | [tag](#listing-tag) | listing | An open, kebab-case discovery key. |
 | [target port](#component-target-port) | component | The port the workload listens on. |
 | [TCP probe](#component-tcp-probe) | component | A connection check of a named endpoint. |
-| [teammate](#agent-teammate) | agent | An agent that belongs, acts as itself and has a sponsor. |
 | [template](#blueprint-template-binding) | blueprint | Binds { template, format }. |
 | [template](#component-template) | component | A string with self placeholders substituted. |
 | [term record](#repository-term-record) | repository | One concept in one context, in docs/terminology.yaml. |
@@ -3553,13 +3557,17 @@ and verification are platform state.
 
 #### <a id="agent-acts-as"></a>acts as
 
-Whom an agent's work is done as, its sponsor or itself: itself while it has an
-identity or, when it runs elsewhere, while a member's approval of its sign-in as
-itself stands. Held by the platform as organization state and never written in
-an agent document.
+Whom an agent's work is done as, its sponsor or itself. An agent document may
+ask for either, and the platform decides which is in effect: itself only where
+the agent has an identity or, running elsewhere, a member's standing approval of
+its sign-in as itself.
 
 - **names:** [sponsor](#agent-sponsor)
 - **follows:** [identity](#agent-identity)
+- **Identifiers:** values: `ITSELF`; requirement prefixes: `AGENT-ACTS`; defs:
+  `BriefingAssignment`
+- **Not to be confused with:** Authority: what an agent may do is decided by
+  each grant, whoever it acts as.
 - **Not to be confused with:** A kind of agent: there is one kind, and an agent
   changes whom it acts as without becoming another agent.
 - **Not to be confused with:** The account a credential slot acts as (agent v2
@@ -3574,9 +3582,9 @@ an agent document.
 
 #### <a id="agent-agent"></a>agent
 
-A durable actor that works for an organization under its own name, valid with no
-harness, deployment or credential, and the same actor across a change of model,
-harness, host or channel.
+A durable actor that works for an organization, either as an extension of its
+sponsor or as itself, valid with no harness, deployment or credential, and the
+same actor across a change of model, harness, computer or channel.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **has:** [sponsor](#agent-sponsor)
@@ -3590,12 +3598,33 @@ harness, host or channel.
 - **Not to be confused with:** A session or worker started for one task, which
   is work an agent does, not a second agent.
 - **Not to be confused with:** A person's own AI client acting as that person,
-  which has no name of its own and is out of scope for agent v2.
+  which nobody sponsors and which is out of scope for agent v2.
 - **Not to be confused with:** The listing category AGENTS, which classifies
   agent software such as a harness, not an agent.
 - **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, document.
+
+#### <a id="agent-agent-briefing"></a>agent briefing
+
+The payload a host hands a harness when it starts an agent, holding the agent
+context and what the platform and the host know of its assignment, its computer
+and its engine, and never a credential or a grant.
+
+- **carries:** [agent context](#agent-agent-context)
+- **carries:** [computer](#agent-computer)
+- **carries:** [grounding](#agent-grounding)
+- **Identifiers:** fields: `agent`, `assignment`, `engine`, `desk`,
+  `organization`, `sponsor`; defs: `BriefingAgent`, `BriefingAssignment`,
+  `BriefingDesk`, `BriefingEngine`
+- **Not to be confused with:** An agent context, which holds only what the agent
+  document says.
+- **Not to be confused with:** A prompt or an instruction, which is behaviour
+  and the harness's to hold.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §10.1](../specifications/agent/v2/spec.md#briefing), [ADR
+  0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
+- **Status:** approved, provisional. Tags: agent, interface.
 
 #### <a id="agent-agent-context"></a>agent context
 
@@ -3619,9 +3648,9 @@ observes.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **describes:** [agent](#agent-agent)
-- **Identifiers:** fields: `profile`, `charter`, `placement`, `accounts`,
-  `access`, `credentials`, `channels`, `surfaces`, `parts`, `runsOn`,
-  `allowances`
+- **Identifiers:** fields: `profile`, `charter`, `actsAs`, `placement`,
+  `accounts`, `access`, `credentials`, `channels`, `surfaces`, `parts`,
+  `runsOn`, `allowances`
 - **Not to be confused with:** The agent's record on the platform's API, which
   holds its id, phase, sponsor, granted access and sealed credential values.
 - **Source:** [agent v2 §1](../specifications/agent/v2/spec.md#scope), [agent v2
@@ -3674,6 +3703,27 @@ behaviour.
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, presentation.
 
+#### <a id="agent-computer"></a>computer
+
+The running machine a harness runs on, whatever isolates it: a container, a
+virtual machine or nothing.
+
+- **runs:** [harness](#agent-harness)
+- **Identifiers:** fields: `os`, `family`, `cpuArchitecture`, `vcpus`,
+  `memoryMiB`, `diskGiB`, `accelerator`, `count`, `memoryGiB`; values: `x86_64`,
+  `arm64`, `LINUX`, `MACOS`, `WINDOWS`; defs: `BriefingComputer`,
+  `ComputerOperatingSystem`, `ComputerAccelerator`
+- **Not to be confused with:** The part an agent document names in
+  parts.computer, which is what the author asks for.
+- **Not to be confused with:** A surface of type COMPUTER, which is the same
+  machine where people may watch it.
+- **Not to be confused with:** A host, which on the platform is a server that
+  runs many workloads.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §10.2](../specifications/agent/v2/spec.md#computer), [ADR
+  0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
+- **Status:** approved, provisional. Tags: agent, computer.
+
 #### <a id="agent-credential-slot"></a>credential slot
 
 One named place for a credential an agent needs, with the issuing system, the
@@ -3692,6 +3742,17 @@ the credential's value.
   v2 §6.1](../specifications/agent/v2/spec.md#credentials), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, security.
+
+#### <a id="agent-dev-container"></a>dev container
+
+A container made from a devcontainer.json, the public Development Containers
+format.
+
+- **form of:** [computer](#agent-computer)
+- **Identifiers:** fields: `devContainer`
+- **Source:** [agent v2 §10.2](../specifications/agent/v2/spec.md#computer),
+  [ADR 0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
+- **Status:** approved, provisional. Tags: agent, computer.
 
 #### <a id="agent-grant"></a>grant
 
@@ -3717,12 +3778,15 @@ the organization issued is platform state.
 
 #### <a id="agent-grounding"></a>grounding
 
-The identity-level inputs a harness consumes to know who an agent is and where
-it stands, its profile, charter and placement, and never any behaviour.
+Everything a running agent is told about who it is and where it stands. Its own
+part comes from its document, and its assignment, computer and engine come from
+the platform and the host. Never any behaviour.
 
-- **carried by:** [agent context](#agent-agent-context)
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
-  0065](adr/0065-an-agent-is-a-document-family.md)
+- **carried by:** [agent briefing](#agent-agent-briefing)
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
+  v2 §10.1](../specifications/agent/v2/spec.md#briefing), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
 - **Status:** approved, provisional. Tags: agent.
 
 #### <a id="agent-harness"></a>harness
@@ -3740,8 +3804,9 @@ context, holds the conversation and calls the tools.
 #### <a id="agent-identity"></a>identity
 
 The one of an agent's accounts that it acts as itself under: an address,
-verified, that a person named as the agent's, held by the platform as
-organization state and never marked in an agent document.
+verified, that a person named as the agent's. An agent has at most one, and one
+belongs to a single agent. The platform holds it as organization state, and no
+agent document marks it.
 
 - **Kind of:** [account](#agent-account)
 - **held by:** [agent](#agent-agent)
@@ -3750,6 +3815,8 @@ organization state and never marked in an agent document.
 - **Not to be confused with:** Any other account of the agent, which gives it
   reach on one system and does not decide whom it acts as.
 - **Not to be confused with:** A profile, the name and picture an agent shows.
+- **Not to be confused with:** A credential, which proves who an agent is and
+  may be replaced without changing it.
 - **Not to be confused with:** An approved sign-in, which lets an agent that
   runs elsewhere act as itself with no address.
 - **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
@@ -3759,6 +3826,32 @@ organization state and never marked in an agent document.
   0080](adr/0080-an-agent-that-runs-elsewhere-acts-as-itself-once-a-member-approves-its-sign-in.md)
 - **Status:** approved, provisional. Tags: agent, identity.
 
+#### <a id="agent-instance"></a>instance
+
+One running copy of an agent, of which it may have none, one or many at once,
+all of them the same agent.
+
+- **copy of:** [agent](#agent-agent)
+- **Not to be confused with:** A second agent: a copy of the document under
+  another slug is one, and another running copy is not.
+- **Not to be confused with:** An identity, which says who the agent is however
+  many copies run.
+- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
+  0083](adr/0083-an-agent-has-one-identity-and-may-ask-whom-it-acts-as.md)
+- **Status:** approved, provisional. Tags: agent, identity.
+
+#### <a id="agent-isolation"></a>isolation
+
+The innermost layer that separates a computer from the machine beneath it: a
+container, a virtual machine, another kind of layer, or none.
+
+- **property of:** [computer](#agent-computer)
+- **Identifiers:** fields: `isolation`; values: `NONE`, `CONTAINER`,
+  `VIRTUAL_MACHINE`, `OTHER`
+- **Source:** [agent v2 §10.2](../specifications/agent/v2/spec.md#computer),
+  [ADR 0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
+- **Status:** approved, provisional. Tags: agent, computer.
+
 #### <a id="agent-part"></a>part
 
 One piece an agent is built from, its harness, model, a memory store, a tool
@@ -3766,9 +3859,9 @@ server or its computer, named by a catalog reference or by product name, except
 the model, which is named by protocol.
 
 - **Part of:** [agent document](#agent-agent-document)
-- **Identifiers:** fields: `name`, `model`, `memory`, `tools`, `computer`;
-  requirement prefixes: `AGENT-PART`; defs: `AgentPart`, `AgentParts`,
-  `AgentModel`, `AgentCatalogReference`
+- **Identifiers:** fields: `name`, `model`, `preferred`, `memory`, `tools`,
+  `computer`; requirement prefixes: `AGENT-PART`; defs: `AgentPart`,
+  `AgentParts`, `AgentModel`, `AgentCatalogReference`
 - **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
   v2 §8](../specifications/agent/v2/spec.md#parts), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
@@ -3844,8 +3937,9 @@ access-proxy token pair, as opposed to one a person signs in with.
 
 #### <a id="agent-sponsor"></a>sponsor
 
-The person accountable for an agent, held by the platform as organization state
-and never written in an agent document.
+The person who directs an agent and is accountable for it, whoever it acts as,
+held by the platform as organization state and never written in an agent
+document.
 
 - **Identifiers:** values: `SPONSOR`
 - **Not to be confused with:** An owner: the platform's wording is sponsor,
@@ -3868,22 +3962,6 @@ canvas, with who may watch it there and who may take control.
 - **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
   v2 §7.1](../specifications/agent/v2/spec.md#surfaces), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
-- **Status:** approved, provisional. Tags: agent.
-
-#### <a id="agent-teammate"></a>teammate
-
-The standing of an agent that belongs to an organization, acts as itself and has
-one sponsor, held by an agent rather than being a second kind of document.
-
-- **Deprecated:** An agent has no standing. Say whom it acts as, its sponsor or
-  itself. Use [acts as](#agent-acts-as).
-- **held by:** [agent](#agent-agent)
-- **Not to be confused with:** A kind: the kind is AGENT, and teammate is never
-  a field.
-- **Not to be confused with:** A personal agent acting as one member, which is
-  an agent but not a teammate.
-- **Source:** [ADR 0065](adr/0065-an-agent-is-a-document-family.md), [ADR
-  0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md)
 - **Status:** approved, provisional. Tags: agent.
 
 ### Desk: an area of work agents staff
@@ -4868,6 +4946,14 @@ definition, relations, identifiers and the words to avoid in its place.
 - **Source:** [docs/terminology.md](terminology.md), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, provisional. Tags: repository.
+
+## Deprecated terms
+
+Kept so that an earlier release can still be read. Do not use them.
+
+| Term | Why | Use instead |
+|---|---|---|
+| <a id="agent-teammate"></a>teammate | An agent has no standing. Say whom it acts as, its sponsor or itself. | [acts as](#agent-acts-as) |
 
 ## Words we avoid
 
