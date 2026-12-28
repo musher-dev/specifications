@@ -71,6 +71,9 @@ includes:
   ci:
     taskfile: taskfiles/ci.Taskfile.yml
     flatten: true
+  requirements:
+    taskfile: taskfiles/requirements.Taskfile.yml
+    flatten: true
   release:
     taskfile: taskfiles/release.Taskfile.yml
     flatten: true
