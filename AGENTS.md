@@ -42,10 +42,9 @@ The CLI, the platform API and every SDK implement what is defined here.
    pre-publication window. That window drops the directory and the migration
    note, but not maintainer approval or the breaking-change declaration.
    `git tag -l '<family>/*'` decides which case applies, and `task check:compat`
-   guards every released version that has a directory on `main`. v1 of every
-   family is a retired major: tagged and recorded, with no directory on `main`,
-   and it takes no further release
-   ([ADR 0038 §17](docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)).
+   guards every released version that has a directory on `main`. A
+   [retired major](docs/publication.md#retired-majors) has none and takes no
+   further release.
 6. **Released bytes never change.** `published.json`, the
    [ledger](docs/publication.md#the-ledger) (version 2), is append-only. The
    release pull request writes it through `task release:record`. That nobody
@@ -75,21 +74,13 @@ The CLI, the platform API and every SDK implement what is defined here.
    and
    [ADR 0037](docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md).
 10. **Review is a code-owner gate, not a blanket approval.** An agent merges
-    its own pull request with `gh pr merge --auto --squash` once the required
-    checks pass. A pull request touching a path in `.github/CODEOWNERS` also
-    waits for a code owner's review; CODEOWNERS lists only the common critical
-    paths and never a `*` catch-all. Never push to `main` and never bypass a
-    check. The rulesets that pair `required_approving_review_count: 0` with
-    `require_code_owner_review: true` are the organization's, in
-    musher-dev/.github-private. See
-    [ADR 0015](docs/adr/0015-selective-code-owner-review.md).
-11. **Structural changes need an accepted ADR first.** An accepted ADR changes
-    only by link-target maintenance: a relative link whose target moved may be
-    retargeted, and nothing else may change. `task check:adr` blanks only
-    relative link targets and compares absolute URLs verbatim, so it fails any
-    other diff. Whether the target really moved is a review obligation, not a
-    check. See
-    [ADR 0021 §4](docs/adr/0021-repository-organized-around-the-family-version.md).
+    its own pull request with `gh pr merge --auto --squash`. Never push to
+    `main` and never bypass a check. The policy:
+    [CONTRIBUTING → How your pull request merges](.github/CONTRIBUTING.md#how-your-pull-request-merges).
+11. **Structural changes need an accepted ADR first**
+    ([which ones](docs/governance.md#decision-process)), **and an accepted ADR
+    does not change**, except to retarget a relative link whose target moved:
+    [Accepted ADRs do not change](docs/adr/README.md#accepted-adrs-do-not-change).
 12. **release-please assigns commits by path, not by scope.** A `feat`, `fix` or
     `docs` commit under `specifications/<family>/v<N>/` enters that family's
     next release, whatever its scope says. Use `refactor`, `chore`, `test`,

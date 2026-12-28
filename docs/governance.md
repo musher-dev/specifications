@@ -34,20 +34,14 @@ beyond the [DCO](../.github/CONTRIBUTING.md#sign-your-work) is required.
 ## Decision process
 
 Ordinary changes (a new optional field, a corrected description, an additional
-conformance fixture) need green CI. Green CI is the whole of the mechanical
-gate: review is required only on the paths listed in
-[`.github/CODEOWNERS`](../.github/CODEOWNERS), which are the organization's
-common critical paths and nothing else: `.github/`, `Taskfile.yml`,
-`taskfiles/` and `.config/`. Branch and tag protection are the organization's
-rulesets, held in musher-dev/.github-private.
-
-Maintainer approval is still expected on a change of consequence, and this
-document still requires it where it says so below. What changed is that it is
-requested rather than enforced. A blanket approval requirement was tried and
-measured: with one maintainer it blocked every pull request that maintainer opened,
-and was merged past with an administrator bypass every time, which enforced nothing and
-taught the bypass. [ADR 0015](adr/0015-selective-code-owner-review.md)
-records the reasoning and what it costs.
+conformance fixture) need green CI. Maintainer approval is expected on a change
+of consequence, and required where this document says so. It is requested, not
+enforced, except on a [`.github/CODEOWNERS`](../.github/CODEOWNERS) path, and
+CODEOWNERS never holds a `*` catch-all. The organization's rulesets set this:
+`required_approving_review_count: 0` with `require_code_owner_review: true`
+([ADR 0015](adr/0015-selective-code-owner-review.md)). The rest of the review
+policy is in
+[CONTRIBUTING → How your pull request merges](../.github/CONTRIBUTING.md#how-your-pull-request-merges).
 
 Structural changes need an accepted ADR first. That covers:
 
@@ -59,14 +53,9 @@ Structural changes need an accepted ADR first. That covers:
   [core specification](../specifications/core/v2/spec.md), moving one out of it, or
   changing what a family takes from it
 
-ADRs live in [`docs/adr/`](adr/README.md), are numbered sequentially, and are
-immutable once accepted: supersede, never rewrite. The one edit an accepted ADR
-admits is retargeting a relative link whose target moved, as
-[ADR 0021 §4](adr/0021-repository-organized-around-the-family-version.md)
-sets out. `task check:adr` compares each accepted ADR with only its relative
-link targets blanked, and absolute URLs compared verbatim, so it fails any other
-edit. It cannot tell whether a retargeted link's target really moved; confirming
-that is a review obligation.
+ADRs live in [`docs/adr/`](adr/README.md) and are numbered sequentially. An
+accepted ADR is superseded, never rewritten:
+[Accepted ADRs do not change](adr/README.md#accepted-adrs-do-not-change).
 
 ## Compatibility review
 
@@ -106,30 +95,14 @@ while a family has no published version, requirements 2 and 3 do not apply,
 because the compatibility guarantee is stated against a released version and
 there is none to run from. Requirement 1 still applies, as does declaring the
 change as breaking. The exception closes for a family the moment its first tag
-is created.
+is created. It was reopened once, for component and blueprint v1
+([ADR 0033](adr/0033-inputs-are-the-only-way-into-a-component.md) §5), and that
+reset is spent: any later narrowing is a new major.
 
-That window was opened once more, after the first tags, by
-[ADR 0033](adr/0033-inputs-are-the-only-way-into-a-component.md) §5, for
-component and blueprint v1, before anyone outside the project had adopted them.
-`check:compat` stopped replaying exactly the five releases that record names.
-That reset was spent, so the next narrowing was a new major on the terms above:
-v2, for all four families
-([ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)). v1's retirement
-has since stopped every v1 replay, and the list of five went with it. v2 is the
-current major, and the guarantee runs from its first tag, `2.0.0`.
-
-**A retired major** is a major that is recorded and tagged but has no directory
-on `main`. Requirement 2 above says the previous major keeps working unchanged,
-and for a retired one that means its released bytes: its tags, immutable GitHub
-Releases, ledger entries and pinned URLs never change, and the site keeps
-serving them. It takes no further release, because its release-please package
-is removed with its directory. It is history, not a candidate: `check:compat`
-does not replay it against the working tree, and `check:published` and
-`site:fetch` verify it from its tags alone. Retiring a major needs an accepted
-ADR, and the retired majors are listed in `RETIRED_MAJORS` in
-`tools/src/lib/layout.ts`; a tagged major missing from the tree and absent from
-that list fails `check:compat`. How a retired major is served is in
-[Publication → Retired majors](publication.md#retired-majors).
+Requirement 2's previous major may later become a
+[retired major](publication.md#retired-majors): its released bytes never change
+and keep serving, and it takes no further release. Retiring a major needs an
+accepted ADR.
 
 ## Changing a controlled vocabulary
 
@@ -230,9 +203,8 @@ makes released bytes immutable release assets.
    `Sunset` header that is not generated yet (ADR 0012 follow-up 1). Minimum six
    months from deprecation.
 3. **Retire**: removal happens only in a new major version. Migration rules
-   ship alongside it. A whole major may itself retire once a newer one
-   supersedes it, as v1 did when v2 superseded it: see
-   [A retired major](#compatibility-review).
+   ship alongside it. A whole major may itself
+   [retire](publication.md#retired-majors) once a newer one supersedes it.
 
 ## Binary policy
 

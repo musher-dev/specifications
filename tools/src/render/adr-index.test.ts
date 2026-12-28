@@ -8,11 +8,13 @@ import { FixtureRepo } from '../testing/fixture.ts'
 import {
   backReferences,
   buildAdrIndex,
+  buildAdrTable,
   INDEX_END,
   INDEX_START,
   parseAdr,
   readAdrRecords,
   spliceIndex,
+  supersededFiles,
 } from './adr-index.ts'
 
 let repo: FixtureRepo | null = null
@@ -111,6 +113,30 @@ describe('backReferences', () => {
     expect(back.get('0002-second.md')).toEqual(['§4 refined by [0003](0003-third.md)'])
     // Closes is a relation, not a supersession or a refinement.
     expect(back.has('0003-third.md')).toBe(false)
+  })
+})
+
+describe('supersededFiles', () => {
+  const replacing = (status: string, cited: string) =>
+    parseAdr(
+      '0002-second.md',
+      SECOND.replace('Accepted', status).replace('§1, only the name; §2', cited),
+    ) as NonNullable<ReturnType<typeof parseAdr>>
+
+  test('holds a record an accepted ADR supersedes without naming a section', () => {
+    expect(supersededFiles([replacing('Accepted', '')])).toEqual(new Set(['0001-first.md']))
+  })
+
+  test('leaves a record in force when only some sections go, or the ADR is not accepted', () => {
+    expect(supersededFiles([replacing('Accepted', '§1')])).toEqual(new Set())
+    expect(supersededFiles([replacing('Proposed', '')])).toEqual(new Set())
+  })
+
+  test('shows in the status column, whatever the file says', () => {
+    const first = parseAdr('0001-first.md', FIRST) as NonNullable<ReturnType<typeof parseAdr>>
+    expect(buildAdrTable([first, replacing('Accepted', '')])).toContain(
+      '| The first decision | **Superseded** | 2026-01-01 |',
+    )
   })
 })
 
