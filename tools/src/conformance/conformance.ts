@@ -1219,8 +1219,9 @@ function checkCoverage(family: Family, exercised: ReadonlySet<string>, failures:
  * a fixture goes untested only when someone writes down why, in a diff a
  * reviewer sees. Most entries here are rules about what an *implementation*
  * does (network access, what it prints), which a document cannot exercise.
+ * docs/traceability.md shows each reason where a pinned rule shows its cases.
  */
-const UNPINNED: ReadonlyMap<string, string> = new Map([
+export const UNPINNED: ReadonlyMap<string, string> = new Map([
   [
     'DESK-ITEM-014',
     'Returning the work of an agent that was removed is an act of the host, decided from the ' +

@@ -13,6 +13,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
+import { UNPINNED } from '../conformance/conformance.ts'
 import {
   BEHAVIOR_FILE,
   CASE_INDEX_FILE,
@@ -37,7 +38,7 @@ const OUTPUT = inRepo(REPO_ROOT, TRACEABILITY_FILE)
 const OUTPUT_DIR = posix.dirname(TRACEABILITY_FILE)
 
 /** A conformance case citing a requirement. */
-interface Citation {
+export interface Citation {
   readonly family: string
   readonly major: string
   /** The case directory, relative to its family version's corpus. */
@@ -83,7 +84,7 @@ function requirementsIn(family: Family): Requirement[] {
 }
 
 /** Requirement ID to the cases citing it, across every family's corpus. */
-function citations(repoRoot: string): Map<string, Citation[]> {
+export function citations(repoRoot: string): Map<string, Citation[]> {
   const cited = new Map<string, Citation[]>()
   for (const family of discoverFamilies(repoRoot)) {
     const indexPath = join(family.conformanceDir, CASE_INDEX_FILE)
@@ -123,6 +124,11 @@ function citations(repoRoot: string): Map<string, Citation[]> {
   return cited
 }
 
+/** What the Cases column shows for a requirement no case pins. */
+export function exclusionCell(reason: string | undefined): string {
+  return reason === undefined ? '—' : `**No case.** ${reason.replaceAll('|', '\\|')}`
+}
+
 /**
  * The matrix, one section per family version. `discoverFamilies` puts core
  * first, so the requirements every family shares are read before the ones a
@@ -138,9 +144,8 @@ export function buildMatrix(repoRoot: string = REPO_ROOT): string {
     'Every requirement this specification gives a stable identifier, the clause',
     'that states it, and the conformance cases that pin it.',
     '',
-    'A requirement with no case is not necessarily untested; some are excused in',
-    "`tools/src/conformance/conformance.ts`'s `UNPINNED` list, each with a written reason. What",
-    'this table makes visible is which rules the corpus actually holds down.',
+    'A requirement with no case shows why instead: the written reason that excuses',
+    'it, from the `UNPINNED` list in `tools/src/conformance/conformance.ts`.',
     '',
   ]
 
@@ -168,7 +173,7 @@ export function buildMatrix(repoRoot: string = REPO_ROOT): string {
         )
         .join('<br>')
       lines.push(
-        `| [\`${requirement.id}\`](${spec}#${requirement.id}) | ${clause} | ${links || '—'} |`,
+        `| [\`${requirement.id}\`](${spec}#${requirement.id}) | ${clause} | ${links || exclusionCell(UNPINNED.get(requirement.id))} |`,
       )
     }
     lines.push('')

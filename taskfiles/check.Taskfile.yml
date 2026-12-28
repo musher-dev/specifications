@@ -77,6 +77,20 @@ tasks:
     cmds:
       - bun run ../tests/specifications/conformance.ts
 
+  check:requirements:
+    desc: Require an ID, or a written reason, for every rule a spec.md states
+    dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
+    cmds:
+      # The reasons are in tests/specifications/unnumbered-rules.yaml.
+      - bun run ../tests/specifications/requirements.ts
+
+  check:requirements:text:
+    desc: Fail a requirement reworded since its cases were last confirmed
+    dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
+    cmds:
+      # `task requirements:accept -- <ID>` is the fix, once the cases are read.
+      - bun run ../tests/specifications/requirement-fingerprints.ts
+
   check:standards:
     desc: Meta-validate schemas with an independent JSON Schema toolchain
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'

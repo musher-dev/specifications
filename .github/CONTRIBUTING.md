@@ -117,6 +117,10 @@ Adding a diagnostic code or a requirement ID to a `spec.md` obliges you to add a
 case for it. `check:conformance` fails otherwise. The only way out is an entry
 in the runner's exclusion list saying why the code or ID cannot be exercised.
 
+A new rule needs a requirement ID, and rewording a requirement means reading its
+cases again. What each check then asks for is in
+[When a rule changes](../tests/README.md#requirements).
+
 ### How your pull request merges
 
 There is no blanket review requirement. Whoever opens a pull request, person

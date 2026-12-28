@@ -1,0 +1,19 @@
+# Requirements: `task requirements:accept`, which records that a requirement's
+# text and its cases were read together (docs/adr/0087).
+#
+# Included flattened (TASK-20), so the task answers to the name written here,
+# which `task check:requirements:text` prints when a requirement was reworded.
+#
+# `dir:` is absolute via {{.ROOT_DIR}} throughout this directory. A relative
+# `dir:` in an included taskfile resolves against *that file's* directory.
+version: '3'
+
+tasks:
+  requirements:accept:
+    desc: Accept the current text of the requirements you reviewed against their cases (-- <ID>...)
+    dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
+    cmds:
+      # Writes tests/specifications/requirement-fingerprints.json for the IDs
+      # named and no other. `task docs` must never run this: a rewording it
+      # accepted unread would pass the check that exists to have it read.
+      - bun run ../tests/specifications/requirement-fingerprints.ts accept {{.CLI_ARGS}}

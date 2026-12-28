@@ -134,6 +134,17 @@ export const CHECKS: readonly Check[] = [
       'Every case produces its declared outcome, and every declared diagnostic code and requirement ID has a case or a written exclusion',
   },
   {
+    task: 'check:requirements',
+    group: 'test',
+    proves:
+      'Every sentence of a `spec.md` that says MUST, SHALL or REQUIRED is in a block that declares or cites a requirement ID, or is [listed with a reason](specifications/unnumbered-rules.yaml)',
+  },
+  {
+    task: 'check:requirements:text',
+    group: 'test',
+    proves: 'No requirement was reworded since someone last confirmed that its cases still pin it',
+  },
+  {
     task: 'check:standards',
     group: 'test',
     proves: 'An independent JSON Schema toolchain accepts every module and bundle',

@@ -25,6 +25,29 @@ The suite fails when a task has no entry, or an entry no task. Which code
 belongs here and which in `tools/` is in
 [ADR 0081](../docs/adr/0081-tests-holds-the-checks-and-one-list-of-them.md).
 
+## <a id="requirements"></a>When a rule changes
+
+Two checks hold a `spec.md`'s rules to their cases.
+
+- **`check:requirements` fails on a rule with no requirement ID.** Give it an ID
+  and a case, or cite the ID that already states it. If neither is right, list
+  it in [`unnumbered-rules.yaml`](specifications/unnumbered-rules.yaml), which
+  says what each class of reason means. An entry of class `missing-id` is a
+  known gap, to close in that family's next release. An entry fails once its
+  sentence changes, so remove it when you add the ID.
+- **`check:requirements:text` fails when a requirement is reworded**, or is new.
+  Read the cases it names against the new text and change what no longer
+  matches. Then record that you did, with the ID it prints:
+
+  ```sh
+  task requirements:accept -- COMP-EP-007
+  ```
+
+  This writes
+  [`requirement-fingerprints.json`](specifications/requirement-fingerprints.json).
+  `task docs` does not, so a rewording is never accepted unread. A new line
+  break or link target is not a rewording.
+
 ## The list
 
 <!-- checks:start -->
@@ -51,6 +74,8 @@ belongs here and which in `tools/` is in
 | `check:compat` | `contracts:breaking` | No released version's accepted documents are rejected by the candidate schema, nor its rejected ones accepted unless declared |
 | `check:compat:registry` | `contracts:breaking` | No registry, protocol record or interface schema drops or narrows what its family version's newest release delivered, and no released prose or example file is gone |
 | `check:conformance` | `ci:test` | Every case produces its declared outcome, and every declared diagnostic code and requirement ID has a case or a written exclusion |
+| `check:requirements` | `ci:test` | Every sentence of a `spec.md` that says MUST, SHALL or REQUIRED is in a block that declares or cites a requirement ID, or is [listed with a reason](specifications/unnumbered-rules.yaml) |
+| `check:requirements:text` | `ci:test` | No requirement was reworded since someone last confirmed that its cases still pin it |
 | `check:standards` | `ci:test` | An independent JSON Schema toolchain accepts every module and bundle |
 | `check:parity` | `ci:test` | Ajv and Blaze agree on every structural verdict |
 | `check:editions` | `ci:test` | Every pending kind family release passes the core gate; also reports where core stands |

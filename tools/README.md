@@ -97,6 +97,7 @@ the command line) and environment variables shown.
 |---|---|---|---|
 | `bundle` | Builds every bundle and the catalog into `dist/`, then runs `docs` | `src/schema/bundle.ts` | — |
 | `docs` | Regenerates the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, every family version's `registry/`, and every kind family's `dependencies.json` | `src/render/protocols.ts`, `src/render/traceability.ts`, `src/render/adr-index.ts`, `src/render/terminology.ts`, `src/render/registry.ts`, `src/render/dependencies.ts` | — |
+| `requirements:accept` | Records that a requirement's text was read against its cases ([When a rule changes](../tests/README.md#requirements)) | [`tests/specifications/requirement-fingerprints.ts`](../tests/specifications/requirement-fingerprints.ts) `accept` | `-- <ID>...`, required |
 | `changes` | Reports what the branch does to the published contract | `src/publication/changes.ts` | `BASE` variable, default `origin/main`; `-- --diff` |
 | `check:title` | Fails unless the pull request title is a Conventional Commit with a type and a scope from `.config/commits/committed.toml` | [`tests/repository/title.ts`](../tests/repository/title.ts) | `PR_TITLE` environment variable, required |
 | `check:ledger` | Fails if `published.json` changed a recorded entry | `src/publication/ledger.ts check` | `BASE_REF` environment variable; without it, only parses |

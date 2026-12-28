@@ -3,9 +3,10 @@
  * family applies them.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
+import { UNPINNED } from '../conformance/conformance.ts'
 import { CORE_FAMILY, familyPaths } from '../lib/layout.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
-import { buildMatrix, clauseTitle } from './traceability.ts'
+import { buildMatrix, clauseTitle, exclusionCell } from './traceability.ts'
 
 let repo: FixtureRepo | null = null
 
@@ -58,6 +59,26 @@ describe('buildMatrix', () => {
     const matrix = buildMatrix(fx.root)
     expect(matrix).toContain('[§The shape](../specifications/component/v1/spec.md#workload)')
     expect(matrix).not.toContain('<a id="type">')
+  })
+})
+
+describe('a requirement no case pins', () => {
+  test('shows its written exclusion reason, and a dash only without one', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeFile(
+      familyPaths('blueprint', 'v2').spec,
+      '## <a id="hosts"></a>4. Hosts\n\n<a id="BP-HOST-001"></a>rule\n\n' +
+        '<a id="BP-HOST-999"></a>rule\n',
+    )
+    const rows = buildMatrix(fx.root).split('\n')
+    const row = (id: string) => rows.find((line) => line.startsWith(`| [\`${id}\``))
+    expect(row('BP-HOST-001')).toEndWith(`| **No case.** ${UNPINNED.get('BP-HOST-001')} |`)
+    expect(row('BP-HOST-999')).toEndWith('| — |')
+  })
+
+  test('escapes a pipe, which would end the cell', () => {
+    expect(exclusionCell('either a | b')).toBe('**No case.** either a \\| b')
   })
 })
 
