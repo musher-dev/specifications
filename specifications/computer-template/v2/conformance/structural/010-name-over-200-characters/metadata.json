@@ -1,0 +1,10 @@
+{
+  "id": "structural-010-name-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#details",
+  "requirements": [
+    "COMPUTER-TEXT-001"
+  ],
+  "summary": "A name of 201 characters is rejected."
+}

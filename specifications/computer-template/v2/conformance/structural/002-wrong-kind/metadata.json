@@ -1,0 +1,10 @@
+{
+  "id": "structural-002-wrong-kind",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#envelope",
+  "requirements": [
+    "CORE-ENV-002"
+  ],
+  "summary": "A kind other than COMPUTER_TEMPLATE is rejected, the hyphenated family name included."
+}

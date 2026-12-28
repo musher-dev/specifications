@@ -1,0 +1,10 @@
+{
+  "id": "structural-006-unknown-metadata-field",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#identity",
+  "requirements": [
+    "COMPUTER-ID-001"
+  ],
+  "summary": "metadata holds nothing but the slug."
+}

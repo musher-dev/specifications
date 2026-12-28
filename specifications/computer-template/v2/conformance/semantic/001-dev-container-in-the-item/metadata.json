@@ -1,0 +1,13 @@
+{
+  "id": "semantic-001-dev-container-in-the-item",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "CORE-ITEM-001",
+    "COMPUTER-DEV-002",
+    "COMPUTER-DEV-003"
+  ],
+  "summary": "A devcontainer.json inside the item is found.",
+  "document": "acme-computer/computer-template.yaml"
+}

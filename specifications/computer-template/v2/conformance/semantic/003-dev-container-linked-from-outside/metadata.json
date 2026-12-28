@@ -1,0 +1,14 @@
+{
+  "id": "semantic-003-dev-container-linked-from-outside",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "COMPUTER-DEV-003"
+  ],
+  "summary": "A link that leads out of the item is rejected even where the file exists.",
+  "document": "acme-computer/computer-template.yaml",
+  "symlinks": {
+    "acme-computer/.devcontainer/devcontainer.json": "../../shared/devcontainer.json"
+  }
+}

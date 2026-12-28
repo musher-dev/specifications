@@ -1,0 +1,11 @@
+{
+  "id": "semantic-008-recommended-equals-the-minimum",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/computer-template/v2/spec.md#compute",
+  "requirements": [
+    "COMPUTER-COMPUTE-002"
+  ],
+  "summary": "A recommendation equal to the minimum is accepted.",
+  "document": "acme-computer/computer-template.yaml"
+}

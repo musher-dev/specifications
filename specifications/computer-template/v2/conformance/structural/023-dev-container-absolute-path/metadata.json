@@ -1,0 +1,10 @@
+{
+  "id": "structural-023-dev-container-absolute-path",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "COMPUTER-DEV-001"
+  ],
+  "summary": "An absolute path is rejected."
+}

@@ -4,8 +4,8 @@ Each directory here is one **family**: an independently versioned specification
 of one kind of Musher document, or, for `core`, of the rules every kind shares.
 
 <a id="kind-family"></a>A **kind family** is a family whose documents declare a
-`kind`: today `component`, `blueprint`, `listing`, `agent`, `desk` and
-`project`. Each publishes a JSON Schema bundle and example documents. Core is
+`kind`: today `component`, `blueprint`, `listing`, `agent`, `desk`, `project`
+and `computer-template`. Each publishes a JSON Schema bundle and example documents. Core is
 the one family that is not a kind family, as
 [How the families relate](#how-the-families-relate) explains.
 
@@ -20,6 +20,7 @@ the one family that is not a kind family, as
 | [agent](agent/v2/spec.md) | `AGENT` | [`AGENT-*`](agent/README.md#requirement-ids) | An agent: who it is, where it is reached, what it should be given and what it runs on. | [README](agent/README.md) |
 | [desk](desk/v2/spec.md) | `DESK` | [`DESK-*`](desk/README.md#requirement-ids) | A desk: a standing area of work agents staff, its charter, its kinds of work and what any agent that staffs it must reach. | [README](desk/README.md) |
 | [project](project/v2/spec.md) | `PROJECT` | [`PROJ-*`](project/README.md#requirement-ids) | A project config, `.musher/config.yaml`: what marks a directory as a Musher project, its slug, and where its images are pushed. | [README](project/README.md) |
+| [computer-template](computer-template/v2/spec.md) | `COMPUTER_TEMPLATE` | [`COMPUTER-*`](computer-template/README.md#requirement-ids) | A computer template: the image or dev container that computers agents work on are built from, and the size they need. | [README](computer-template/README.md) |
 
 Families version independently. Each major version is a directory, `v<MAJOR>`,
 and the exact releases within it are git tags of the form
@@ -29,10 +30,12 @@ the family's table of its full prefixes.
 v2 is the current major of every family. Core, component, blueprint and listing
 also had a v1, now a [retired major](../docs/publication.md#retired-majors), and
 each of their `spec.md` files maps every renamed v1 field, value, code and
-requirement ID in its "Migration from v1" section. The agent, desk and project
-families started at v2 ([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
+requirement ID in its "Migration from v1" section. The agent, desk, project and
+computer-template families started at v2
+([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
 [ADR 0072](../docs/adr/0072-a-desk-is-a-document-family.md) §6,
-[ADR 0073](../docs/adr/0073-a-project-is-a-document-family.md) §3).
+[ADR 0073](../docs/adr/0073-a-project-is-a-document-family.md) §3,
+[ADR 0085](../docs/adr/0085-a-computer-template-is-a-document-family.md) §2).
 
 ## <a id="how-the-families-relate"></a>How the families relate
 
@@ -48,6 +51,7 @@ flowchart BT
         agent -->|"charter Markdown, media rules"| listing
         desk -->|"charter Markdown, media rules"| listing
         desk -->|"access grammars, charter bound"| agent
+        computer-template["computer template"] -->|"image grammar, compute bounds"| component
     end
     kinds ==>|"envelope, YAML profile, grammars, phases"| core
 ```
@@ -69,6 +73,9 @@ flowchart BT
   handed to any agent as its charter. It names no agent.
 - **Project**'s directory is the source root of a component document that has a
   build recipe and no source yet. It names no blueprint and no listing.
+- **Computer template** pins its image by digest, which component leaves
+  optional, and takes component's shape and bounds for compute. It names no
+  agent.
 - **All of them share core's item directory**
   ([core v2 §4.1](core/v2/spec.md#item-directory)): a catalog item is one
   directory, whose `blueprint.yaml` and `listing.yaml` are its item documents

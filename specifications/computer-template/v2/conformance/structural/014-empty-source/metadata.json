@@ -1,0 +1,10 @@
+{
+  "id": "structural-014-empty-source",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#source",
+  "requirements": [
+    "COMPUTER-SRC-001"
+  ],
+  "summary": "A source naming neither an image nor a dev container is rejected."
+}

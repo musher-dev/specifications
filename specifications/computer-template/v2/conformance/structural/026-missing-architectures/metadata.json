@@ -1,0 +1,10 @@
+{
+  "id": "structural-026-missing-architectures",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#cpu-architectures",
+  "requirements": [
+    "COMPUTER-ARCH-001"
+  ],
+  "summary": "An image without cpuArchitectures is rejected."
+}

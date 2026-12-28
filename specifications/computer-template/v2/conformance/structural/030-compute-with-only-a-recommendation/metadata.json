@@ -1,0 +1,10 @@
+{
+  "id": "structural-030-compute-with-only-a-recommendation",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/computer-template/v2/spec.md#compute",
+  "requirements": [
+    "COMPUTER-COMPUTE-001"
+  ],
+  "summary": "Either compute figure may stand alone, and vCPUs may be a fraction."
+}

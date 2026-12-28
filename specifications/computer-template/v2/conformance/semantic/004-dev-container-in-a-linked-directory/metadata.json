@@ -1,0 +1,14 @@
+{
+  "id": "semantic-004-dev-container-in-a-linked-directory",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "COMPUTER-DEV-003"
+  ],
+  "summary": "A path through a linked directory that leads out of the item is rejected.",
+  "document": "acme-computer/computer-template.yaml",
+  "symlinks": {
+    "acme-computer/.devcontainer": "../shared"
+  }
+}

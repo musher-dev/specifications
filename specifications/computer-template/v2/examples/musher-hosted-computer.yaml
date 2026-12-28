@@ -1,0 +1,16 @@
+# The computer Musher's hosted agents work on: an image, named by its digest
+# (spec.md §5.1). A new image is a new digest here, and a computer that is
+# already running keeps the image it was made from.
+specVersion: v2
+kind: COMPUTER_TEMPLATE
+metadata:
+  slug: musher-hosted-computer
+spec:
+  name: Musher hosted computer
+  description: Musher's development tools and agent harnesses, run as a user without root.
+  source:
+    image: ghcr.io/musher-dev/development-container-hosted@sha256:2cedd4e2e20e47c71aaad98a3ae3843eb2431a5b61fe58a90c5fdea74534b33d
+  cpuArchitectures: [x86_64]
+  compute:
+    minimum: { vcpus: 2, memoryMiB: 4096 }
+    recommended: { vcpus: 4, memoryMiB: 8192 }

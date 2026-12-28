@@ -1,0 +1,10 @@
+{
+  "id": "structural-029-architecture-by-another-name",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#cpu-architectures",
+  "requirements": [
+    "COMPUTER-ARCH-001"
+  ],
+  "summary": "amd64 is spelled x86_64 here, as in a blueprint."
+}

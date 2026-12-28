@@ -1,0 +1,10 @@
+{
+  "id": "structural-003-unknown-field",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#left-out",
+  "requirements": [
+    "CORE-ENV-005"
+  ],
+  "summary": "A compute profile is not a field of a template."
+}

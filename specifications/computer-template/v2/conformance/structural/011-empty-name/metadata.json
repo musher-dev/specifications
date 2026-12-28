@@ -1,0 +1,10 @@
+{
+  "id": "structural-011-empty-name",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#details",
+  "requirements": [
+    "COMPUTER-TEXT-001"
+  ],
+  "summary": "An empty name is rejected."
+}

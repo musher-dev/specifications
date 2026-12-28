@@ -425,7 +425,7 @@ closure, so publishing component 1.1.0 cannot change blueprint 1.0.0's component
 1.0.0 schema, specification or corpus.
 
 The families are recorded and published in this order: core, then component,
-then blueprint, listing and project, then agent, then desk.
+then blueprint, listing, project and computer-template, then agent, then desk.
 
 <a id="core-release-alignment"></a>**Every core release re-releases every
 dependent family in the same release set**, so no two families sit on different

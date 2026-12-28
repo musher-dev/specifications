@@ -1,0 +1,10 @@
+{
+  "id": "structural-032-compute-with-zero-vcpus",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#compute",
+  "requirements": [
+    "COMPUTER-COMPUTE-001"
+  ],
+  "summary": "Zero vCPUs is rejected."
+}

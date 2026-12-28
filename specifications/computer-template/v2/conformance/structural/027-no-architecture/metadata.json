@@ -1,0 +1,10 @@
+{
+  "id": "structural-027-no-architecture",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#cpu-architectures",
+  "requirements": [
+    "COMPUTER-ARCH-001"
+  ],
+  "summary": "An empty list of architectures is rejected."
+}

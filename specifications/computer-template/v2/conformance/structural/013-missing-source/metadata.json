@@ -1,0 +1,10 @@
+{
+  "id": "structural-013-missing-source",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#source",
+  "requirements": [
+    "COMPUTER-SRC-001"
+  ],
+  "summary": "A template without a source is rejected."
+}

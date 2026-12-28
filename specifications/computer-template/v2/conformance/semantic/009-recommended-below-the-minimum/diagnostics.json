@@ -1,0 +1,10 @@
+[
+  {
+    "code": "ERR_INVALID_COMPUTE",
+    "path": "/spec/compute/recommended/vcpus"
+  },
+  {
+    "code": "ERR_INVALID_COMPUTE",
+    "path": "/spec/compute/recommended/memoryMiB"
+  }
+]

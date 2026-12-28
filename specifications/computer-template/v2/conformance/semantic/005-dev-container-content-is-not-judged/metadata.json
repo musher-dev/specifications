@@ -1,0 +1,11 @@
+{
+  "id": "semantic-005-dev-container-content-is-not-judged",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "COMPUTER-DEV-004"
+  ],
+  "summary": "A devcontainer.json that is not JSON and asks to run a command on the host is not read.",
+  "document": "acme-computer/computer-template.yaml"
+}

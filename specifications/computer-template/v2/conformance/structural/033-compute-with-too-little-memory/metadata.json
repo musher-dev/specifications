@@ -1,0 +1,10 @@
+{
+  "id": "structural-033-compute-with-too-little-memory",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#compute",
+  "requirements": [
+    "COMPUTER-COMPUTE-001"
+  ],
+  "summary": "Less than 64 MiB of memory is rejected."
+}

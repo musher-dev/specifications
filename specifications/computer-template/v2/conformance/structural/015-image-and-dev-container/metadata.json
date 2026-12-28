@@ -1,0 +1,10 @@
+{
+  "id": "structural-015-image-and-dev-container",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#source",
+  "requirements": [
+    "COMPUTER-SRC-001"
+  ],
+  "summary": "A source naming both an image and a dev container is rejected."
+}

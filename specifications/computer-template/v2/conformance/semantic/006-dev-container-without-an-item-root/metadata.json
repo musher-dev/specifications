@@ -1,0 +1,11 @@
+{
+  "id": "semantic-006-dev-container-without-an-item-root",
+  "phase": "semantic",
+  "expected": "incomplete",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "COMPUTER-DEV-002",
+    "COMPUTER-DEV-003"
+  ],
+  "summary": "A template handed over without a directory leaves its dev container undecided."
+}

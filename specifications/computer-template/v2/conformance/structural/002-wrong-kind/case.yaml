@@ -1,0 +1,9 @@
+specVersion: v2
+kind: computer-template
+metadata:
+  slug: acme-computer
+spec:
+  name: Acme computer
+  source:
+    image: ghcr.io/acme/computer@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  cpuArchitectures: [x86_64]

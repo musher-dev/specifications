@@ -92,6 +92,16 @@ const LISTING = template({
   itemDocument: '`listing.yaml`',
 })
 
+/** The first family whose name is two words: a hyphen in its name, an underscore in its kind. */
+const COMPUTER_TEMPLATE = template({
+  kind: 'COMPUTER_TEMPLATE',
+  title: 'Computer Template',
+  metadata: '[§3](#identity)',
+  nullFields: 'None',
+  itemDocument: '`computer-template.yaml`',
+  extraDependencies: ['| [computer-template](../../computer-template/v2/spec.md) | v2 |'],
+})
+
 function thrown(fn: () => unknown): unknown {
   try {
     fn()
@@ -102,6 +112,13 @@ function thrown(fn: () => unknown): unknown {
 }
 
 describe('parseBindings', () => {
+  test('reads a kind and a family name of two words', () => {
+    const bindings = parseBindings(COMPUTER_TEMPLATE)
+    expect(bindings?.kind).toBe('COMPUTER_TEMPLATE')
+    expect(bindings?.itemDocument).toBe('computer-template.yaml')
+    expect(bindings?.dependencies).toContainEqual({ family: 'computer-template', line: 'v2' })
+  })
+
   test('reads a component §2 that sits inside an item and names one null field', () => {
     expect(parseBindings(COMPONENT)).toEqual({
       kind: 'COMPONENT',

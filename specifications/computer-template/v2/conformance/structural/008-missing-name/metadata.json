@@ -1,0 +1,10 @@
+{
+  "id": "structural-008-missing-name",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#details",
+  "requirements": [
+    "COMPUTER-TEXT-001"
+  ],
+  "summary": "A template without a name is rejected."
+}
