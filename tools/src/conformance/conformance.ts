@@ -1230,9 +1230,42 @@ export const UNPINNED: ReadonlyMap<string, string> = new Map([
   ],
   [
     'DESK-ITEM-014',
-    'Returning the work of an agent that was removed is an act of the host, decided from the ' +
-      'identity it authenticated; the worklist operation applies actions by agents only and ' +
-      'observes neither a removal nor an identity',
+    'Returning or closing the work of an agent that was removed or no longer staffs the desk, or ' +
+      'of a closed desk, is an act of the host, decided from the identity it authenticated; the ' +
+      'worklist operation applies actions by agents only and observes none of these',
+  ],
+  [
+    'DESK-LIST-010',
+    'Which agent may write a copy is decided by the host from the agent it authenticated; the ' +
+      'worklist operation applies actions to one list and has no writer, number or send',
+  ],
+  [
+    'DESK-LIST-011',
+    'Becoming, replacing and ending a writer are acts between an agent and a host, and that no ' +
+      'time limit ends one is the absence of an act; the worklist operation observes neither',
+  ],
+  [
+    'DESK-LIST-012',
+    'What a copy takes from a send joins two lists; the worklist operation applies actions to ' +
+      'one list and observes no second one',
+  ],
+  [
+    'DESK-LIST-013',
+    'That a send leaves a closed item as it is joins two lists; the worklist operation ' +
+      'applies actions to one list and observes no second one. An action on a closed item in ' +
+      'one list is pinned by DESK-ITEM-011 and DESK-ITEM-012',
+  ],
+  ['DESK-LIST-014', 'A repeated send needs a send, which the worklist operation does not have'],
+  [
+    'DESK-LIST-015',
+    'What the host changed itself, and what it tells the writer, are in no observation of the ' +
+      'worklist operation',
+  ],
+  [
+    'DESK-LIST-016',
+    'Which item yields is decided between two lists; the worklist operation applies actions to ' +
+      'one list and observes no second one. That one list holds a source or a ref once is ' +
+      'pinned by DESK-LIST-001',
   ],
   [
     'COMP-JOB-001',
