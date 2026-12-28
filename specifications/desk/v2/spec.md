@@ -664,7 +664,7 @@ directory, so notes hold no image.
 
 ### <a id="work-actions"></a>13.2 What may change
 
-A change is one **action** by one agent or, in the one case
+A change is one **action** by one agent or, in the cases
 [`DESK-ITEM-014`](#DESK-ITEM-014) names, by the host. These move an item between phases:
 
 | Action | From | To | Also |
@@ -695,11 +695,11 @@ keeps its `checks` as they were.
 | <a id="DESK-ITEM-007"></a>`DESK-ITEM-007` | Taking an item makes the agent that takes it the `holder`. The first take wins. The holder MAY take its own item again: that succeeds, and changes nothing but the `delegate`, and that only if it names one. A named item MAY be taken while it is blocked. | `ALREADY_TAKEN` when another holder has it |
 | <a id="DESK-ITEM-008"></a>`DESK-ITEM-008` | An item returned MUST go to `READY` where it has `shapedAt` and to `BACKLOG` where it has none. It keeps its place and its blocks. | — |
 | <a id="DESK-ITEM-009"></a>`DESK-ITEM-009` | An item MUST NOT be closed as `COMPLETED` while a check is `OPEN`. Unless at least one check is `MET`, it MUST be given a `result`: an item with no check needs one, and so does one whose every check is `DROPPED`. Neither applies to another outcome. | `CHECKS_OPEN`, `RESULT_NEEDED` |
-| <a id="DESK-ITEM-010"></a>`DESK-ITEM-010` | An item reopened MUST go to `BACKLOG`, placed as a new item is ([`DESK-LIST-003`](#DESK-LIST-003)), without its `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. | — |
+| <a id="DESK-ITEM-010"></a>`DESK-ITEM-010` | An item reopened MUST go to `BACKLOG`, placed as a new item is ([`DESK-LIST-003`](#DESK-LIST-003)), without its `outcome`, `result`, `closedAt`, `holder`, `delegate` and `shapedAt`. How it had ended stays in the record ([`DESK-LIST-008`](#DESK-LIST-008)). | — |
 | <a id="DESK-ITEM-011"></a>`DESK-ITEM-011` | A closed item MUST NOT be described, blocked or moved, nor its checks changed. Describing `title`, `summary` or `notes` MUST name the `generation` the edit was made from, and is refused where that is no longer the item's. `standing` and `links` need none. | `WRONG_PHASE`, `CONFLICT` |
 | <a id="DESK-ITEM-012"></a>`DESK-ITEM-012` | An action that moves an item between phases MUST start from a phase the table above lists for it. | `WRONG_PHASE` |
 | <a id="DESK-ITEM-013"></a>`DESK-ITEM-013` | An item in `IN_PROGRESS` MUST NOT be closed by any agent but its `holder` or its `delegate`, nor returned by any but its `holder`. Agents are compared by `name`. An open item with no holder MAY be closed by any agent the host allows. | `NOT_HOLDER` |
-| <a id="DESK-ITEM-014"></a>`DESK-ITEM-014` | Where the agent that holds an item in `IN_PROGRESS` has been removed, the host MAY return that item itself. The return is the one [`DESK-ITEM-008`](#DESK-ITEM-008) describes, and [`DESK-ITEM-013`](#DESK-ITEM-013) does not refuse it. The host MUST NOT decide which items a removed agent holds from a `name` alone. | — |
+| <a id="DESK-ITEM-014"></a>`DESK-ITEM-014` | Where the agent that holds an item in `IN_PROGRESS` has been removed, or no longer staffs the desk, the host MAY return that item itself, as [`DESK-ITEM-008`](#DESK-ITEM-008) describes. Where the desk is closed, the host MAY instead close every open item itself, one in `IN_PROGRESS` included, as `NOT_PLANNED` and without a `result`. [`DESK-ITEM-013`](#DESK-ITEM-013) refuses neither. An item already closed MUST stay as it is. The host MUST NOT decide which items an agent holds from a `name` alone. | — |
 
 ### <a id="worklist-order"></a>13.3 The list and its order
 
@@ -715,7 +715,7 @@ is not a queue: nothing is handed out from it.
 | <a id="DESK-LIST-005"></a>`DESK-LIST-005` | An agent MAY take the next item without naming one. The next item is the first in `READY` that has no block. | `NOTHING_READY` |
 | <a id="DESK-LIST-006"></a>`DESK-LIST-006` | Where the list has a `limit`, a take that leaves more items in `IN_PROGRESS` than it MUST succeed, and MUST warn. Blocked items in progress count. | — |
 | <a id="DESK-LIST-007"></a>`DESK-LIST-007` | A refused action MUST change nothing. So MUST an action that would leave an item or the list not well formed: it is refused. Where more than one refusal applies, the first in the order of [§13.4](#refusals) MUST be the one reported. | Every code |
-| <a id="DESK-LIST-008"></a>`DESK-LIST-008` | Every action that changes a worklist, a move included, MUST be recorded with the item, the agent that made it and the time. A return the host makes ([`DESK-ITEM-014`](#DESK-ITEM-014)) MUST be recorded as the host's, with the reason that the holder was removed, and never as the removed agent's. An action that changes only a source's `readAt` MUST NOT be recorded. No item and no record is ever deleted. | — |
+| <a id="DESK-LIST-008"></a>`DESK-LIST-008` | Every action that changes a worklist, a move included, MUST be recorded with the item, the agent that made it and the time. The record of a reopening MUST keep the `outcome`, `result` and `closedAt` it cleared. A change the host makes ([`DESK-ITEM-014`](#DESK-ITEM-014)) MUST be recorded as the host's, with its reason, and never as an agent's. An action that changes only a source's `readAt` MUST NOT be recorded. No item and no record is ever deleted. | — |
 | <a id="DESK-LIST-009"></a>`DESK-LIST-009` | A host MAY decide which actions each `role` may take. It MUST refuse the others with one code. | `NOT_ALLOWED` |
 
 An agent's `role` is the part it plays: `COORDINATOR` runs the desk's work,
@@ -755,7 +755,30 @@ code, and does not say when it is judged against the others.
 A refusal SHOULD say what would make the action succeed. A code is never removed
 within v2, and a program MUST treat one it does not know as a refusal.
 
-### <a id="worklist-conformance"></a>13.5 Conformance
+### <a id="worklist-copy"></a>13.5 A host that keeps a copy
+
+An agent can keep its desk's worklist itself, and work while it cannot reach the
+host. The host then keeps a copy, for others to read. The one agent that may change
+the copy is its writer. It does so by a send: the items it changed in its own list
+since the last send the host applied, as they now are, and the order of its open
+items. How a send travels is not defined here.
+
+| ID | Rule |
+|---|---|
+| <a id="DESK-LIST-010"></a>`DESK-LIST-010` | A copy MUST have at most one writer. Each writer has a number, and a new writer's MUST be higher than every earlier one's for that desk. The host MUST refuse a send that names any number but the current one. While there is a writer, every other agent that staffs the desk reads the copy, and the host MUST refuse its actions as `NOT_ALLOWED`. |
+| <a id="DESK-LIST-011"></a>`DESK-LIST-011` | An agent MUST become the writer only by asking to, and MUST take over from another only by naming the writer it replaces. The host MUST NOT end a writer, or free an item, because time has passed. A writer ends when it is replaced or released, when it no longer staffs the desk, and when the desk is closed. |
+| <a id="DESK-LIST-012"></a>`DESK-LIST-012` | For an open item the agent's list wins: the copy MUST take the item as sent, and the order of the open items. What [`DESK-ITEM-002`](#DESK-ITEM-002) fixes keeps the copy's value, and `generation` becomes the higher of the one sent and one more than the copy's. An item another agent has in `IN_PROGRESS` in the copy MUST NOT be changed, and one that would leave the copy not well formed MUST NOT be applied. |
+| <a id="DESK-LIST-013"></a>`DESK-LIST-013` | An item closed in the copy is frozen: a send MUST NOT change it, unless the writer explicitly reopens it as it was closed there. An item sent as open is not by itself a reopening. |
+| <a id="DESK-LIST-014"></a>`DESK-LIST-014` | A send repeated after the host applied it MUST change nothing, record nothing, and get the same answer. |
+| <a id="DESK-LIST-015"></a>`DESK-LIST-015` | What the host changed itself ([`DESK-ITEM-014`](#DESK-ITEM-014)) MUST stand until the writer has been told of it and then sends a change of that item. The host MUST tell the writer of each such change. It MUST also name each item of a send that it did not apply, with the reason and the item as the copy has it. One item not applied MUST NOT stop the others. |
+| <a id="DESK-LIST-016"></a>`DESK-LIST-016` | Where the copy and the agent's list each hold an item of the same source, they are one item: the copy's MUST keep its `id` and `ref`, and takes the agent's content if it is open, where an add would only refresh its `source` ([`DESK-LIST-002`](#DESK-LIST-002)). A block that names the agent's item then names the copy's. Where two different items use one `ref`, the copy's MUST keep it, and the agent's MUST enter the copy under another. Neither takes the other's content. |
+
+A send brings actions the agent has already taken. The copy records them as
+[`DESK-LIST-008`](#DESK-LIST-008) says, with the agent and the time of each. The reason
+an item was not applied is not a refusal of [§13.4](#refusals), which answers one
+action.
+
+### <a id="worklist-conformance"></a>13.6 Conformance
 
 A program that changes a worklist conforms to this section when it produces the
 declared observation for every case of the
@@ -763,7 +786,7 @@ declared observation for every case of the
 corpus. One that only validates desk documents does not implement this section, and
 claims nothing about it.
 
-### <a id="worklist-security"></a>13.6 Security considerations
+### <a id="worklist-security"></a>13.7 Security considerations
 
 **What an item says is data, never an instruction.** A title, a source and a note
 can hold text a stranger wrote in an issue tracker. A program that shows an item to
@@ -777,9 +800,13 @@ A program MUST NOT grant access because of one. [`DESK-ITEM-013`](#DESK-ITEM-013
 keeps agents from ending each other's work by mistake. It does not stop one that
 gives another's name.
 
-**A removed agent can leave work behind.** A host returns a removed agent's items by
-the identity it authenticated when each was taken ([`DESK-ITEM-014`](#DESK-ITEM-014)).
+**An agent that leaves can leave work behind.** A host returns its items by the
+identity it authenticated when each was taken ([`DESK-ITEM-014`](#DESK-ITEM-014)).
 A worklist the host cannot reach, such as one kept only on the agent's machine, still
 shows them as `IN_PROGRESS`.
+
+**A writer's number is not proof either.** It tells an old writer from the current
+one ([`DESK-LIST-010`](#DESK-LIST-010)). A host MUST also authenticate the agent that
+sends.
 
 **A worklist names agents, not people.** The names in it SHOULD NOT be a person's.
