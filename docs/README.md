@@ -22,8 +22,6 @@ is, whose name it works in, what it is told and what it runs on.
 - [Conformance suite](conformance.md): the fixture format every
   corpus follows, and the validation scopes an implementation claims.
   Normative, unlike the guides on this page.
-- [Downstream v2 adoption](downstream-v2-adoption.md): what platform-api, the
-  catalog, the CLI, Pelorus, the SDKs and the host agent change for v2.
 - [Requirement traceability](traceability.md): every requirement ID, its clause,
   and its cases. Generated.
 - [Terminology](terminology.md): the glossary of the document vocabulary, with
@@ -56,13 +54,6 @@ is, whose name it works in, what it is told and what it runs on.
 ## Decisions
 
 - [Architecture decision records](adr/README.md): why the repository and the
-  specifications are the way they are, indexed with what supersedes or refines
-  each one. An accepted ADR is not edited, except to retarget a relative link;
-  it is superseded.
-- New to the decisions? Start with the three that shape the repository today:
-  [ADR 0021](adr/0021-repository-organized-around-the-family-version.md), how
-  the repository is organized;
-  [ADR 0022](adr/0022-the-musher-document-core-specification.md), the core
-  specification; and
-  [ADR 0023](adr/0023-published-bytes-are-immutable-release-assets.md), how a
-  release is published. The index shows which earlier records they supersede.
+  specifications are the way they are. It starts with
+  [what holds today, by topic](adr/README.md#in-force), then indexes every
+  record with what supersedes or refines it.

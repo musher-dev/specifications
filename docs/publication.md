@@ -12,36 +12,37 @@ reasoning behind it lives in
 
 ## From commit to release
 
-Every family version is a release-please package, and core is one too:
-`specifications/core/v2`, `specifications/component/v2`,
-`specifications/blueprint/v2` and `specifications/listing/v2`. Each releases on
-its own, tagged `<family>/v<MAJOR>.<MINOR>.<PATCH>`. v1 is a
-[retired major](#retired-majors) and has no package.
+Each `specifications/<family>/v<N>/` directory on `main` is a release-please
+package, core's included. The families that changed release together as one
+**set**, and each is tagged `<family>/v<MAJOR>.<MINOR>.<PATCH>`.
 
-<a id="a-new-major"></a>**A new major starts at `0.0.0`.** A new major's
-package carries `initial-version` in `.github/release-please/config.json`, and
-its manifest key reads `0.0.0`, the value every tool reads as "never released".
-release-please finds no release tagged `0.0.0`, so it proposes exactly
-`initial-version` for the package's first release, whatever bump the commit
-types imply (only a `Release-As:` footer overrides it), and never a version that
-could collide with a tag of the previous major. It still needs one releasable
-commit under the package's directory to open the release pull request.
-That is how v2 released as `2.0.0`: each v2 package sets
-`"initial-version": "2.0.0"`, and the v1 packages and manifest keys are gone.
-After a package's first release, the manifest carries the released version, as
-every v2 key has since `2.0.0`, and release-please bumps from it as usual.
-Nothing pins the version: the config carries no `release-as`, so the `2.0.0`
-was one-shot. Each package also sets `bump-minor-pre-major` and
-`bump-patch-for-minor-pre-major`, which the engineering conventions require of a
-package whose manifest reads below `1.0.0` (REL-08); they act only below
-`1.0.0`, so they never change a v2 bump. A new major is still declared breaking,
-by `BREAKING CHANGE:` footers, because the declaration is a review obligation
-whatever version is proposed.
+```mermaid
+sequenceDiagram
+    participant M as main
+    participant W as release.yml
+    participant P as Release PR
+    participant G as GitHub Releases
+    participant S as The site
+    M->>W: push
+    W->>P: 1. open or rebuild, one for the set
+    W->>P: 2. record the ledger entries
+    P->>M: 3. squash-merge on green
+    M->>W: push
+    W->>G: 3. tag each family, create drafts
+    W->>W: 4. plan every unpublished tag
+    par each family
+        W->>G: 5 and 6. stage, attest, upload
+    end
+    W->>G: 7. publish immutable, dependencies first
+    W->>S: 8. deploy from the verified assets
+```
+
+The numbers are the steps below, which give what each one checks.
 
 1. **Release pull request.** Every push to `main` runs `release.yml`.
    release-please authenticates as the release GitHub App and opens or updates
-   one pull request, which releases every package that has releasable commits: the
-   **set** ([ADR 0082](adr/0082-the-families-that-changed-release-as-one-set.md),
+   one pull request, which releases every package that has releasable commits
+   ([ADR 0082](adr/0082-the-families-that-changed-release-as-one-set.md),
    [CONTRIBUTING → Commit messages](../.github/CONTRIBUTING.md#commit-messages)).
    It titles it `chore(release): release specifications from main` and signs it off
    as the App. The App token matters here, because a push made with `GITHUB_TOKEN`
@@ -80,9 +81,8 @@ whatever version is proposed.
    only when published. release-please reads the versions from the merged pull
    request's body, between its two `---` lines, so never rewrite that body by
    hand: a body it cannot parse tags nothing.
-4. **Plan.** The run finishes every tag the ledger records that has no published
-   release, whichever run tagged it, and orders them so each comes after what it
-   requires (`task release:plan`).
+4. **Plan.** `task release:plan` lists every tag the ledger records that has no
+   published release, whichever run tagged it, each after what it requires.
 5. **Stage.** Each release has an `artifacts` job of its own, side by side. It
    refuses to continue unless immutable releases
    are enabled on the repository. It checks out the tag and applies the **tag
@@ -103,10 +103,9 @@ whatever version is proposed.
    and is uploaded to the draft, `SHA256SUMS` last.
 7. **Publish immutable.** The `publish` job takes the releases tagged at one
    commit together. It publishes none of them unless every draft holds the files
-   its family ships with the digests its `SHA256SUMS` names. It publishes a
-   dependency before what is built on it, and marks none as latest, since every
-   family shares the repository. It then reads each release back and
-   requires `immutable: true` and the assets the draft held. From here on, neither
+   its family ships with the digests its `SHA256SUMS` names. It marks none as
+   latest, since every family shares the repository. It then reads each release
+   back and requires `immutable: true` and the assets the draft held. From here on, neither
    the tag nor the assets can change. The run's summary says how long after the
    merge the set was out.
 8. **Deploy.** The last job of `release.yml` calls `deploy.yml`, which runs, in
@@ -119,11 +118,26 @@ whatever version is proposed.
    `release.yml` and `deploy.yml` refuse a manual dispatch from any ref other
    than `refs/heads/main`.
 
+<a id="a-new-major"></a>**A new major starts at `0.0.0`.** Its manifest key
+reads `0.0.0`, the value every tool reads as "never released", and its package
+in `.github/release-please/config.json` carries `initial-version`, `X.0.0`.
+release-please finds no release tagged `0.0.0`, so it proposes exactly
+`initial-version` first, whatever bump the commit types imply (only a
+`Release-As:` footer overrides it). That version can never collide with a tag of
+the previous major. Opening the release pull request still takes one releasable
+commit under the package's directory. After the first release the manifest
+carries the released version, and release-please bumps from it as usual. Each
+package also sets `bump-minor-pre-major` and `bump-patch-for-minor-pre-major`,
+which the engineering conventions require below `1.0.0` (REL-08); they never
+change the bump of a released major. A new major is still declared breaking, by
+`BREAKING CHANGE:` footers, because the declaration is a review obligation
+whatever version is proposed.
+
 ### <a id="release-assets"></a>Release assets
 
 | Release | Assets |
 |---|---|
-| Kind family (`component`, `blueprint`, `listing`) | `<family>.schema.json`, `<family>-v<X.Y.Z>.tar.gz`, `SHA256SUMS` |
+| Every [kind family](../specifications/README.md#kind-family) | `<family>.schema.json`, `<family>-v<X.Y.Z>.tar.gz`, `SHA256SUMS` |
 | Core | `core-v<X.Y.Z>.tar.gz`, `SHA256SUMS` |
 
 `<family>.schema.json` is the pinned bundle, carrying the exact-version `$id`.
@@ -226,9 +240,11 @@ tag, the alias is built from `main`, so it moves with every push.
 ## <a id="retired-majors"></a>Retired majors
 
 A **retired major** is a major that is recorded and tagged but has no directory
-on `main`. v1 of every family is one: its directories moved to v2
-([ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)), and
-`RETIRED_MAJORS` in `tools/src/lib/layout.ts` lists it.
+on `main`. Today that is v1 of core, component, blueprint and listing, which v2
+replaced ([ADR 0038 §17](adr/0038-v2-one-vocabulary-and-v1-retires.md)). Agent,
+desk and project started at v2 and never had a v1. `RETIRED_MAJORS` in
+`tools/src/lib/layout.ts` lists the retired majors, and adding one needs an
+accepted ADR.
 
 - **Its released bytes keep serving.** Its tags, immutable GitHub Releases and
   ledger entries never change. The site lists releases from the ledger, so every

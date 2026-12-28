@@ -26,58 +26,49 @@ and the exact releases within it are git tags of the form
 `<family>/v<MAJOR>.<MINOR>.<PATCH>`. Each requirement ID prefix above links to
 the family's table of its full prefixes.
 
-v2 is the current major of every family. v1 is a
-[retired major](../docs/publication.md#retired-majors): its directories are gone
-from `main`, and its releases keep serving at their pinned URLs
-([ADR 0038](../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). The agent,
-desk and project families started at v2 and never had a v1
-([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
+v2 is the current major of every family. Core, component, blueprint and listing
+also had a v1, now a [retired major](../docs/publication.md#retired-majors), and
+each of their `spec.md` files maps every renamed v1 field, value, code and
+requirement ID in its "Migration from v1" section. The agent, desk and project
+families started at v2 ([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
 [ADR 0072](../docs/adr/0072-a-desk-is-a-document-family.md) §6,
-[ADR 0073](../docs/adr/0073-a-project-is-a-document-family.md) §3). Each
-other v2 `spec.md` maps every renamed v1 field, value, code and requirement ID
-in its "Migration from v1" section.
+[ADR 0073](../docs/adr/0073-a-project-is-a-document-family.md) §3).
 
 ## <a id="how-the-families-relate"></a>How the families relate
 
-```
-core ◄─┬── component ◄─┬── blueprint
-       │               └── project
-       ├── listing
-       ├── agent ──► listing, component
-       └── desk ──► listing, agent
+Every kind family applies core. An arrow points from a family to another it
+also applies, and says what it takes.
+
+```mermaid
+flowchart BT
+    subgraph kinds["Kind families"]
+        blueprint -->|"deploys its documents as nodes"| component
+        project -->|"image name grammar, source root"| component
+        agent -->|"variable names, protocols"| component
+        agent -->|"charter Markdown, media rules"| listing
+        desk -->|"charter Markdown, media rules"| listing
+        desk -->|"access grammars, charter bound"| agent
+    end
+    kinds ==>|"envelope, YAML profile, grammars, phases"| core
 ```
 
 - **Core defines no kind.** No document declares it and none is validated
-  against it alone. Every other family applies it and fixes what it leaves to a
-  family ([core v2 §1.1](core/v2/spec.md#family-fixes)). Core also owns the
-  `${{ }}` placeholder grammar and the namespaces a family may permit
-  ([core v2 §5.2](core/v2/spec.md#placeholder-grammar)), and the five
-  validation phases, `parser`, `structural`, `semantic`, `admission` and
-  `resolution` ([core v2 §6](core/v2/spec.md#validation-phases)).
-- **Blueprint applies component** as well as core: each node of a blueprint
-  deploys a component document, a binding supplies each of its inputs from an
-  origin, and blueprint reaches component's value schemas through that
-  declared dependency. A **deployment** is a blueprint revision deployed with
-  the deployment parameters its deployer chose. `admission` checks the
-  obligations that need authorized platform context, and `resolution` turns an
-  admitted revision into one deployment's values.
-- **Listing applies core only.** It presents an item in the catalog without
-  influencing how anything in it runs.
-- **Agent applies listing and component** as well as core: its charter is
-  written in listing's overview Markdown profile and its avatar is held to
-  listing's media rules, and its credential slots and model part use
-  component's environment-variable grammar and connection protocol registry. It
-  names a blueprint only by a catalog reference, and applies no blueprint
-  rule.
-- **Desk applies listing and agent** as well as core: each part of its charter
-  is written in listing's overview Markdown profile and held to listing's media
-  rules, and its charter written out fits the agent charter's bound, so it can
-  be handed to any agent as its charter. Its access requirements use the agent
-  family's system and permission grammars. It names no agent.
-- **Project applies component** as well as core: the image repositories its
-  config names take the name grammar of component's image references, and its
-  project directory is the source root of a component document that has a build
-  recipe and no source yet. It names no blueprint and no listing.
+  against it alone. Every other family fixes what core leaves to a family
+  ([core v2 §1.1](core/v2/spec.md#family-fixes)). Core also owns the `${{ }}`
+  placeholder grammar and the namespaces a family may permit
+  ([core v2 §5.2](core/v2/spec.md#placeholder-grammar)).
+- **Blueprint** binds each input of a node's component from an origin, and
+  reaches component's value schemas through that dependency. A **deployment** is
+  a blueprint revision deployed with the deployment parameters its deployer
+  chose.
+- **Listing** presents an item in the catalog without influencing how anything
+  in it runs.
+- **Agent** uses component's grammars in its credential slots and model part. It
+  names a blueprint only by a catalog reference, and applies no blueprint rule.
+- **Desk** writes its charter to fit the agent charter's bound, so it can be
+  handed to any agent as its charter. It names no agent.
+- **Project**'s directory is the source root of a component document that has a
+  build recipe and no source yet. It names no blueprint and no listing.
 - **All of them share core's item directory**
   ([core v2 §4.1](core/v2/spec.md#item-directory)): a catalog item is one
   directory, whose `blueprint.yaml` and `listing.yaml` are its item documents
@@ -171,10 +162,39 @@ What within a single conformance case is normative is set out in
    [ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)).
    Before a family's first release there is no recorded core release: use core
    as it stands on `main`. Core cases run through the parser
-   alone. Declare the validation scope you claim, as
-   [docs/conformance.md](../docs/conformance.md#validation-scopes) describes.
+   alone. Declare the [validation scope](#phases-and-scopes) you claim.
 3. **Trace what you cover.** [docs/traceability.md](../docs/traceability.md)
    maps every requirement ID to the clause stating it and the cases pinning it.
+
+### <a id="phases-and-scopes"></a>Phases and scopes
+
+Validation runs in five phases, in order. A **scope** is how far an
+implementation goes. Each scope includes the ones inside it, and only a server
+can go past `document`.
+
+```mermaid
+flowchart LR
+    subgraph deployment["scope: deployment"]
+        subgraph publication["scope: publication"]
+            subgraph document["scope: document"]
+                subgraph structuralScope["scope: structural"]
+                    subgraph parserScope["scope: parser"]
+                        P["parser<br/>YAML profile"]
+                    end
+                    T["structural<br/>JSON Schema"]
+                end
+                M["semantic<br/>references, paths"]
+            end
+            A["admission<br/>account, region, quota"]
+        end
+        R["resolution<br/>one deployment's values"]
+    end
+    P --> T --> M --> A --> R
+```
+
+[Core v2 §6](core/v2/spec.md#validation-phases) defines the phases, and
+[docs/conformance.md](../docs/conformance.md#validation-scopes) which cases each
+scope must pass.
 
 ## <a id="draft-or-released-pointer"></a>Draft or released
 

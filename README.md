@@ -9,10 +9,11 @@ here is defective.
 
 Dependencies: [![engineering-conventions](https://github.com/musher-dev/specifications/raw/badges/engineering-conventions.svg)](https://github.com/musher-dev/specifications/tree/badges)
 
-**Status:** v2 is the current major of every family, first released as `2.0.0`
-on 2026-10-24. v1 is retired: its directories are gone from `main`, and every v1
-release keeps serving at its pinned URL
-([ADR 0038](docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)).
+**Status:** v2 is the current major of every family. Core, component, blueprint
+and listing first released as `2.0.0` on 2026-10-24, agent on 2026-12-11, desk
+on 2026-12-19 and project on 2026-12-22. v1 of the first four is a
+[retired major](docs/publication.md#retired-majors), whose releases keep serving
+at their pinned URLs.
 [`published.json`](published.json) lists every release. What makes a version
 released: [Draft or released](docs/publication.md#draft-or-released).
 
