@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.0](https://github.com/musher-dev/specifications/compare/blueprint/v2.9.0...blueprint/v2.10.0) (2026-12-28)
+
+
+### Additions
+
+* **core:** add the computer-template family ([#421](https://github.com/musher-dev/specifications/issues/421)) ([a20f56c](https://github.com/musher-dev/specifications/commit/a20f56cd0b5467311d110549af608e3c57666fb0))
+
 ## [2.9.0](https://github.com/musher-dev/specifications/compare/blueprint/v2.8.4...blueprint/v2.9.0) (2026-12-28)
 
 
