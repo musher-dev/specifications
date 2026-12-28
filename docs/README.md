@@ -3,6 +3,9 @@
 Start from the [repository README](../README.md) if you are new. This page lists
 every guide by who it is for.
 
+[Concepts](concepts.md) is the place to begin for anything about agents: what one
+is, whose name it works in, what it is told and what it runs on.
+
 ## Consumers: validating documents
 
 - [Using the schemas](using-schemas.md): which URL to use, editor binding,

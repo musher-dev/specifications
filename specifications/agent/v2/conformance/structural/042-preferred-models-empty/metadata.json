@@ -1,0 +1,10 @@
+{
+  "id": "structural-042-preferred-models-empty",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#parts",
+  "requirements": [
+    "AGENT-PART-003"
+  ],
+  "summary": "A list of preferred models names at least one."
+}

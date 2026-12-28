@@ -1,0 +1,468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specifications.musher.dev/agent/v2/agent-briefing",
+  "title": "Musher Agent Briefing",
+  "description": "The payload a host hands a harness when it starts an agent, saying who the agent is and where it stands: its agent context, and what the host knows of its assignment, its computer and its engine (agent §10.1). Never carries a credential or a grant.",
+  "$comment": "Not a document schema: no author writes one, and it rejects no agent document. Closed. BriefingAgent and the Context definitions copy agent-context.schema.json, and BriefingComputer and the Computer definitions copy computer.schema.json, because an interface refers to no other file; a test holds the copies equal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent"
+  ],
+  "properties": {
+    "agent": {
+      "$ref": "#/$defs/BriefingAgent"
+    },
+    "assignment": {
+      "$ref": "#/$defs/BriefingAssignment"
+    },
+    "computer": {
+      "$ref": "#/$defs/BriefingComputer"
+    },
+    "engine": {
+      "$ref": "#/$defs/BriefingEngine"
+    }
+  },
+  "$defs": {
+    "BriefingAgent": {
+      "description": "The payload a host hands a harness when it runs an agent: the agent's grounding, and the names of its channels and surfaces (agent §10). Built from an agent document; never carries a credential, a grant, a sponsor or other platform state.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "profile",
+        "channels",
+        "surfaces"
+      ],
+      "properties": {
+        "slug": {
+          "description": "The agent's metadata.slug, in the DNS-label grammar.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/ContextProfile"
+        },
+        "charter": {
+          "description": "The agent's charter, as Markdown in listing's overview Markdown profile. Omitted when the document has none.",
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "placement": {
+          "$ref": "#/$defs/ContextPlacement"
+        },
+        "channels": {
+          "description": "Each channel of the agent, by name, with its service and direction. Empty when it has none.",
+          "items": {
+            "$ref": "#/$defs/ContextChannel"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "surfaces": {
+          "description": "Each surface of the agent, by name, with its type. Empty when it has none.",
+          "items": {
+            "$ref": "#/$defs/ContextSurface"
+          },
+          "maxItems": 8,
+          "type": "array"
+        }
+      }
+    },
+    "BriefingAssignment": {
+      "additionalProperties": false,
+      "description": "Where the agent stands in its organization now, from the platform. Where a member here and the agent's placement state the same fact, this one wins.",
+      "properties": {
+        "actsAs": {
+          "description": "Whom the agent acts as, in effect: SPONSOR or ITSELF. It may differ from what its document asks for.",
+          "enum": [
+            "SPONSOR",
+            "ITSELF"
+          ],
+          "type": "string"
+        },
+        "desk": {
+          "$ref": "#/$defs/BriefingDesk"
+        },
+        "organization": {
+          "additionalProperties": false,
+          "description": "The organization the agent works for.",
+          "properties": {
+            "name": {
+              "description": "The organization's name, as people read it.",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "sponsor": {
+          "additionalProperties": false,
+          "description": "The person accountable for the agent.",
+          "properties": {
+            "displayName": {
+              "description": "The sponsor's name, as people address them.",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "displayName"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "BriefingComputer": {
+      "description": "One running computer an agent works on, as its host observes it (agent §10.2). A fact the host does not know is left out, never guessed. Not what a computer is built from.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "isolation": {
+          "description": "The innermost layer the agent runs in: NONE, directly on the machine's own operating system; CONTAINER; VIRTUAL_MACHINE; or OTHER, a layer that is none of these. A container on a virtual machine is CONTAINER.",
+          "enum": [
+            "NONE",
+            "CONTAINER",
+            "VIRTUAL_MACHINE",
+            "OTHER"
+          ],
+          "type": "string"
+        },
+        "devContainer": {
+          "description": "Whether the container was made from a devcontainer.json. true only where isolation is CONTAINER or left out.",
+          "type": "boolean"
+        },
+        "os": {
+          "$ref": "#/$defs/ComputerOperatingSystem"
+        },
+        "cpuArchitecture": {
+          "description": "The processor's instruction set. Left out for any other.",
+          "enum": [
+            "x86_64",
+            "arm64"
+          ],
+          "type": "string"
+        },
+        "vcpus": {
+          "description": "The virtual CPUs the agent may use, which a limit may set below what the machine has.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "memoryMiB": {
+          "description": "The memory the agent may use, in MiB, which a limit may set below what the machine has.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "diskGiB": {
+          "description": "The size in GiB of the disk the agent's work is kept on.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "accelerator": {
+          "$ref": "#/$defs/ComputerAccelerator"
+        }
+      },
+      "if": {
+        "properties": {
+          "devContainer": {
+            "const": true
+          }
+        },
+        "required": [
+          "devContainer"
+        ]
+      },
+      "then": {
+        "properties": {
+          "isolation": {
+            "const": "CONTAINER"
+          }
+        }
+      }
+    },
+    "BriefingDesk": {
+      "additionalProperties": false,
+      "description": "The desk the agent staffs. Left out when it staffs none.",
+      "properties": {
+        "charter": {
+          "description": "The desk's charter, written out as one Markdown text (desk §5.1).",
+          "maxLength": 20000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "description": "The desk's name.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "purpose": {
+          "description": "What the desk is for.",
+          "maxLength": 280,
+          "minLength": 1,
+          "type": "string"
+        },
+        "slug": {
+          "description": "The desk's metadata.slug, in the DNS-label grammar.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slug",
+        "name"
+      ],
+      "type": "object"
+    },
+    "BriefingEngine": {
+      "additionalProperties": false,
+      "description": "What drives the agent in this run. It may change without the agent becoming another one.",
+      "properties": {
+        "harness": {
+          "additionalProperties": false,
+          "description": "The harness in use.",
+          "properties": {
+            "name": {
+              "description": "The harness's product name, such as Claude Code.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "version": {
+              "description": "Its version, as it states it.",
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "model": {
+          "additionalProperties": false,
+          "description": "The model in use when the harness starts.",
+          "properties": {
+            "name": {
+              "description": "The provider's own name for the model, such as claude-opus-5-6.",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "ComputerAccelerator": {
+      "additionalProperties": false,
+      "description": "The accelerators the agent may use, all of one kind.",
+      "properties": {
+        "count": {
+          "description": "How many it may use.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "memoryGiB": {
+          "description": "The memory of each one, in GiB.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The accelerator's product name, such as NVIDIA L4.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ComputerOperatingSystem": {
+      "additionalProperties": false,
+      "description": "The operating system the agent sees, which in a container is the container's.",
+      "properties": {
+        "family": {
+          "description": "LINUX, MACOS, WINDOWS or OTHER.",
+          "enum": [
+            "LINUX",
+            "MACOS",
+            "WINDOWS",
+            "OTHER"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "The system's own name, such as Ubuntu.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "description": "Its version, as the system states it, such as 24.04.",
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "type": "object"
+    },
+    "ContextChannel": {
+      "additionalProperties": false,
+      "description": "One channel, as the agent document names it.",
+      "properties": {
+        "direction": {
+          "description": "INBOUND, OUTBOUND or BOTH.",
+          "enum": [
+            "INBOUND",
+            "OUTBOUND",
+            "BOTH"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "The channel's key in the agent document's channels.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "type": {
+          "description": "The service the channel is on.",
+          "enum": [
+            "SLACK",
+            "EMAIL",
+            "GITHUB",
+            "TELEGRAM",
+            "DISCORD",
+            "MCP",
+            "A2A",
+            "CONSOLE"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "direction"
+      ],
+      "type": "object"
+    },
+    "ContextPlacement": {
+      "additionalProperties": false,
+      "description": "The agent document's placement, as written.",
+      "properties": {
+        "frontDoor": {
+          "description": "The channel people reach the agent on first, by name.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "function": {
+          "description": "The organizational function the agent works in.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "home": {
+          "description": "The channel the agent's work is visible in, by name.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "reportsTo": {
+          "description": "The role the agent answers to. A role, never a person.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ContextProfile": {
+      "additionalProperties": false,
+      "description": "The agent document's profile, without its avatar.",
+      "properties": {
+        "description": {
+          "description": "Who the agent is in a sentence, plain text.",
+          "maxLength": 280,
+          "minLength": 1,
+          "type": "string"
+        },
+        "displayName": {
+          "description": "The agent's name, as people address it.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "locale": {
+          "description": "The language and region the agent works in, as a BCP 47 language tag.",
+          "maxLength": 35,
+          "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "The time zone the agent keeps, as an IANA time zone name.",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$",
+          "type": "string"
+        },
+        "title": {
+          "description": "The agent's role in one line. Omitted when the document has none.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "displayName"
+      ],
+      "type": "object"
+    },
+    "ContextSurface": {
+      "additionalProperties": false,
+      "description": "One surface, as the agent document names it.",
+      "properties": {
+        "name": {
+          "description": "The surface's key in the agent document's surfaces.",
+          "maxLength": 63,
+          "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$",
+          "type": "string"
+        },
+        "type": {
+          "description": "COMPUTER, BROWSER or CANVAS.",
+          "enum": [
+            "COMPUTER",
+            "BROWSER",
+            "CANVAS"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "type": "object"
+    }
+  }
+}

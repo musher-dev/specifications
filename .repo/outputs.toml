@@ -54,7 +54,7 @@ docs = "docs/publication.md#release-assets"
 [[outputs]]
 id = "agent-release"
 kind = "bundle"
-description = "The agent family's release archive: prose, schema, agent-context interface, examples, corpus and registries."
+description = "The agent family's release archive: prose, schema, agent-context, agent-briefing and computer interfaces, examples, corpus and registries."
 source = "specifications/agent/v2/"
 publish_workflow = "release.yml"
 location = "https://github.com/musher-dev/specifications/releases"
@@ -196,6 +196,36 @@ docs = "specifications/agent/v2/spec.md#agent-context"
 standards = [
   { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
   { title = "BCP 47: Tags for Identifying Languages", url = "https://www.rfc-editor.org/info/bcp47" },
+]
+
+# The briefing (docs/adr/0084): the agent context, with where the agent stands.
+# Authored, not generated.
+[[interfaces]]
+id = "agent-briefing"
+format = "json-schema"
+description = "The JSON Schema of the agent briefing, the payload that tells a running agent who it is and where it stands."
+definitions = ["specifications/agent/v2/interfaces/agent-briefing.schema.json"]
+delivered_by = "agent-release"
+compatibility = "gated"
+audience = "public"
+docs = "specifications/agent/v2/spec.md#briefing"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "BCP 47: Tags for Identifying Languages", url = "https://www.rfc-editor.org/info/bcp47" },
+]
+
+# The computer (docs/adr/0084 §4): one running machine, as its host observes it.
+[[interfaces]]
+id = "computer"
+format = "json-schema"
+description = "The JSON Schema of a computer an agent runs on, as its host observes it."
+definitions = ["specifications/agent/v2/interfaces/computer.schema.json"]
+delivered_by = "agent-release"
+compatibility = "gated"
+audience = "public"
+docs = "specifications/agent/v2/spec.md#computer"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
 ]
 
 # The worklist (docs/adr/0079): what the programs that keep or show a desk's

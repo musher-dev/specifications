@@ -1,0 +1,10 @@
+{
+  "id": "structural-037-asks-to-act-as-its-sponsor",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/agent/v2/spec.md#acts-as",
+  "requirements": [
+    "AGENT-ACTS-001"
+  ],
+  "summary": "An agent asking to act as its sponsor validates."
+}

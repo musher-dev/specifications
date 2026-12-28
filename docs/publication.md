@@ -159,8 +159,8 @@ as `component-v2/`. A kind family archive's directory holds:
   its files: the family's schema interface (`<family>-schema`) as the bundle,
   and from 2.1.0 its registry (`<family>-registry`) as one entry per file,
   with component's protocol records (`component-protocols`) and blueprint's
-  connection-evidence schema (`blueprint-connection-evidence`), agent's context
-  (`agent-context`) and desk's worklist (`desk-work`) beside it. From
+  connection-evidence schema (`blueprint-connection-evidence`), agent's context,
+  briefing and computer (`agent-context`, `agent-briefing`, `computer`) and desk's worklist (`desk-work`) beside it. From
   the first release after
   [ADR 0076](adr/0076-a-familys-prose-is-a-released-interface.md), its prose
   (`<family>-prose`) lists `spec.md` and each example. A

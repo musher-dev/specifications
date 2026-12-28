@@ -3998,10 +3998,10 @@ terms:
     display_name: agent
     context: agent
     definition: >-
-      A durable actor that works for an organization under its own name, valid
-      with no harness, deployment or credential, and the same actor across a
-      change of model, harness, host or channel.
-    shortDefinition: A durable actor working for an organization by name.
+      A durable actor that works for an organization, either as an extension of
+      its sponsor or as itself, valid with no harness, deployment or credential,
+      and the same actor across a change of model, harness, computer or channel.
+    shortDefinition: A durable actor working for an organization.
     kind_of: [core.musher-document]
     associated:
       - { relation: has, term: agent.sponsor }
@@ -4012,7 +4012,7 @@ terms:
     confusables:
       - "A host agent, the platform process on a host that runs workloads: an unrelated sense, which an agent document never describes."
       - "A session or worker started for one task, which is work an agent does, not a second agent."
-      - "A person's own AI client acting as that person, which has no name of its own and is out of scope for agent v2."
+      - "A person's own AI client acting as that person, which nobody sponsors and which is out of scope for agent v2."
       - "The listing category AGENTS, which classifies agent software such as a harness, not an agent."
     source: [agent v2 §1.1, ADR 0065]
     stability: provisional
@@ -4032,7 +4032,7 @@ terms:
     kind_of: [core.musher-document]
     associated:
       - { relation: describes, term: agent.agent }
-    identifiers: { fields: [profile, charter, placement, accounts, access, credentials, channels, surfaces, parts, runsOn, allowances] }
+    identifiers: { fields: [profile, charter, actsAs, placement, accounts, access, credentials, channels, surfaces, parts, runsOn, allowances] }
     confusables:
       - "The agent's record on the platform's API, which holds its id, phase, sponsor, granted access and sealed credential values."
     source: [agent v2 §1, agent v2 §3, ADR 0065, ADR 0068]
@@ -4061,13 +4061,31 @@ terms:
     status: approved
     tags: [agent]
 
+  - id: agent.instance
+    display_name: instance
+    context: agent
+    definition: >-
+      One running copy of an agent, of which it may have none, one or many at
+      once, all of them the same agent.
+    shortDefinition: One running copy of an agent.
+    associated:
+      - { relation: copy-of, term: agent.agent }
+    confusables:
+      - "A second agent: a copy of the document under another slug is one, and another running copy is not."
+      - "An identity, which says who the agent is however many copies run."
+    source: [agent v2 §1.1, ADR 0083]
+    stability: provisional
+    status: approved
+    tags: [agent, identity]
+
   - id: agent.identity
     display_name: identity
     context: agent
     definition: >-
       The one of an agent's accounts that it acts as itself under: an address,
-      verified, that a person named as the agent's, held by the platform as
-      organization state and never marked in an agent document.
+      verified, that a person named as the agent's. An agent has at most one,
+      and one belongs to a single agent. The platform holds it as organization
+      state, and no agent document marks it.
     shortDefinition: The verified address an agent acts as itself under.
     kind_of: [agent.account]
     associated:
@@ -4076,6 +4094,7 @@ terms:
       - "A document's identity, its slug (agent v2 §3), which every agent has."
       - "Any other account of the agent, which gives it reach on one system and does not decide whom it acts as."
       - "A profile, the name and picture an agent shows."
+      - "A credential, which proves who an agent is and may be replaced without changing it."
       - "An approved sign-in, which lets an agent that runs elsewhere act as itself with no address."
     source: [agent v2 §1.1, agent v2 §5, ADR 0075, ADR 0080]
     stability: provisional
@@ -4086,15 +4105,17 @@ terms:
     display_name: acts as
     context: agent
     definition: >-
-      Whom an agent's work is done as, its sponsor or itself: itself while it
-      has an identity or, when it runs elsewhere, while a member's approval of
-      its sign-in as itself stands. Held by the platform as organization state
-      and never written in an agent document.
+      Whom an agent's work is done as, its sponsor or itself. An agent document
+      may ask for either, and the platform decides which is in effect: itself
+      only where the agent has an identity or, running elsewhere, a member's
+      standing approval of its sign-in as itself.
     shortDefinition: Whom an agent works as, its sponsor or itself.
     associated:
       - { relation: names, term: agent.sponsor }
       - { relation: follows, term: agent.identity }
+    identifiers: { values: [ITSELF], defs: [BriefingAssignment], requirement_prefixes: [AGENT-ACTS] }
     confusables:
+      - "Authority: what an agent may do is decided by each grant, whoever it acts as."
       - "A kind of agent: there is one kind, and an agent changes whom it acts as without becoming another agent."
       - "The account a credential slot acts as (agent v2 §6.1), which is one credential's login on one system."
     source: [agent v2 §1.1, agent v2 §1.2, agent v2 §9, ADR 0075, ADR 0080]
@@ -4106,9 +4127,10 @@ terms:
     display_name: sponsor
     context: agent
     definition: >-
-      The person accountable for an agent, held by the platform as organization
-      state and never written in an agent document.
-    shortDefinition: The person accountable for an agent.
+      The person who directs an agent and is accountable for it, whoever it acts
+      as, held by the platform as organization state and never written in an
+      agent document.
+    shortDefinition: The person who directs an agent and answers for it.
     identifiers: { values: [SPONSOR] }
     confusables:
       - "An owner: the platform's wording is sponsor, because an organization does not own an agent, and an agent has deployments rather than owning them."
@@ -4135,13 +4157,13 @@ terms:
     display_name: grounding
     context: agent
     definition: >-
-      The identity-level inputs a harness consumes to know who an agent is and
-      where it stands, its profile, charter and placement, and never any
-      behaviour.
-    shortDefinition: Profile, charter and placement, as a harness reads them.
+      Everything a running agent is told about who it is and where it stands. Its
+      own part comes from its document, and its assignment, computer and engine
+      come from the platform and the host. Never any behaviour.
+    shortDefinition: What a running agent is told about itself.
     associated:
-      - { relation: carried-by, term: agent.agent-context }
-    source: [agent v2 §1.1, ADR 0065]
+      - { relation: carried-by, term: agent.agent-briefing }
+    source: [agent v2 §1.1, agent v2 §10.1, ADR 0065, ADR 0084]
     stability: provisional
     status: approved
     tags: [agent]
@@ -4313,7 +4335,7 @@ terms:
       name, except the model, which is named by protocol.
     shortDefinition: Harness, model, memory, tools or computer.
     part_of: [agent.agent-document]
-    identifiers: { fields: [name, model, memory, tools, computer], defs: [AgentPart, AgentParts, AgentModel, AgentCatalogReference], requirement_prefixes: [AGENT-PART] }
+    identifiers: { fields: [name, model, preferred, memory, tools, computer], defs: [AgentPart, AgentParts, AgentModel, AgentCatalogReference], requirement_prefixes: [AGENT-PART] }
     source: [agent v2 §1.1, agent v2 §8, ADR 0065]
     stability: provisional
     status: approved
@@ -4363,6 +4385,76 @@ terms:
     stability: provisional
     status: approved
     tags: [agent, interface]
+
+  - id: agent.agent-briefing
+    display_name: agent briefing
+    context: agent
+    definition: >-
+      The payload a host hands a harness when it starts an agent, holding the
+      agent context and what the platform and the host know of its assignment,
+      its computer and its engine, and never a credential or a grant.
+    shortDefinition: What a running agent is told, as one payload.
+    associated:
+      - { relation: carries, term: agent.agent-context }
+      - { relation: carries, term: agent.computer }
+      - { relation: carries, term: agent.grounding }
+    identifiers: { fields: [agent, assignment, engine, desk, organization, sponsor], defs: [BriefingAgent, BriefingAssignment, BriefingDesk, BriefingEngine] }
+    confusables:
+      - "An agent context, which holds only what the agent document says."
+      - "A prompt or an instruction, which is behaviour and the harness's to hold."
+    source: [agent v2 §1.1, agent v2 §10.1, ADR 0084]
+    stability: provisional
+    status: approved
+    tags: [agent, interface]
+
+  - id: agent.computer
+    display_name: computer
+    context: agent
+    definition: >-
+      The running machine a harness runs on, whatever isolates it: a container, a
+      virtual machine or nothing.
+    shortDefinition: The running machine a harness runs on.
+    associated:
+      - { relation: runs, term: agent.harness }
+    identifiers: { fields: [os, family, cpuArchitecture, vcpus, memoryMiB, diskGiB, accelerator, count, memoryGiB], values: [x86_64, arm64, LINUX, MACOS, WINDOWS], defs: [BriefingComputer, ComputerOperatingSystem, ComputerAccelerator] }
+    confusables:
+      - "The part an agent document names in parts.computer, which is what the author asks for."
+      - "A surface of type COMPUTER, which is the same machine where people may watch it."
+      - "A host, which on the platform is a server that runs many workloads."
+    source: [agent v2 §1.1, agent v2 §10.2, ADR 0084]
+    stability: provisional
+    status: approved
+    tags: [agent, computer]
+
+  - id: agent.isolation
+    display_name: isolation
+    context: agent
+    definition: >-
+      The innermost layer that separates a computer from the machine beneath it:
+      a container, a virtual machine, another kind of layer, or none.
+    shortDefinition: What separates a computer from the machine beneath.
+    associated:
+      - { relation: property-of, term: agent.computer }
+    identifiers: { fields: [isolation], values: [NONE, CONTAINER, VIRTUAL_MACHINE, OTHER] }
+    source: [agent v2 §10.2, ADR 0084]
+    stability: provisional
+    status: approved
+    tags: [agent, computer]
+
+  - id: agent.dev-container
+    display_name: dev container
+    context: agent
+    definition: >-
+      A container made from a devcontainer.json, the public Development
+      Containers format.
+    shortDefinition: A container made from a devcontainer.json.
+    associated:
+      - { relation: form-of, term: agent.computer }
+    identifiers: { fields: [devContainer] }
+    source: [agent v2 §10.2, ADR 0084]
+    stability: provisional
+    status: approved
+    tags: [agent, computer]
 
   # ===========================================================================
   # desk: an area of work agents staff

@@ -1,0 +1,10 @@
+{
+  "id": "structural-041-preferred-model-repeated",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/agent/v2/spec.md#parts",
+  "requirements": [
+    "AGENT-PART-003"
+  ],
+  "summary": "A preferred model is named once."
+}

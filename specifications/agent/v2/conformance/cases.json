@@ -188,6 +188,36 @@
       "path": "structural/036-listing-reference-repeated"
     },
     {
+      "id": "structural-037-asks-to-act-as-its-sponsor",
+      "phase": "structural",
+      "path": "structural/037-asks-to-act-as-its-sponsor"
+    },
+    {
+      "id": "structural-038-asks-to-act-as-itself-with-no-account",
+      "phase": "structural",
+      "path": "structural/038-asks-to-act-as-itself-with-no-account"
+    },
+    {
+      "id": "structural-039-acts-as-outside-the-set",
+      "phase": "structural",
+      "path": "structural/039-acts-as-outside-the-set"
+    },
+    {
+      "id": "structural-040-model-with-preferred-models",
+      "phase": "structural",
+      "path": "structural/040-model-with-preferred-models"
+    },
+    {
+      "id": "structural-041-preferred-model-repeated",
+      "phase": "structural",
+      "path": "structural/041-preferred-model-repeated"
+    },
+    {
+      "id": "structural-042-preferred-models-empty",
+      "phase": "structural",
+      "path": "structural/042-preferred-models-empty"
+    },
+    {
       "id": "semantic-001-references-resolve",
       "phase": "semantic",
       "path": "semantic/001-references-resolve"

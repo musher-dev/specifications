@@ -1,7 +1,7 @@
 # Agent specification
 
 An agent document describes one agent: a durable actor that works for an
-organization under its own name. It says who the agent is, what it is
+organization, either as an extension of its sponsor or as itself. It says who the agent is, what it is
 responsible for, where it sits in the organization, where it is reached, which
 accounts, grants and credential slots it should have, what it is built from and
 what it runs on. It carries no credential value, no person's identifier and no
@@ -22,17 +22,19 @@ every other family's do
 
 ## Start here
 
-1. The [core specification](../core/README.md), which this one applies
+1. [Concepts](../../docs/concepts.md), the whole picture on one page, and the
+   [core specification](../core/README.md), which this one applies
 2. [§1.1 Terms](v2/spec.md#terms) and
    [§1.2 What the document leaves to the platform](v2/spec.md#platform-state)
 3. [§2 Document envelope](v2/spec.md#envelope), for what this family fixes and
    the families it applies
-4. [§4 Profile](v2/spec.md#profile), [§4.1 Charter](v2/spec.md#charter) and
-   [§4.2 Placement](v2/spec.md#placement)
+4. [§4 Profile](v2/spec.md#profile), [§4.1 Charter](v2/spec.md#charter),
+   [§4.2 Placement](v2/spec.md#placement) and [§4.3 Acts as](v2/spec.md#acts-as)
 5. [§6 Access](v2/spec.md#access) and
    [§6.1 Credential slots](v2/spec.md#credentials)
 6. [§10 The agent context](v2/spec.md#agent-context), the payload a host hands
-   a harness, and [§15 Security considerations](v2/spec.md#security)
+   a harness, [§10.1 The agent briefing](v2/spec.md#briefing), which adds where
+   the agent stands, and [§15 Security considerations](v2/spec.md#security)
 
 An implementation implements every section of this specification and of each
 specification it builds on, together with the external specifications they
@@ -56,6 +58,7 @@ registry). The authoritative list is the "Normative dependencies" table in
 |---|---|---|
 | `AGENT-PROFILE` | The shapes of `locale` and `timezone` | [§4](v2/spec.md#profile) |
 | `AGENT-PLACE` | The channels the placement names | [§4.2](v2/spec.md#placement) |
+| `AGENT-ACTS` | Whom an agent asks to act as | [§4.3](v2/spec.md#acts-as) |
 | `AGENT-ACCOUNT` | The accounts channels and credential slots name | [§5](v2/spec.md#accounts) |
 | `AGENT-ACCESS` | The credential slot a grant names | [§6](v2/spec.md#access) |
 | `AGENT-CRED` | Credential slot names, and that a slot holds no value | [§6.1](v2/spec.md#credentials) |
@@ -77,5 +80,5 @@ Every ID, the clause stating it, and the cases pinning it:
 Which one to use, and how to bind it, is in
 [Using the schemas](../../docs/using-schemas.md). The schema is authored in
 [`v2/schemas/src/`](v2/schemas/src/) and built with `task bundle`. The agent
-context's schema is
-[`v2/interfaces/agent-context.schema.json`](v2/interfaces/agent-context.schema.json).
+context, the agent briefing and the computer each have a schema in
+[`v2/interfaces/`](v2/interfaces/).

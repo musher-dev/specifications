@@ -34,6 +34,9 @@ and how the families depend on one another, is set out in
 family version are normative in
 [What is normative](specifications/README.md#what-is-normative).
 
+**New here?** [Concepts](docs/concepts.md) explains agents, whose name they work
+in, what they are told and what they run on, on one page.
+
 ## I want to…
 
 | I want to… | Start at |

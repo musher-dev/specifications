@@ -350,6 +350,18 @@
           "type": "array",
           "uniqueItems": true
         },
+        "preferred": {
+          "description": "Models the agent was written for, best first, each by its provider's own name for it, such as claude-opus-5-6. Advice only: protocol and capabilities are the requirement, and a host that offers none of these still runs the agent (spec.md §8). At most 8, unique.",
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
         "protocol": {
           "description": "The conversational language-model protocol the agent speaks, from component's connection protocol registry.",
           "enum": [
@@ -675,6 +687,14 @@
           },
           "type": "object",
           "x-additionalPropertiesName": "accountName"
+        },
+        "actsAs": {
+          "description": "Whom the agent asks to act as: SPONSOR, as an extension of its sponsor, or ITSELF, in its own name. A request only: what is in effect is platform state (spec.md §4.3). Left out, the agent asks for nothing and the platform decides from what it holds.",
+          "enum": [
+            "SPONSOR",
+            "ITSELF"
+          ],
+          "type": "string"
         },
         "allowances": {
           "$ref": "#/$defs/AgentAllowances"
