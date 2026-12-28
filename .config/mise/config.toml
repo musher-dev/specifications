@@ -49,4 +49,4 @@ node = "24.24.0"
 "aqua:vale-cli/vale" = "3.32.0"
 
 # --- The conventions release this repository is checked against (ADR 0036) --
-"github:musher-dev/engineering-conventions" = "0.11.5"
+"github:musher-dev/engineering-conventions" = "0.11.6"

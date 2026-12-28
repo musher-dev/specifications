@@ -14,6 +14,10 @@ specification; and
 [ADR 0023](0023-published-bytes-are-immutable-release-assets.md), how a release
 is published.
 
+A new record has Context, Decision, Consequences and Enforcement sections. The
+last names the check that holds the decision, or says that review does and what
+a reviewer looks for. Records 0001 to 0087 predate that section.
+
 ## <a id="in-force"></a>What holds today, by topic
 
 A summary for finding the right record. The records decide, and each `spec.md`

@@ -23,5 +23,5 @@ jobs:
     permissions:
       contents: write  # turn auto-merge off
       pull-requests: write  # turn auto-merge off
-    # v0.11.5, the release whose commit 80687eb is
-    uses: musher-dev/engineering-conventions/.github/workflows/reusable-release-auto-merge.yml@80687ebe2a8bfceb4e997a470f50fec6eac3609b
+    # v0.11.6, the release whose commit 621d832 is
+    uses: musher-dev/engineering-conventions/.github/workflows/reusable-release-auto-merge.yml@621d832abfd5f9fc0567b063266283eacd277db6
