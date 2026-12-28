@@ -1,0 +1,11 @@
+{
+  "id": "semantic-009-recommended-below-the-minimum",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#compute",
+  "requirements": [
+    "COMPUTER-COMPUTE-002"
+  ],
+  "summary": "A recommendation below the minimum is rejected at each figure below it.",
+  "document": "acme-computer/computer-template.yaml"
+}

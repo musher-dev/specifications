@@ -14,6 +14,11 @@ import { canonicalJson, type Family, isObject, type Json } from '../lib/layout.t
 import { scanReferences } from '../lib/references.ts'
 import { agentDiagnostics } from './agent.ts'
 import {
+  computeDiagnostics,
+  devContainerDiagnostics,
+  devContainerPath,
+} from './computer-template.ts'
+import {
   CONNECTION_MEMBERS,
   CONNECTION_PROTOCOL_MEMBERS,
   guaranteedMember,
@@ -1152,6 +1157,20 @@ export function semanticReport(
       defer('PROJ-LOC-001', '', 'itemRoot')
       if (Object.keys(record(at(document, 'spec', 'images'))).length)
         defer('PROJ-IMG-002', '/spec/images', 'itemRoot')
+    }
+  }
+  if (family.name === 'computer-template') {
+    out.push(...computeDiagnostics(document))
+    if (context.itemRoot) {
+      checkSlug(document, context.itemRoot, out)
+      checkItemFiles(context.itemRoot, out)
+      out.push(...devContainerDiagnostics(document, context.itemRoot))
+    } else {
+      defer('CORE-ITEM-001', '/metadata/slug', 'itemRoot')
+      if (devContainerPath(document) !== undefined) {
+        defer('COMPUTER-DEV-002', '/spec/source/devContainer/path', 'itemRoot')
+        defer('COMPUTER-DEV-003', '/spec/source/devContainer/path', 'itemRoot')
+      }
     }
   }
   if (family.name !== 'blueprint')

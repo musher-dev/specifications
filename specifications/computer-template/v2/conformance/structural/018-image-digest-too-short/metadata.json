@@ -1,0 +1,10 @@
+{
+  "id": "structural-018-image-digest-too-short",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#image",
+  "requirements": [
+    "COMPUTER-SRC-002"
+  ],
+  "summary": "A digest shorter than 64 hexadecimal digits is rejected."
+}

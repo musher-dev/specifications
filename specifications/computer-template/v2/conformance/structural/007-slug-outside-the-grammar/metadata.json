@@ -1,0 +1,10 @@
+{
+  "id": "structural-007-slug-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#identity",
+  "requirements": [
+    "COMPUTER-ID-001"
+  ],
+  "summary": "A slug that is not a DNS label is rejected."
+}

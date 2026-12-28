@@ -1,0 +1,221 @@
+{
+  "family": "computer-template",
+  "specVersion": "v2",
+  "cases": [
+    {
+      "id": "parser-001-reject-duplicate-keys",
+      "phase": "parser",
+      "path": "parser/001-reject-duplicate-keys"
+    },
+    {
+      "id": "structural-001-minimal-valid",
+      "phase": "structural",
+      "path": "structural/001-minimal-valid"
+    },
+    {
+      "id": "structural-002-wrong-kind",
+      "phase": "structural",
+      "path": "structural/002-wrong-kind"
+    },
+    {
+      "id": "structural-003-unknown-field",
+      "phase": "structural",
+      "path": "structural/003-unknown-field"
+    },
+    {
+      "id": "structural-004-unsupported-spec-version",
+      "phase": "structural",
+      "path": "structural/004-unsupported-spec-version"
+    },
+    {
+      "id": "structural-005-missing-slug",
+      "phase": "structural",
+      "path": "structural/005-missing-slug"
+    },
+    {
+      "id": "structural-006-unknown-metadata-field",
+      "phase": "structural",
+      "path": "structural/006-unknown-metadata-field"
+    },
+    {
+      "id": "structural-007-slug-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/007-slug-outside-the-grammar"
+    },
+    {
+      "id": "structural-008-missing-name",
+      "phase": "structural",
+      "path": "structural/008-missing-name"
+    },
+    {
+      "id": "structural-009-name-at-200-characters",
+      "phase": "structural",
+      "path": "structural/009-name-at-200-characters"
+    },
+    {
+      "id": "structural-010-name-over-200-characters",
+      "phase": "structural",
+      "path": "structural/010-name-over-200-characters"
+    },
+    {
+      "id": "structural-011-empty-name",
+      "phase": "structural",
+      "path": "structural/011-empty-name"
+    },
+    {
+      "id": "structural-012-description-over-280-characters",
+      "phase": "structural",
+      "path": "structural/012-description-over-280-characters"
+    },
+    {
+      "id": "structural-013-missing-source",
+      "phase": "structural",
+      "path": "structural/013-missing-source"
+    },
+    {
+      "id": "structural-014-empty-source",
+      "phase": "structural",
+      "path": "structural/014-empty-source"
+    },
+    {
+      "id": "structural-015-image-and-dev-container",
+      "phase": "structural",
+      "path": "structural/015-image-and-dev-container"
+    },
+    {
+      "id": "structural-016-image-with-a-tag-and-a-digest",
+      "phase": "structural",
+      "path": "structural/016-image-with-a-tag-and-a-digest"
+    },
+    {
+      "id": "structural-017-image-with-only-a-tag",
+      "phase": "structural",
+      "path": "structural/017-image-with-only-a-tag"
+    },
+    {
+      "id": "structural-018-image-digest-too-short",
+      "phase": "structural",
+      "path": "structural/018-image-digest-too-short"
+    },
+    {
+      "id": "structural-019-dev-container-paths",
+      "phase": "structural",
+      "path": "structural/019-dev-container-paths"
+    },
+    {
+      "id": "structural-020-dev-container-path-at-the-root",
+      "phase": "structural",
+      "path": "structural/020-dev-container-path-at-the-root"
+    },
+    {
+      "id": "structural-021-dev-container-without-a-path",
+      "phase": "structural",
+      "path": "structural/021-dev-container-without-a-path"
+    },
+    {
+      "id": "structural-022-dev-container-path-with-parent-segments",
+      "phase": "structural",
+      "path": "structural/022-dev-container-path-with-parent-segments"
+    },
+    {
+      "id": "structural-023-dev-container-absolute-path",
+      "phase": "structural",
+      "path": "structural/023-dev-container-absolute-path"
+    },
+    {
+      "id": "structural-024-dev-container-path-to-a-directory",
+      "phase": "structural",
+      "path": "structural/024-dev-container-path-to-a-directory"
+    },
+    {
+      "id": "structural-025-both-architectures",
+      "phase": "structural",
+      "path": "structural/025-both-architectures"
+    },
+    {
+      "id": "structural-026-missing-architectures",
+      "phase": "structural",
+      "path": "structural/026-missing-architectures"
+    },
+    {
+      "id": "structural-027-no-architecture",
+      "phase": "structural",
+      "path": "structural/027-no-architecture"
+    },
+    {
+      "id": "structural-028-architecture-twice",
+      "phase": "structural",
+      "path": "structural/028-architecture-twice"
+    },
+    {
+      "id": "structural-029-architecture-by-another-name",
+      "phase": "structural",
+      "path": "structural/029-architecture-by-another-name"
+    },
+    {
+      "id": "structural-030-compute-with-only-a-recommendation",
+      "phase": "structural",
+      "path": "structural/030-compute-with-only-a-recommendation"
+    },
+    {
+      "id": "structural-031-compute-figure-missing",
+      "phase": "structural",
+      "path": "structural/031-compute-figure-missing"
+    },
+    {
+      "id": "structural-032-compute-with-zero-vcpus",
+      "phase": "structural",
+      "path": "structural/032-compute-with-zero-vcpus"
+    },
+    {
+      "id": "structural-033-compute-with-too-little-memory",
+      "phase": "structural",
+      "path": "structural/033-compute-with-too-little-memory"
+    },
+    {
+      "id": "semantic-001-dev-container-in-the-item",
+      "phase": "semantic",
+      "path": "semantic/001-dev-container-in-the-item"
+    },
+    {
+      "id": "semantic-002-dev-container-not-found",
+      "phase": "semantic",
+      "path": "semantic/002-dev-container-not-found"
+    },
+    {
+      "id": "semantic-003-dev-container-linked-from-outside",
+      "phase": "semantic",
+      "path": "semantic/003-dev-container-linked-from-outside"
+    },
+    {
+      "id": "semantic-004-dev-container-in-a-linked-directory",
+      "phase": "semantic",
+      "path": "semantic/004-dev-container-in-a-linked-directory"
+    },
+    {
+      "id": "semantic-005-dev-container-content-is-not-judged",
+      "phase": "semantic",
+      "path": "semantic/005-dev-container-content-is-not-judged"
+    },
+    {
+      "id": "semantic-006-dev-container-without-an-item-root",
+      "phase": "semantic",
+      "path": "semantic/006-dev-container-without-an-item-root"
+    },
+    {
+      "id": "semantic-007-slug-disagrees-with-the-item-name",
+      "phase": "semantic",
+      "path": "semantic/007-slug-disagrees-with-the-item-name"
+    },
+    {
+      "id": "semantic-008-recommended-equals-the-minimum",
+      "phase": "semantic",
+      "path": "semantic/008-recommended-equals-the-minimum"
+    },
+    {
+      "id": "semantic-009-recommended-below-the-minimum",
+      "phase": "semantic",
+      "path": "semantic/009-recommended-below-the-minimum"
+    }
+  ]
+}

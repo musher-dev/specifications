@@ -1,0 +1,11 @@
+{
+  "id": "semantic-002-dev-container-not-found",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "COMPUTER-DEV-002"
+  ],
+  "summary": "A path that names no file of the item is rejected.",
+  "document": "acme-computer/computer-template.yaml"
+}

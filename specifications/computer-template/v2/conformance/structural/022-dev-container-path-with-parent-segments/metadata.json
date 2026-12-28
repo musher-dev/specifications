@@ -1,0 +1,10 @@
+{
+  "id": "structural-022-dev-container-path-with-parent-segments",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "COMPUTER-DEV-001"
+  ],
+  "summary": "A path cannot climb out of the item with \"..\"."
+}

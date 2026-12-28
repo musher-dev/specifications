@@ -1,0 +1,11 @@
+{
+  "id": "semantic-007-slug-disagrees-with-the-item-name",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "A slug that is not the item name is rejected.",
+  "document": "other-computer/computer-template.yaml"
+}

@@ -79,6 +79,15 @@ location = "https://github.com/musher-dev/specifications/releases"
 docs = "docs/publication.md#release-assets"
 
 [[outputs]]
+id = "computer-template-release"
+kind = "bundle"
+description = "The computer template family's release archive: prose, schema, examples, corpus and registries."
+source = "specifications/computer-template/v2/"
+publish_workflow = "release.yml"
+location = "https://github.com/musher-dev/specifications/releases"
+docs = "docs/publication.md#release-assets"
+
+[[outputs]]
 id = "site"
 kind = "site"
 description = "specifications.musher.dev: every released schema at its $id URL, with the prose and the catalog."
@@ -174,6 +183,20 @@ format = "json-schema"
 description = "The project config's JSON Schema, for validators and editors."
 definitions = ["specifications/project/v2/schemas/src/"]
 delivered_by = "project-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/using-schemas.md#which-url"
+standards = [
+  { title = "JSON Schema 2020-12", url = "https://json-schema.org/draft/2020-12", version = "2020-12" },
+  { title = "YAML 1.2.2", url = "https://yaml.org/spec/1.2.2/", version = "1.2.2" },
+]
+
+[[interfaces]]
+id = "computer-template-schema"
+format = "json-schema"
+description = "The computer template's JSON Schema, for validators and editors."
+definitions = ["specifications/computer-template/v2/schemas/src/"]
+delivered_by = "computer-template-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -357,6 +380,17 @@ generated = true
 docs = "docs/using-schemas.md#registries"
 
 [[interfaces]]
+id = "computer-template-registry"
+format = "data"
+description = "The computer template family's requirement IDs and every diagnostic code its documents may report, as JSON."
+definitions = ["specifications/computer-template/v2/registry/"]
+delivered_by = "computer-template-release"
+compatibility = "gated"
+audience = "public"
+generated = true
+docs = "docs/using-schemas.md#registries"
+
+[[interfaces]]
 id = "component-protocols"
 format = "data"
 description = "The connection protocol registry: one JSON record per protocol, with its members, their types, presence, defaults, sensitivity and roles, and the protocol categories."
@@ -449,6 +483,16 @@ format = "document"
 description = "The project family's specification text, as Markdown, with its examples."
 definitions = ["specifications/project/v2/spec.md", "specifications/project/v2/examples/"]
 delivered_by = "project-release"
+compatibility = "gated"
+audience = "public"
+docs = "docs/publication.md#release-assets"
+
+[[interfaces]]
+id = "computer-template-prose"
+format = "document"
+description = "The computer template family's specification text, as Markdown, with its examples."
+definitions = ["specifications/computer-template/v2/spec.md", "specifications/computer-template/v2/examples/"]
+delivered_by = "computer-template-release"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"

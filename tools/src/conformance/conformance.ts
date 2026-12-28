@@ -186,7 +186,7 @@ const DIAGNOSTIC_ROW = /^\|\s*`(ERR_[A-Z0-9_]+)`\s*\|\s*((?:`[a-z]+`(?:\s*,\s*)?
  * SHOULD it reports, and every phase that may report it.
  */
 const WARNING_ROW =
-  /^\|\s*`(WARN_[A-Z0-9_]+)`\s*\|\s*\[`?([A-Z]{2,6}-[A-Z0-9]{2,12}-\d{3})`?\]\([^)]*\)\s*\|\s*((?:`[a-z]+`(?:\s*,\s*)?)+)\s*\|(?:(.*)\|)?/
+  /^\|\s*`(WARN_[A-Z0-9_]+)`\s*\|\s*\[`?([A-Z]{2,12}-[A-Z0-9]{2,12}-\d{3})`?\]\([^)]*\)\s*\|\s*((?:`[a-z]+`(?:\s*,\s*)?)+)\s*\|(?:(.*)\|)?/
 /** The heading text a Warnings table sits under. */
 const WARNINGS_HEADING = /\bWarnings\b/
 /** A stable heading anchor, `## <a id="envelope"></a>2. Document envelope`. */
@@ -1222,6 +1222,12 @@ function checkCoverage(family: Family, exercised: ReadonlySet<string>, failures:
  * docs/traceability.md shows each reason where a pinned rule shows its cases.
  */
 export const UNPINNED: ReadonlyMap<string, string> = new Map([
+  [
+    'COMPUTER-SEC-001',
+    'That a template holds no credential binds its author. The schema has no field for one, and ' +
+      'whether text in a name, a description or a path is a credential is a judgement no ' +
+      'validation phase makes',
+  ],
   [
     'DESK-ITEM-014',
     'Returning the work of an agent that was removed is an act of the host, decided from the ' +

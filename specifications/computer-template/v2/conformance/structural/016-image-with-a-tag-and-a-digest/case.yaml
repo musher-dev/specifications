@@ -1,0 +1,9 @@
+specVersion: v2
+kind: COMPUTER_TEMPLATE
+metadata:
+  slug: acme-computer
+spec:
+  name: Acme computer
+  source:
+    image: registry.example.com:5000/acme/computer:2026.12@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  cpuArchitectures: [x86_64]

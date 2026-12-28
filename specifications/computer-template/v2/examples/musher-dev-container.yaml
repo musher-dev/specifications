@@ -1,0 +1,17 @@
+# The dev container Musher's people and agents share, built from the
+# devcontainer.json beside this document (spec.md §5.2). The item directory is
+# musher-dev-container/ and holds .devcontainer/devcontainer.json.
+specVersion: v2
+kind: COMPUTER_TEMPLATE
+metadata:
+  slug: musher-dev-container
+spec:
+  name: Musher dev container
+  description: Every runtime and command-line tool the musher-dev repositories use.
+  source:
+    devContainer:
+      path: .devcontainer/devcontainer.json
+  cpuArchitectures: [x86_64, arm64]
+  compute:
+    minimum: { vcpus: 4, memoryMiB: 8192 }
+    recommended: { vcpus: 8, memoryMiB: 16384 }

@@ -137,7 +137,7 @@
       "id": "core.kind",
       "display_name": "kind",
       "context": "core",
-      "definition": "The envelope member naming which family's format a document is written in: COMPONENT, BLUEPRINT, LISTING, AGENT, DESK or PROJECT.",
+      "definition": "The envelope member naming which family's format a document is written in: COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT or COMPUTER_TEMPLATE.",
       "shortDefinition": "Which family's format a document is.",
       "part_of": [
         "core.envelope"
@@ -152,7 +152,8 @@
           "LISTING",
           "AGENT",
           "DESK",
-          "PROJECT"
+          "PROJECT",
+          "COMPUTER_TEMPLATE"
         ],
         "codes": [
           "ERR_WRONG_KIND"
@@ -168,7 +169,8 @@
         "ADR 0007",
         "ADR 0065",
         "ADR 0072",
-        "ADR 0073"
+        "ADR 0073",
+        "ADR 0085"
       ],
       "stability": "stable",
       "status": "approved",
@@ -10074,6 +10076,132 @@
       "tags": [
         "project",
         "build"
+      ]
+    },
+    {
+      "id": "computer-template.computer-template",
+      "display_name": "computer template",
+      "context": "computer-template",
+      "definition": "The authored item document, computer-template.yaml, that says what the computers agents work on are built from, and that changes none of them once they run.",
+      "shortDefinition": "What computers are built from.",
+      "kind_of": [
+        "core.item-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "cpuArchitectures"
+        ],
+        "values": [
+          "COMPUTER_TEMPLATE",
+          "x86_64",
+          "arm64"
+        ],
+        "defs": [
+          "ComputerTemplateSpec",
+          "ComputerTemplateMetadata",
+          "ComputerTemplateCPUArchitecture"
+        ],
+        "requirement_prefixes": [
+          "COMPUTER-ID",
+          "COMPUTER-TEXT",
+          "COMPUTER-ARCH",
+          "COMPUTER-SEC"
+        ]
+      },
+      "example": "Ten agents work on ten computers made from one computer template.",
+      "confusables": [
+        "An agent's computer part, parts.computer, which is the machine one agent works on.",
+        "A component, which is one workload with inputs and outputs.",
+        "A compute profile, which is a size a platform offers."
+      ],
+      "source": [
+        "computer-template v2 §1",
+        "computer-template v2 §1.1",
+        "ADR 0085"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "document",
+        "compute"
+      ]
+    },
+    {
+      "id": "computer-template.template-source",
+      "display_name": "template source",
+      "context": "computer-template",
+      "definition": "The one thing a computer is built from: an OCI image named with its digest, or a devcontainer.json inside the item.",
+      "shortDefinition": "An image or a devcontainer.json.",
+      "part_of": [
+        "computer-template.computer-template"
+      ],
+      "identifiers": {
+        "fields": [
+          "source",
+          "image",
+          "devContainer"
+        ],
+        "defs": [
+          "ComputerTemplateSource",
+          "ComputerTemplateImage",
+          "ComputerTemplateDevContainer"
+        ],
+        "requirement_prefixes": [
+          "COMPUTER-SRC",
+          "COMPUTER-DEV"
+        ],
+        "codes": [
+          "ERR_DEV_CONTAINER_NOT_FOUND",
+          "ERR_DEV_CONTAINER_ESCAPE"
+        ]
+      },
+      "confusables": [
+        "A component's source, which may name a tag, a git repository or an upload."
+      ],
+      "source": [
+        "computer-template v2 §1.1",
+        "computer-template v2 §5",
+        "ADR 0085"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "build"
+      ]
+    },
+    {
+      "id": "computer-template.recommended-size",
+      "display_name": "recommended size",
+      "context": "computer-template",
+      "definition": "The vCPUs and memory a template suggests, and the least it expects a computer to work with, neither of which decides what a computer gets.",
+      "shortDefinition": "The vCPUs and memory a template suggests.",
+      "part_of": [
+        "computer-template.computer-template"
+      ],
+      "identifiers": {
+        "fields": [
+          "compute"
+        ],
+        "defs": [
+          "ComputerTemplateCompute",
+          "ComputerTemplateComputeResources"
+        ],
+        "requirement_prefixes": [
+          "COMPUTER-COMPUTE"
+        ]
+      },
+      "confusables": [
+        "A blueprint node's compute profile, which decides the size."
+      ],
+      "source": [
+        "computer-template v2 §1.1",
+        "computer-template v2 §7",
+        "ADR 0085"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "compute"
       ]
     },
     {

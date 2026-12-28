@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specifications.musher.dev/computer-template/v2/computer-template",
+  "title": "Musher Computer Template Document",
+  "description": "A computer template, computer-template.yaml: what the computers agents work on are built from. It is not a computer, and changing it changes none that is running. It holds no credential, price, compute profile, provider or region.",
+  "$comment": "Structural validation only. Whether the devcontainer.json exists inside the item, and whether the recommended compute is at or above the minimum, are semantic rules. See spec.md §8.",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "COMPUTER_TEMPLATE",
+      "description": "Document kind discriminator. Must be COMPUTER_TEMPLATE.",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ComputerTemplateMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/ComputerTemplateSpec"
+    },
+    "specVersion": {
+      "description": "Major version of the Musher document format.",
+      "enum": [
+        "v2"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "specVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "type": "object",
+  "$defs": {
+    "ComputerTemplateCPUArchitecture": {
+      "description": "A CPU architecture, in the spelling a blueprint's placement uses.",
+      "enum": [
+        "x86_64",
+        "arm64"
+      ],
+      "type": "string"
+    },
+    "ComputerTemplateCompute": {
+      "$comment": "spec.md §7. Component's compute (component spec.md §5.9) for a computer. That recommended is at or above minimum is semantic (COMPUTER-COMPUTE-002).",
+      "additionalProperties": false,
+      "description": "The size the template suggests. The blueprint node decides what a computer gets.",
+      "properties": {
+        "minimum": {
+          "$ref": "#/$defs/ComputerTemplateComputeResources",
+          "description": "The least compute a computer made from the template is expected to work with."
+        },
+        "recommended": {
+          "$ref": "#/$defs/ComputerTemplateComputeResources",
+          "description": "The compute the author suggests. At or above the minimum."
+        }
+      },
+      "type": "object"
+    },
+    "ComputerTemplateComputeResources": {
+      "description": "vCPUs and memory.",
+      "additionalProperties": false,
+      "properties": {
+        "memoryMiB": {
+          "description": "Memory, in MiB.",
+          "maximum": 4194304,
+          "minimum": 64,
+          "type": "integer"
+        },
+        "vcpus": {
+          "description": "vCPUs; fractions allowed.",
+          "exclusiveMinimum": 0,
+          "maximum": 256,
+          "type": "number"
+        }
+      },
+      "required": [
+        "vcpus",
+        "memoryMiB"
+      ],
+      "type": "object",
+      "$comment": "Component's ComponentComputeResources; tools/src/validation/computer-template.test.ts holds the two equal."
+    },
+    "ComputerTemplateDevContainer": {
+      "description": "A dev container's configuration inside the item. Its content is not checked.",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$comment": "spec.md §5.2 COMPUTER-DEV-001. Each segment starts with a letter, digit or underscore after at most one dot, which excludes . and .. without a lookahead. That the file exists inside the item is semantic.",
+          "description": "Path of the devcontainer.json, relative to the item root, such as .devcontainer/devcontainer.json. At most 512 characters.",
+          "maxLength": 512,
+          "pattern": "^(?:\\.?[A-Za-z0-9_][A-Za-z0-9._-]*/)*\\.?devcontainer\\.json$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "ComputerTemplateImage": {
+      "$comment": "spec.md §5.1 COMPUTER-SRC-002. Component's image reference grammar (component spec.md §5.1 COMP-SRC-002) with the digest mandatory; tools/src/validation/computer-template.test.ts holds the two together.",
+      "description": "OCI image reference with its sha256 digest, such as ghcr.io/acme/computer@sha256:… . A tag may stand before the digest, which decides. At most 512 characters.",
+      "maxLength": 512,
+      "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9.-]*(?::[0-9]+)?/)?(?:[a-z0-9][a-z0-9._-]*/)*[a-z0-9][a-z0-9._-]*(?::[A-Za-z0-9_][A-Za-z0-9._-]{0,127})?@sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "ComputerTemplateMetadata": {
+      "description": "The template's identity: its slug and nothing else.",
+      "additionalProperties": false,
+      "properties": {
+        "slug": {
+          "description": "The template's handle, in the DNS-label grammar. Must equal the item name: the item directory's name, or in .musher/ the slug its config.yaml states.",
+          "type": "string",
+          "x-musher-grammar": "dns-label"
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "type": "object"
+    },
+    "ComputerTemplateSource": {
+      "$comment": "spec.md §5 COMPUTER-SRC-001. Exactly one: naming none is a missing field and naming both an invalid value.",
+      "additionalProperties": false,
+      "description": "What the computer is built from: exactly one of image and devContainer.",
+      "oneOf": [
+        {
+          "properties": {
+            "image": true
+          },
+          "required": [
+            "image"
+          ]
+        },
+        {
+          "properties": {
+            "devContainer": true
+          },
+          "required": [
+            "devContainer"
+          ]
+        }
+      ],
+      "properties": {
+        "devContainer": {
+          "$ref": "#/$defs/ComputerTemplateDevContainer"
+        },
+        "image": {
+          "$ref": "#/$defs/ComputerTemplateImage"
+        }
+      },
+      "type": "object"
+    },
+    "ComputerTemplateSpec": {
+      "description": "What people see, what the computer is built from, and the size it needs.",
+      "additionalProperties": false,
+      "properties": {
+        "compute": {
+          "$ref": "#/$defs/ComputerTemplateCompute"
+        },
+        "cpuArchitectures": {
+          "description": "The CPU architectures the source is built for. At least one, none twice.",
+          "items": {
+            "$ref": "#/$defs/ComputerTemplateCPUArchitecture"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "description": {
+          "description": "What a computer made from the template has on it, in one line of plain text of at most 280 characters, never rendered as Markdown.",
+          "maxLength": 280,
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "description": "How people name the template, such as Musher dev container, in plain text of at most 200 characters.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/ComputerTemplateSource"
+        }
+      },
+      "required": [
+        "name",
+        "source",
+        "cpuArchitectures"
+      ],
+      "type": "object"
+    }
+  }
+}

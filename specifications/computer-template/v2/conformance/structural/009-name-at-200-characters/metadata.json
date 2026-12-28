@@ -1,0 +1,10 @@
+{
+  "id": "structural-009-name-at-200-characters",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/computer-template/v2/spec.md#details",
+  "requirements": [
+    "COMPUTER-TEXT-001"
+  ],
+  "summary": "A name of 200 characters and a description of 280 are accepted."
+}

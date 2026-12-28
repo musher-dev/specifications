@@ -2,7 +2,9 @@
  * The section a requirement is declared under, and the sections enclosing it.
  */
 import { describe, expect, test } from 'bun:test'
-import { enclosingSections, readOutline } from './outline.ts'
+import { readFileSync } from 'node:fs'
+import { inRepo, REPO_ROOT, registrySchemaDir } from './layout.ts'
+import { enclosingSections, REQUIREMENT_ID, readOutline } from './outline.ts'
 
 const SOURCE = [
   '<a id="CORE-TOP-001"></a>before any heading',
@@ -41,6 +43,30 @@ describe('enclosingSections', () => {
     expect(enclosingSections(outline, 'CORE-NONE-001')).toEqual([])
     expect(enclosingSections(outline, 'CORE-TOP-001')).toEqual([])
   })
+})
+
+describe('a requirement ID', () => {
+  // COMPUTER- is the first prefix of more than six letters (docs/adr/0085 §2).
+  // The released schemas spell the grammar too, and each may only widen it.
+  const patterns = ['requirements', 'diagnostics'].map((name) => {
+    const path = inRepo(REPO_ROOT, `${registrySchemaDir('v2')}/${name}.schema.json`)
+    const pattern = /"pattern": "(\^\[A-Z\]\{2,6\}-[^"]*)"/.exec(readFileSync(path, 'utf8'))?.[1]
+    return new RegExp(pattern ?? '(?!)')
+  })
+
+  test.each(['BP-REF-003', 'COMPUTER-SRC-001', 'COMPUTER-COMPUTE-002'])('may be %s', (id) => {
+    expect(REQUIREMENT_ID.test(id)).toBe(true)
+    for (const pattern of patterns) expect(pattern.test(id)).toBe(true)
+    expect([...readOutline(`<a id="${id}"></a>rule`).requirements.keys()]).toEqual([id])
+  })
+
+  test.each(['COMPUTER-TEMPLATE-SRC-001', 'COMPUTER_TEMPLATE-SRC-001', 'C-SRC-001'])(
+    'is not %s',
+    (id) => {
+      expect(REQUIREMENT_ID.test(id)).toBe(false)
+      for (const pattern of patterns) expect(pattern.test(id)).toBe(false)
+    },
+  )
 })
 
 describe('readOutline', () => {

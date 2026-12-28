@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-302 record(s). A record marked *proposed* is an open item, not yet a decision.
+305 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -72,6 +72,7 @@ and the words to avoid are enforced in prose by the generated
 | [compute size](#blueprint-compute-size) | blueprint | nano, small, medium, large, xlarge. |
 | [compute tier](#blueprint-compute-tier) | blueprint | economy, standard, performance, premium. |
 | [computer](#agent-computer) | agent | The running machine a harness runs on. |
+| [computer template](#computer-template-computer-template) | computer-template | What computers are built from. |
 | [conformance case](#repository-conformance-case) | repository | One fixture with a declared outcome. |
 | [conformance corpus](#repository-conformance-corpus) | repository | Every case one family version ships. |
 | [connection](#blueprint-connection) | blueprint | The members of one protocol, acquired together. |
@@ -229,6 +230,7 @@ and the words to avoid are enforced in prose by the generated
 | [published media set](#listing-published-media-set) | listing | Media path to served location, after ingest. |
 | [readiness](#desk-readiness) | desk | Whether a desk is ready to staff. |
 | [readiness probe](#component-readiness-probe) | component | Gates traffic, without restart. |
+| [recommended size](#computer-template-recommended-size) | computer-template | The vCPUs and memory a template suggests. |
 | [record stage](#deployment-record-stage) | deployment | Persists the snapshot, writes the record. |
 | [refusal](#desk-refusal) | desk | Why a change to a worklist was not made. |
 | [registry](#repository-registry) | repository | A released JSON projection of a family version's IDs, codes or lists. |
@@ -283,6 +285,7 @@ and the words to avoid are enforced in prose by the generated
 | [TCP probe](#component-tcp-probe) | component | A connection check of a named endpoint. |
 | [template](#blueprint-template-binding) | blueprint | Binds { template, format }. |
 | [template](#component-template) | component | A string with self placeholders substituted. |
+| [template source](#computer-template-template-source) | computer-template | An image or a devcontainer.json. |
 | [term record](#repository-term-record) | repository | One concept in one context, in docs/terminology.yaml. |
 | [time limit](#component-time-limit) | component | How long one run of a JOB may execute. |
 | [trust policy](#component-trust-policy) | component | How the platform verifies an HTTPS endpoint's certificate. |
@@ -429,6 +432,10 @@ component [component.component] (a kind of core.musher-document)
     - volume [component.volume]
     - workload security [component.workload-security]
       - capability [component.capability]
+
+computer template [computer-template.computer-template] (a kind of core.item-document)
+  - recommended size [computer-template.recommended-size]
+  - template source [computer-template.template-source]
 
 conformance corpus [repository.conformance-corpus]
   - behaviour suite [repository.behaviour-suite]
@@ -741,11 +748,11 @@ containment and media rules are measured.
 #### <a id="core-kind"></a>kind
 
 The envelope member naming which family's format a document is written in:
-COMPONENT, BLUEPRINT, LISTING, AGENT, DESK or PROJECT.
+COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT or COMPUTER_TEMPLATE.
 
 - **Part of:** [envelope](#core-envelope)
 - **Identifiers:** fields: `/kind`; values: `COMPONENT`, `BLUEPRINT`, `LISTING`,
-  `AGENT`, `DESK`, `PROJECT`; codes: `ERR_WRONG_KIND`
+  `AGENT`, `DESK`, `PROJECT`, `COMPUTER_TEMPLATE`; codes: `ERR_WRONG_KIND`
 - **Not to be confused with:** A component's type, which says what the platform
   runs; ADR 0007 §1 reserves kind for the document format.
 - **Not to be confused with:** A listing's itemType, which says what shape of
@@ -755,7 +762,8 @@ COMPONENT, BLUEPRINT, LISTING, AGENT, DESK or PROJECT.
   0007](adr/0007-naming-conventions.md), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md), [ADR
-  0073](adr/0073-a-project-is-a-document-family.md)
+  0073](adr/0073-a-project-is-a-document-family.md), [ADR
+  0085](adr/0085-a-computer-template-is-a-document-family.md)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-logical-value"></a>logical value
@@ -4355,6 +4363,67 @@ a build recipe and no source.
   §5](../specifications/project/v2/spec.md#building), [ADR
   0073](adr/0073-a-project-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: project, build.
+
+### Computer template: what computers are built from
+
+#### <a id="computer-template-computer-template"></a>computer template
+
+The authored item document, computer-template.yaml, that says what the computers
+agents work on are built from, and that changes none of them once they run.
+
+- **Kind of:** [item document](#core-item-document)
+- **Identifiers:** fields: `cpuArchitectures`; values: `COMPUTER_TEMPLATE`,
+  `x86_64`, `arm64`; requirement prefixes: `COMPUTER-ID`, `COMPUTER-TEXT`,
+  `COMPUTER-ARCH`, `COMPUTER-SEC`; defs: `ComputerTemplateSpec`,
+  `ComputerTemplateMetadata`, `ComputerTemplateCPUArchitecture`
+- **Example:** Ten agents work on ten computers made from one computer template.
+- **Not to be confused with:** An agent's computer part, parts.computer, which
+  is the machine one agent works on.
+- **Not to be confused with:** A component, which is one workload with inputs
+  and outputs.
+- **Not to be confused with:** A compute profile, which is a size a platform
+  offers.
+- **Source:** [computer-template v2
+  §1](../specifications/computer-template/v2/spec.md#scope), [computer-template
+  v2 §1.1](../specifications/computer-template/v2/spec.md#terms), [ADR
+  0085](adr/0085-a-computer-template-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: document, compute.
+
+#### <a id="computer-template-recommended-size"></a>recommended size
+
+The vCPUs and memory a template suggests, and the least it expects a computer to
+work with, neither of which decides what a computer gets.
+
+- **Part of:** [computer template](#computer-template-computer-template)
+- **Identifiers:** fields: `compute`; requirement prefixes: `COMPUTER-COMPUTE`;
+  defs: `ComputerTemplateCompute`, `ComputerTemplateComputeResources`
+- **Not to be confused with:** A blueprint node's compute profile, which decides
+  the size.
+- **Source:** [computer-template v2
+  §1.1](../specifications/computer-template/v2/spec.md#terms),
+  [computer-template v2
+  §7](../specifications/computer-template/v2/spec.md#compute), [ADR
+  0085](adr/0085-a-computer-template-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: compute.
+
+#### <a id="computer-template-template-source"></a>template source
+
+The one thing a computer is built from: an OCI image named with its digest, or a
+devcontainer.json inside the item.
+
+- **Part of:** [computer template](#computer-template-computer-template)
+- **Identifiers:** fields: `source`, `image`, `devContainer`; codes:
+  `ERR_DEV_CONTAINER_NOT_FOUND`, `ERR_DEV_CONTAINER_ESCAPE`; requirement
+  prefixes: `COMPUTER-SRC`, `COMPUTER-DEV`; defs: `ComputerTemplateSource`,
+  `ComputerTemplateImage`, `ComputerTemplateDevContainer`
+- **Not to be confused with:** A component's source, which may name a tag, a git
+  repository or an upload.
+- **Source:** [computer-template v2
+  §1.1](../specifications/computer-template/v2/spec.md#terms),
+  [computer-template v2
+  §5](../specifications/computer-template/v2/spec.md#source), [ADR
+  0085](adr/0085-a-computer-template-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: build.
 
 ### Catalog: where items are published
 

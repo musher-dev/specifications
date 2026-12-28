@@ -1,0 +1,11 @@
+{
+  "id": "structural-016-image-with-a-tag-and-a-digest",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/computer-template/v2/spec.md#source",
+  "requirements": [
+    "COMPUTER-SRC-001",
+    "COMPUTER-SRC-002"
+  ],
+  "summary": "A tag may stand before the digest, and a registry may have a port."
+}

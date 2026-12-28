@@ -39,7 +39,7 @@ export interface Outline {
 const HEADING =
   /^(#{2,3})\s+<a id="([^"]+)"><\/a>(?:\s*<a id="[^"]+"><\/a>)*\s*([0-9.]+)?\s*(.+?)\s*$/
 /** A stable requirement identifier: `CORE-ENV-001`, `BP-REF-003`. */
-export const REQUIREMENT_ID = /^[A-Z]{2,6}-[A-Z0-9]{2,12}-\d{3}$/
+export const REQUIREMENT_ID = /^[A-Z]{2,12}-[A-Z0-9]{2,12}-\d{3}$/
 /** Any explicit anchor, wherever it sits. */
 const ANCHOR = /<a id="([^"]+)"><\/a>/g
 

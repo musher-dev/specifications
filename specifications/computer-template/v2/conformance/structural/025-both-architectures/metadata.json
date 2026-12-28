@@ -1,0 +1,10 @@
+{
+  "id": "structural-025-both-architectures",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/computer-template/v2/spec.md#cpu-architectures",
+  "requirements": [
+    "COMPUTER-ARCH-001"
+  ],
+  "summary": "A source may be built for both architectures."
+}

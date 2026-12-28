@@ -1,0 +1,10 @@
+{
+  "id": "structural-024-dev-container-path-to-a-directory",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "requirements": [
+    "COMPUTER-DEV-001"
+  ],
+  "summary": "A path naming the directory instead of the file is rejected."
+}

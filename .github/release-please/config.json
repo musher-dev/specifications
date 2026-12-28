@@ -53,6 +53,12 @@
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
+    },
+    "specifications/computer-template/v2": {
+      "component": "computer-template",
+      "initial-version": "2.0.0",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true
     }
   },
   "changelog-sections": [

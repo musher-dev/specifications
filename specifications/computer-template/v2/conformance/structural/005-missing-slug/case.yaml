@@ -1,0 +1,8 @@
+specVersion: v2
+kind: COMPUTER_TEMPLATE
+metadata: {}
+spec:
+  name: Acme computer
+  source:
+    image: ghcr.io/acme/computer@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  cpuArchitectures: [x86_64]

@@ -1,0 +1,66 @@
+{
+  "family": "computer-template",
+  "major": "v2",
+  "requirements": [
+    {
+      "id": "COMPUTER-ID-001",
+      "anchor": "COMPUTER-ID-001",
+      "section": "identity"
+    },
+    {
+      "id": "COMPUTER-TEXT-001",
+      "anchor": "COMPUTER-TEXT-001",
+      "section": "details"
+    },
+    {
+      "id": "COMPUTER-SRC-001",
+      "anchor": "COMPUTER-SRC-001",
+      "section": "source"
+    },
+    {
+      "id": "COMPUTER-SRC-002",
+      "anchor": "COMPUTER-SRC-002",
+      "section": "image"
+    },
+    {
+      "id": "COMPUTER-DEV-001",
+      "anchor": "COMPUTER-DEV-001",
+      "section": "dev-container"
+    },
+    {
+      "id": "COMPUTER-DEV-002",
+      "anchor": "COMPUTER-DEV-002",
+      "section": "dev-container"
+    },
+    {
+      "id": "COMPUTER-DEV-003",
+      "anchor": "COMPUTER-DEV-003",
+      "section": "dev-container"
+    },
+    {
+      "id": "COMPUTER-DEV-004",
+      "anchor": "COMPUTER-DEV-004",
+      "section": "dev-container"
+    },
+    {
+      "id": "COMPUTER-ARCH-001",
+      "anchor": "COMPUTER-ARCH-001",
+      "section": "cpu-architectures"
+    },
+    {
+      "id": "COMPUTER-COMPUTE-001",
+      "anchor": "COMPUTER-COMPUTE-001",
+      "section": "compute"
+    },
+    {
+      "id": "COMPUTER-COMPUTE-002",
+      "anchor": "COMPUTER-COMPUTE-002",
+      "section": "compute"
+    },
+    {
+      "id": "COMPUTER-SEC-001",
+      "anchor": "COMPUTER-SEC-001",
+      "section": "security"
+    }
+  ]
+}

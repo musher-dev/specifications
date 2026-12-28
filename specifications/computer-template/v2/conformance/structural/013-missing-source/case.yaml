@@ -1,0 +1,7 @@
+specVersion: v2
+kind: COMPUTER_TEMPLATE
+metadata:
+  slug: acme-computer
+spec:
+  name: Acme computer
+  cpuArchitectures: [x86_64]

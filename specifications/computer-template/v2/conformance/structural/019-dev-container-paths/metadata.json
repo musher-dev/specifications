@@ -1,0 +1,11 @@
+{
+  "id": "structural-019-dev-container-paths",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "specifications/computer-template/v2/spec.md#source",
+  "requirements": [
+    "COMPUTER-SRC-001",
+    "COMPUTER-DEV-001"
+  ],
+  "summary": "A devcontainer.json may sit in a directory of its own, hidden or not."
+}

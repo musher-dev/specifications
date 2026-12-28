@@ -34,7 +34,7 @@
     },
     "context": {
       "description": "The bounded context a record belongs to. A homonym across contexts is two records.",
-      "enum": ["core", "component", "blueprint", "listing", "agent", "desk", "project", "catalog", "deployment", "repository"]
+      "enum": ["core", "component", "blueprint", "listing", "agent", "desk", "project", "computer-template", "catalog", "deployment", "repository"]
     },
     "identifierList": {
       "type": "array",
@@ -162,7 +162,7 @@
               "type": "array",
               "minItems": 1,
               "uniqueItems": true,
-              "items": { "type": "string", "pattern": "^[A-Z]{2,6}-[A-Z0-9]{2,12}$" }
+              "items": { "type": "string", "pattern": "^[A-Z]{2,6}-[A-Z0-9]{2,12}$|^[A-Z]{7,12}-[A-Z0-9]{2,12}$" }
             },
             "namespaces": {
               "description": "Reserved placeholder namespaces.",
@@ -203,7 +203,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^((core|component|blueprint|listing) v[0-9]+ §[0-9]+(\\.[0-9]+)*|ADR [0-9]{4}( §[0-9]+)?|docs/[a-z0-9./-]+\\.md(#[a-z0-9-]+)?)$|^agent v[0-9]+ §[0-9]+(\\.[0-9]+)*$|^desk v[0-9]+ §[0-9]+(\\.[0-9]+)*$|^project v[0-9]+ §[0-9]+(\\.[0-9]+)*$"
+            "pattern": "^((core|component|blueprint|listing) v[0-9]+ §[0-9]+(\\.[0-9]+)*|ADR [0-9]{4}( §[0-9]+)?|docs/[a-z0-9./-]+\\.md(#[a-z0-9-]+)?)$|^agent v[0-9]+ §[0-9]+(\\.[0-9]+)*$|^desk v[0-9]+ §[0-9]+(\\.[0-9]+)*$|^project v[0-9]+ §[0-9]+(\\.[0-9]+)*$|^computer-template v[0-9]+ §[0-9]+(\\.[0-9]+)*$"
           }
         },
         "aliases": {
