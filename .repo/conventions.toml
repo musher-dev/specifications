@@ -25,20 +25,27 @@ product = ""
 [layout.root_exceptions]
 tests = "The checks over every specification, and the one list of them: they judge specifications/, docs/ and tools/ alike, and this repository has no product directory to hold them."
 
-
-# The organization's `required-checks` ruleset requires
-# `Validate Pull Request / Title`, one of the two jobs of its workflow. With
-# no committed ruleset, GHA-12 cannot tell it is required.
+# Decision records here state status, date and relations in a header list that
+# `check:adr` checks and the index is built from.
 [[waivers]]
-requirement = "GHA-12"
-paths = [".github/workflows/validate-pull-request.yml"]
-reason = "The organization's required-checks ruleset requires Validate Pull Request / Title, which GHA-12 cannot see without a committed ruleset."
-tracking = "https://github.com/musher-dev/engineering-conventions/issues/200"
-expires = "2027-06-12"
+requirement = "DEC-02"
+paths = ["docs/adr/*.md"]
+reason = "The records keep their status, date and relations in a header list, which check:adr checks in place of frontmatter."
+tracking = "https://github.com/musher-dev/specifications/issues/425"
+expires = "2027-06-20"
+
+# An accepted record is not edited. A record numbered 0088 or later is held to
+# both rules.
+[[waivers]]
+requirement = "DEC-06"
+paths = ["docs/adr/00[0-7][0-9]-*.md", "docs/adr/008[0-7]-*.md"]
+reason = "Records 0001 to 0087 were accepted before the rule applied here, and an accepted record is immutable."
+tracking = "https://github.com/musher-dev/specifications/issues/425"
+expires = "2027-06-20"
 
 [[waivers]]
-requirement = "REL-06"
-paths = [".github/release-please/config.json"]
-reason = "Each family pins the exact versions of the ones it is built on, so those that changed release as one set, from one pull request (docs/adr/0082)."
-tracking = "https://github.com/musher-dev/engineering-conventions/issues/223"
-expires = "2027-06-12"
+requirement = "DEC-05"
+paths = ["docs/adr/0052-workload-security-settings-from-an-allowlist.md"]
+reason = "Accepted before the rule applied here, and an accepted record is immutable."
+tracking = "https://github.com/musher-dev/specifications/issues/425"
+expires = "2027-06-20"
