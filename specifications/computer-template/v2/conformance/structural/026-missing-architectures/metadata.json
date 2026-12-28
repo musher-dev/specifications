@@ -6,5 +6,5 @@
   "requirements": [
     "COMPUTER-ARCH-001"
   ],
-  "summary": "A template without cpuArchitectures is rejected."
+  "summary": "An image without cpuArchitectures is rejected."
 }

@@ -173,6 +173,11 @@
       "path": "structural/033-compute-with-too-little-memory"
     },
     {
+      "id": "structural-034-dev-container-without-architectures",
+      "phase": "structural",
+      "path": "structural/034-dev-container-without-architectures"
+    },
+    {
       "id": "semantic-001-dev-container-in-the-item",
       "phase": "semantic",
       "path": "semantic/001-dev-container-in-the-item"

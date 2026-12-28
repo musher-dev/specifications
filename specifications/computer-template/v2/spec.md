@@ -210,9 +210,13 @@ who needs them equal names an image here instead.
 `cpuArchitectures` lists what the source is built for. A platform places a
 computer on a machine of one of these.
 
+An image is already built, so its template states them. A dev container is not:
+its `devcontainer.json` does not say what it can be built for, and its author
+states them only to limit it. Without them, the build decides.
+
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
-| <a id="COMPUTER-ARCH-001"></a>`COMPUTER-ARCH-001` | `cpuArchitectures` is REQUIRED and MUST list at least one of `x86_64` and `arm64`, nothing else, and none twice. | `structural` | `ERR_MISSING_FIELD` without it, `ERR_INVALID_VALUE` otherwise | `/spec`, `/spec/cpuArchitectures`, or the entry |
+| <a id="COMPUTER-ARCH-001"></a>`COMPUTER-ARCH-001` | `cpuArchitectures` is REQUIRED beside `source.image` and OPTIONAL beside `source.devContainer`. When present, it MUST list at least one of `x86_64` and `arm64`, nothing else, and none twice. | `structural` | `ERR_MISSING_FIELD` for an image without it, `ERR_INVALID_VALUE` otherwise | `/spec`, `/spec/cpuArchitectures`, or the entry |
 
 The names are the ones a blueprint's placement uses
 ([blueprint §4.4](../../blueprint/v2/spec.md#placement-constraints)). Validation does not

@@ -1,0 +1,9 @@
+specVersion: v2
+kind: COMPUTER_TEMPLATE
+metadata:
+  slug: acme-computer
+spec:
+  name: Acme computer
+  source:
+    devContainer:
+      path: .devcontainer/devcontainer.json

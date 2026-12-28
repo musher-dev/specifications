@@ -160,7 +160,7 @@
           "$ref": "#/$defs/ComputerTemplateCompute"
         },
         "cpuArchitectures": {
-          "description": "The CPU architectures the source is built for. At least one, none twice.",
+          "description": "The CPU architectures the source is built for. Required beside an image. At least one, none twice.",
           "items": {
             "$ref": "#/$defs/ComputerTemplateCPUArchitecture"
           },
@@ -186,10 +186,33 @@
       },
       "required": [
         "name",
-        "source",
-        "cpuArchitectures"
+        "source"
       ],
-      "type": "object"
+      "type": "object",
+      "if": {
+        "properties": {
+          "source": {
+            "properties": {
+              "image": true
+            },
+            "required": [
+              "image"
+            ]
+          }
+        },
+        "required": [
+          "source"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cpuArchitectures": true
+        },
+        "required": [
+          "cpuArchitectures"
+        ]
+      },
+      "$comment": "spec.md §4 to §7. An image must state its architectures; a devcontainer.json is not built yet, so they are optional beside one (COMPUTER-ARCH-001)."
     }
   }
 }
