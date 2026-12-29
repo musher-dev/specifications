@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.1](https://github.com/musher-dev/specifications/compare/blueprint/v2.11.0...blueprint/v2.11.1) (2026-12-29)
+
+
+### Corrections
+
+* **core:** stop release archives from naming source paths ([#436](https://github.com/musher-dev/specifications/issues/436)) ([c8fe861](https://github.com/musher-dev/specifications/commit/c8fe8612c3d63e5183940bbf39d3141315151a66))
+
 ## [2.11.0](https://github.com/musher-dev/specifications/compare/blueprint/v2.10.0...blueprint/v2.11.0) (2026-12-29)
 
 
