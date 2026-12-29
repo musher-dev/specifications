@@ -64,7 +64,9 @@ under the same pinned external context is a
 **breaking change**. It requires:
 
 1. Explicit approval from a maintainer, a member of the team CODEOWNERS names
-2. A new `v<N>` major directory; the previous major keeps working unchanged
+2. A new major version, which replaces the current one on `main`; every release of
+   the previous major keeps working unchanged
+   ([ADR 0089](adr/0089-a-version-belongs-to-what-is-published.md) §3)
 3. A migration note in the new major's `spec.md`
 
 Requirement 1 is an obligation on the maintainer, not a gate the repository
@@ -99,10 +101,10 @@ is created. It was reopened once, for component and blueprint v1
 ([ADR 0033](adr/0033-inputs-are-the-only-way-into-a-component.md) §5), and that
 reset is spent: any later narrowing is a new major.
 
-Requirement 2's previous major may later become a
+Requirement 2 makes the previous major a
 [retired major](publication.md#retired-majors): its released bytes never change
-and keep serving, and it takes no further release. Retiring a major needs an
-accepted ADR.
+and keep serving. A new major needs an accepted ADR, and that ADR retires the one
+before it.
 
 ## Changing a controlled vocabulary
 
