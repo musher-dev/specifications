@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/musher-dev/specifications/compare/project/v2.2.0...project/v2.3.0) (2026-12-29)
+
+
+### Additions
+
+* **agent:** say how an agent's charter and its desk's combine ([#431](https://github.com/musher-dev/specifications/issues/431)) ([115b3d2](https://github.com/musher-dev/specifications/commit/115b3d27028eda197637b0dff92aaf771e95e76f))
+
 ## [2.2.0](https://github.com/musher-dev/specifications/compare/project/v2.1.0...project/v2.2.0) (2026-12-28)
 
 
