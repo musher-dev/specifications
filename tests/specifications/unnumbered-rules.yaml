@@ -579,13 +579,6 @@ desk/v2:
       Binds a platform. An ID no case can pin takes a written exclusion.
 
   - sentence: >-
-      A platform that hands a charter written out (§5.1) to an agent MUST hand it as the
-      agent's charter, not as an instruction with authority beyond that.
-    class: missing-id
-    reason: >-
-      Binds a platform. An ID no case can pin takes a written exclusion.
-
-  - sentence: >-
       Every link is in the grammar of a desk channel's `link` (§5.2), and a program MUST
       NOT fetch one to decide whether a worklist is well formed.
     class: missing-id

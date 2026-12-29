@@ -193,7 +193,7 @@
       "description": "The desk the agent staffs. Left out when it staffs none.",
       "properties": {
         "charter": {
-          "description": "The desk's charter, written out as one Markdown text (desk §5.1).",
+          "description": "The desk's charter, written out as one Markdown text (desk §5.1). It stands beside the agent's own and never replaces it. Where they differ on what the agent is responsible for, this one is in effect, and the limits of both apply (agent §4.1).",
           "maxLength": 20000,
           "minLength": 1,
           "type": "string"

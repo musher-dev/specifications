@@ -93,6 +93,11 @@ harness as one payload, the
 [agent briefing](../specifications/agent/v2/spec.md#briefing). It informs the
 agent and permits nothing.
 
+An agent at a desk is told two charters, its own and the desk's. Where they differ
+on what the agent is responsible for, the desk's is in effect. The limits of both
+apply, and the stricter one holds
+([agent §4.1](../specifications/agent/v2/spec.md#charter)).
+
 ## What it runs on
 
 A [computer](../specifications/agent/v2/spec.md#computer) is one running

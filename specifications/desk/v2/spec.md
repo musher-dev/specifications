@@ -45,9 +45,12 @@ agent.
 
 **The desk is where the work is described.** Its charter and its access
 requirements are authored on the desk, and an agent that staffs it is handed
-them: the charter as the text [§5.1](#written-out) writes out, which fits an
-agent's `charter`. The agent document keeps its own fields as the form an agent
-is handed; this version changes nothing in it.
+them: the charter as the text [§5.1](#written-out) writes out, which is written as
+an agent's `charter` is and fits its bound. It does not replace a charter the agent
+has. The two combine as [agent §4.1](../../agent/v2/spec.md#charter) says: for what
+the agent is responsible for, the desk's is the one in effect where they differ, and
+the limits of both apply. The agent document keeps its own fields, and this version
+changes nothing in it.
 
 This specification also defines the **worklist**, the live list of the work done
 at a desk, in [§13](#worklist). That is not part of the document: agents exchange it
@@ -221,8 +224,10 @@ One is OPTIONAL:
 `charter` is the desk's charter in parts, mission first: why the desk matters,
 how one would know it is doing well, what it owns and does not own, what it
 never does and when it stops and asks.
-It is told to whoever works the desk and shown to people. It is never an access
-control and never a prompt. It is OPTIONAL, and when present holds at least one
+It is told to whoever works the desk and shown to people. An agent that works the
+desk may have a charter of its own, and
+[agent §4.1](../../agent/v2/spec.md#charter) says how the two combine. It is never an
+access control and never a prompt. It is OPTIONAL, and when present holds at least one
 part. Each part is OPTIONAL:
 
 | Part | Holds | Heading written out |
@@ -272,9 +277,9 @@ name or a person's identifier, for the reasons [§12](#security) gives.
 
 ### <a id="written-out"></a>5.1 The charter written out
 
-A desk's charter is handed to an agent as one Markdown text, an agent's
-`charter` ([agent §4.1](../../agent/v2/spec.md#charter)). **Written out**, a
-desk charter is that text, built as follows:
+A desk's charter is handed to an agent as one Markdown text, written as an agent's
+`charter` is ([agent §4.1](../../agent/v2/spec.md#charter)) and handed beside the
+agent's own. **Written out**, a desk charter is that text, built as follows:
 
 1. Take the parts present, in the order of [§5](#charter)'s table: `mission`,
    `successCriteria`, `owns`, `doesNotOwn`, `priorities`, `never`, `stopsAndAsks`.
@@ -568,8 +573,10 @@ access by writing it down.
 
 **A charter is handed to an agent as text.** Whoever writes a desk's charter
 writes what every agent that staffs it reads about its work. A platform that
-hands a charter written out ([§5.1](#written-out)) to an agent MUST hand it as
-the agent's charter, not as an instruction with authority beyond that.
+hands a charter written out ([§5.1](#written-out)) to an agent MUST hand it as the
+desk's charter, not as an instruction with authority beyond that. It is handed beside
+the agent's own charter and never in its place
+([`AGENT-CHARTER-003`](../../agent/v2/spec.md#AGENT-CHARTER-003)).
 
 ## <a id="worklist"></a>13. The worklist
 

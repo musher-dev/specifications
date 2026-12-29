@@ -1223,6 +1223,23 @@ function checkCoverage(family: Family, exercised: ReadonlySet<string>, failures:
  */
 export const UNPINNED: ReadonlyMap<string, string> = new Map([
   [
+    'AGENT-CHARTER-001',
+    'Which charter is in effect is decided by whoever reads the two, from free text; no ' +
+      'validation phase or behavioural operation reads two charters together',
+  ],
+  [
+    'AGENT-CHARTER-002',
+    'Which of two limits is stricter is a judgement about free text, and whether an agent ' +
+      'keeps to it shows only in what it does; no validation phase or behavioural operation ' +
+      'observes either',
+  ],
+  [
+    'AGENT-CHARTER-003',
+    'What a host or a harness hands an agent is text to a model, which no validation phase or ' +
+      'behavioural operation observes. That a briefing holds both charters, each in its own ' +
+      'member, is pinned by tests/specifications/briefing.test.ts',
+  ],
+  [
     'COMPUTER-SEC-001',
     'That a template holds no credential binds its author. The schema has no field for one, and ' +
       'whether text in a name, a description or a path is a credential is a judgement no ' +

@@ -4193,7 +4193,10 @@ terms:
       behaviour.
     shortDefinition: Responsibilities and hard lines, in Markdown.
     part_of: [agent.agent-document]
-    source: [agent v2 §4.1, ADR 0065]
+    identifiers: { requirement_prefixes: [AGENT-CHARTER] }
+    confusables:
+      - "A desk's charter, which an agent at the desk is handed beside its own. The limits of both apply."
+    source: [agent v2 §4.1, ADR 0065, ADR 0088]
     stability: provisional
     status: approved
     tags: [agent, presentation]
@@ -4529,9 +4532,9 @@ terms:
     part_of: [desk.desk-document]
     identifiers: { fields: [mission, successCriteria, owns, doesNotOwn, priorities, never, stopsAndAsks], defs: [DeskCharter], requirement_prefixes: [DESK-CHARTER], codes: [ERR_CHARTER_TOO_LONG] }
     confusables:
-      - "An agent's charter, one Markdown text: the same concept with another holder, which a desk charter written out becomes."
+      - "An agent's charter, one Markdown text: the same concept with another holder. An agent at the desk is handed both."
       - "A prompt or a playbook, which say how work is gone about."
-    source: [desk v2 §1.1, desk v2 §5, ADR 0072]
+    source: [desk v2 §1.1, desk v2 §5, ADR 0072, ADR 0088]
     stability: provisional
     status: approved
     tags: [desk, presentation]
