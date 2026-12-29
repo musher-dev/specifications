@@ -3,9 +3,11 @@
 # this file at this fixed path.
 #
 # Each family's release archive is a bundle that release.yml attaches to the
-# family's immutable GitHub Release (docs/adr/0023 §2). The site serves every
-# released schema at its `$id` URL, and deploy.yml is what publishes it. Each
-# kind family's schema is an interface, delivered by its family's bundle, which
+# family's immutable GitHub Release (docs/adr/0023 §2). The site serves each
+# kind family's bundle at its `$id` URL, and deploy.yml is what publishes it. It
+# does not serve the interface schemas: their `$id`s return 404, and a consumer
+# reads them from the archive (docs/using-schemas.md#registries). Each kind
+# family's schema is an interface, delivered by its family's bundle, which
 # carries the release record listing it (docs/adr/0037). Each family's
 # registries are a data interface its bundle delivers, and core's bundle also
 # delivers the schemas they are valid against (docs/adr/0043).

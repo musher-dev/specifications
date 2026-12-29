@@ -153,8 +153,7 @@ as `component-v2/`. A kind family archive's directory holds:
 - the bundle, `spec.md`, `examples/` and `conformance/`;
 - from 2.1.0, `registry/`, with the family's requirement IDs and every
   diagnostic code its documents may report, and `protocols/` for component or
-  `interfaces/` for blueprint, agent and, from the first release that carries its
-  worklist, desk
+  `interfaces/` for blueprint, agent and, from 2.3.0, desk
   ([ADR 0043](adr/0043-registries-are-released-data-interfaces.md));
 - each transitive dependency under its family name (`core/`, `component/`),
   with specification, conformance corpus and fixture format, and examples,
@@ -242,9 +241,9 @@ tag, the alias is built from `main`, so it moves with every push.
 A **retired major** is a major that is recorded and tagged but has no directory
 on `main`. Today that is v1 of core, component, blueprint and listing, which v2
 replaced ([ADR 0038 §17](adr/0038-v2-one-vocabulary-and-v1-retires.md)). Agent,
-desk and project started at v2 and never had a v1. `RETIRED_MAJORS` in
-`tools/src/lib/layout.ts` lists the retired majors, and adding one needs an
-accepted ADR.
+desk, project and computer-template started at v2 and never had a v1.
+`RETIRED_MAJORS` in `tools/src/lib/layout.ts` lists the retired majors, and
+adding one needs an accepted ADR.
 
 - **Its released bytes keep serving.** Its tags, immutable GitHub Releases and
   ledger entries never change. The site lists releases from the ledger, so every
@@ -300,7 +299,7 @@ no such variable, and fails on it.
 
 **On the site, core is prose-only.** It publishes no document schema, so it has
 index and reference pages but no pinned path, no alias, no `versions.json` and
-no `_headers` rule. The site does not yet serve the registries or the interface
+no `_headers` rule. The site does not serve the registries or the interface
 schemas, core's or a family's: they ship in the release archives, and a
 consumer reads them from there
 ([ADR 0043](adr/0043-registries-are-released-data-interfaces.md) §9).
@@ -545,9 +544,9 @@ publishes the missed set.
 ## Prerequisites before the first tag
 
 These live outside the repository. Each was in place for the first releases on
-2026-09-18, except the redirect in step 7. They matter again only if the
-pipeline moves to another repository or host. Each must be in place before any
-family, starting with core, is tagged:
+2026-09-18, except the redirect in step 7, which came later. They matter again
+only if the pipeline moves to another repository or host. Each must be in place
+before any family, starting with core, is tagged:
 
 1. **Enable immutable releases** on the repository. The release job refuses to
    run without them, because enabling them later protects no release already
@@ -595,10 +594,9 @@ family, starting with core, is tagged:
    custom domain to the Pages project `task site:deploy` names. Store a token
    scoped to that one project as `CLOUDFLARE_API_TOKEN`, and the account as
    `CLOUDFLARE_ACCOUNT_ID`.
-7. **Redirect the old host.** `schemas.musher.dev` is being retired. Once the
-   redirect is in place, it answers with a `301` to the same path on
-   `specifications.musher.dev`. No published `$id` names the old host, so
-   nothing here depends on the redirect lasting.
+7. **Redirect the old host.** `schemas.musher.dev` is retired, and answers with a
+   `301` to the same path on `specifications.musher.dev`. No published `$id`
+   names the old host, so nothing here depends on the redirect lasting.
 8. **Confirm the organization's `release-tags` ruleset** covers
    `refs/tags/core/**`. It is desired state in musher-dev/.github-private.
 9. **Rehearse** the whole flow in a scratch repository, then release core

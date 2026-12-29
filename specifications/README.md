@@ -2,6 +2,7 @@
 
 Each directory here is one **family**: an independently versioned specification
 of one kind of Musher document, or, for `core`, of the rules every kind shares.
+The platform API and Musher's internal data models are specified elsewhere.
 
 <a id="kind-family"></a>A **kind family** is a family whose documents declare a
 `kind`: today `component`, `blueprint`, `listing`, `agent`, `desk`, `project`
@@ -11,16 +12,16 @@ the one family that is not a kind family, as
 
 ## <a id="families"></a>Families
 
-| Family | `kind` | Requirement IDs | Describes | Front page |
-|---|---|---|---|---|
-| [core](core/v2/spec.md) | none: the base every family applies | [`CORE-*`](core/README.md#requirement-ids) | The rules every Musher document shares: the envelope, version compatibility, the [catalog item](core/v2/spec.md#item-directory), the identifier and placeholder grammars, the YAML profile, validation phases, and shared diagnostics. | [README](core/README.md) |
-| [component](component/v2/spec.md) | `COMPONENT` | [`COMP-*`](component/README.md#requirement-ids) | A reusable, versioned definition that a blueprint node deploys: a workload Musher runs, or an external node, plus the component contract it exposes. | [README](component/README.md) |
-| [blueprint](blueprint/v2/spec.md) | `BLUEPRINT` | [`BP-*`](blueprint/README.md#requirement-ids) | A graph of nodes, each deploying a component, that deploys as one unit, and the deployment parameters it asks for. | [README](blueprint/README.md) |
-| [listing](listing/v2/spec.md) | `LISTING` | [`LIST-*`](listing/README.md#requirement-ids) | The catalog entry for a blueprint or component item. | [README](listing/README.md) |
-| [agent](agent/v2/spec.md) | `AGENT` | [`AGENT-*`](agent/README.md#requirement-ids) | An agent: who it is, where it is reached, what it should be given and what it runs on. | [README](agent/README.md) |
-| [desk](desk/v2/spec.md) | `DESK` | [`DESK-*`](desk/README.md#requirement-ids) | A desk: a standing area of work agents staff, its charter, its kinds of work and what any agent that staffs it must reach. | [README](desk/README.md) |
-| [project](project/v2/spec.md) | `PROJECT` | [`PROJ-*`](project/README.md#requirement-ids) | A project config, `.musher/config.yaml`: what marks a directory as a Musher project, its slug, and where its images are pushed. | [README](project/README.md) |
-| [computer-template](computer-template/v2/spec.md) | `COMPUTER_TEMPLATE` | [`COMPUTER-*`](computer-template/README.md#requirement-ids) | A computer template: the image or dev container that computers agents work on are built from, and the size they need. | [README](computer-template/README.md) |
+| Family | `kind` | Requirement IDs | Describes | Front page | Rendered |
+|---|---|---|---|---|---|
+| [core](core/v2/spec.md) | none: the base every family applies | [`CORE-*`](core/README.md#requirement-ids) | The rules every Musher document shares: the envelope, version compatibility, the [catalog item](core/v2/spec.md#item-directory), the identifier and placeholder grammars, the YAML profile, validation phases, and shared diagnostics. | [README](core/README.md) | [core v2](https://specifications.musher.dev/reference/core/v2/spec/) |
+| [component](component/v2/spec.md) | `COMPONENT` | [`COMP-*`](component/README.md#requirement-ids) | A reusable, versioned definition that a blueprint node deploys: a workload Musher runs, or an external node, plus the component contract it exposes. | [README](component/README.md) | [component v2](https://specifications.musher.dev/reference/component/v2/spec/) |
+| [blueprint](blueprint/v2/spec.md) | `BLUEPRINT` | [`BP-*`](blueprint/README.md#requirement-ids) | A graph of nodes, each deploying a component, that deploys as one unit, and the deployment parameters it asks for. | [README](blueprint/README.md) | [blueprint v2](https://specifications.musher.dev/reference/blueprint/v2/spec/) |
+| [listing](listing/v2/spec.md) | `LISTING` | [`LIST-*`](listing/README.md#requirement-ids) | The catalog entry for a blueprint or component item. | [README](listing/README.md) | [listing v2](https://specifications.musher.dev/reference/listing/v2/spec/) |
+| [agent](agent/v2/spec.md) | `AGENT` | [`AGENT-*`](agent/README.md#requirement-ids) | An agent: who it is, where it is reached, what it should be given and what it runs on. | [README](agent/README.md) | [agent v2](https://specifications.musher.dev/reference/agent/v2/spec/) |
+| [desk](desk/v2/spec.md) | `DESK` | [`DESK-*`](desk/README.md#requirement-ids) | A desk: a standing area of work agents staff, its charter, its kinds of work and what any agent that staffs it must reach. | [README](desk/README.md) | [desk v2](https://specifications.musher.dev/reference/desk/v2/spec/) |
+| [project](project/v2/spec.md) | `PROJECT` | [`PROJ-*`](project/README.md#requirement-ids) | A project config, `.musher/config.yaml`: what marks a directory as a Musher project, its slug, and where its images are pushed. | [README](project/README.md) | [project v2](https://specifications.musher.dev/reference/project/v2/spec/) |
+| [computer-template](computer-template/v2/spec.md) | `COMPUTER_TEMPLATE` | [`COMPUTER-*`](computer-template/README.md#requirement-ids) | A computer template: the image or dev container that computers agents work on are built from, and the size they need. | [README](computer-template/README.md) | [computer-template v2](https://specifications.musher.dev/reference/computer-template/v2/spec/) |
 
 Families version independently. Each major version is a directory, `v<MAJOR>`,
 and the exact releases within it are git tags of the form
@@ -140,7 +141,8 @@ The prose, the bundle, the corpora and the fixture format are normative, and
 none is permitted to disagree with another. A disagreement between two of them
 is a defect in the specification and blocks a release. Until it is fixed the
 prose governs, but that is how to read a broken specification, not a licence
-for a schema or a fixture to be wrong.
+for a schema or a fixture to be wrong. An implementation that disagrees with
+what is published here is defective.
 
 Diagnostic codes (`ERR_*`) and the phase at which validation fails are
 normative. Schema `description` fields, examples, generated documentation (the

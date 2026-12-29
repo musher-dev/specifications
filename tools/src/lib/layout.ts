@@ -125,7 +125,7 @@ export const LICENSE_FILE = 'LICENSE'
 export const NOTICE_FILE = 'NOTICE'
 /** The tooling's sources, which a base commit's own bundler is extracted from. */
 export const TOOLS_SOURCE_ROOT = 'tools/src'
-/** The bundler's command line, a downstream contract (see its module comment). */
+/** The bundler's command line, which `task changes` runs at a base commit. */
 export const BUNDLER_ENTRY = `${TOOLS_SOURCE_ROOT}/schema/bundle.ts`
 /** The catalog's file name, which is also the path the site serves it at. */
 export const CATALOG_NAME = 'catalog.json'

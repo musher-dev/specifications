@@ -51,9 +51,8 @@ above is where to begin, not what to implement.
 
 ## Builds on
 
-Nothing. Core is the base: [component](../component/README.md),
-[blueprint](../blueprint/README.md) and [listing](../listing/README.md) each
-apply core v2 and say so in their own §2.
+Nothing. Core is the base: every [kind family](../README.md#kind-family)
+applies core v2 and says so in its own §2.
 
 ## Requirement IDs
 

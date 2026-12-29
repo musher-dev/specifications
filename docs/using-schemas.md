@@ -40,6 +40,8 @@ family's alias:
 | component | `# yaml-language-server: $schema=https://specifications.musher.dev/component/v2/component.schema.json` |
 | blueprint | `# yaml-language-server: $schema=https://specifications.musher.dev/blueprint/v2/blueprint.schema.json` |
 | listing | `# yaml-language-server: $schema=https://specifications.musher.dev/listing/v2/listing.schema.json` |
+| agent | `# yaml-language-server: $schema=https://specifications.musher.dev/agent/v2/agent.schema.json` |
+| desk | `# yaml-language-server: $schema=https://specifications.musher.dev/desk/v2/desk.schema.json` |
 | project | `# yaml-language-server: $schema=https://specifications.musher.dev/project/v2/project.schema.json` |
 | computer-template | `# yaml-language-server: $schema=https://specifications.musher.dev/computer-template/v2/computer-template.schema.json` |
 
@@ -64,6 +66,14 @@ extension. These are the same patterns the catalog below publishes:
     "https://specifications.musher.dev/listing/v2/listing.schema.json": [
       "**/listing.yaml",
       "**/listing.yml"
+    ],
+    "https://specifications.musher.dev/agent/v2/agent.schema.json": [
+      "**/agent.yaml",
+      "**/agent.yml"
+    ],
+    "https://specifications.musher.dev/desk/v2/desk.schema.json": [
+      "**/desk.yaml",
+      "**/desk.yml"
     ],
     "https://specifications.musher.dev/project/v2/project.schema.json": [
       "**/.musher/config.yaml"
@@ -118,9 +128,10 @@ it under `dist/`.
 
 ## <a id="registries"></a>Registries and interface schemas
 
-From 2.1.0, every release archive carries facts a consumer used to port from
-the prose by hand, as JSON
-([ADR 0043](adr/0043-registries-are-released-data-interfaces.md)):
+Every release archive carries facts a consumer used to port from the prose by
+hand, as JSON ([ADR 0043](adr/0043-registries-are-released-data-interfaces.md)).
+Core, component, blueprint and listing carry them from 2.1.0, and every other
+family from its first release, except where the table names a later one:
 
 | File | In | Holds |
 |---|---|---|
@@ -133,24 +144,24 @@ the prose by hand, as JSON
 | `protocols/*.json` | component | One record per connection protocol, with its members, and `categories.json` ([ADR 0045](adr/0045-connection-protocols-are-a-registry.md)). |
 | `interfaces/connection-evidence.schema.json` | blueprint | The shape of the `connections` resolution context, generated from component's protocol records. |
 | `interfaces/agent-context.schema.json` | agent | The payload a host hands a harness when it runs an agent. |
-| `interfaces/agent-briefing.schema.json` | agent, from the first release that carries it | The agent context, with where the agent stands: its assignment, computer and engine ([ADR 0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)). |
-| `interfaces/computer.schema.json` | agent, from the first release that carries it | One running computer, as its host observes it. |
-| `interfaces/desk-work.schema.json` | desk, from the first release that carries it | A desk's worklist and its work items ([ADR 0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)). |
+| `interfaces/agent-briefing.schema.json` | agent, from 2.3.0 | The agent context, with where the agent stands: its assignment, computer and engine ([ADR 0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)). |
+| `interfaces/computer.schema.json` | agent, from 2.3.0 | One running computer, as its host observes it. |
+| `interfaces/desk-work.schema.json` | desk, from 2.3.0 | A desk's worklist and its work items ([ADR 0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)). |
 
-Each is part of a gated interface in `.repo/outputs.toml`: `core-registry`,
-`component-registry`, `blueprint-registry` and `listing-registry` for each
-family's `registry/`, `core-validation-result` and `core-registry-schemas` for
-core's `interfaces/`, `component-protocols` for `protocols/`, and
-`blueprint-connection-evidence`, `agent-context`, `agent-briefing`, `computer` and
-`desk-work` for the
-`interfaces/` of blueprint, agent and desk. Each is listed
-with every file's SHA-256 in the archive's `release.json`, so a vendored copy is checked offline
-like the bundle. `spec.md` stays normative: a registry is generated from it by
-`task docs`, and `task check:docs` fails when the two disagree. Within a major
-version an ID, a code, a term or a list entry is never removed, and a list
-grows only at its end; `task check:compat:registry` holds each file to its last
-release. The site does not serve these files yet: read them from the release
-archive, or at a tag in this repository.
+Each is part of a gated interface in [`.repo/outputs.toml`](../.repo/outputs.toml):
+`<family>-registry` for a family's `registry/`, `core-validation-result` and
+`core-registry-schemas` for core's `interfaces/`, `component-protocols` for
+`protocols/`, and `blueprint-connection-evidence`, `agent-context`,
+`agent-briefing`, `computer` and `desk-work` for the `interfaces/` of blueprint,
+agent and desk. Each is listed with every file's SHA-256 in the archive's
+`release.json`, so a vendored copy is checked offline like the bundle. `spec.md`
+stays normative: a registry is generated from it by `task docs`, and
+`task check:docs` fails when the two disagree. Within a major version an ID, a
+code, a term or a list entry is never removed, and a list grows only at its end;
+`task check:compat:registry` holds each file to its last release.
+
+Read these files from the release archive. The site does not serve them: an
+interface schema's `$id` is a name, and returns `404`.
 
 ## <a id="verifying"></a>Verifying what you downloaded
 
@@ -167,10 +178,9 @@ revalidated within five minutes of a release. The full table is in
 
 ## <a id="moved-host"></a>Moved host
 
-These schemas were first served from `schemas.musher.dev`. That host is being
-retired: once the redirect is in place, it answers with a `301` to the same path
-on `specifications.musher.dev`. Every `$id` names the new host, and nothing was
-ever released under the old one, so no exact release URL moves. Point
-automation, and every modeline and binding, at `specifications.musher.dev` now
-rather than relying on the redirect. The redirect is not live yet, and not
+These schemas were first served from `schemas.musher.dev`. That host is retired,
+and answers with a `301` to the same path on `specifications.musher.dev`. Every
+`$id` names the new host, and nothing was ever released under the old one, so no
+exact release URL moves. Point automation, and every modeline and binding, at
+`specifications.musher.dev` rather than relying on the redirect, because not
 every validator follows one.

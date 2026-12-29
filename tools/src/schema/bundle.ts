@@ -9,13 +9,13 @@
  * call `familyBundle`; only a tool that hands a path to another program calls
  * `ensureBundleFile`, which writes it under `dist/`.
  *
- * The command line is a downstream contract:
+ * The command line, for this repository's own use:
  *
  *   bun tools/src/schema/bundle.ts                               dist/ + catalog
  *   bun tools/src/schema/bundle.ts --stdout component/v2         alias bundle
  *   bun tools/src/schema/bundle.ts --stdout component/v2 --version 2.0.0
  *
- * A consumer runs it at a pinned commit without `bun install`, so this module,
+ * `task changes` runs a base commit's copy without `bun install`, so this module,
  * `sources.ts`, and everything they import use `node:` builtins and nothing
  * else. `bundle.test.ts` scans the import graph to hold that.
  *
