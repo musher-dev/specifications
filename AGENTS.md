@@ -96,6 +96,19 @@ the generated `/reference/` pages are informative; see
 
 ## Where things are
 
+```
+specifications/   one directory per family; each major version, v<N>/, releases under its own tag prefix
+docs/             guides, governance, the fixture format, traceability, and decisions
+tools/            non-normative build and check scripts (Bun and TypeScript)
+tests/            the one list of checks, and what runs them
+taskfiles/        the task fragments Taskfile.yml includes, one per area
+.config/          every linter, formatter, and hook configuration, and the tool pins
+.github/          contributing, security, CODEOWNERS, and workflows
+.repo/            what the repository is and publishes, for the engineering conventions
+AGENTS.md         the brief for every coding agent, Claude Code included
+published.json    append-only ledger of every release (docs/publication.md#the-ledger)
+```
+
 - [Anatomy of a family version](specifications/README.md#anatomy): what
   `specifications/<family>/v<N>/` holds
 - [Repository conventions](docs/conventions.md): naming for directories,

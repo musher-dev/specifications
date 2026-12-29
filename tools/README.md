@@ -103,6 +103,7 @@ the command line) and environment variables shown.
 | `check:ledger` | Fails if `published.json` changed a recorded entry | `src/publication/ledger.ts check` | `BASE_REF` environment variable; without it, only parses |
 | `check:published:online` | Verifies every tagged release's GitHub release and assets, without caching | `src/publication/fetch.ts --verify-only` | `GITHUB_TOKEN`, else `gh auth token`; `GITHUB_REPOSITORY` |
 | `release:record` | Records every pending release in `published.json`, applying the dependency gate. Exits 75, not 1, when all that is in the way is another family that has to release first | `src/publication/record.ts` | — |
+| `release:plan` | Writes which releases `release.yml` has to finish: every tag in the ledger with no published release, each after what it requires | `src/publication/release-plan.ts` | `RELEASES`, a file holding GitHub's list of releases, and `PLAN`, the file to write: variables, both required; `TAG` and `CUT` environment variables |
 | `release:stage` | Verifies a tagged release and stages its assets into `dist/release/` | `src/publication/stage.ts` | `TAG` variable, required; `SOURCE_DATE_EPOCH`, default `0`; `BASE_LEDGER_REF`, default `origin/main` |
 | `site:fetch` | Verifies every tagged release on GitHub and caches its bundle in `.cache/releases/` | `src/publication/fetch.ts` | `GITHUB_TOKEN`, else `gh auth token`; `GITHUB_REPOSITORY`; `ALLOW_PENDING_RELEASES=1` turns an unpublished tagged release into a warning and records it in `.cache/releases/pending.json` |
 | `site:build` | Runs `site:fetch` when the ledger has a tagged entry, then assembles `site/`, leaving out releases `pending.json` lists | `src/publication/site.ts` | As `site:fetch`, including `GITHUB_TOKEN` and `ALLOW_PENDING_RELEASES` |
@@ -138,19 +139,21 @@ the layout names is absent, rather than returning nothing and passing.
 
 ## Bundler CLI
 
-The bundler's command line is a downstream contract:
+`bundle.ts` can print one bundle:
 
 ```sh
 bun tools/src/schema/bundle.ts --stdout <family>/<major> [--version X.Y.Z]
 ```
 
-It prints one bundle: the major-version alias, or with `--version` the pinned
-bundle carrying that release's `$id`. With no arguments it writes every bundle
-and the catalog into `dist/`. Downstream repositories run it at a pinned commit
-of this repository **without `bun install`**, so `bundle.ts`, `sources.ts` and
-everything they import use `node:` built-ins only. `src/schema/bundle.test.ts`
-scans the import graph to hold that, and `task changes` relies on the same
-contract to build a base commit's bundle with that commit's own bundler.
+That is the major-version alias, or with `--version` the pinned bundle carrying
+that release's `$id`. With no arguments it writes every bundle and the catalog
+into `dist/`.
+
+The command is for this repository's own use. A consumer downloads a released
+schema instead ([Using the schemas](../docs/using-schemas.md#which-url)).
+`task changes` runs a base commit's own bundler **without `bun install`**, so
+`bundle.ts`, `sources.ts` and everything they import use `node:` built-ins only.
+`src/schema/bundle.test.ts` scans the import graph to hold that.
 
 ## Tests
 

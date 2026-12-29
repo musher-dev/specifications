@@ -134,7 +134,7 @@ describe('the command line', () => {
   })
 })
 
-describe('the downstream contract', () => {
+describe('the import graph', () => {
   /** Relative and bare module specifiers in a file's static imports and re-exports. */
   const SPECIFIER = /^\s*(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\sfrom\s+)?['"]([^'"]+)['"]/gm
 

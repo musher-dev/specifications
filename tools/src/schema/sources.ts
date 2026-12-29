@@ -8,8 +8,8 @@
  *
  * Paths are repo-relative and POSIX, the way `lib/layout.ts` names them.
  *
- * `node:` imports only, like `bundle.ts`: this is part of the command a
- * downstream consumer runs at a pinned commit without `bun install`.
+ * `node:` imports only, like `bundle.ts`: this is part of the command
+ * `task changes` runs at a base commit without `bun install`.
  *
  * NON-NORMATIVE, like everything under tools/.
  */

@@ -1,10 +1,23 @@
 # Documentation
 
 Start from the [repository README](../README.md) if you are new. This page lists
-every guide by who it is for.
+the common tasks, then every guide by who it is for.
 
 [Concepts](concepts.md) is the place to begin for anything about agents: what one
 is, whose name it works in, what it is told and what it runs on.
+
+## I want to…
+
+| I want to… | Start at |
+|---|---|
+| validate a document, or bind a schema in my editor | [Using the schemas](using-schemas.md) |
+| implement a parser or validator | [Implementing a family](../specifications/README.md#implementing), then the [fixture format](conformance.md) |
+| look up a rule by its requirement ID | [Requirement traceability](traceability.md) |
+| know whether a version is released | [Draft or released](publication.md#draft-or-released) |
+| know what counts as a breaking change | [Compatibility review](governance.md#compatibility-review) |
+| change a specification | [Contributing](../.github/CONTRIBUTING.md) |
+| understand why something was decided | [Architecture decision records](adr/README.md) |
+| report a vulnerability | [Security policy](../.github/SECURITY.md) |
 
 ## Consumers: validating documents
 

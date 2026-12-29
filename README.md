@@ -1,83 +1,95 @@
 # Musher Document Specifications
 
-This repository defines the formats of the documents people write for
-[Musher](https://musher.dev), and the rules for interpreting them: normative
-prose, the JSON Schemas built from it, example documents, and language-neutral
-conformance corpora. The platform API and Musher's internal data models are
-specified elsewhere. An implementation that disagrees with what is published
-here is defective.
+The formats of the documents people write for [Musher](https://musher.dev), such
+as a component, a blueprint or an agent, and the JSON Schemas that check them.
+They are for people who write these documents and people who build tools that
+read them; the platform API is specified elsewhere.
 
 Dependencies: [![engineering-conventions](https://github.com/musher-dev/specifications/raw/badges/engineering-conventions.svg)](https://github.com/musher-dev/specifications/tree/badges)
 
-**Status:** v2 is the current major of every family. Core, component, blueprint
-and listing first released as `2.0.0` on 2026-10-24, agent on 2026-12-11, desk
-on 2026-12-19 and project on 2026-12-22. v1 of the first four is a
-[retired major](docs/publication.md#retired-majors), whose releases keep serving
-at their pinned URLs.
-[`published.json`](published.json) lists every release. What makes a version
-released: [Draft or released](docs/publication.md#draft-or-released).
+**Status:** version 2 is current for every format. Version 1 is
+[retired](docs/publication.md#retired-majors): its files stay available, and it
+gets no more releases.
 
-## Specifications
+## Produces
 
-| Family | Specification | Front page | Rendered prose |
+Each document format is a **family** with its own releases. `<family>` below is
+`component`, `blueprint`, `listing`, `agent`, `desk`, `project` or
+`computer-template`, or `core`, the rules they all share
+([what each one describes](specifications/README.md#families)). `core` has no
+schema: it has only a release archive and a rendered specification.
+
+| Output | Where | Use it to | Produced by |
 |---|---|---|---|
-| core | [`core/v2/spec.md`](specifications/core/v2/spec.md) | [README](specifications/core/README.md) | [core v2](https://specifications.musher.dev/reference/core/v2/spec/) |
-| component | [`component/v2/spec.md`](specifications/component/v2/spec.md) | [README](specifications/component/README.md) | [component v2](https://specifications.musher.dev/reference/component/v2/spec/) |
-| blueprint | [`blueprint/v2/spec.md`](specifications/blueprint/v2/spec.md) | [README](specifications/blueprint/README.md) | [blueprint v2](https://specifications.musher.dev/reference/blueprint/v2/spec/) |
-| listing | [`listing/v2/spec.md`](specifications/listing/v2/spec.md) | [README](specifications/listing/README.md) | [listing v2](https://specifications.musher.dev/reference/listing/v2/spec/) |
-| agent | [`agent/v2/spec.md`](specifications/agent/v2/spec.md) | [README](specifications/agent/README.md) | [agent v2](https://specifications.musher.dev/reference/agent/v2/spec/) |
-| desk | [`desk/v2/spec.md`](specifications/desk/v2/spec.md) | [README](specifications/desk/README.md) | [desk v2](https://specifications.musher.dev/reference/desk/v2/spec/) |
-| project | [`project/v2/spec.md`](specifications/project/v2/spec.md) | [README](specifications/project/README.md) | [project v2](https://specifications.musher.dev/reference/project/v2/spec/) |
-| computer-template | [`computer-template/v2/spec.md`](specifications/computer-template/v2/spec.md) | [README](specifications/computer-template/README.md) | Not yet released |
+| [Newest schema in a major](docs/using-schemas.md#which-url) | `https://specifications.musher.dev/<family>/v2/<family>.schema.json` | Check documents in an editor. It changes with each release | [`deploy.yml`](.github/workflows/deploy.yml) |
+| [Exact schema](docs/using-schemas.md#pinning) | `https://specifications.musher.dev/<family>/vX.Y.Z/<family>.schema.json`, with a `.sha256` beside it | Check documents in automation. It never changes | [`deploy.yml`](.github/workflows/deploy.yml) |
+| [Release archive](docs/publication.md#release-assets) | `<family>-vX.Y.Z.tar.gz` and `SHA256SUMS`, on the [GitHub release](https://github.com/musher-dev/specifications/releases) `<family>/vX.Y.Z` | Build a parser or validator, or work offline. It holds the specification, schema, examples, conformance cases and registries, and those of every family it depends on | [`release.yml`](.github/workflows/release.yml) |
+| [Rendered specification](https://specifications.musher.dev/reference/) | `https://specifications.musher.dev/reference/<family>/v2/spec/`, or `vX.Y.Z` in place of `v2` | Read the rules in a browser | [`deploy.yml`](.github/workflows/deploy.yml) |
+| [Indexes](docs/publication.md#what-the-site-serves) | `https://specifications.musher.dev/catalog.json`<br>`https://specifications.musher.dev/<family>/versions.json`<br>`https://specifications.musher.dev/published.json` | Find the schema for a file name, one family's releases, or every release | [`deploy.yml`](.github/workflows/deploy.yml) |
 
-The rendered prose is generated and informative. What each family describes,
-and how the families depend on one another, is set out in
-[specifications/README.md](specifications/README.md), and which parts of a
-family version are normative in
-[What is normative](specifications/README.md#what-is-normative).
+Every push to `main` runs `release.yml`, which publishes any release that is due
+and then calls `deploy.yml` to update the site
+([from commit to release](docs/publication.md#from-commit-to-release)).
 
-**New here?** [Concepts](docs/concepts.md) explains agents, whose name they work
-in, what they are told and what they run on, on one page.
+## Quick start
+
+Save this as `component.yaml`:
+
+```yaml
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: Static web server with one HTTP endpoint.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      image: nginx:1.29.4-alpine
+    endpoints:
+      web:
+        targetPort: 8080
+        protocol: HTTP
+```
+
+Check it against the newest component schema. The command needs
+[uv](https://docs.astral.sh/uv/), which downloads and runs
+[check-jsonschema](https://check-jsonschema.readthedocs.io/):
+
+```sh
+uvx check-jsonschema --schemafile https://specifications.musher.dev/component/v2/component.schema.json component.yaml
+```
+
+It prints:
+
+```text
+ok -- validation done
+```
+
+A schema checks a document's structure. The rules it cannot express are in the
+family's specification.
 
 ## I want to…
 
 | I want to… | Start at |
 |---|---|
-| validate a document, or bind a schema in my editor | [Using the schemas](docs/using-schemas.md) |
-| implement a parser or validator | [Implementing a family](specifications/README.md#implementing), then the [fixture format](docs/conformance.md) |
-| look up a rule by its requirement ID | [Requirement traceability](docs/traceability.md) |
-| know whether a version is released | [Draft or released](docs/publication.md#draft-or-released) |
-| know what counts as a breaking change | [Compatibility review](docs/governance.md#compatibility-review) |
+| use a schema in an editor, in automation or offline | [Using the schemas](docs/using-schemas.md) |
+| implement a parser or validator | [Implementing a family](specifications/README.md#implementing) |
 | change a specification | [Contributing](.github/CONTRIBUTING.md) |
 | understand why something was decided | [Architecture decision records](docs/adr/README.md) |
-| report a vulnerability | [Security policy](.github/SECURITY.md) |
-| see every guide, by audience | [Documentation index](docs/README.md) |
+| do something else | [Documentation](docs/README.md), by task and by reader |
 
-## Repository map
+## Development
 
-```
-specifications/   one directory per family; each major version, v<N>/, releases under its own tag prefix
-docs/             guides, governance, the fixture format, traceability, and decisions
-tools/            non-normative build and check scripts (Bun and TypeScript)
-tests/            the one list of checks, and what runs them
-taskfiles/        the task fragments Taskfile.yml includes, one per area
-.config/          every linter, formatter, and hook configuration, and the tool pins
-.github/          contributing, security, CODEOWNERS, and workflows
-.repo/            what the repository is and publishes, for the engineering conventions
-AGENTS.md         the brief for every coding agent, Claude Code included
-published.json    append-only ledger of every release (docs/publication.md#the-ledger)
-```
-
-## Contributing
+With the pinned tools installed
+([Development environment](.github/CONTRIBUTING.md#development-environment)):
 
 ```sh
-task setup   # install tooling, the Vale styles and git hooks
+task setup   # install tool dependencies, the Vale styles and git hooks
 task check   # run every check CI runs, except the CI-only steps
 ```
 
-Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before opening a pull request,
-[docs/conventions.md](docs/conventions.md) for how repository artifacts are
-named, and [docs/governance.md](docs/governance.md) for how decisions are made.
+What each directory holds is in [AGENTS.md](AGENTS.md#where-things-are).
 
 ## License
 

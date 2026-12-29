@@ -183,10 +183,10 @@ published as immutable, and `https://specifications.musher.dev/` is deployed
 from the verified assets. [docs/publication.md](publication.md) describes every
 step, the ledger, the core gate, and recovery from a failed release.
 
-Released versions are **immutable**. Tag deletion and update are blocked by
-repository ruleset, a published release's assets cannot change, and
-`published.json` is append-only: a rewritten tag, a changed asset, or an
-edited entry fails verification and stops the deploy rather than silently
+Released versions are **immutable**. Tag deletion and update are blocked by the
+organization's `release-tags` ruleset, a published release's assets cannot
+change, and `published.json` is append-only: a rewritten tag, a changed asset,
+or an edited entry fails verification and stops the deploy rather than silently
 altering a URL documented as permanent. A flawed release is corrected by publishing a
 superseding patch, and the flawed version is marked with `deprecated: true`.
 HTTP `Deprecation` and `Sunset` headers pointing at the migration guide are

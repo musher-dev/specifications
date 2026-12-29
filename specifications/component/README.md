@@ -44,9 +44,9 @@ where to begin, not what to implement.
 
 ## Builds on
 
-Core v2. [Blueprint](../blueprint/README.md) in turn applies this family. The
-authoritative list is the "Normative dependencies" table in
-[§2](v2/spec.md#envelope).
+Core v2. The authoritative list is the "Normative dependencies" table in
+[§2](v2/spec.md#envelope). Which families apply this one in turn is in
+[How the families relate](../README.md#how-the-families-relate).
 
 ## Requirement IDs
 
