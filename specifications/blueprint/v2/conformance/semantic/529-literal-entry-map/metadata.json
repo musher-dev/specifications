@@ -2,7 +2,7 @@
   "id": "semantic-529-literal-entry-map",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "requirements": [
     "BP-BIND-008"
   ],

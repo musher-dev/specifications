@@ -45,7 +45,7 @@ declares its subject as **exactly one** of `case.yaml` or `tree/`. See
 ### <a id="core-corpus"></a>Core corpus
 
 The [Musher Document Core Specification](../specifications/core/v2/spec.md) has
-a corpus of its own, at `specifications/core/v2/conformance/`, whose `cases.json`
+a corpus of its own, `conformance/` in its release, whose `cases.json`
 declares `"family": "core"`. It follows every rule on this page, and four more,
 which [core v2 §8.1](../specifications/core/v2/spec.md#core-corpus) states:
 
@@ -60,7 +60,7 @@ which [core v2 §8.1](../specifications/core/v2/spec.md#core-corpus) states:
   Parser boundary cases may contain arbitrary bytes or structures that never
   reach an envelope check.
 - **A core case cites core only.** Its `clause` and every one of its
-  `requirements` are declared in `specifications/core/v2/spec.md`.
+  `requirements` are declared in core's `spec.md`.
 
 The parser runs before a family is chosen, so an implementation covering
 more than one family runs the core corpus once rather than once per family. Each
@@ -93,7 +93,7 @@ directory without indexing it is a no-op: index entries are the contract.
   "id": "structural-001-missing-kind",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#envelope",
+  "clause": "component#envelope",
   "summary": "A document omitting the kind discriminator is rejected."
 }
 ```
@@ -103,7 +103,7 @@ directory without indexing it is a no-op: index entries are the contract.
 | `id` | REQUIRED. MUST equal the `cases.json` entry and follow `<phase>-<NNN>-<description>`. |
 | `phase` | REQUIRED. One of `parser`, `structural`, `semantic`, `admission`. Never `resolution`: see [Phases](#phases). |
 | `expected` | REQUIRED. `pass`, `fail`, or `incomplete`. |
-| `clause` | RECOMMENDED. Link to the normative clause the case exercises. Every case should trace to prose. Where the case also declares `requirements`, the two MUST be consistent: every specification declaring one of the requirements is the case's own family, core, or a normative dependency the family's §2 declares; `clause` cites the family's own `spec.md` or one of those declaring specifications; and where it cites a declaring specification, its anchor is the section holding the requirement's anchor or a section enclosing that one. A core case cites core only. |
+| `clause` | RECOMMENDED. The normative clause the case exercises, as `<family>#<anchor>`: an anchor in that family's `spec.md`, at the version the archive carries. Every case should trace to prose. Where the case also declares `requirements`, the two MUST be consistent: every specification declaring one of the requirements is the case's own family, core, or a normative dependency the family's §2 declares; `clause` cites the family's own `spec.md` or one of those declaring specifications; and where it cites a declaring specification, its anchor is the section holding the requirement's anchor or a section enclosing that one. A core case cites core only. |
 | `requirements` | RECOMMENDED. Stable requirement IDs this case pins, e.g. `["CORE-ENV-002"]`. Each MUST resolve to an anchor in a `spec.md`. |
 | `summary` | RECOMMENDED. One sentence, present tense. |
 | `document` | REQUIRED for a tree case, forbidden otherwise. Path of the document under test, relative to `tree/`. |
@@ -118,7 +118,7 @@ unsupported version, so the citation says where to look and not what is being
 pinned. `requirements` says which rule.
 
 ```json
-{ "clause": "specifications/core/v2/spec.md#envelope",
+{ "clause": "core#envelope",
   "requirements": ["CORE-ENV-002"] }
 ```
 
@@ -143,7 +143,7 @@ to a file, that a media path stays inside the item. A single `case.yaml` cannot
 state any of them, so a case may instead carry a `tree/`:
 
 ```
-specifications/blueprint/v2/conformance/semantic/003-slug-disagrees-with-directory/
+conformance/semantic/003-slug-disagrees-with-directory/
   metadata.json      "document": "acme-wiki/blueprint.yaml"
   diagnostics.json
   tree/

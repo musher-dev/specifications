@@ -2,7 +2,7 @@
   "id": "semantic-018-output-value-names-self",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#outputs",
+  "clause": "component#outputs",
   "requirements": [
     "COMP-PLACEHOLDER-001"
   ],

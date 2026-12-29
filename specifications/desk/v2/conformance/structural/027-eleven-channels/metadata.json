@@ -2,7 +2,7 @@
   "id": "structural-027-eleven-channels",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#channels",
+  "clause": "desk#channels",
   "requirements": [
     "DESK-CHANNEL-001"
   ],

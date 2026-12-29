@@ -2,6 +2,6 @@
   "id": "structural-007-charter-without-a-part",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "summary": "A charter, when present, holds at least one part."
 }

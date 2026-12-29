@@ -2,7 +2,7 @@
   "id": "semantic-131-boolean-member-into-a-string-output",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#outputs",
+  "clause": "component#outputs",
   "requirements": [
     "COMP-OUT-004"
   ],

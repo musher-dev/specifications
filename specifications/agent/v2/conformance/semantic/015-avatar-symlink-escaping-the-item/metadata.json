@@ -2,7 +2,7 @@
   "id": "semantic-015-avatar-symlink-escaping-the-item",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#profile",
+  "clause": "agent#profile",
   "requirements": [
     "LIST-MEDIA-002"
   ],

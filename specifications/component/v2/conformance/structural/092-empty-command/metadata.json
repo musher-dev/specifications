@@ -2,7 +2,7 @@
   "id": "structural-092-empty-command",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#workload",
+  "clause": "component#workload",
   "requirements": [
     "COMP-CMD-001"
   ],

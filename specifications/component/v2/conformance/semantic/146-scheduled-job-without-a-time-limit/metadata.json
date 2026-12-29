@@ -2,7 +2,7 @@
   "id": "semantic-146-scheduled-job-without-a-time-limit",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#jobs",
+  "clause": "component#jobs",
   "requirements": [
     "COMP-JOB-006",
     "COMP-JOB-007"

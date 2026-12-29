@@ -2,7 +2,7 @@
   "id": "structural-019-part-with-a-reference-and-a-name",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#parts",
+  "clause": "agent#parts",
   "requirements": [
     "AGENT-PART-001"
   ],

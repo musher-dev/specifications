@@ -2,7 +2,7 @@
   "id": "structural-016-image-with-a-tag-and-a-digest",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/computer-template/v2/spec.md#source",
+  "clause": "computer-template#source",
   "requirements": [
     "COMPUTER-SRC-001",
     "COMPUTER-SRC-002"

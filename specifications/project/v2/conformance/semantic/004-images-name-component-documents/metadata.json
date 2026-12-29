@@ -2,7 +2,7 @@
   "id": "semantic-004-images-name-component-documents",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/project/v2/spec.md#images",
+  "clause": "project#images",
   "requirements": [
     "PROJ-IMG-002"
   ],

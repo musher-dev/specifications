@@ -2,7 +2,7 @@
   "id": "semantic-009-charter-disallowed-scheme",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#charter",
+  "clause": "agent#charter",
   "requirements": [
     "LIST-MD-002"
   ],

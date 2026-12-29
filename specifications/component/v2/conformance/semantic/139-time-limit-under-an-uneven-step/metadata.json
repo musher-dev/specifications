@@ -2,7 +2,7 @@
   "id": "semantic-139-time-limit-under-an-uneven-step",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#jobs",
+  "clause": "component#jobs",
   "requirements": [
     "COMP-JOB-006"
   ],

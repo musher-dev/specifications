@@ -2,7 +2,7 @@
   "id": "structural-003-unknown-field",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#envelope",
+  "clause": "core#envelope",
   "requirements": [
     "CORE-ENV-005"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-527-closed-object-requiring-a-name-no-entry-takes",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "clause": "blueprint#recipients",
   "requirements": [
     "BP-PARAM-002"
   ],

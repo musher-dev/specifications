@@ -2,6 +2,6 @@
   "id": "structural-015-access-requirement-without-needs",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "clause": "desk#access-requirements",
   "summary": "An access requirement may name a place and no permission."
 }

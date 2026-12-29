@@ -18,17 +18,30 @@
  * nothing to do with this repository, and a check that goes red because someone
  * else's site is down teaches people to ignore it.
  *
+ * It also reads what a release will carry (docs/adr/0089 §1). A path under
+ * `specifications/` means nothing in an archive, so none may be named there
+ * outside a full URL.
+ *
  * NON-NORMATIVE, like everything under tests/ and tools/.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import {
   CLAUDE_WORKTREES_DIR,
+  CONFORMANCE_FORMAT_FILE,
+  discoverFamilies,
   Failures,
+  familyPaths,
   REPO_ROOT,
   relativeToRepo,
   VALE_STYLES_ROOT,
 } from '../../tools/src/lib/layout.ts'
+import {
+  linkTargets,
+  releasedText,
+  sourcePaths,
+  staysAsWritten,
+} from '../../tools/src/publication/prose-links.ts'
 
 /** `[text](target)`, skipping image embeds and reference definitions. */
 const MARKDOWN_LINK = /\[(?:[^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g
@@ -96,6 +109,53 @@ function anchorsOf(path: string): Set<string> {
   return anchors
 }
 
+/** Every file under a directory, or none where there is no directory. */
+function filesUnder(dir: string): string[] {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .sort()
+    .map((entry) => join(dir, entry))
+    .filter((path) => statSync(path).isFile())
+}
+
+/**
+ * Report every path under `specifications/` that a release cut from this tree
+ * would carry, and every relative link staging would leave. Returns how many
+ * files it read.
+ */
+export function checkReleasedFiles(repoRoot: string, failures: Failures): number {
+  let read = 0
+  const report = (file: string, text: string): void => {
+    read += 1
+    for (const path of sourcePaths(text))
+      failures.add(`${file}: a release carries this file, and it names ${path} (ADR 0089 §1)`)
+  }
+  const reportProse = (file: string, tag: string): void => {
+    const text = readFileSync(join(repoRoot, file), 'utf8')
+    const staged = releasedText(text, { file, tag, versions: {} })
+    for (const target of linkTargets(staged).filter((t) => !staysAsWritten(t)))
+      failures.add(`${file}: a release would carry the relative link ${target}`)
+    report(file, staged)
+  }
+
+  reportProse(CONFORMANCE_FORMAT_FILE, 'HEAD')
+  for (const { name, major } of discoverFamilies(repoRoot)) {
+    const paths = familyPaths(name, major)
+    reportProse(paths.spec, 'HEAD')
+    const data = [
+      paths.schemas,
+      paths.examples,
+      paths.conformance,
+      paths.registry,
+      paths.interfaces,
+      paths.protocols,
+    ]
+    for (const path of data.flatMap((dir) => filesUnder(join(repoRoot, dir))))
+      report(relative(repoRoot, path), readFileSync(path, 'utf8'))
+  }
+  return read
+}
+
 function main(): void {
   const failures = new Failures()
   const files = markdownFiles(REPO_ROOT)
@@ -136,7 +196,12 @@ function main(): void {
     }
   }
 
-  failures.report(`Resolved ${checked} internal link(s) across ${files.length} Markdown file(s).`)
+  const released = checkReleasedFiles(REPO_ROOT, failures)
+
+  failures.report(
+    `Resolved ${checked} internal link(s) across ${files.length} Markdown file(s), and read ` +
+      `${released} file(s) a release carries.`,
+  )
 }
 
 if (import.meta.main) main()

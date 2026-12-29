@@ -2,7 +2,7 @@
   "id": "structural-025-license-parenthesised-group",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/listing/v2/spec.md#presentation",
+  "clause": "listing#presentation",
   "requirements": [
     "LIST-LICENSE-001"
   ],

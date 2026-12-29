@@ -2,7 +2,7 @@
   "id": "parser-013-crlf-line-endings",
   "phase": "parser",
   "expected": "pass",
-  "clause": "specifications/core/v2/spec.md#yaml-profile",
+  "clause": "core#yaml-profile",
   "requirements": [
     "CORE-YAML-003"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-007-front-door-the-agent-never-reads",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#placement",
+  "clause": "agent#placement",
   "requirements": [
     "AGENT-PLACE-002"
   ],

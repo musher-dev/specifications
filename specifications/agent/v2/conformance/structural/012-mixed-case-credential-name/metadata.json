@@ -2,7 +2,7 @@
   "id": "structural-012-mixed-case-credential-name",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/agent/v2/spec.md#credentials",
+  "clause": "agent#credentials",
   "requirements": [
     "AGENT-CRED-001"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-033-node-without-compute",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/blueprint/v2/spec.md#node-compute",
+  "clause": "blueprint#node-compute",
   "requirements": [
     "BP-NODE-001"
   ],

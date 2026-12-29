@@ -2,7 +2,7 @@
   "id": "semantic-500-mount-names-an-unknown-endpoint",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#public-hosts",
+  "clause": "blueprint#public-hosts",
   "requirements": [
     "BP-HOST-003"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-099-hashed-source-without-a-form-label",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "clause": "blueprint#recipients",
   "requirements": [
     "BP-PARAM-001"
   ],

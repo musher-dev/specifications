@@ -2,7 +2,7 @@
   "id": "semantic-121-unoffered-parameter-into-a-required-input",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#deploy-form",
+  "clause": "blueprint#deploy-form",
   "requirements": [
     "BP-UI-005"
   ],

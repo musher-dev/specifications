@@ -2,7 +2,7 @@
   "id": "structural-104-withdrawn-cron-type",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#workload",
+  "clause": "component#workload",
   "requirements": [
     "COMP-TYPE-001"
   ],

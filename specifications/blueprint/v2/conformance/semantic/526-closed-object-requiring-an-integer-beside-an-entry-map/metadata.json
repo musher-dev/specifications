@@ -2,7 +2,7 @@
   "id": "semantic-526-closed-object-requiring-an-integer-beside-an-entry-map",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "clause": "blueprint#recipients",
   "requirements": [
     "BP-PARAM-002"
   ],

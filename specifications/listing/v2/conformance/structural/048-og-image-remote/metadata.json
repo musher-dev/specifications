@@ -2,6 +2,6 @@
   "id": "structural-048-og-image-remote",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "summary": "A remote URL as ogImage is rejected; it is a media path."
 }

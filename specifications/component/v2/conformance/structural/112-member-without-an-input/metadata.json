@@ -2,7 +2,7 @@
   "id": "structural-112-member-without-an-input",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#outputs",
+  "clause": "component#outputs",
   "requirements": [
     "COMP-OUT-004"
   ],

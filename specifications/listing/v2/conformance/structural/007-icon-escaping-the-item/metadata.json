@@ -2,6 +2,6 @@
   "id": "structural-007-icon-escaping-the-item",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "summary": "A media path spelling a traversal is rejected before containment is considered."
 }

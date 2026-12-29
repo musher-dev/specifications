@@ -2,7 +2,7 @@
   "id": "semantic-004-channel-uses-an-unknown-account",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#accounts",
+  "clause": "agent#accounts",
   "requirements": [
     "AGENT-ACCOUNT-001"
   ],

@@ -65,7 +65,8 @@ export const CHECKS: readonly Check[] = [
   {
     task: 'check:links',
     group: 'lint',
-    proves: 'Every internal Markdown link and anchor resolves',
+    proves:
+      'Every internal Markdown link and anchor resolves, and no file a release carries names a path in the source tree of the specifications',
   },
   {
     task: 'check:adr',

@@ -2,7 +2,7 @@
   "id": "structural-031-hosted-without-a-revision",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/agent/v2/spec.md#runs-on",
+  "clause": "agent#runs-on",
   "requirements": [
     "AGENT-RUN-001"
   ],

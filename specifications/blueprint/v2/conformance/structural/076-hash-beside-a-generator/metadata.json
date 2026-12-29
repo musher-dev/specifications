@@ -2,7 +2,7 @@
   "id": "structural-076-hash-beside-a-generator",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#parameters",
+  "clause": "blueprint#parameters",
   "requirements": [
     "BP-PARAM-010"
   ],

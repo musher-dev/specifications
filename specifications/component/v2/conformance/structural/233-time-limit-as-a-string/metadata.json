@@ -2,7 +2,7 @@
   "id": "structural-233-time-limit-as-a-string",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#jobs",
+  "clause": "component#jobs",
   "requirements": [
     "COMP-JOB-005"
   ],

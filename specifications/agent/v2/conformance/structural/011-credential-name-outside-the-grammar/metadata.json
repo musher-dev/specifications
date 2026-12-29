@@ -2,7 +2,7 @@
   "id": "structural-011-credential-name-outside-the-grammar",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#credentials",
+  "clause": "agent#credentials",
   "requirements": [
     "AGENT-CRED-001"
   ],

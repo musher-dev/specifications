@@ -2,7 +2,7 @@
   "id": "semantic-071-no-compute-on-a-job-node",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#node-compute",
+  "clause": "blueprint#node-compute",
   "requirements": [
     "BP-NODE-001"
   ],

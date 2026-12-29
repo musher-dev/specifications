@@ -2,7 +2,7 @@
   "id": "structural-128-expected-status-as-a-string",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-EP-008"
   ],

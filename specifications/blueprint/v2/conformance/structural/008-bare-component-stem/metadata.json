@@ -2,6 +2,6 @@
   "id": "structural-008-bare-component-stem",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "clause": "blueprint#component-reference",
   "summary": "A reference carrying neither a relative-path prefix nor a UUID matches no resolver and is rejected."
 }

@@ -2,7 +2,7 @@
   "id": "semantic-011-charter-html-in-a-code-fence",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/agent/v2/spec.md#charter",
+  "clause": "agent#charter",
   "requirements": [
     "LIST-MD-001"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-002-grant-via-an-unknown-slot",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#access",
+  "clause": "agent#access",
   "requirements": [
     "AGENT-ACCESS-001"
   ],

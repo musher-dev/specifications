@@ -2,7 +2,7 @@
   "id": "semantic-120-parameter-default-to-a-sensitive-input",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#value-sources",
+  "clause": "blueprint#value-sources",
   "requirements": [
     "BP-PARAM-014"
   ],

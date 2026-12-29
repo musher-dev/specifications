@@ -2,7 +2,7 @@
   "id": "semantic-002-charter-at-the-bound",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/desk/v2/spec.md#written-out",
+  "clause": "desk#written-out",
   "requirements": [
     "DESK-CHARTER-001"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-336-provided-connection-on-an-external-component",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#provided-connections",
+  "clause": "component#provided-connections",
   "requirements": [
     "COMP-CONNECTION-004"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-098-bcrypt-of-a-source-too-long",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#value-sources",
+  "clause": "blueprint#value-sources",
   "requirements": [
     "BP-PARAM-012"
   ],

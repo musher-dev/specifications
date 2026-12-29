@@ -2,7 +2,7 @@
   "id": "structural-020-success-criteria-at-the-bounds",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "requirements": [
     "DESK-CHARTER-002"
   ],

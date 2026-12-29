@@ -2,7 +2,7 @@
   "id": "structural-008-missing-spec",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#envelope",
+  "clause": "core#envelope",
   "requirements": [
     "CORE-ENV-004"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-010-kind-of-work-key-outside-the-grammar",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#kinds-of-work",
+  "clause": "desk#kinds-of-work",
   "requirements": [
     "DESK-WORK-001"
   ],

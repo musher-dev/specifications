@@ -2,7 +2,7 @@
   "id": "semantic-025-reject-malformed-reference",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#reference-grammar",
+  "clause": "core#reference-grammar",
   "requirements": [
     "CORE-PLACEHOLDER-001"
   ],

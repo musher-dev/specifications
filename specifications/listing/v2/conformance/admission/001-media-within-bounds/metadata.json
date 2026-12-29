@@ -2,7 +2,7 @@
   "id": "admission-001-media-within-bounds",
   "phase": "admission",
   "expected": "pass",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "requirements": [
     "LIST-MEDIA-005"
   ],

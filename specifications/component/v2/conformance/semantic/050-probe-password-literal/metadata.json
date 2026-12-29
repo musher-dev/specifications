@@ -2,7 +2,7 @@
   "id": "semantic-050-probe-password-literal",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-EP-010"
   ],

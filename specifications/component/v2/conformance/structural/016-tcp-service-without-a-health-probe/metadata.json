@@ -2,6 +2,6 @@
   "id": "structural-016-tcp-service-without-a-health-probe",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "summary": "A SERVICE whose only endpoint is TCP validates without any health probe."
 }

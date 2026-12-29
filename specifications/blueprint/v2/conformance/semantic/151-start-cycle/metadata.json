@@ -2,7 +2,7 @@
   "id": "semantic-151-start-cycle",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#start-order",
+  "clause": "blueprint#start-order",
   "requirements": [
     "BP-ORDER-003"
   ],

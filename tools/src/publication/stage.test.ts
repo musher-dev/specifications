@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { dirname as dirnameOf, join } from 'node:path'
 import { git, readBlobAtRef, tagCommit } from '../lib/git.ts'
 import {
+  CONFORMANCE_FORMAT_FILE,
   CORE_FAMILY,
   familyPaths,
   LEDGER_FILE,
@@ -377,6 +378,29 @@ describe('stageRelease', () => {
       requires: { core: '1.0.0' },
       tag: 'component/v1.0.0',
     })
+  })
+
+  test('the prose it carries links to published pages, never into the source tree', async () => {
+    const { fx, p } = await withCore()
+    fx.writeFile(CONFORMANCE_FORMAT_FILE, `# Format\n\n[core](../${CORE.spec}#scope)\n`)
+    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
+    const out = outDir()
+    stage(fx, 'component/v1.0.0', out)
+    const archive = join(out, 'component-v1.0.0.tar.gz')
+    const core = 'https://specifications.musher.dev/reference/core/v1.0.0/spec/'
+
+    expect(readBlobAtRef(fx.root, 'component/v1.0.0', COMPONENT.spec)?.toString()).toContain(
+      '[core](../../core/v1/spec.md)',
+    )
+    expect(member(archive, 'component-v1/spec.md')).toContain(`[core](${core})`)
+    expect(member(archive, 'component-v1/conformance/README.md')).toContain(`[core](${core}#scope)`)
+  })
+
+  test('refuses prose whose link leaves the repository', async () => {
+    const { fx, p } = await withCore()
+    fx.writeFile(CONFORMANCE_FORMAT_FILE, '[x](../../elsewhere.md)\n')
+    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
+    expect(refusal(() => stage(fx, 'component/v1.0.0', outDir()))).toMatch(/escapes the repository/)
   })
 
   test('release.json is the conventions release record of the schema interface', async () => {

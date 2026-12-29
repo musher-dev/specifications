@@ -2,7 +2,7 @@
   "id": "structural-040-model-with-preferred-models",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/agent/v2/spec.md#parts",
+  "clause": "agent#parts",
   "requirements": [
     "AGENT-PART-003"
   ],

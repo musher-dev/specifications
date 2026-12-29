@@ -2,7 +2,7 @@
   "id": "semantic-163-template-output-path-without-outputs",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "requirements": [
     "BP-BIND-009"
   ],

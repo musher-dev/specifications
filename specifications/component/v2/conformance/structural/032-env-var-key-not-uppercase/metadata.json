@@ -2,7 +2,7 @@
   "id": "structural-032-env-var-key-not-uppercase",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#env-vars",
+  "clause": "component#env-vars",
   "summary": "An input target outside the POSIX environment-variable grammar is rejected.",
   "requirements": [
     "COMP-ENVVAR-004"

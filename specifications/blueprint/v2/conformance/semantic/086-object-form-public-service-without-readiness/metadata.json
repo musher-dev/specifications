@@ -2,7 +2,7 @@
   "id": "semantic-086-object-form-public-service-without-readiness",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#node-graph",
+  "clause": "blueprint#node-graph",
   "requirements": [
     "BP-NODE-005"
   ],

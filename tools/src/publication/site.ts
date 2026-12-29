@@ -40,7 +40,6 @@ import {
   inRepo,
   isExampleFile,
   type Json,
-  parseSpecPath,
   RELEASE_CACHE_DIR,
   REPO_ROOT,
   REPO_URL,
@@ -64,6 +63,7 @@ import {
   serializeLedger,
   taggedEntries,
 } from './ledger.ts'
+import { blobUrl, RESERVED_PATH, repoTarget, specPagePath, staysAsWritten } from './prose-links.ts'
 import { aliasUrl, discoverReleases, pinnedUrl, sha256, stampId } from './releases.ts'
 import { unrecordedVersions } from './verify.ts'
 
@@ -155,9 +155,6 @@ function write(path: string, contents: string | Buffer): void {
 function checksumFile(hash: string, fileName: string): string {
   return `${hash}  ${fileName}\n`
 }
-
-/** The one top-level path a family may not be named after. */
-const RESERVED_PATH = 'reference'
 
 /**
  * One rendered reference: a family at a version, and the bytes it describes.
@@ -851,24 +848,13 @@ function linkResolver(
   target: ReferenceTarget,
   rendered: readonly ReferenceTarget[],
 ): (href: string) => string {
-  const paths = releaseDirPaths(target.dir)
-  const from = paths.dir
+  const { spec } = releaseDirPaths(target.dir)
   return (href: string): string => {
-    if (href.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(href)) return href
+    if (staysAsWritten(href)) return href
+    const link = repoTarget(spec, href)
 
-    const [rawPath = '', fragment] = href.split('#')
-    const resolved = posixResolve(from, rawPath)
-    const suffix = fragment === undefined ? '' : `#${fragment}`
-    if (resolved === null) {
-      throw new Error(
-        `${paths.spec}: link target ${href} escapes the repository and cannot be rewritten. ` +
-          'Add a case to linkResolver rather than publishing a link that goes nowhere.',
-      )
-    }
-
-    const sibling = parseSpecPath(resolved)
-    if (sibling !== null) {
-      const { name: family, major } = sibling
+    if (link.spec !== null) {
+      const { name: family, major } = link.spec
       const pinned = target.requires?.[family]
       const peer =
         pinned !== undefined
@@ -880,25 +866,11 @@ function linkResolver(
         throw new Error(
           `${target.ref}: missing reference for pinned dependency ${family}/v${pinned}`,
         )
-      if (peer !== undefined) return `/${RESERVED_PATH}/${family}/${peer.version}/spec/${suffix}`
+      if (peer !== undefined) return `${specPagePath(family, peer.version)}${link.suffix}`
     }
 
-    return `${REPO_URL}/blob/${target.ref}/${resolved}${suffix}`
+    return blobUrl(target.ref, link)
   }
-}
-
-/** Resolve `../../x/y.md` against a repository-relative directory. */
-function posixResolve(from: string, href: string): string | null {
-  const parts = from.split('/')
-  for (const segment of href.split('/')) {
-    if (segment === '.' || segment === '') continue
-    if (segment === '..') {
-      if (parts.pop() === undefined) return null
-      continue
-    }
-    parts.push(segment)
-  }
-  return parts.length === 0 ? null : parts.join('/')
 }
 
 /**

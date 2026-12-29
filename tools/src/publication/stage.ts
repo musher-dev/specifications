@@ -92,7 +92,8 @@ import {
   type PinnedDependency,
 } from './dependency-gate.ts'
 import { readCachedBundle, readPendingReleases } from './fetch.ts'
-import { type Ledger, ledgerAtRef, sameEntry } from './ledger.ts'
+import { type Ledger, type LedgerEntry, ledgerAtRef, sameEntry } from './ledger.ts'
+import { releasedText } from './prose-links.ts'
 import {
   type Declarations,
   type DeclaredInterface,
@@ -155,6 +156,29 @@ function requireFile(repoRoot: string, ref: string, from: string, to: string): v
   const bytes = readBlobAtRef(repoRoot, ref, from)
   if (bytes === null) throw new StageError(`${ref}: ${from} does not exist at that ref`)
   writeMember(to, bytes)
+}
+
+/**
+ * Copy a Markdown file with its relative links made full URLs: they were written
+ * for this repository, and the archive has another shape (docs/adr/0089 §1).
+ */
+function requireProse(
+  repoRoot: string,
+  release: { readonly tag: string; readonly entry: LedgerEntry },
+  from: string,
+  to: string,
+): void {
+  const { tag, entry } = release
+  const parsed = parseReleaseTag(tag)
+  if (parsed === null) throw new StageError(`${tag} is not a release tag`)
+  const bytes = readBlobAtRef(repoRoot, tag, from)
+  if (bytes === null) throw new StageError(`${tag}: ${from} does not exist at that ref`)
+  const versions = { ...entry.requires, [parsed.family]: parsed.version }
+  try {
+    writeMember(to, releasedText(bytes.toString('utf8'), { file: from, tag, versions }))
+  } catch (error) {
+    throw new StageError(`${tag}: ${(error as Error).message}`)
+  }
 }
 
 function writeMember(path: string, bytes: Buffer | string): void {
@@ -384,7 +408,7 @@ export function stageRelease(
 
   try {
     // Before the release record, which lists it (docs/adr/0076).
-    requireFile(repoRoot, tag, dir.spec, join(root, 'spec.md'))
+    requireProse(repoRoot, { tag, entry }, dir.spec, join(root, 'spec.md'))
     if (isCore(release.family)) {
       if (entry.bundleSha256 !== null) {
         throw new StageError(`${tag}: core publishes no schema, so bundleSha256 must be null`)
@@ -456,11 +480,11 @@ export function stageRelease(
         if (!sibling && pendingDependencies.has(dependency.tag))
           throw new StageError(`${tag}: dependency ${dependency.tag} has not been published`)
         const paths = releaseDirPaths(dependency.entry.path)
-        requireFile(repoRoot, dependency.tag, paths.spec, join(root, family, 'spec.md'))
+        requireProse(repoRoot, dependency, paths.spec, join(root, family, 'spec.md'))
         requireTree(repoRoot, dependency.tag, paths.conformance, join(root, family, 'conformance'))
-        requireFile(
+        requireProse(
           repoRoot,
-          dependency.tag,
+          dependency,
           CONFORMANCE_FORMAT_FILE,
           join(root, family, 'conformance', 'README.md'),
         )
@@ -513,9 +537,9 @@ export function stageRelease(
     }
 
     requireTree(repoRoot, tag, dir.conformance, join(root, 'conformance'))
-    requireFile(
+    requireProse(
       repoRoot,
-      tag,
+      { tag, entry },
       CONFORMANCE_FORMAT_FILE,
       join(root, ...CONFORMANCE_FORMAT_ARCHIVE_PATH.split('/')),
     )

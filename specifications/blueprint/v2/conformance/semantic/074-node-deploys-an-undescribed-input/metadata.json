@@ -2,7 +2,7 @@
   "id": "semantic-074-node-deploys-an-undescribed-input",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "clause": "blueprint#component-reference",
   "requirements": [
     "BP-REF-003"
   ],

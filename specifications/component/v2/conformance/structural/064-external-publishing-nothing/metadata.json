@@ -2,6 +2,6 @@
   "id": "structural-064-external-publishing-nothing",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#external",
+  "clause": "component#external",
   "summary": "An EXTERNAL component whose outputs mapping is empty is structurally valid: the obligation is COMP-EXT-003’s, at publication."
 }

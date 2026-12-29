@@ -2,7 +2,7 @@
   "id": "structural-123-probe-expects-a-401",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-EP-008"
   ],

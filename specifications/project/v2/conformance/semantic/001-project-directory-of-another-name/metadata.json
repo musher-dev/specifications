@@ -2,7 +2,7 @@
   "id": "semantic-001-project-directory-of-another-name",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/project/v2/spec.md#identity",
+  "clause": "project#identity",
   "requirements": [
     "PROJ-LOC-001",
     "PROJ-ID-001",

@@ -2,7 +2,7 @@
   "id": "semantic-014-charter-image-absent",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "requirements": [
     "LIST-MEDIA-001"
   ],

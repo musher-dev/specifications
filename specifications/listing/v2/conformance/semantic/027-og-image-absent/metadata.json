@@ -2,7 +2,7 @@
   "id": "semantic-027-og-image-absent",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "requirements": [
     "LIST-MEDIA-001"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-515-export-names-an-unknown-endpoint",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#exports",
+  "clause": "blueprint#exports",
   "requirements": [
     "BP-EXPORT-002"
   ],

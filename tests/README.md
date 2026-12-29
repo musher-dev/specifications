@@ -59,7 +59,7 @@ Two checks hold a `spec.md`'s rules to their cases.
 | `check:config` | `ci:lint` | The repository root holds only `ROOT_ENTRIES` (CFG-09) |
 | `check:commits` | `ci:lint` | Every copy of the commit vocabulary agrees with `.config/commits/committed.toml` |
 | `check:terms` | `ci:lint` | Term records in `docs/terminology.yaml` are valid, every v2 identifier is claimed by a record, no banned alias is used, and every defined term has a record |
-| `check:links` | `ci:lint` | Every internal Markdown link and anchor resolves |
+| `check:links` | `ci:lint` | Every internal Markdown link and anchor resolves, and no file a release carries names a path in the source tree of the specifications |
 | `check:adr` | `ci:lint` | ADR numbering, headers and relations hold, and an accepted ADR changed only in its link targets (ADR-01..ADR-04) |
 | `check:md` | `ci:lint` | markdownlint finds no fault in any Markdown file |
 | `check:spelling` | `ci:lint` | Prose, tooling sources and schema descriptions are spelled correctly |

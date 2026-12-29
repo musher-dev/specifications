@@ -2,7 +2,7 @@
   "id": "structural-011-url-field-disallowed-scheme",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#presentation",
+  "clause": "listing#presentation",
   "requirements": [
     "LIST-URL-001"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-032-compute-with-zero-vcpus",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#compute",
+  "clause": "computer-template#compute",
   "requirements": [
     "COMPUTER-COMPUTE-001"
   ],

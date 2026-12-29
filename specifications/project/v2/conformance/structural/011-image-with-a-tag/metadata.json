@@ -2,7 +2,7 @@
   "id": "structural-011-image-with-a-tag",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/project/v2/spec.md#images",
+  "clause": "project#images",
   "requirements": [
     "PROJ-IMG-001"
   ],

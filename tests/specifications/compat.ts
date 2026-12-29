@@ -135,6 +135,20 @@ function relax(
   if (existsSync(diagnostics)) rmSync(diagnostics)
 }
 
+/** A clause as cases cited it before docs/adr/0089 §1: a path to a spec.md at the tag. */
+const PATH_CLAUSE = /^specifications\/([a-z][a-z0-9-]*)\/v\d+\/spec\.md#/
+
+/**
+ * Write a released case's older `clause` the way cases cite one now.
+ *
+ * Only a replay reads the older form. What the clause points at is the same,
+ * and it decides no verdict. A case that cites one the new way is left alone.
+ */
+export function restateClause(metadata: CaseMetadata): CaseMetadata {
+  if (metadata.clause === undefined || !PATH_CLAUSE.test(metadata.clause)) return metadata
+  return { ...metadata, clause: metadata.clause.replace(PATH_CLAUSE, '$1#') }
+}
+
 /**
  * Every file of one part at the release's tag, with its bytes, read in one
  * batch: `partFiles` decides which files there must be, and this reads them.
@@ -304,7 +318,10 @@ export function replayRelease(
       // Rejections also pin observable meaning; replay all implemented cases.
       const { outcome, failures: found } = candidate.verdict(input, () => {
         for (const file of files) write(file.rel, file.bytes)
-        relax(scratch, release.tag, casePath, metadata, relaxed)
+        const restated = restateClause(metadata)
+        if (restated !== metadata)
+          write(join(casePath, CASE_METADATA_FILE), Buffer.from(JSON.stringify(restated)))
+        relax(scratch, release.tag, casePath, restated, relaxed)
         const own = new Failures()
         const outcome = runCase(
           context,

@@ -2,7 +2,7 @@
   "id": "structural-105-template-binding",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "requirements": [
     "BP-BIND-003",
     "BP-BIND-010"

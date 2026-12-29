@@ -2,7 +2,7 @@
   "id": "semantic-509-default-outside-closed-options",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#deploy-form",
+  "clause": "blueprint#deploy-form",
   "requirements": [
     "BP-UI-007"
   ],

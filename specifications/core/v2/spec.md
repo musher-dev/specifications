@@ -888,7 +888,7 @@ while skipping any case that scope requires.
 
 ### <a id="core-corpus"></a>8.1 The core corpus
 
-The core corpus is [`specifications/core/v2/conformance/`](conformance/), and it
+The core corpus is [`conformance/`](conformance/), beside this document, and it
 holds `parser` cases only. A `structural` case needs a schema, and this document
 releases none; a case about an item needs a document of some family inside a
 directory.

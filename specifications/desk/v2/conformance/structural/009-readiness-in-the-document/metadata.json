@@ -2,6 +2,6 @@
   "id": "structural-009-readiness-in-the-document",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#readiness",
+  "clause": "desk#readiness",
   "summary": "Readiness is read, never kept; a document has no field for it."
 }

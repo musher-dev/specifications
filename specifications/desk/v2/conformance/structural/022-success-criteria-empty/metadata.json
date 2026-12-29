@@ -2,7 +2,7 @@
   "id": "structural-022-success-criteria-empty",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "requirements": [
     "DESK-CHARTER-002"
   ],

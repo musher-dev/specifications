@@ -2,7 +2,7 @@
   "id": "semantic-524-exports-namespace-in-a-template",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#reference-grammar",
+  "clause": "core#reference-grammar",
   "requirements": [
     "CORE-PLACEHOLDER-003"
   ],

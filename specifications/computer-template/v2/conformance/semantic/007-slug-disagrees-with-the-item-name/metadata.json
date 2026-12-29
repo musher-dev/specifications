@@ -2,7 +2,7 @@
   "id": "semantic-007-slug-disagrees-with-the-item-name",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#identity",
+  "clause": "computer-template#identity",
   "requirements": [
     "CORE-ITEM-001"
   ],

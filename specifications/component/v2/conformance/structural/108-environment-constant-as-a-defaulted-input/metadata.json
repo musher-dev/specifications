@@ -2,6 +2,6 @@
   "id": "structural-108-environment-constant-as-a-defaulted-input",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#env-vars",
+  "clause": "component#env-vars",
   "summary": "A constant written as an input with a default and a target validates."
 }

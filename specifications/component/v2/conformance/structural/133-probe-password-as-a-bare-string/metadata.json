@@ -2,7 +2,7 @@
   "id": "structural-133-probe-password-as-a-bare-string",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-EP-009"
   ],

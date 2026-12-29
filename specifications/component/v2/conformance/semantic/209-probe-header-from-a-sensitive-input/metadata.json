@@ -2,7 +2,7 @@
   "id": "semantic-209-probe-header-from-a-sensitive-input",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-PROBE-005"
   ],

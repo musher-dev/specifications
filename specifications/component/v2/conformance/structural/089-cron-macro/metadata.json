@@ -2,7 +2,7 @@
   "id": "structural-089-cron-macro",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#jobs",
+  "clause": "component#jobs",
   "requirements": [
     "COMP-JOB-002"
   ],

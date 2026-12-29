@@ -2,7 +2,7 @@
   "id": "semantic-004-two-requirements-on-one-resource",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "clause": "desk#access-requirements",
   "requirements": [
     "DESK-ACCESS-001"
   ],

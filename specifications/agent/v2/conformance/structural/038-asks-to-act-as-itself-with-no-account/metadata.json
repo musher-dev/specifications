@@ -2,7 +2,7 @@
   "id": "structural-038-asks-to-act-as-itself-with-no-account",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/agent/v2/spec.md#acts-as",
+  "clause": "agent#acts-as",
   "requirements": [
     "AGENT-ACTS-001"
   ],

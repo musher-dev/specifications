@@ -2,7 +2,7 @@
   "id": "semantic-003-slug-disagrees-with-directory",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#item-identity",
+  "clause": "core#item-identity",
   "requirements": [
     "CORE-ITEM-001"
   ],

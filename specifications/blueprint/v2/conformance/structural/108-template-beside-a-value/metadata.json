@@ -2,7 +2,7 @@
   "id": "structural-108-template-beside-a-value",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "requirements": [
     "BP-BIND-003"
   ],

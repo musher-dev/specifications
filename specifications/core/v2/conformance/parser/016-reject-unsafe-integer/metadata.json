@@ -2,7 +2,7 @@
   "id": "parser-016-reject-unsafe-integer",
   "phase": "parser",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#yaml-profile",
+  "clause": "core#yaml-profile",
   "requirements": [
     "CORE-YAML-013"
   ],

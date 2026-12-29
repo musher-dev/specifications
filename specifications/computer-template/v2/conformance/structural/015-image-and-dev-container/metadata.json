@@ -2,7 +2,7 @@
   "id": "structural-015-image-and-dev-container",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#source",
+  "clause": "computer-template#source",
   "requirements": [
     "COMPUTER-SRC-001"
   ],

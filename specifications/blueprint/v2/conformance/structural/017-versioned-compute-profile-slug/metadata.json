@@ -2,6 +2,6 @@
   "id": "structural-017-versioned-compute-profile-slug",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#node-compute",
+  "clause": "blueprint#node-compute",
   "summary": "A node names a bare profile slug, not the versioned form."
 }

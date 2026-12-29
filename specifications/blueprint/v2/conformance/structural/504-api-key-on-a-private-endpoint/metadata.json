@@ -2,7 +2,7 @@
   "id": "structural-504-api-key-on-a-private-endpoint",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-ACCESS-016"
   ],

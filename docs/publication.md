@@ -181,6 +181,14 @@ as `component-v2/`. A kind family archive's directory holds:
   repository that vendors the archive keeps it unchanged, and checks its copy
   against it offline.
 
+An archive names no path under `specifications/`. Staging makes each relative link
+in `spec.md` and in the fixture format a full URL: the site's page for a
+specification, at the version the release was built against, and otherwise the
+file on GitHub at the release's tag
+([ADR 0089](adr/0089-a-version-belongs-to-what-is-published.md) §1). Releases
+before that decision carry their links as this repository writes them, and their
+cases cite a clause by path.
+
 An archive cut before
 [ADR 0037](adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)
 has no conventions record, and carries `specification.json`'s content as

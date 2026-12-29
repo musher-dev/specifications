@@ -2,7 +2,7 @@
   "id": "semantic-055-connection-binding-names-unknown-parameter",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#connections",
+  "clause": "blueprint#connections",
   "requirements": [
     "BP-CONNECTION-001"
   ],

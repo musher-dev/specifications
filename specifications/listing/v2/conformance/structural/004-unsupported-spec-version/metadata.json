@@ -2,7 +2,7 @@
   "id": "structural-004-unsupported-spec-version",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#envelope",
+  "clause": "core#envelope",
   "requirements": [
     "CORE-ENV-006"
   ],

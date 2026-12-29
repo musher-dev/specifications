@@ -2,7 +2,7 @@
   "id": "semantic-167-literal-template-into-a-sensitive-input",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "requirements": [
     "BP-BIND-012",
     "BP-BIND-009",

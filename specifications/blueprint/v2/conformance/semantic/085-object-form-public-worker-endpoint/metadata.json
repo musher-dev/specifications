@@ -2,7 +2,7 @@
   "id": "semantic-085-object-form-public-worker-endpoint",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#node-graph",
+  "clause": "blueprint#node-graph",
   "requirements": [
     "BP-NODE-005"
   ],

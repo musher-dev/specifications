@@ -2,7 +2,7 @@
   "id": "semantic-086-input-with-no-target-that-nothing-reads",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#inputs",
+  "clause": "component#inputs",
   "requirements": [
     "COMP-INPUT-001"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-079-viewer-identity-read-through-a-bare-public-exposure",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-NODE-007"
   ],

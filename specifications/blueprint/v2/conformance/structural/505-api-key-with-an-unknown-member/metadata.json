@@ -2,7 +2,7 @@
   "id": "structural-505-api-key-with-an-unknown-member",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-ACCESS-016"
   ],

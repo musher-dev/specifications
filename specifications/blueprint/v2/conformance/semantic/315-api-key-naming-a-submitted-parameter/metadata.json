@@ -2,7 +2,7 @@
   "id": "semantic-315-api-key-naming-a-submitted-parameter",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-ACCESS-016"
   ],

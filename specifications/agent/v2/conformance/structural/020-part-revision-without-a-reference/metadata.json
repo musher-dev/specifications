@@ -2,7 +2,7 @@
   "id": "structural-020-part-revision-without-a-reference",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#parts",
+  "clause": "agent#parts",
   "requirements": [
     "AGENT-PART-001"
   ],

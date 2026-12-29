@@ -2,7 +2,7 @@
   "id": "structural-102-start-condition-without-a-condition",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#start-order",
+  "clause": "blueprint#start-order",
   "requirements": [
     "BP-ORDER-001"
   ],

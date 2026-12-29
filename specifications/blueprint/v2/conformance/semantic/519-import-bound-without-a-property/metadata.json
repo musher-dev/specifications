@@ -2,7 +2,7 @@
   "id": "semantic-519-import-bound-without-a-property",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#exports",
+  "clause": "blueprint#exports",
   "requirements": [
     "BP-EXPORT-004"
   ],

@@ -2,7 +2,7 @@
   "id": "admission-004-screenshot-too-wide",
   "phase": "admission",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "requirements": [
     "LIST-MEDIA-005"
   ],

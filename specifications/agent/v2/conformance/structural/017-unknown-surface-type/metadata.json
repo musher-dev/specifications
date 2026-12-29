@@ -2,6 +2,6 @@
   "id": "structural-017-unknown-surface-type",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#surfaces",
+  "clause": "agent#surfaces",
   "summary": "A surface type outside the closed set is rejected."
 }

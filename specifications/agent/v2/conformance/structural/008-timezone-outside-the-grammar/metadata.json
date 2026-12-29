@@ -2,7 +2,7 @@
   "id": "structural-008-timezone-outside-the-grammar",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#profile",
+  "clause": "agent#profile",
   "requirements": [
     "AGENT-PROFILE-001"
   ],

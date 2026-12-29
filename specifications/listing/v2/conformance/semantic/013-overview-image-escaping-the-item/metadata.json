@@ -2,7 +2,7 @@
   "id": "semantic-013-overview-image-escaping-the-item",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "requirements": [
     "LIST-MEDIA-002"
   ],

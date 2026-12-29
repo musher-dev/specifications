@@ -2,7 +2,7 @@
   "id": "semantic-166-template-names-a-connection-parameter",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "requirements": [
     "BP-BIND-009"
   ],

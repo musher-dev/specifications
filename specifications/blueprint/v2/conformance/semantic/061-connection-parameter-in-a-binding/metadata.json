@@ -2,7 +2,7 @@
   "id": "semantic-061-connection-parameter-in-a-binding",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#connections",
+  "clause": "blueprint#connections",
   "requirements": [
     "BP-CONNECTION-001"
   ],

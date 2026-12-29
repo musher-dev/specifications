@@ -2,7 +2,7 @@
   "id": "semantic-505-template-names-an-unknown-node",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "requirements": [
     "BP-BIND-009"
   ],

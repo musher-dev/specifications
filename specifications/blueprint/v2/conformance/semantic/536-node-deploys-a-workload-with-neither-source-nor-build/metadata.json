@@ -2,7 +2,7 @@
   "id": "semantic-536-node-deploys-a-workload-with-neither-source-nor-build",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "clause": "blueprint#component-reference",
   "requirements": [
     "BP-REF-003"
   ],

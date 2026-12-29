@@ -2,7 +2,7 @@
   "id": "semantic-008-ceiling-left-out",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "clause": "desk#access-requirements",
   "requirements": [
     "DESK-ACCESS-002",
     "DESK-ACCESS-003"

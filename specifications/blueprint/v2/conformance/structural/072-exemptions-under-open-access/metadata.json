@@ -2,7 +2,7 @@
   "id": "structural-072-exemptions-under-open-access",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-NODE-006"
   ],

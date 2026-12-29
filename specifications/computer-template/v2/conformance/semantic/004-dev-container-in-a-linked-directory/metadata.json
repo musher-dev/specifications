@@ -2,7 +2,7 @@
   "id": "semantic-004-dev-container-in-a-linked-directory",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "clause": "computer-template#dev-container",
   "requirements": [
     "COMPUTER-DEV-003"
   ],

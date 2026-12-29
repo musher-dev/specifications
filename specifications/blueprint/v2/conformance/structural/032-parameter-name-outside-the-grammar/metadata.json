@@ -2,6 +2,6 @@
   "id": "structural-032-parameter-name-outside-the-grammar",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#parameters",
+  "clause": "blueprint#parameters",
   "summary": "A parameter name outside the input grammar is rejected."
 }

@@ -2,7 +2,7 @@
   "id": "semantic-537-node-awaits-a-build-and-misses-an-endpoint",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "clause": "blueprint#component-reference",
   "requirements": [
     "BP-REF-003"
   ],

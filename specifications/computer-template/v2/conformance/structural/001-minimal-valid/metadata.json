@@ -2,7 +2,7 @@
   "id": "structural-001-minimal-valid",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/computer-template/v2/spec.md#identity",
+  "clause": "computer-template#identity",
   "requirements": [
     "COMPUTER-ID-001"
   ],

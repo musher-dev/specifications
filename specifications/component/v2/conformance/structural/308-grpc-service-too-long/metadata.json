@@ -2,7 +2,7 @@
   "id": "structural-308-grpc-service-too-long",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-PROBE-002"
   ],

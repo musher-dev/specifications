@@ -2,7 +2,7 @@
   "id": "structural-007-slug-outside-the-grammar",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#identity",
+  "clause": "computer-template#identity",
   "requirements": [
     "COMPUTER-ID-001"
   ],

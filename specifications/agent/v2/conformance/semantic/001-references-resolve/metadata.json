@@ -2,7 +2,7 @@
   "id": "semantic-001-references-resolve",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/agent/v2/spec.md#accounts",
+  "clause": "agent#accounts",
   "requirements": [
     "AGENT-ACCOUNT-001"
   ],
