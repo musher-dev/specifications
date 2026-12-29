@@ -2,7 +2,7 @@
   "id": "semantic-213-file-from-a-sensitive-input",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#files",
+  "clause": "component#files",
   "requirements": [
     "COMP-FILE-002"
   ],

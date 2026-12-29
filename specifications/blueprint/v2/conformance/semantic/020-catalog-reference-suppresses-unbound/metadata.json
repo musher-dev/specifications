@@ -2,7 +2,7 @@
   "id": "semantic-020-catalog-reference-suppresses-unbound",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "clause": "blueprint#recipients",
   "requirements": [
     "BP-PARAM-001"
   ],

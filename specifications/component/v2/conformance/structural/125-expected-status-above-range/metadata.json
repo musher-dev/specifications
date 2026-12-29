@@ -2,7 +2,7 @@
   "id": "structural-125-expected-status-above-range",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-EP-008"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-141-time-limit-across-the-end-of-a-year",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#jobs",
+  "clause": "component#jobs",
   "requirements": [
     "COMP-JOB-006"
   ],

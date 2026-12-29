@@ -2,7 +2,7 @@
   "id": "structural-322-disclosed-on-a-submitted-parameter",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#deploy-form",
+  "clause": "blueprint#deploy-form",
   "requirements": [
     "BP-UI-009"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-029-og-image-at-its-size-bound",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "requirements": [
     "LIST-MEDIA-004"
   ],

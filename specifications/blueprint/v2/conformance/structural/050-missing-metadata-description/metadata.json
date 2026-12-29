@@ -2,7 +2,7 @@
   "id": "structural-050-missing-metadata-description",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/blueprint/v2/spec.md#identity",
+  "clause": "blueprint#identity",
   "requirements": [
     "BP-ID-004"
   ],

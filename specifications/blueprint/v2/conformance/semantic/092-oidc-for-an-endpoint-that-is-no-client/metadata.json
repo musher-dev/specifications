@@ -2,7 +2,7 @@
   "id": "semantic-092-oidc-for-an-endpoint-that-is-no-client",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-NODE-008"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-146-exempt-path-under-the-platform-prefix",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#endpoints",
+  "clause": "component#endpoints",
   "requirements": [
     "COMP-EP-016"
   ],

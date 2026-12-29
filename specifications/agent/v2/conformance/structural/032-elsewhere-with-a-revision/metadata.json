@@ -2,7 +2,7 @@
   "id": "structural-032-elsewhere-with-a-revision",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#runs-on",
+  "clause": "agent#runs-on",
   "requirements": [
     "AGENT-RUN-001"
   ],

@@ -2,6 +2,6 @@
   "id": "structural-018-unknown-channel-type",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#channels",
+  "clause": "agent#channels",
   "summary": "A channel type outside the closed set is rejected."
 }

@@ -2,7 +2,7 @@
   "id": "structural-126-empty-expected-statuses",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-EP-008"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-017-image-with-only-a-tag",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#image",
+  "clause": "computer-template#image",
   "requirements": [
     "COMPUTER-SRC-002"
   ],

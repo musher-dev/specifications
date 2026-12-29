@@ -2,7 +2,7 @@
   "id": "semantic-506-template-names-a-non-scalar-output",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "requirements": [
     "BP-BIND-009"
   ],

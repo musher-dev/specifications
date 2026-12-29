@@ -2,7 +2,7 @@
   "id": "semantic-214-file-reads-an-unknown-input",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#files",
+  "clause": "component#files",
   "requirements": [
     "COMP-FILE-002"
   ],

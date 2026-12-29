@@ -2,7 +2,7 @@
   "id": "structural-317-file-from-a-literal",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#files",
+  "clause": "component#files",
   "requirements": [
     "COMP-FILE-001"
   ],

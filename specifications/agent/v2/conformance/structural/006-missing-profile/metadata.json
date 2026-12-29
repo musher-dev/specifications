@@ -2,6 +2,6 @@
   "id": "structural-006-missing-profile",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#profile",
+  "clause": "agent#profile",
   "summary": "A spec without a profile is rejected: an agent is its identity first."
 }

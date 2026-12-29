@@ -2,7 +2,7 @@
   "id": "structural-017-tag-outside-the-grammar",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#presentation",
+  "clause": "listing#presentation",
   "requirements": [
     "LIST-TAG-001"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-013-binding-names-unknown-input",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "clause": "blueprint#recipients",
   "requirements": [
     "BP-BIND-007"
   ],

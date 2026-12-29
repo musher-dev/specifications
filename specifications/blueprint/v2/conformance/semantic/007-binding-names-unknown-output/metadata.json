@@ -2,7 +2,7 @@
   "id": "semantic-007-binding-names-unknown-output",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "clause": "blueprint#recipients",
   "requirements": [
     "BP-BIND-006"
   ],

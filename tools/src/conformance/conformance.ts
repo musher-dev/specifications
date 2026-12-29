@@ -39,7 +39,6 @@ import {
   discoverFamilies,
   Failures,
   type Family,
-  inRepo,
   isObject,
   type Json,
   REPO_ROOT,
@@ -638,23 +637,32 @@ function checkCoreCase(caseDir: string, label: string, metadata: CaseMetadata, f
   return ok
 }
 
-/** A `clause` split into the spec it cites and the anchor within it. */
+/** A `clause` split into the specification it cites and the anchor within it. */
 interface Clause {
-  /** Absolute path of the cited spec.md. */
+  /** Absolute path of the cited family's spec.md. */
   readonly specPath: string
-  /** The path as the case wrote it, for messages. */
+  /** The family as the case wrote it, for messages. */
   readonly written: string
-  readonly fragment: string | undefined
+  readonly fragment: string
 }
 
-function parseClause(repoRoot: string, clause: string): Clause {
-  const hash = clause.indexOf('#')
-  const written = hash === -1 ? clause : clause.slice(0, hash)
-  return {
-    specPath: inRepo(repoRoot, written),
-    written,
-    fragment: hash === -1 ? undefined : clause.slice(hash + 1),
-  }
+/** `core#envelope`: a family and an anchor in its spec.md (docs/conformance.md). */
+const CLAUSE = /^([a-z][a-z0-9-]*)#([A-Za-z0-9._-]+)$/
+
+/**
+ * Read a `clause`, or say why it cannot be read. It names a family and never a
+ * path: a case ships in a release archive, where this repository's paths mean
+ * nothing (docs/adr/0089 §1).
+ */
+function parseClause(context: Context, clause: string): Clause | string {
+  const match = CLAUSE.exec(clause)
+  const written = match?.[1]
+  const fragment = match?.[2]
+  if (written === undefined || fragment === undefined)
+    return `clause "${clause}" is not <family>#<anchor>, such as core#envelope`
+  const family = context.families.find((f) => f.name === written)
+  if (family === undefined) return `clause cites ${written}, which is not a family here`
+  return { specPath: family.specPath, written, fragment }
 }
 
 /**
@@ -696,8 +704,9 @@ export function checkClauseConsistency(
     const specPath = context.requirements.get(requirement)
     if (specPath !== undefined) declaring.set(requirement, specPath)
   }
-  const clause =
-    metadata.clause === undefined ? undefined : parseClause(context.repoRoot, metadata.clause)
+  // A clause that cannot be read is reported by `checkCaseShape`.
+  const parsed = metadata.clause === undefined ? undefined : parseClause(context, metadata.clause)
+  const clause = typeof parsed === 'string' ? undefined : parsed
   const rel = (path: string) => relativeToRepo(path).replace(`${context.repoRoot}/`, '')
 
   if (family.role === 'core') {
@@ -743,7 +752,7 @@ export function checkClauseConsistency(
   }
 
   // (c)
-  if (clause?.fragment !== undefined) {
+  if (clause !== undefined) {
     const outline = specIndex(clause.specPath)?.outline
     for (const [requirement, specPath] of declaring) {
       if (outline === undefined || specPath !== clause.specPath) continue
@@ -821,14 +830,13 @@ function checkCaseShape(
   // Every case should trace to prose: a fixture that cites nothing is an
   // assertion about an implementation, not about the specification.
   if (metadata.clause !== undefined) {
-    const clause = parseClause(context.repoRoot, metadata.clause)
-    const cited = specIndex(clause.specPath)
-    if (cited === undefined) {
-      failures.add(`${label}: clause cites ${clause.written}, which does not exist`)
+    const clause = parseClause(context, metadata.clause)
+    if (typeof clause === 'string') {
+      failures.add(`${label}: ${clause}`)
       ok = false
-    } else if (clause.fragment === undefined || !cited.anchors.has(clause.fragment)) {
+    } else if (!specIndex(clause.specPath)?.anchors.has(clause.fragment)) {
       failures.add(
-        `${label}: clause anchor #${clause.fragment ?? ''} is not declared in ${clause.written}`,
+        `${label}: clause anchor #${clause.fragment} is not declared in ${clause.written}`,
       )
       ok = false
     }

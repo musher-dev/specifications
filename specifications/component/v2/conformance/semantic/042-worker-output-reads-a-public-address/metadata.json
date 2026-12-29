@@ -2,7 +2,7 @@
   "id": "semantic-042-worker-output-reads-a-public-address",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#workload",
+  "clause": "component#workload",
   "requirements": [
     "COMP-TYPE-003"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-033-faqs",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/listing/v2/spec.md#questions-and-alternatives",
+  "clause": "listing#questions-and-alternatives",
   "requirements": [
     "LIST-FAQ-001"
   ],

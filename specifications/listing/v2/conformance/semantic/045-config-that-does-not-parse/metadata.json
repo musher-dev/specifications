@@ -2,7 +2,7 @@
   "id": "semantic-045-config-that-does-not-parse",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#items",
+  "clause": "core#items",
   "requirements": [
     "CORE-ITEM-001",
     "CORE-ITEM-002"

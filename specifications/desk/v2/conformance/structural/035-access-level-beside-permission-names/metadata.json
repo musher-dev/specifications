@@ -2,6 +2,6 @@
   "id": "structural-035-access-level-beside-permission-names",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "clause": "desk#access-requirements",
   "summary": "A level and permission names may stand together."
 }

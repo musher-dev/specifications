@@ -2,7 +2,7 @@
   "id": "semantic-212-probe-header-reads-an-optional-input",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-PROBE-005"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-030-agent-part-model",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#agent-parts",
+  "clause": "listing#agent-parts",
   "requirements": [
     "LIST-AGENT-001"
   ],

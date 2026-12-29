@@ -2,7 +2,7 @@
   "id": "semantic-456-redis-member-on-a-mysql-input",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#outputs",
+  "clause": "component#outputs",
   "requirements": [
     "COMP-OUT-004"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-004-unreferenced-component-document",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#identity",
+  "clause": "blueprint#identity",
   "requirements": [
     "BP-ID-003"
   ],

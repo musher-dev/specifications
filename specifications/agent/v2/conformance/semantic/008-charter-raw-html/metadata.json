@@ -2,7 +2,7 @@
   "id": "semantic-008-charter-raw-html",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#charter",
+  "clause": "agent#charter",
   "requirements": [
     "LIST-MD-001"
   ],

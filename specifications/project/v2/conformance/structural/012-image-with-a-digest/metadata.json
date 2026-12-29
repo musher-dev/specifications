@@ -2,7 +2,7 @@
   "id": "structural-012-image-with-a-digest",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/project/v2/spec.md#images",
+  "clause": "project#images",
   "requirements": [
     "PROJ-IMG-001"
   ],

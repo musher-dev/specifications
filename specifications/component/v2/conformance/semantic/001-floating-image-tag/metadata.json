@@ -2,7 +2,7 @@
   "id": "semantic-001-floating-image-tag",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#source",
+  "clause": "component#source",
   "requirements": [
     "COMP-SRC-002"
   ],

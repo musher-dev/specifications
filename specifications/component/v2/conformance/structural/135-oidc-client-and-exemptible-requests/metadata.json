@@ -2,7 +2,7 @@
   "id": "structural-135-oidc-client-and-exemptible-requests",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#endpoints",
+  "clause": "component#endpoints",
   "requirements": [
     "COMP-EP-013",
     "COMP-EP-015",

@@ -2,7 +2,7 @@
   "id": "semantic-517-export-path-in-lower-camel-case",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#exports",
+  "clause": "blueprint#exports",
   "requirements": [
     "BP-EXPORT-003"
   ],

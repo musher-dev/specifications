@@ -2,7 +2,7 @@
   "id": "semantic-513-export-of-a-job-node",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#exports",
+  "clause": "blueprint#exports",
   "requirements": [
     "BP-EXPORT-002"
   ],

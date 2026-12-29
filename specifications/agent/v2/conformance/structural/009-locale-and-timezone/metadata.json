@@ -2,7 +2,7 @@
   "id": "structural-009-locale-and-timezone",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/agent/v2/spec.md#profile",
+  "clause": "agent#profile",
   "requirements": [
     "AGENT-PROFILE-001"
   ],

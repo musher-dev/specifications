@@ -2,6 +2,6 @@
   "id": "structural-014-missing-component-graph",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#node-graph",
+  "clause": "blueprint#node-graph",
   "summary": "A blueprint omitting spec.nodes is rejected."
 }

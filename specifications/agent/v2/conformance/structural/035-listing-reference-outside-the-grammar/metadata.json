@@ -2,7 +2,7 @@
   "id": "structural-035-listing-reference-outside-the-grammar",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#allowances",
+  "clause": "agent#allowances",
   "requirements": [
     "AGENT-ALLOW-001"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-094-bearer-exemption-without-the-component-opt-in",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-NODE-008"
   ],

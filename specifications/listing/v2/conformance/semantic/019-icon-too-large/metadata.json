@@ -2,7 +2,7 @@
   "id": "semantic-019-icon-too-large",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "requirements": [
     "LIST-MEDIA-004"
   ],

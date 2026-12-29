@@ -2,7 +2,7 @@
   "id": "structural-505-directory-beside-an-image",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#directories",
+  "clause": "component#directories",
   "requirements": [
     "COMP-DIR-001"
   ],

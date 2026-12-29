@@ -2,7 +2,7 @@
   "id": "semantic-023-reject-overlapping-mounts",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#volumes",
+  "clause": "component#volumes",
   "requirements": [
     "COMP-VOL-001"
   ],

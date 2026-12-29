@@ -2,7 +2,7 @@
   "id": "semantic-006-dev-container-without-an-item-root",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "clause": "computer-template#dev-container",
   "requirements": [
     "COMPUTER-DEV-002",
     "COMPUTER-DEV-003"

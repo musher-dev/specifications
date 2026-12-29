@@ -103,9 +103,9 @@ function kindSpec(options: {
   ].join('\n')
 }
 
-/** A `clause` value, spelled through the layout module rather than as a path literal. */
+/** A `clause` value. */
 function clauseOf(name: string, anchor: string): string {
-  return `${familyPaths(name, 'v1').spec}#${anchor}`
+  return `${name}#${anchor}`
 }
 
 function writeCore(fx: FixtureRepo, prose = CORE_SPEC): void {
@@ -250,6 +250,25 @@ const CORE_ONLY_SPEC = [
 ].join('\n')
 
 describe('the core corpus', () => {
+  test.each([
+    ['a path in this repository', `${familyPaths('core', 'v1').spec}#envelope`, /is not <family>#/],
+    ['a family with no anchor', 'core', /is not <family>#/],
+    ['a family there is no specification for', 'delta#envelope', /delta, which is not a family/],
+    ['an anchor the family does not declare', 'core#nowhere', /anchor #nowhere is not declared/],
+  ])('rejects a clause citing %s', (_name, clause, message) => {
+    const fx = fixture()
+    writeCore(fx, CORE_ONLY_SPEC)
+    writeCoreCase(
+      fx,
+      'parser/001-accepts',
+      { id: 'parser-001-accepts', phase: 'parser', expected: 'pass', clause },
+      'specVersion: v1\nkind: COMPONENT\nmetadata: {}\nspec: {}\n',
+    )
+    writeCoreIndex(fx, [{ id: 'parser-001-accepts', path: 'parser/001-accepts' }])
+    const { failures } = runConformance(fx.root, () => {})
+    expect(failures.messages.filter((m) => m.includes('clause')).join('\n')).toMatch(message)
+  })
+
   test('runs through the parser alone, with no bundle and no dispatch on kind', () => {
     const fx = fixture()
     writeCore(fx, CORE_ONLY_SPEC)
@@ -470,9 +489,7 @@ describe('checkClauseConsistency', () => {
       requirements: ['CORE-ENV-002'],
     })
     expect(messages).toHaveLength(1)
-    expect(messages[0]).toMatch(
-      /clause cites specifications\/alpha\/v1\/spec\.md, which declares none/,
-    )
+    expect(messages[0]).toMatch(/clause cites alpha, which declares none/)
   })
 
   test('(b) with no requirements, rejects a clause outside what the family may cite', () => {
@@ -482,9 +499,7 @@ describe('checkClauseConsistency', () => {
       clause: clauseOf('gamma', 'metadata'),
     })
     expect(messages).toHaveLength(1)
-    expect(messages[0]).toMatch(
-      /clause cites specifications\/gamma\/v1\/spec\.md, which is neither/,
-    )
+    expect(messages[0]).toMatch(/clause cites gamma, which is neither/)
   })
 
   test('(c) rejects an anchor that does not enclose the requirement', () => {
@@ -530,7 +545,7 @@ describe('checkClauseConsistency', () => {
       requirements: ['ALPHA-META-001'],
     })
     expect(messages).toEqual([
-      'case: a core case cites core only, but clause cites specifications/alpha/v1/spec.md',
+      'case: a core case cites core only, but clause cites alpha',
       'case: a core case cites core only, but ALPHA-META-001 is declared in specifications/alpha/v1/spec.md',
     ])
   })

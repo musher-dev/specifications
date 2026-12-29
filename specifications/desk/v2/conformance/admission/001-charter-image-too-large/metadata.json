@@ -2,7 +2,7 @@
   "id": "admission-001-charter-image-too-large",
   "phase": "admission",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "requirements": [
     "LIST-MEDIA-005"
   ],

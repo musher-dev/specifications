@@ -2,7 +2,7 @@
   "id": "structural-024-success-criterion-over-two-lines",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "requirements": [
     "DESK-CHARTER-002"
   ],

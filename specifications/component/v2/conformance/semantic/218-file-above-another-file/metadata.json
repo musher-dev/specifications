@@ -2,7 +2,7 @@
   "id": "semantic-218-file-above-another-file",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#files",
+  "clause": "component#files",
   "requirements": [
     "COMP-FILE-003"
   ],

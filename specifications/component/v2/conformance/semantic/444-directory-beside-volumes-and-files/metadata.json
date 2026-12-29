@@ -2,7 +2,7 @@
   "id": "semantic-444-directory-beside-volumes-and-files",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#directories",
+  "clause": "component#directories",
   "requirements": [
     "COMP-DIR-002"
   ],

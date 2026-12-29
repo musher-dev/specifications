@@ -2,7 +2,7 @@
   "id": "semantic-097-hash-of-an-undeclared-parameter",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#value-sources",
+  "clause": "blueprint#value-sources",
   "requirements": [
     "BP-PARAM-012"
   ],

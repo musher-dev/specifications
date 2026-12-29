@@ -2,7 +2,7 @@
   "id": "semantic-514-export-names-an-unknown-node",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#exports",
+  "clause": "blueprint#exports",
   "requirements": [
     "BP-EXPORT-002"
   ],

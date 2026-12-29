@@ -2,7 +2,7 @@
   "id": "structural-006-unknown-metadata-field",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#identity",
+  "clause": "computer-template#identity",
   "requirements": [
     "COMPUTER-ID-001"
   ],

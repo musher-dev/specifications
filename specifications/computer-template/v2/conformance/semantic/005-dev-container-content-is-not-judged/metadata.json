@@ -2,7 +2,7 @@
   "id": "semantic-005-dev-container-content-is-not-judged",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "clause": "computer-template#dev-container",
   "requirements": [
     "COMPUTER-DEV-004"
   ],

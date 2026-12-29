@@ -2,7 +2,7 @@
   "id": "structural-037-parameter-without-ui",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/blueprint/v2/spec.md#deploy-form",
+  "clause": "blueprint#deploy-form",
   "requirements": [
     "BP-UI-001"
   ],

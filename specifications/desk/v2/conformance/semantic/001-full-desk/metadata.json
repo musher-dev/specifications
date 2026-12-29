@@ -2,7 +2,7 @@
   "id": "semantic-001-full-desk",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "clause": "desk#access-requirements",
   "requirements": [
     "DESK-ACCESS-001",
     "DESK-ACCESS-002",

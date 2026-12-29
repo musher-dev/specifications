@@ -2,7 +2,7 @@
   "id": "structural-073-unknown-claim",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-NODE-006"
   ],

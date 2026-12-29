@@ -2,7 +2,7 @@
   "id": "semantic-146-generator-within-the-intersection",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/blueprint/v2/spec.md#parameters",
+  "clause": "blueprint#parameters",
   "requirements": [
     "BP-PARAM-002",
     "BP-PARAM-004"

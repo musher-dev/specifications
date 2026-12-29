@@ -2,6 +2,6 @@
   "id": "structural-029-channel-link-over-2048-characters",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#channels",
+  "clause": "desk#channels",
   "summary": "A channel's link longer than 2048 characters is rejected."
 }

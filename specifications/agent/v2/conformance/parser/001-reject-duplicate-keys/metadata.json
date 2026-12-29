@@ -2,7 +2,7 @@
   "id": "parser-001-reject-duplicate-keys",
   "phase": "parser",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#yaml-profile",
+  "clause": "core#yaml-profile",
   "requirements": [
     "CORE-YAML-006"
   ],

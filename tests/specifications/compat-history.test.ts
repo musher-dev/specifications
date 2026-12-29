@@ -74,6 +74,19 @@ test('historical semantic acceptance survives removal of the current fixture', (
   expect(count).toBe(2)
   expect(failures.count).toBeGreaterThan(0)
 })
+const SPEC = familyPaths('component', 'v1').spec
+test.each([
+  ['a path, as released cases did', `${SPEC}#scope`, /^$/],
+  ['a path and an anchor nothing declares', `${SPEC}#nowhere`, /anchor #nowhere is not declared/],
+  ['some other path', `elsewhere/${SPEC}#scope`, /is not <family>#<anchor>/],
+])('replays a released case that cites its clause by %s', (_name, clause, message) => {
+  const s = setup()
+  s.fx.writeFile(s.paths.spec, s.fx.kindSpec('component'))
+  flat(s, 'kind: COMPONENT\n', { clause })
+  release(s)
+  const found = replay(s).failures.messages.filter((m) => m.includes('clause'))
+  expect(found.join('\n')).toMatch(message)
+})
 test('historical effective defaults survive edits to current expectations', () => {
   const s = setup(),
     schema = s.fx.bundleDoc('component', 'v1', {

@@ -2,7 +2,7 @@
   "id": "structural-023-dev-container-absolute-path",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#dev-container",
+  "clause": "computer-template#dev-container",
   "requirements": [
     "COMPUTER-DEV-001"
   ],

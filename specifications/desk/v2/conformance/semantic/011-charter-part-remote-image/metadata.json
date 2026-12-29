@@ -2,7 +2,7 @@
   "id": "semantic-011-charter-part-remote-image",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "requirements": [
     "LIST-MD-003"
   ],

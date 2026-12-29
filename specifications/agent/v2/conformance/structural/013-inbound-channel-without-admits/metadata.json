@@ -2,7 +2,7 @@
   "id": "structural-013-inbound-channel-without-admits",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#channels",
+  "clause": "agent#channels",
   "requirements": [
     "AGENT-CHAN-001"
   ],

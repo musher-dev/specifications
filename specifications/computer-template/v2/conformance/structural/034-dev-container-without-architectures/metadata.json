@@ -2,7 +2,7 @@
   "id": "structural-034-dev-container-without-architectures",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/computer-template/v2/spec.md#cpu-architectures",
+  "clause": "computer-template#cpu-architectures",
   "requirements": [
     "COMPUTER-ARCH-001"
   ],

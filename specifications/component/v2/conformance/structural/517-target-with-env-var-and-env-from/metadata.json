@@ -2,7 +2,7 @@
   "id": "structural-517-target-with-env-var-and-env-from",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#env-vars",
+  "clause": "component#env-vars",
   "requirements": [
     "COMP-ENVFROM-001"
   ],

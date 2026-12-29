@@ -2,7 +2,7 @@
   "id": "structural-010-image-repositories",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/project/v2/spec.md#images",
+  "clause": "project#images",
   "requirements": [
     "PROJ-IMG-001"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-087-public-property-of-an-object-form-private-endpoint",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#node-graph",
+  "clause": "blueprint#node-graph",
   "requirements": [
     "BP-NODE-005"
   ],

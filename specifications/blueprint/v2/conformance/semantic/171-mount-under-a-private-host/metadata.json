@@ -2,7 +2,7 @@
   "id": "semantic-171-mount-under-a-private-host",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#public-hosts",
+  "clause": "blueprint#public-hosts",
   "requirements": [
     "BP-HOST-003"
   ],

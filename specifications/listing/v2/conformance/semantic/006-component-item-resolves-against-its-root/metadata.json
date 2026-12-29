@@ -2,7 +2,7 @@
   "id": "semantic-006-component-item-resolves-against-its-root",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/listing/v2/spec.md#identity",
+  "clause": "listing#identity",
   "requirements": [
     "LIST-ITEM-001",
     "LIST-ITEM-002"

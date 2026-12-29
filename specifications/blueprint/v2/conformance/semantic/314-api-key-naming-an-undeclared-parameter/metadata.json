@@ -2,7 +2,7 @@
   "id": "semantic-314-api-key-naming-an-undeclared-parameter",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-ACCESS-016"
   ],

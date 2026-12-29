@@ -2,7 +2,7 @@
   "id": "semantic-057-connection-missing-binding",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#parameters",
+  "clause": "blueprint#parameters",
   "requirements": [
     "BP-CONNECTION-001",
     "BP-PARAM-003"

@@ -2,7 +2,7 @@
   "id": "semantic-017-success-criterion-raw-html",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "requirements": [
     "LIST-MD-001"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-016-required-input-unbound-on-a-second-node",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#recipients",
+  "clause": "blueprint#recipients",
   "requirements": [
     "BP-PARAM-003"
   ],

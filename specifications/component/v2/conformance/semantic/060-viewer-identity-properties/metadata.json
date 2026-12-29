@@ -2,7 +2,7 @@
   "id": "semantic-060-viewer-identity-properties",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#endpoints",
+  "clause": "component#endpoints",
   "requirements": [
     "COMP-EP-012"
   ],

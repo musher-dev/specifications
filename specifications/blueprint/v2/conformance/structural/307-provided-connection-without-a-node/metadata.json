@@ -2,7 +2,7 @@
   "id": "structural-307-provided-connection-without-a-node",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#connections",
+  "clause": "blueprint#connections",
   "requirements": [
     "BP-CONNECTION-004"
   ],

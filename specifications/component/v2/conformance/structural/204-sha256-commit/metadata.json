@@ -2,7 +2,7 @@
   "id": "structural-204-sha256-commit",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#source",
+  "clause": "component#source",
   "requirements": [
     "COMP-SRC-006"
   ],

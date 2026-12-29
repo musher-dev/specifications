@@ -2,7 +2,7 @@
   "id": "structural-077-empty-description",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#contract",
+  "clause": "component#contract",
   "requirements": [
     "COMP-DESC-001"
   ],

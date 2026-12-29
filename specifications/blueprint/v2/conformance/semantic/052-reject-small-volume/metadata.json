@@ -2,7 +2,7 @@
   "id": "semantic-052-reject-small-volume",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#node-compute",
+  "clause": "blueprint#node-compute",
   "requirements": [
     "BP-NODE-004"
   ],

@@ -2,7 +2,7 @@
   "id": "semantic-011-image-keys-without-an-item-root",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/project/v2/spec.md#images",
+  "clause": "project#images",
   "requirements": [
     "PROJ-IMG-002"
   ],

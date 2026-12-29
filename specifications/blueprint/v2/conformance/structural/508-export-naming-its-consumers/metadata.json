@@ -2,7 +2,7 @@
   "id": "structural-508-export-naming-its-consumers",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#exports",
+  "clause": "blueprint#exports",
   "requirements": [
     "BP-EXPORT-001"
   ],

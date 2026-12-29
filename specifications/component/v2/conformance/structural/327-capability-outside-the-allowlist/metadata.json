@@ -2,7 +2,7 @@
   "id": "structural-327-capability-outside-the-allowlist",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#workload-security",
+  "clause": "component#workload-security",
   "requirements": [
     "COMP-SECURITY-001"
   ],

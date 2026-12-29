@@ -2,7 +2,7 @@
   "id": "semantic-010-charter-part-disallowed-scheme",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#charter",
+  "clause": "desk#charter",
   "requirements": [
     "LIST-MD-002"
   ],

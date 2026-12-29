@@ -2,7 +2,7 @@
   "id": "structural-305-probe-naming-no-mechanism",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#health",
+  "clause": "component#health",
   "requirements": [
     "COMP-EP-002"
   ],

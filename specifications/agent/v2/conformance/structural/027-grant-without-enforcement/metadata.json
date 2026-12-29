@@ -2,6 +2,6 @@
   "id": "structural-027-grant-without-enforcement",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#access",
+  "clause": "agent#access",
   "summary": "A grant says who enforces it."
 }

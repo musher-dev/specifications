@@ -2,7 +2,7 @@
   "id": "structural-039-acts-as-outside-the-set",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#acts-as",
+  "clause": "agent#acts-as",
   "requirements": [
     "AGENT-ACTS-001"
   ],

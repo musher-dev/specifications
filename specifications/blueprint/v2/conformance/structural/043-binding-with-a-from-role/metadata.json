@@ -2,6 +2,6 @@
   "id": "structural-043-binding-with-a-from-role",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#bindings",
+  "clause": "blueprint#bindings",
   "summary": "A binding carrying the retired fromRole is rejected as an unknown field."
 }

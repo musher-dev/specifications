@@ -2,7 +2,7 @@
   "id": "admission-002-icon-not-square",
   "phase": "admission",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#media",
+  "clause": "listing#media",
   "requirements": [
     "LIST-MEDIA-005"
   ],

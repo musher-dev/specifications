@@ -2,7 +2,7 @@
   "id": "semantic-142-seven-day-limit-under-a-fortnightly-period",
   "phase": "semantic",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#jobs",
+  "clause": "component#jobs",
   "requirements": [
     "COMP-JOB-006"
   ],

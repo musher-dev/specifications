@@ -2,6 +2,6 @@
   "id": "structural-005-profile-without-title",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/agent/v2/spec.md#profile",
+  "clause": "agent#profile",
   "summary": "A profile without a title validates: an agent need not have a job title."
 }

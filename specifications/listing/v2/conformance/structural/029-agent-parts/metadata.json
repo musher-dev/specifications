@@ -2,7 +2,7 @@
   "id": "structural-029-agent-parts",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/listing/v2/spec.md#agent-parts",
+  "clause": "listing#agent-parts",
   "requirements": [
     "LIST-AGENT-001"
   ],

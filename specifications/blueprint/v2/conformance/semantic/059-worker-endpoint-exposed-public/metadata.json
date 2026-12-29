@@ -2,7 +2,7 @@
   "id": "semantic-059-worker-endpoint-exposed-public",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#node-compute",
+  "clause": "blueprint#node-compute",
   "requirements": [
     "BP-NODE-005"
   ],

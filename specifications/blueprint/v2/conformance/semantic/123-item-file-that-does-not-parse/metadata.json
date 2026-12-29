@@ -2,7 +2,7 @@
   "id": "semantic-123-item-file-that-does-not-parse",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/core/v2/spec.md#item-directory",
+  "clause": "core#item-directory",
   "requirements": [
     "CORE-ITEM-002"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-041-generated-parameter-with-a-default",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#parameters",
+  "clause": "blueprint#parameters",
   "requirements": [
     "BP-PARAM-010"
   ],

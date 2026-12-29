@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://specifications.musher.dev/core/v2/registry/protocol",
   "title": "Connection protocol record",
-  "description": "One record of component's connection protocol registry, specifications/component/v2/protocols/<protocol>.json: the members a protocol fixes, with their roles, presence, defaults, sensitivity and value constraints. $defs/ProtocolCategories is the shape of the registry's categories.json. The registry is normative for the facts it tabulates; component v2 §6.4 is normative for what they mean (docs/adr/0045).",
+  "description": "One record of component's connection protocol registry, protocols/<protocol>.json in component's release: the members a protocol fixes, with their roles, presence, defaults, sensitivity and value constraints. $defs/ProtocolCategories is the shape of the registry's categories.json. The registry is normative for the facts it tabulates; component v2 §6.4 is normative for what they mean (docs/adr/0045).",
   "$comment": "docs/adr/0045. A role says what a member is for, and presence whether every connection holds it. A derived member has the derived role and presence, and only it. A credential or secret member is sensitive. A default belongs only to an optional member.",
   "$ref": "#/$defs/Protocol",
   "$defs": {

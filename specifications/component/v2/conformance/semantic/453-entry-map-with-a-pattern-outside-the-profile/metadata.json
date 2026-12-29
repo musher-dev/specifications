@@ -2,7 +2,7 @@
   "id": "semantic-453-entry-map-with-a-pattern-outside-the-profile",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#env-vars",
+  "clause": "component#env-vars",
   "requirements": [
     "COMP-ENVFROM-002"
   ],

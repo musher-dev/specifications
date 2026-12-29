@@ -2,7 +2,7 @@
   "id": "structural-002-wrong-kind",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#envelope",
+  "clause": "computer-template#envelope",
   "requirements": [
     "CORE-ENV-002"
   ],

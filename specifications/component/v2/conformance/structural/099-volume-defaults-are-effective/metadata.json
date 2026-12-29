@@ -2,7 +2,7 @@
   "id": "structural-099-volume-defaults-are-effective",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/component/v2/spec.md#volumes",
+  "clause": "component#volumes",
   "summary": "A volume declaring only mountPath and minSizeGiB is unshared and writable.",
   "effective": {
     "/spec/workload/volumes/data/minSizeGiB": 10,

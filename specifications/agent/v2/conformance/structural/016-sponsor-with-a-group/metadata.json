@@ -2,7 +2,7 @@
   "id": "structural-016-sponsor-with-a-group",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#channels",
+  "clause": "agent#channels",
   "requirements": [
     "AGENT-CHAN-002"
   ],

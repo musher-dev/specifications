@@ -2,7 +2,7 @@
   "id": "semantic-016-success-criteria-over-the-bound",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#written-out",
+  "clause": "desk#written-out",
   "requirements": [
     "DESK-CHARTER-001"
   ],

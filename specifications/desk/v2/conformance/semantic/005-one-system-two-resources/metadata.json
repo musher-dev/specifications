@@ -2,7 +2,7 @@
   "id": "semantic-005-one-system-two-resources",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/desk/v2/spec.md#access-requirements",
+  "clause": "desk#access-requirements",
   "requirements": [
     "DESK-ACCESS-001"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-025-elsewhere-with-a-blueprint",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/agent/v2/spec.md#runs-on",
+  "clause": "agent#runs-on",
   "requirements": [
     "AGENT-RUN-001"
   ],

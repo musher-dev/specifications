@@ -2,7 +2,7 @@
   "id": "structural-012-support-url-mailto",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/listing/v2/spec.md#presentation",
+  "clause": "listing#presentation",
   "requirements": [
     "LIST-URL-001"
   ],

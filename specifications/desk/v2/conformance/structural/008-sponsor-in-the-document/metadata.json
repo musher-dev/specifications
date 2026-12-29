@@ -2,6 +2,6 @@
   "id": "structural-008-sponsor-in-the-document",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/desk/v2/spec.md#platform-state",
+  "clause": "desk#platform-state",
   "summary": "A sponsor is a member and platform state; a document has no field for one."
 }

@@ -2,7 +2,7 @@
   "id": "semantic-015-item-type-claims-a-blueprint-the-item-lacks",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/listing/v2/spec.md#identity",
+  "clause": "listing#identity",
   "requirements": [
     "LIST-ITEM-001"
   ],

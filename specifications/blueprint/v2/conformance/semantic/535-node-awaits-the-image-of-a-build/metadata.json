@@ -2,7 +2,7 @@
   "id": "semantic-535-node-awaits-the-image-of-a-build",
   "phase": "semantic",
   "expected": "incomplete",
-  "clause": "specifications/blueprint/v2/spec.md#component-reference",
+  "clause": "blueprint#component-reference",
   "requirements": [
     "BP-REF-003"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-065-forwarded-identity-on-an-open-endpoint",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/blueprint/v2/spec.md#access",
+  "clause": "blueprint#access",
   "requirements": [
     "BP-NODE-006"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-009-null-spec",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/project/v2/spec.md#envelope",
+  "clause": "project#envelope",
   "requirements": [
     "CORE-ENV-004"
   ],

@@ -2,7 +2,7 @@
   "id": "structural-008-missing-name",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/computer-template/v2/spec.md#details",
+  "clause": "computer-template#details",
   "requirements": [
     "COMPUTER-TEXT-001"
   ],

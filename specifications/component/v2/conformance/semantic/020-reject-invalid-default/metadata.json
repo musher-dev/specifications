@@ -2,7 +2,7 @@
   "id": "semantic-020-reject-invalid-default",
   "phase": "semantic",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#value-schema",
+  "clause": "component#value-schema",
   "requirements": [
     "COMP-VAL-005"
   ],

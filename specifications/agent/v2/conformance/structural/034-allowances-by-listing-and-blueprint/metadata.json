@@ -2,7 +2,7 @@
   "id": "structural-034-allowances-by-listing-and-blueprint",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/agent/v2/spec.md#allowances",
+  "clause": "agent#allowances",
   "requirements": [
     "AGENT-ALLOW-001"
   ],

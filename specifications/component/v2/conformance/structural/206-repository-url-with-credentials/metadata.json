@@ -2,7 +2,7 @@
   "id": "structural-206-repository-url-with-credentials",
   "phase": "structural",
   "expected": "fail",
-  "clause": "specifications/component/v2/spec.md#source",
+  "clause": "component#source",
   "requirements": [
     "COMP-SRC-006"
   ],

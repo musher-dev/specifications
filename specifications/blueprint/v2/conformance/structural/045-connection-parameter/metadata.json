@@ -2,7 +2,7 @@
   "id": "structural-045-connection-parameter",
   "phase": "structural",
   "expected": "pass",
-  "clause": "specifications/blueprint/v2/spec.md#connections",
+  "clause": "blueprint#connections",
   "requirements": [
     "BP-CONNECTION-001"
   ],
