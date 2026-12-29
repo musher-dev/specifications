@@ -57,6 +57,7 @@ registry). The authoritative list is the "Normative dependencies" table in
 | Prefix | Covers | Section |
 |---|---|---|
 | `AGENT-PROFILE` | The shapes of `locale` and `timezone` | [§4](v2/spec.md#profile) |
+| `AGENT-CHARTER` | How an agent's charter and its desk's combine, and that both are handed over | [§4.1](v2/spec.md#charter) |
 | `AGENT-PLACE` | The channels the placement names | [§4.2](v2/spec.md#placement) |
 | `AGENT-ACTS` | Whom an agent asks to act as | [§4.3](v2/spec.md#acts-as) |
 | `AGENT-ACCOUNT` | The accounts channels and credential slots name | [§5](v2/spec.md#accounts) |

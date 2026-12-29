@@ -270,6 +270,36 @@ often than who the agent is; a charter SHOULD NOT carry them. It SHOULD NOT
 hold a credential, an internal host name or a person's identifier, for the
 reasons [§15](#security) gives.
 
+A charter is guidance, never access control. It grants nothing and enforces
+nothing: what an agent can do is decided by the credentials its environment holds.
+
+**At a desk, two charters apply.** An agent that staffs no desk stands on its own
+charter. A desk can have a charter of its own ([desk §5](../../desk/v2/spec.md#charter)),
+and an agent that staffs the desk works under both. Each says two kinds of thing,
+and they combine differently:
+
+- **What the agent is responsible for**: what it owns, what it does not own and
+  its priorities.
+- **Its limits**: what it never does, and when it stops and asks.
+
+| ID | Rule |
+|---|---|
+| <a id="AGENT-CHARTER-001"></a>`AGENT-CHARTER-001` | Where the agent's charter and its desk's differ on what the agent is responsible for, the desk's MUST be the one in effect. |
+| <a id="AGENT-CHARTER-002"></a>`AGENT-CHARTER-002` | The limits of both charters MUST apply. Where they differ, the stricter one, which permits less, MUST hold. Neither charter ever loosens the other. |
+| <a id="AGENT-CHARTER-003"></a>`AGENT-CHARTER-003` | A host or a harness that has both charters MUST hand the agent both, and MUST say which is the agent's own and which is its desk's. It MUST NOT leave out the agent's limits because the desk has limits of its own. |
+
+| The agent's charter says | The desk's says | In effect |
+|---|---|---|
+| It owns the website and the documentation | It owns the website | The desk's: the website |
+| It never merges its own changes | Nothing about merging | The agent's: it does not merge them |
+| It asks before it spends money | It never spends money | The desk's, which is stricter |
+| It never deletes data | It asks before it deletes data | The agent's, which is stricter |
+
+The desk's responsibilities win because the work stays when another agent takes the
+desk. The limits add up because an agent often carries a limit its desk does not
+repeat. A charter is free text, so whoever reads the two judges which limit is
+stricter, and no validator does.
+
 ### <a id="placement"></a>4.2 Placement
 
 `placement` is the agent's grounding: where it sits in the organization. Each
@@ -294,7 +324,7 @@ A front door the agent never reads is a door nobody answers. Both rules are
 
 An agent that staffs a desk stands where the desk is. Where the desk and
 `placement` state the same fact, the desk's is the one in effect
-([§10.1](#briefing)).
+([§10.1](#briefing)). Their charters combine by the rules of [§4.1](#charter).
 
 ### <a id="acts-as"></a>4.3 Acts as
 
@@ -697,6 +727,15 @@ agent can do comes from the credentials its environment holds.
 
 `agent` carries the document's `placement`. Where `assignment.desk` states the
 same fact, a harness MUST use the desk's.
+
+Charters do not work that way. `agent.charter` is the agent's own and
+`assignment.desk.charter` is its desk's, and one never replaces the other. A
+briefing carries each that the host has, in its own member, and a harness gives the
+agent both and says which is which
+([`AGENT-CHARTER-003`](#AGENT-CHARTER-003)). For what the agent is responsible for,
+the desk's is the one in effect where they differ
+([`AGENT-CHARTER-001`](#AGENT-CHARTER-001)). The limits of both apply
+([`AGENT-CHARTER-002`](#AGENT-CHARTER-002)).
 
 ### <a id="computer"></a>10.2 The computer
 

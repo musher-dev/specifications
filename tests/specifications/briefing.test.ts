@@ -68,6 +68,20 @@ describe('a briefing', () => {
     ).toBe(true)
   })
 
+  // AGENT-CHARTER-003: the two stand side by side, each in a member of its own.
+  test("holds the agent's charter and its desk's, neither in place of the other", () => {
+    const desk = { slug: 'research', name: 'Research' }
+    const own = { ...scout, charter: 'It never merges its own changes.' }
+    const deskOwn = { ...desk, charter: '## Owns\n\nThe research library.' }
+    expect(validBriefing({ agent: own, assignment: { desk: deskOwn } })).toBe(true)
+    expect(validBriefing({ agent: own, assignment: { desk } })).toBe(true)
+    expect(validBriefing({ agent: scout, assignment: { desk: deskOwn } })).toBe(true)
+    expect(validBriefing({ agent: own })).toBe(true)
+    expect(
+      validBriefing({ agent: own, assignment: { charter: 'It owns the research library.' } }),
+    ).toBe(false)
+  })
+
   test.each([
     ['a credential', { agent: scout, credentials: { TOKEN: 'x' } }],
     ['a grant', { agent: scout, assignment: { access: [] } }],

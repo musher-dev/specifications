@@ -3707,8 +3707,12 @@ responsible for and its hard lines, without prompts, schedules or other
 behaviour.
 
 - **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** requirement prefixes: `AGENT-CHARTER`
+- **Not to be confused with:** A desk's charter, which an agent at the desk is
+  handed beside its own. The limits of both apply.
 - **Source:** [agent v2 §4.1](../specifications/agent/v2/spec.md#charter), [ADR
-  0065](adr/0065-an-agent-is-a-document-family.md)
+  0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+  0088](adr/0088-an-agents-charter-and-its-desks-combine-and-the-limits-of-both-apply.md)
 - **Status:** approved, provisional. Tags: agent, presentation.
 
 #### <a id="agent-computer"></a>computer
@@ -4108,12 +4112,13 @@ together, written out, a charter an agent can be handed.
   `priorities`, `never`, `stopsAndAsks`; codes: `ERR_CHARTER_TOO_LONG`;
   requirement prefixes: `DESK-CHARTER`; defs: `DeskCharter`
 - **Not to be confused with:** An agent's charter, one Markdown text: the same
-  concept with another holder, which a desk charter written out becomes.
+  concept with another holder. An agent at the desk is handed both.
 - **Not to be confused with:** A prompt or a playbook, which say how work is
   gone about.
 - **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
   §5](../specifications/desk/v2/spec.md#charter), [ADR
-  0072](adr/0072-a-desk-is-a-document-family.md)
+  0072](adr/0072-a-desk-is-a-document-family.md), [ADR
+  0088](adr/0088-an-agents-charter-and-its-desks-combine-and-the-limits-of-both-apply.md)
 - **Status:** approved, provisional. Tags: desk, presentation.
 
 #### <a id="desk-desk-document"></a>desk document

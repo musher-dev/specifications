@@ -70,7 +70,7 @@ flowchart BT
 - **Agent** uses component's grammars in its credential slots and model part. It
   names a blueprint only by a catalog reference, and applies no blueprint rule.
 - **Desk** writes its charter to fit the agent charter's bound, so it can be
-  handed to any agent as its charter. It names no agent.
+  handed to any agent, beside the agent's own. It names no agent.
 - **Project**'s directory is the source root of a component document that has a
   build recipe and no source yet. It names no blueprint and no listing.
 - **Computer template** pins its image by digest, which component leaves
