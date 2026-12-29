@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.1](https://github.com/musher-dev/specifications/compare/project/v2.3.0...project/v2.3.1) (2026-12-29)
+
+
+### Corrections
+
+* **core:** stop release archives from naming source paths ([#436](https://github.com/musher-dev/specifications/issues/436)) ([c8fe861](https://github.com/musher-dev/specifications/commit/c8fe8612c3d63e5183940bbf39d3141315151a66))
+
 ## [2.3.0](https://github.com/musher-dev/specifications/compare/project/v2.2.0...project/v2.3.0) (2026-12-29)
 
 
