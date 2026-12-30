@@ -71,7 +71,7 @@ metadata:
 Is that right? Three things answer:
 
 1. **The prose.** The project specification's `spec.md` has the rule
-   [`PROJ-ID-001`](../../specifications/project/spec.md#PROJ-ID-001): `metadata`
+   [`PROJ-ID-001`](../../specifications/families/project/spec.md#PROJ-ID-001): `metadata`
    holds `slug`, and nothing else. A rule has a name so that everything else can
    point at it.
 2. **The schema.** `project.schema.json` says the same in
@@ -88,7 +88,7 @@ everyone read it the same way. If the three ever disagree, that is a defect here
 ### Some rules need more than the file
 
 A schema sees one file. The rule that this file lives in a directory called
-`.musher` ([`PROJ-LOC-001`](../../specifications/project/spec.md#PROJ-LOC-001))
+`.musher` ([`PROJ-LOC-001`](../../specifications/families/project/spec.md#PROJ-LOC-001))
 needs to know where the file is, and other rules need to know what your
 organization may deploy. So checking runs in steps, from the file alone to the
 world around it. [Implementing a specification](implementing.md#phases) walks

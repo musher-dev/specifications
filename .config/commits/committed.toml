@@ -49,15 +49,15 @@ allowed_types = [
 # The scope labels the area a change touches.
 allowed_scopes = [
   "core", # specifications/core/**
-  "component", # specifications/component/**, conformance cases included
-  "blueprint", # specifications/blueprint/**
-  "listing", # specifications/listing/**
-  "agent", # specifications/agent/**
-  "desk", # specifications/desk/**
-  "project", # specifications/project/**
-  "computer-template", # specifications/computer-template/**
-  "model", # specifications/model/**
-  "conformance", # docs/conformance.md, the fixture format alone
+  "component", # specifications/families/component/**, conformance cases included
+  "blueprint", # specifications/families/blueprint/**
+  "listing", # specifications/families/listing/**
+  "agent", # specifications/families/agent/**
+  "desk", # specifications/families/desk/**
+  "project", # specifications/families/project/**
+  "computer-template", # specifications/families/computer-template/**
+  "model", # specifications/families/model/**
+  "conformance", # specifications/conformance.md, the fixture format alone
   "tools", # tools/**
   "ci", # .github/workflows/**, .github/actions/**
   "docs", # docs/** and READMEs

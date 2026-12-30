@@ -163,7 +163,7 @@ jobs:
           task site:build
           find site -type f | sort
 
-      # Every check here builds the bundles in memory from schemas/src; none is
+      # Every check here builds the bundles in memory from their schemas; none is
       # committed (docs/adr/0023). The suite includes check:editions: a kind
       # family release records the core release it was built against, and
       # waits for core's releasable changes (docs/adr/0023 §5).

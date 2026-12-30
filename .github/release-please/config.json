@@ -18,49 +18,49 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/component": {
+    "specifications/families/component": {
       "component": "component",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/blueprint": {
+    "specifications/families/blueprint": {
       "component": "blueprint",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/listing": {
+    "specifications/families/listing": {
       "component": "listing",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/agent": {
+    "specifications/families/agent": {
       "component": "agent",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/desk": {
+    "specifications/families/desk": {
       "component": "desk",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/project": {
+    "specifications/families/project": {
       "component": "project",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/computer-template": {
+    "specifications/families/computer-template": {
       "component": "computer-template",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/model": {
+    "specifications/families/model": {
       "component": "model",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,

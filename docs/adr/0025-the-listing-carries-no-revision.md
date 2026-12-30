@@ -51,7 +51,7 @@ at once.
 `metadata` carries `slug` and nothing else. The item's revision is the
 blueprint's, and a `COMPONENT` item, which holds no blueprint, has no item
 revision at all: its component documents carry their own, which
-[component §4](../../specifications/component/spec.md#metadata) already
+[component §4](../../specifications/families/component/spec.md#metadata) already
 defines and orders.
 
 **`CORE-ITEM-002` and `ERR_VERSION_MISMATCH` are withdrawn from core.** This
@@ -138,7 +138,7 @@ builds into an image. They answer different questions and are not unified.
 
 The rule stays, word for word. What goes is the number on it.
 
-[docs/conformance.md](../conformance.md#requirements) is explicit: "An ID
+[docs/conformance.md](../../specifications/conformance.md#requirements) is explicit: "An ID
 names a rule a document can violate… Rules about what an *implementation* does
 rather than what a document contains… are normative prose and carry no ID,
 because an identifier whose permanent state is 'excused' documents nothing."

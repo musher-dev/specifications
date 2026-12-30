@@ -1,7 +1,8 @@
 # Specifications
 
-Each directory here is one **family**: an independently versioned specification
-of one kind of Musher document, or, for `core`, of the rules every kind shares.
+Each directory in `families/` is one **family**: an independently versioned
+specification of one kind of Musher document. Core, the rules every kind shares,
+is versioned as a family too, and has [`core/`](core/spec.md) to itself.
 The platform API and Musher's internal data models are specified elsewhere.
 
 <a id="kind-family"></a>A **kind family** is a family whose documents declare a
@@ -15,14 +16,14 @@ the one family that is not a kind family, as
 | Family | `kind` | Requirement IDs | Describes | Front page | Rendered |
 |---|---|---|---|---|---|
 | [core](core/spec.md) | none: the base every family applies | [`CORE-*`](core/README.md#requirement-ids) | The rules every Musher document shares: the envelope, version compatibility, the [catalog item](core/spec.md#item-directory), the identifier and placeholder grammars, the YAML profile, validation phases, and shared diagnostics. | [README](core/README.md) | [core v2](https://specifications.musher.dev/reference/core/v2/spec/) |
-| [component](component/spec.md) | `COMPONENT` | [`COMP-*`](component/README.md#requirement-ids) | A reusable, versioned definition that a blueprint node deploys: a workload Musher runs, or an external node, plus the component contract it exposes. | [README](component/README.md) | [component v2](https://specifications.musher.dev/reference/component/v2/spec/) |
-| [blueprint](blueprint/spec.md) | `BLUEPRINT` | [`BP-*`](blueprint/README.md#requirement-ids) | A graph of nodes, each deploying a component, that deploys as one unit, and the deployment parameters it asks for. | [README](blueprint/README.md) | [blueprint v2](https://specifications.musher.dev/reference/blueprint/v2/spec/) |
-| [listing](listing/spec.md) | `LISTING` | [`LIST-*`](listing/README.md#requirement-ids) | The catalog entry for a blueprint or component item. | [README](listing/README.md) | [listing v2](https://specifications.musher.dev/reference/listing/v2/spec/) |
-| [agent](agent/spec.md) | `AGENT` | [`AGENT-*`](agent/README.md#requirement-ids) | An agent: who it is, where it is reached, what it should be given and what it runs on. | [README](agent/README.md) | [agent v2](https://specifications.musher.dev/reference/agent/v2/spec/) |
-| [desk](desk/spec.md) | `DESK` | [`DESK-*`](desk/README.md#requirement-ids) | A desk: a standing area of work agents staff, its charter, its kinds of work and what any agent that staffs it must reach. | [README](desk/README.md) | [desk v2](https://specifications.musher.dev/reference/desk/v2/spec/) |
-| [project](project/spec.md) | `PROJECT` | [`PROJ-*`](project/README.md#requirement-ids) | A project config, `.musher/config.yaml`: what marks a directory as a Musher project, its slug, and where its images are pushed. | [README](project/README.md) | [project v2](https://specifications.musher.dev/reference/project/v2/spec/) |
-| [computer-template](computer-template/spec.md) | `COMPUTER_TEMPLATE` | [`COMPUTER-*`](computer-template/README.md#requirement-ids) | A computer template: the image or dev container that computers agents work on are built from, and the size they need. | [README](computer-template/README.md) | [computer-template v2](https://specifications.musher.dev/reference/computer-template/v2/spec/) |
-| [model](model/spec.md) | `MODEL` | [`MODEL-*`](model/README.md#requirement-ids) | An AI model: what it takes in and gives out, its limits, what it is good for, its terms, and how to run it when its weights are public. | [README](model/README.md) | [model v2](https://specifications.musher.dev/reference/model/v2/spec/) |
+| [component](families/component/spec.md) | `COMPONENT` | [`COMP-*`](families/component/README.md#requirement-ids) | A reusable, versioned definition that a blueprint node deploys: a workload Musher runs, or an external node, plus the component contract it exposes. | [README](families/component/README.md) | [component v2](https://specifications.musher.dev/reference/component/v2/spec/) |
+| [blueprint](families/blueprint/spec.md) | `BLUEPRINT` | [`BP-*`](families/blueprint/README.md#requirement-ids) | A graph of nodes, each deploying a component, that deploys as one unit, and the deployment parameters it asks for. | [README](families/blueprint/README.md) | [blueprint v2](https://specifications.musher.dev/reference/blueprint/v2/spec/) |
+| [listing](families/listing/spec.md) | `LISTING` | [`LIST-*`](families/listing/README.md#requirement-ids) | The catalog entry for a blueprint or component item. | [README](families/listing/README.md) | [listing v2](https://specifications.musher.dev/reference/listing/v2/spec/) |
+| [agent](families/agent/spec.md) | `AGENT` | [`AGENT-*`](families/agent/README.md#requirement-ids) | An agent: who it is, where it is reached, what it should be given and what it runs on. | [README](families/agent/README.md) | [agent v2](https://specifications.musher.dev/reference/agent/v2/spec/) |
+| [desk](families/desk/spec.md) | `DESK` | [`DESK-*`](families/desk/README.md#requirement-ids) | A desk: a standing area of work agents staff, its charter, its kinds of work and what any agent that staffs it must reach. | [README](families/desk/README.md) | [desk v2](https://specifications.musher.dev/reference/desk/v2/spec/) |
+| [project](families/project/spec.md) | `PROJECT` | [`PROJ-*`](families/project/README.md#requirement-ids) | A project config, `.musher/config.yaml`: what marks a directory as a Musher project, its slug, and where its images are pushed. | [README](families/project/README.md) | [project v2](https://specifications.musher.dev/reference/project/v2/spec/) |
+| [computer-template](families/computer-template/spec.md) | `COMPUTER_TEMPLATE` | [`COMPUTER-*`](families/computer-template/README.md#requirement-ids) | A computer template: the image or dev container that computers agents work on are built from, and the size they need. | [README](families/computer-template/README.md) | [computer-template v2](https://specifications.musher.dev/reference/computer-template/v2/spec/) |
+| [model](families/model/spec.md) | `MODEL` | [`MODEL-*`](families/model/README.md#requirement-ids) | An AI model: what it takes in and gives out, its limits, what it is good for, its terms, and how to run it when its weights are public. | [README](families/model/README.md) | [model v2](https://specifications.musher.dev/reference/model/v2/spec/) |
 
 Families version independently, and each release is a git tag of the form
 `<family>/v<MAJOR>.<MINOR>.<PATCH>`. A family's directory holds its current
@@ -95,11 +96,11 @@ own §2, and that table, not this diagram, is authoritative.
 ## <a id="anatomy"></a>Anatomy of a family
 
 ```
-specifications/<family>/   one release-please package: one release train
+families/<family>/         one release-please package: one release train
   spec.md                  normative prose; its title declares the major version
-  schemas/src/             authored JSON Schema modules (kind families only)
+  schemas/                 authored JSON Schema modules (kind families only)
   examples/                example documents, validated in CI (kind families only)
-  conformance/             the corpus, in the format docs/conformance.md defines
+  conformance/             the corpus, in the format conformance.md defines
   registry/                requirement IDs and diagnostic codes as JSON, and for core
                            its ordered lists and the term records; generated by task docs
   interfaces/              JSON Schemas of what is not a document (core, blueprint, agent and desk)
@@ -109,6 +110,10 @@ specifications/<family>/   one release-please package: one release train
   CHANGELOG.md             written by release-please, from the first release on
   README.md                the family's front page, in no release
 ```
+
+Core has the same shape in `core/`, without `schemas/` and `examples/`. The
+fixture format every corpus follows is [conformance.md](conformance.md), beside
+them.
 
 A family holds one major version at a time, and the next one replaces it in
 place. Earlier majors are at their tags and on the site
@@ -122,7 +127,7 @@ specification others depend on also changes their `dependencies.json`, so the
 same commit enters their next releases too
 ([ADR 0082](../docs/adr/0082-the-families-that-changed-release-as-one-set.md)).
 
-Build output is not in git. `task bundle` compiles `schemas/src/` into a
+Build output is not in git. `task bundle` compiles `schemas/` into a
 self-contained bundle under `dist/`, and every check builds it in memory.
 
 ## <a id="what-is-normative"></a>What is normative
@@ -131,7 +136,7 @@ Core's `spec.md` defines the behaviour every family shares. A kind family's
 `spec.md`, read together with the core specification it applies, defines that
 family's complete behaviour. Each has executable forms:
 
-- **The JSON Schema bundle** built from a kind family's `schemas/src/` is the
+- **The JSON Schema bundle** built from a kind family's `schemas/` is the
   executable form of that family's structural validity, and states core's
   envelope rules for that family's documents. Core publishes no document
   schema.
@@ -141,7 +146,7 @@ family's complete behaviour. Each has executable forms:
   ([ADR 0043](../docs/adr/0043-registries-are-released-data-interfaces.md)).
 - **The conformance corpus** is the executable form for observable outcomes. A
   family release is covered by its own corpus together with the core corpus.
-- **The fixture format**, [docs/conformance.md](../docs/conformance.md),
+- **The fixture format**, [specifications/conformance.md](conformance.md),
   defines how every corpus is read: the case layout, what `metadata.json` and
   `diagnostics.json` declare, and the validation scopes an implementation claims. This
   page does not restate it; a corpus means what that page says it means.
@@ -159,7 +164,7 @@ reference on the site and [docs/traceability.md](../docs/traceability.md)
 included), and human-readable validator messages are informative.
 
 What within a single conformance case is normative is set out in
-[docs/conformance.md](../docs/conformance.md#what-is-normative).
+[specifications/conformance.md](conformance.md#what-is-normative).
 
 ## <a id="implementing"></a>Implementing a family
 
@@ -211,7 +216,7 @@ flowchart LR
 ```
 
 [Core v2 §6](core/spec.md#validation-phases) defines the phases, and
-[docs/conformance.md](../docs/conformance.md#validation-scopes) which cases each
+[specifications/conformance.md](conformance.md#validation-scopes) which cases each
 scope must pass.
 
 ## <a id="draft-or-released-pointer"></a>Draft or released

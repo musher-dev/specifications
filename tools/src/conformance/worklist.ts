@@ -1,5 +1,5 @@
 /**
- * The `worklist` behaviour suite (docs/conformance.md, Worklist cases): a
+ * The `worklist` behaviour suite (specifications/conformance.md, Worklist cases): a
  * reading of desk v2 §13 over one worklist in memory. It exists to hold the
  * cases to the prose, and is never production storage.
  *

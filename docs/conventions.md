@@ -15,7 +15,7 @@ from, and a field naming another key in the same document is a bare noun.
 
 | Thing | Rule | Example |
 |---|---|---|
-| Directories | lowercase kebab-case; plural for categories, singular for concepts | `specifications/component/` |
+| Directories | lowercase kebab-case; plural for categories, singular for concepts | `specifications/families/component/` |
 | Schema modules | `<concept>.schema.json` | `component.schema.json` |
 | Bundle | `<family>.schema.json`, never a bare `schema.json` | `blueprint.schema.json` |
 | Major version | `v<MAJOR>` in `specVersion`, `$id`s, URLs and archive roots, never in a source path. The title of `spec.md` declares it: "…, version `<MAJOR>`". | `v2` |
@@ -45,4 +45,4 @@ These rules are checked, so do not work around them.
 A case ID leads with its phase, and the rest of it names the case's directory
 inside that phase's directory. How a case
 is laid out, indexed, and declared is defined in the
-[conformance suite's fixture format](conformance.md).
+[conformance suite's fixture format](../specifications/conformance.md).

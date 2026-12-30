@@ -85,7 +85,7 @@ If your program and the corpus disagree, read the prose. If the prose agrees wit
 you, you have found a defect here:
 [report it](https://github.com/musher-dev/specifications/issues).
 
-The format of a case is in the [fixture format](../conformance.md).
+The format of a case is in the [fixture format](../../specifications/conformance.md).
 
 ## Build on a release
 

@@ -26,7 +26,7 @@ code, its own glossary and its own customer copy. A word that is wrong here is
 wrong in all of them.
 
 We read every sentence of the four specifications, the schema sources and
-[docs/conformance.md](../conformance.md) against three measures:
+[docs/conformance.md](../../specifications/conformance.md) against three measures:
 
 - **ISO 704 and ISO 1087.** A term is transparent, consistent, appropriate,
   economical and derivable, and one term names one concept in one context. A

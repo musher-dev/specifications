@@ -119,7 +119,7 @@ interface DeclaredDiagnostic {
 }
 
 /**
- * The phases a document case may declare (docs/conformance.md, `metadata.json`).
+ * The phases a document case may declare (specifications/conformance.md, `metadata.json`).
  *
  * `resolution` is a validation phase (core v2 §6) but never a document case's:
  * resolving needs a deployment context, which only a behavioural entry carries,
@@ -143,7 +143,7 @@ export const IMPLEMENTED_PHASES: ReadonlySet<Phase> = new Set<Phase>([
 ])
 
 /**
- * The validation scopes docs/conformance.md defines for a conformance claim,
+ * The validation scopes specifications/conformance.md defines for a conformance claim,
  * cumulative and in order (core v2 §6.1). Each names the document-case phases
  * and the behaviour suites a claim at that scope must pass every case in.
  *
@@ -654,7 +654,7 @@ interface Clause {
   readonly fragment: string
 }
 
-/** `core#envelope`: a family and an anchor in its spec.md (docs/conformance.md). */
+/** `core#envelope`: a family and an anchor in its spec.md (specifications/conformance.md). */
 const CLAUSE = /^([a-z][a-z0-9-]*)#([A-Za-z0-9._-]+)$/
 
 /**
@@ -680,7 +680,7 @@ function parseClause(context: Context, clause: string): Clause | string {
  * resolves to a declaration), and both can pass while the case says two
  * different things: twelve parser cases once cited `#envelope` while pinning a
  * YAML-profile rule declared somewhere else. For a case in corpus F, with D the
- * specs declaring its requirements (docs/conformance.md, the `clause` row):
+ * specs declaring its requirements (specifications/conformance.md, the `clause` row):
  *
  * - (a) every spec in D is F's own, core's, or a normative dependency F's §2
  *   declares: a corpus pins only rules its family applies;
@@ -913,7 +913,7 @@ function checkCaseShape(
       failures.add(`${label}: every diagnostic needs string "code" and "path"`)
       return null
     }
-    // The fixture subset of core's validation result schema (docs/conformance.md).
+    // The fixture subset of core's validation result schema (specifications/conformance.md).
     if (!(expectedDiagnostic(item) as boolean)) {
       failures.add(
         `${label}: ${item.code} is not an expected diagnostic: ${schemaErrors(expectedDiagnostic)}`,
@@ -1017,7 +1017,7 @@ function checkEffective(
 }
 
 /**
- * The validation scope a document case runs at (docs/conformance.md, Validation
+ * The validation scope a document case runs at (specifications/conformance.md, Validation
  * coverage): a `structural` case at `structural`, every later one at `document`.
  * `admission` cases do not run here.
  */

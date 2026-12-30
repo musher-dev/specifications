@@ -823,7 +823,7 @@ function checkScreenshotPaths(document: Json, out: Diagnostic[]): void {
  * `overview` and `gettingStarted` alike. Every diagnostic anchors at the field:
  * it is one scalar, so there is no finer pointer to give, and the offending
  * destination rides in the message instead. Message text is not normative
- * (docs/conformance.md). A destination CommonMark could not resolve to a URL at
+ * (specifications/conformance.md). A destination CommonMark could not resolve to a URL at
  * all is not a scheme the permitted set contains, so it fails with the rest.
  */
 function checkListingMarkdown(document: Json, out: Diagnostic[]): void {

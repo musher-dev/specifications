@@ -18,7 +18,7 @@ answer a question it was never given the words for.
 
 **A rule with no enforcement.** [Issue #106](https://github.com/musher-dev/specifications/issues/106)
 reported that the last sentence of
-[`COMP-OUT-002`](../../specifications/component/spec.md#COMP-OUT-002),
+[`COMP-OUT-002`](../../specifications/families/component/spec.md#COMP-OUT-002),
 "Every declared output must be produced, so an absent optional input cannot
 supply an `input` origin", had no diagnostic code, no check in the reference
 validator, and no conformance case. A catalog item was authored against it,

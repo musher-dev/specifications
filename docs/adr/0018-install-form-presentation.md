@@ -53,7 +53,7 @@ asked for. §6.3 set that precedent when the shared `schema` block took a
 subsection of its own.
 
 **The clause constrains an implementation's output rather than a document.**
-[Listing §4.1](../../specifications/listing/spec.md#description-markdown) is
+[Listing §4.1](../../specifications/families/listing/spec.md#description-markdown) is
 the only other place in these specifications to do that, and
 [ADR 0004](0004-listing-description-trust-boundary.md) §3 argues it there on
 security grounds. The grounds here are different and narrower: this contract has
@@ -62,7 +62,7 @@ control is derived, so a derivation that is not written down does not leave `ui`
 minimal — it leaves it incomplete.
 
 **It carries no requirement identifier**, and this is the part most likely to be
-got wrong. [conformance/README.md](../conformance.md#requirements):
+got wrong. [conformance/README.md](../../specifications/conformance.md#requirements):
 
 > **An ID names a rule a document can violate.** … Rules about what an
 > *implementation* does rather than what a document contains … are normative

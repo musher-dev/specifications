@@ -1,5 +1,5 @@
 /**
- * Language-neutral behavioural fixtures (docs/conformance.md, Behavioural
+ * Language-neutral behavioural fixtures (specifications/conformance.md, Behavioural
  * cases): each entry names a behaviour suite and an operation, and pins
  * observations over a synthetic context. No live account and no network.
  */
@@ -81,7 +81,7 @@ const severityOf = (diagnostic: Json): Severity =>
   at(diagnostic, 'severity') === 'WARNING' ? 'WARNING' : 'ERROR'
 
 /**
- * The observation `expect` reads (docs/conformance.md, Behavioural cases): a
+ * The observation `expect` reads (specifications/conformance.md, Behavioural cases): a
  * `diagnostics` array keeps its ERROR diagnostics only, so a pointer into
  * `/diagnostics` means the same thing whether or not the producer reports
  * warnings beside them.

@@ -15,7 +15,7 @@
 #
 # There is no class for a gap. A rule that binds a document, an implementation,
 # a platform or a workload takes an ID, with a case or a written reason in
-# tools/src/conformance/exemptions.ts (docs/conformance.md, "Requirement IDs").
+# tools/src/conformance/exemptions.ts (specifications/conformance.md, "Requirement IDs").
 
 core/v2:
   - sentence: >-

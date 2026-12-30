@@ -13,7 +13,7 @@ begins with one small document and needs no earlier reading.
 |---|---|
 | understand families, kinds and versions | [Concepts](concepts/README.md) |
 | validate a document, or bind a schema in my editor | [Using the schemas](using-schemas.md) |
-| implement a parser or validator | [Implementing a family](../specifications/README.md#implementing), then the [fixture format](conformance.md) |
+| implement a parser or validator | [Implementing a family](../specifications/README.md#implementing), then the [fixture format](../specifications/conformance.md) |
 | look up a rule by its requirement ID | [Requirement traceability](traceability.md) |
 | know whether a version is released | [Draft or released](publication.md#draft-or-released) |
 | know what counts as a breaking change | [Compatibility review](governance.md#compatibility-review) |
@@ -34,7 +34,7 @@ begins with one small document and needs no earlier reading.
   and [what is normative](../specifications/README.md#what-is-normative).
 - [Implementing a family](../specifications/README.md#implementing): the reading
   order and the corpora a conformance claim covers.
-- [Conformance suite](conformance.md): the fixture format every
+- [Conformance suite](../specifications/conformance.md): the fixture format every
   corpus follows, and the validation scopes an implementation claims.
   Normative, unlike the guides on this page.
 - [Requirement traceability](traceability.md): every requirement ID, its clause,

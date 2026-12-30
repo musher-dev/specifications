@@ -39,8 +39,8 @@
 # bypass. It has write here through musher-dev/.github-private's desired state.
 #
 # What is deliberately NOT owned: source, docs and agent instructions. That
-# includes `specifications/`, which carries the normative contract, every family's prose, schemas and conformance corpus, and
-# `docs/conformance.md` holds the fixture format. docs/governance.md still
+# includes `specifications/`, which carries the normative contract, every family's prose,
+# schemas and conformance corpus, and the fixture format. docs/governance.md still
 # requires maintainer approval for a breaking change. That obligation is social
 # rather than mechanical; ADR 0015 records the trade and why it was accepted.
 

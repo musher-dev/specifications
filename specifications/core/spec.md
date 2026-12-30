@@ -14,7 +14,7 @@ appear in all capitals, as shown here.
 > document family shares. It releases no document schema of its own
 > ([§10](#not-supported)). Each family's bundle is the executable form of that
 > family's structural validity, and states this document's envelope rules for
-> that family's documents. The [conformance corpus](../../docs/conformance.md)
+> that family's documents. The [conformance corpus](../conformance.md)
 > (this document's own, and each family's) is the executable form for
 > observable outcomes. This document, the corpora, and each family schema where
 > it states a rule of this document are normative, and none is permitted to
@@ -38,8 +38,8 @@ claim covers, and the security considerations every document raises.
 
 It defines no `kind`. No document declares this specification, and no document
 is validated against it alone. A document belongs to a family (today
-[component](../component/spec.md), [blueprint](../blueprint/spec.md)
-or [listing](../listing/spec.md)), and that family's specification applies
+[component](../families/component/spec.md), [blueprint](../families/blueprint/spec.md)
+or [listing](../families/listing/spec.md)), and that family's specification applies
 this one, fixing what [§1.1](#family-fixes) leaves open.
 
 A family specification cites a clause of this document by its major version and
@@ -95,7 +95,7 @@ A rule belongs in this document only when **all three** of these hold:
 
 A rule that looks shared can still fail the first condition. Component's value
 schemas are applied by component and by blueprint, and they stay in
-[component §6.3](../component/spec.md#value-schema): they are the grammar
+[component §6.3](../families/component/spec.md#value-schema): they are the grammar
 of a block only a component defines, and blueprint reaches them through its
 declared dependency on component.
 
@@ -397,8 +397,8 @@ item name, never by each being compared with every other. Nothing here
 requires an item to hold any particular item document, or two of them to agree
 on anything beyond the item name they share. What a family's
 other `metadata` fields count is that family's to say:
-[blueprint §3](../blueprint/spec.md#identity) says what an item's revision
-counts, and [component §4](../component/spec.md#metadata) says why a
+[blueprint §3](../families/blueprint/spec.md#identity) says what an item's revision
+counts, and [component §4](../families/component/spec.md#metadata) says why a
 component's is a different number.
 
 ## <a id="grammars"></a>5. Identifier grammars
@@ -507,7 +507,7 @@ permits names from it rather than adding to it.
 | `self` | The addressing of the thing the value is bound to. | Defined by the family that permits it. |
 | `parameters` | A value supplied when a blueprint is deployed. | Defined by blueprint bindings' `template`. |
 | `variables` | An organization variable, as visible to the environment a deployment reads variable values from. | Defined by blueprint parameters' `from`. |
-| `connections` | A connection ([component v2 §1.1](../component/spec.md#terms)). | Defined by blueprint parameters' `from`. |
+| `connections` | A connection ([component v2 §1.1](../families/component/spec.md#terms)). | Defined by blueprint parameters' `from`. |
 | `deployment` | Facts about the deployment, such as `deployment.creator.*`. | Defined by blueprint parameters' `from`. |
 | `environment` | The environment a deployment reads variable values from. | Unassigned. |
 | `organization` | Facts about the owning organization. | Unassigned. |
@@ -892,7 +892,7 @@ runs locally cannot reach `publication`, and an editor integration that checks
 structure is a useful thing to be without being a control plane. Which cases
 each scope requires, the behaviour suites claimed beside it, and the report
 shape a claim should take are defined in
-[docs/conformance.md](../../docs/conformance.md#validation-scopes).
+[specifications/conformance.md](../conformance.md#validation-scopes).
 
 A skipped case is never a passed one. An implementation MUST NOT claim a scope
 while skipping any case that scope requires.
@@ -1042,7 +1042,7 @@ point anywhere the process can read, so an implementation MUST resolve links
 before testing containment, and MUST treat a dangling link resolving outside the
 root as an escape: containment is a property of the resolved location, not of
 whether the target happens to exist. The conformance corpus fixtures this
-directly; see [docs/conformance.md](../../docs/conformance.md#case-trees).
+directly; see [specifications/conformance.md](../conformance.md#case-trees).
 
 An implementation MUST NOT follow a path outside the item root even when the
 resulting file would be readable and would parse. The rule is about what a

@@ -1,6 +1,6 @@
 /**
  * Component's connection protocol registry (docs/adr/0045): one record per
- * protocol in `specifications/component/<major>/protocols/<protocol>.json`,
+ * protocol in `specifications/families/component/protocols/<protocol>.json`,
  * plus `categories.json`, each held to core's `registry/protocol` schema.
  *
  * Read by the validator, which takes every member fact from here, and by

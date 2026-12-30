@@ -32,7 +32,7 @@ is accountable for the agent.
 
 Who approved the sign-in, the most the agent may do, and whether it is connected
 now are facts the platform holds
-([agent v2 §1.2](../../specifications/agent/spec.md#platform-state)). The
+([agent v2 §1.2](../../specifications/families/agent/spec.md#platform-state)). The
 document gains no field, and the schema stays as it is.
 
 ### 3. "Identity" keeps its meaning

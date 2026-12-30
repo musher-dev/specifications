@@ -19,7 +19,7 @@ the connection model
    organization cannot configure a default embeddings connection and a
    blueprint cannot read one.
 2. **A node cannot provide a connection.** Only a connection parameter fills a
-   connection input ([`BP-CONNECTION-001`](../../specifications/blueprint/spec.md#BP-CONNECTION-001)),
+   connection input ([`BP-CONNECTION-001`](../../specifications/families/blueprint/spec.md#BP-CONNECTION-001)),
    so an in-deployment provider, such as a text-embeddings-inference, llama.cpp
    or SeaweedFS node, publishes loose outputs, and every consumer wires each
    one by hand. The component that stands for "an embeddings API" cannot be
@@ -104,7 +104,7 @@ omits, and any derived `url`, composed as for a selection. Each member is
 checked against its protocol's schema, with one relaxation: a locator a node
 provides may be an `http` URL as well as an `https` one, because it addresses
 an endpoint of the same deployment, which only that deployment's nodes reach
-([`BP-ACCESS-011`](../../specifications/blueprint/spec.md#BP-ACCESS-011)).
+([`BP-ACCESS-011`](../../specifications/families/blueprint/spec.md#BP-ACCESS-011)).
 There is no acquisition, selection, scoped credential or persisted state: the
 values are the provider's outputs, which the record already pins through the
 provider node.

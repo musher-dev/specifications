@@ -1190,7 +1190,7 @@
         "core v2 §1.3",
         "core v2 §6.1",
         "core v2 §8",
-        "docs/conformance.md",
+        "specifications/conformance.md",
         "ADR 0038"
       ],
       "stability": "stable",
@@ -10687,7 +10687,7 @@
       "definition": "The stable anchor of one rule a document or an implementation can violate, PREFIX-AREA-NNN such as COMP-EP-004, which conformance cases cite.",
       "shortDefinition": "The stable name of one rule, such as COMP-EP-004.",
       "source": [
-        "docs/conformance.md"
+        "specifications/conformance.md"
       ],
       "stability": "stable",
       "status": "approved",
@@ -10705,7 +10705,7 @@
         "repository.conformance-corpus"
       ],
       "source": [
-        "docs/conformance.md"
+        "specifications/conformance.md"
       ],
       "stability": "stable",
       "status": "approved",
@@ -10728,7 +10728,7 @@
         ]
       },
       "source": [
-        "docs/conformance.md",
+        "specifications/conformance.md",
         "ADR 0044"
       ],
       "stability": "stable",
@@ -10745,7 +10745,7 @@
       "shortDefinition": "Every case one family version ships.",
       "source": [
         "core v2 §8",
-        "docs/conformance.md"
+        "specifications/conformance.md"
       ],
       "stability": "stable",
       "status": "approved",
@@ -10781,7 +10781,7 @@
         }
       ],
       "source": [
-        "docs/conformance.md",
+        "specifications/conformance.md",
         "ADR 0038"
       ],
       "stability": "stable",

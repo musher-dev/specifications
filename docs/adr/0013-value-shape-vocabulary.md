@@ -64,7 +64,7 @@ second type: `type: NUMBER` with `pattern: '^-?[0-9]+$'`.
 **Rejected:** keeping both, which was the cheaper change — purely additive, and
 therefore not a breaking one. It was rejected on what it would have obliged the
 contract to answer. Is `5432.0` an `INTEGER`? Does an `INTEGER` output satisfy a
-`NUMBER` input, given that [blueprint §4.2](../../specifications/blueprint/spec.md#connections)
+`NUMBER` input, given that [blueprint §4.2](../../specifications/families/blueprint/spec.md#connections)
 permits no widening in either direction? What would a bound mean on each? Three
 answers bought for a distinction the transport does not preserve — and under
 that no-widening rule, two near-synonymous numeric shapes make independently
@@ -136,7 +136,7 @@ For any member. A `DECLARED` output may write `type: NUMBER` beside
 code, a registry row, and an implementation, and it would have made the newest
 member the only one whose `default` is validated. Also rejected:
 `contentMediaType`, for the reason
-[component §7.2](../../specifications/component/spec.md#value-schema)
+[component §7.2](../../specifications/families/component/spec.md#value-schema)
 already gives about annotations that assert nothing.
 
 The silence is recorded in §6.3 rather than closed. Closing it rejects documents

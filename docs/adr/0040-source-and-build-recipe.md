@@ -77,7 +77,7 @@ workload:
 naming two or more is `ERR_INVALID_VALUE` there, structural.
 
 - **`image`** is unchanged: an OCI image reference
-  ([`COMP-SRC-002`](../../specifications/component/spec.md#COMP-SRC-002)).
+  ([`COMP-SRC-002`](../../specifications/families/component/spec.md#COMP-SRC-002)).
 - **`git: {repositoryURL, ref}`** no longer holds `build`; a `git.build` is
   `ERR_UNKNOWN_FIELD`. `ref`, when present, holds exactly one of `branch`,
   `tag` and `commit`, and an omitted `ref` requests the default branch. A tag
@@ -125,7 +125,7 @@ allows.
 | `context` | A directory relative to the source root. Default `.`. Either `.` or one or more segments joined by `/`, with no empty, `.` or `..` segment and no leading or trailing `/`; at most 512 characters |
 | `dockerfile` | A file path relative to `context`, in the same grammar except that `.` is not a file |
 | `buildpacks: {builderImage}` | A Cloud Native Buildpacks builder, as an OCI image reference |
-| `arguments` | Build-time values keyed by name in the environment-variable grammar of [component §5.3](../../specifications/component/spec.md#env-vars), each a non-sensitive literal string |
+| `arguments` | Build-time values keyed by name in the environment-variable grammar of [component §5.3](../../specifications/families/component/spec.md#env-vars), each a non-sensitive literal string |
 | `secrets` | `{<ID>: {input}}`, keyed in the same grammar ([§5](#5-build-secrets-and-inputs-with-no-target)) |
 
 The recipe holds exactly one of `dockerfile` and `buildpacks`. Naming neither
