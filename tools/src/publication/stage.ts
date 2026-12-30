@@ -69,7 +69,7 @@ import {
   Failures,
   type FamilyPart,
   failCli,
-  familyPaths,
+  familyAtRef,
   hasPart,
   inRepo,
   type Json,
@@ -258,10 +258,10 @@ function copyDataParts(
 /**
  * Resolve one declared interface to the archive members that deliver it.
  *
- * A definition under the family version's `schemas/` is its source, and what
+ * A definition under the family's `schemas/` is its source, and what
  * the archive delivers for it is the bundle. Any other definition names files
- * the archive holds at the same path below its root as below the family
- * version directory; each must have been staged, so a declaration naming a
+ * the archive holds at the same path below its root as below the family's
+ * directory; each must have been staged, so a declaration naming a
  * file the archive leaves out is refused rather than recorded.
  */
 function interfaceFiles(
@@ -439,11 +439,11 @@ export function stageRelease(
       const dependencies = dependencyClosure(repoRoot, tag, requires, failures, ledger, tag)
       if (failures.count > 0) throw new StageError(failures.messages.join('\n'))
 
-      if (entry.path !== familyPaths(release.family, release.major).dir) {
+      const kept = familyAtRef(repoRoot, tag, release.family, release.major)?.dir
+      if (entry.path !== kept) {
         throw new StageError(
-          `${tag}: recorded at ${entry.path}, but this tooling builds ${release.family} ` +
-            `${release.major} from ${familyPaths(release.family, release.major).dir}. Stage ` +
-            "a release with its own tag's tooling.",
+          `${tag}: recorded at ${entry.path}, but the tag keeps ${release.family} ` +
+            `${release.major} at ${kept ?? 'no path'}`,
         )
       }
       bundle = pinnedBundle(

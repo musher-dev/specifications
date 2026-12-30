@@ -9,7 +9,7 @@
  * rests on release-please keeping its branch current.
  *
  * For each manifest version that is not tagged it writes `path`, `tree` (git's
- * tree id of the family version directory at HEAD), `bundleSha256` (the pinned
+ * tree id of the family's directory at HEAD), `bundleSha256` (the pinned
  * bundle built from HEAD, null for core) and, for a kind family,
  * `requires` (exact manifest versions of its declared dependencies). It inserts or updates such pending
  * entries (a branch updated from `main` is re-recorded, not left stale) and
@@ -25,6 +25,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { isDirty, listTreeFiles, tagExists, treeId } from '../lib/git.ts'
 import {
+  assertDeclaredMajor,
   Failures,
   inRepo,
   LEDGER_FILE,
@@ -108,6 +109,9 @@ export function record(repoRoot: string): RecordResult {
       continue
     }
 
+    const major = `v${version.split('.')[0]}`
+    if (!assertDeclaredMajor(repoRoot, tag, family, major, failures)) continue
+
     let entry: LedgerEntry
     if (isCore(family)) {
       if (listTreeFiles(repoRoot, 'HEAD', releaseDirPaths(key).src).length > 0) {
@@ -116,7 +120,6 @@ export function record(repoRoot: string): RecordResult {
       }
       entry = { path: key, tree, bundleSha256: null }
     } else {
-      const major = `v${version.split('.')[0]}`
       const bundle = pinnedBundle({ name: family, major, repoRoot }, version, {
         reader: gitReader(repoRoot, 'HEAD'),
       })

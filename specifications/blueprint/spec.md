@@ -12,10 +12,10 @@ BCP 14 [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and
 appear in all capitals, as shown here.
 
 > **What is normative.** This document, together with the
-> [Musher Document Core Specification](../../core/v2/spec.md) it applies,
+> [Musher Document Core Specification](../core/spec.md) it applies,
 > defines the complete behaviour of the blueprint family. The JSON Schema
 > bundle is its executable form for structural validity, and the
-> [conformance corpus](../../../docs/conformance.md) is its executable form for
+> [conformance corpus](../../docs/conformance.md) is its executable form for
 > observable outcomes. Both are normative, and neither is permitted to disagree
 > with this document or with the other. Schema `description` fields, examples,
 > generated documentation, and validator message text are informative.
@@ -30,7 +30,7 @@ appear in all capitals, as shown here.
 ## <a id="scope"></a>1. Scope
 
 A **blueprint** is a graph of nodes. Each node deploys one
-[component](../../component/v2/spec.md), with the compute, storage, exposure
+[component](../component/spec.md), with the compute, storage, exposure
 and bindings that this use gives it, and the blueprint names every value a
 deployment takes from outside the documents. The blueprint is the unit of
 deployment.
@@ -41,15 +41,15 @@ deployment.
 - Catalog presentation: the `listing` family.
 - Who an agent is and what it asks to run on: the `agent` family. A hosted
   agent names the blueprint it asks to run on
-  ([agent §9](../../agent/v2/spec.md#runs-on)), and a blueprint names no agent.
+  ([agent §9](../agent/spec.md#runs-on)), and a blueprint names no agent.
 - The work agents do, and the worklist it is kept on: the `desk` family
-  ([desk §13](../../desk/v2/spec.md#worklist)).
+  ([desk §13](../desk/spec.md#worklist)).
 - API request and response bodies, including the optimistic-lock row version
   carried by a declarative-apply call: the Musher API. A document a person
   writes into a repository does not carry a row version; see [§3](#identity).
 - The `apiVersion: musher.dev/v1`, `kind: App` shape that `musher deploy` once
   read. That file no longer deploys; `musher init` converts it to these documents.
-  [ADR 0001](../../../docs/adr/0001-canonical-repository-architecture.md) §2
+  [ADR 0001](../../docs/adr/0001-canonical-repository-architecture.md) §2
   declines to ratify it. It is superseded by a `blueprint` document paired with
   its `component` documents, which the item-local reference of
   [§4.1](#component-reference) makes expressible.
@@ -84,7 +84,7 @@ deployment.
 - A **deployment parameter** is a named value the deployment takes from outside
   the documents ([§5](#parameters)).
 - A **connection** is component's term
-  ([component v2 §1.1](../../component/v2/spec.md#terms)). A binding supplies
+  ([component v2 §1.1](../component/spec.md#terms)). A binding supplies
   an input from an origin; a connection is one origin kind, reached through a
   connection parameter ([§5.3](#connections)).
 - A **selection** is the connection that acquisition chose for one connection
@@ -117,7 +117,7 @@ deployment.
 ### <a id="migration"></a>1.2 Migration from v1
 
 v1 is retired: its releases stay recorded and served, and v2 supersedes it
-([ADR 0038](../../../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). A v1
+([ADR 0038](../../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). A v1
 blueprint becomes a v2 blueprint by the renames below. Old identifiers are
 written plainly here because v2 declares none of them.
 
@@ -125,18 +125,18 @@ written plainly here because v2 declares none of them.
 
 | v1 | v2 | Why |
 |---|---|---|
-| specVersion v1 | `specVersion: v2` | A new major version ([core v2 §3](../../core/v2/spec.md#compatibility)) |
+| specVersion v1 | `specVersion: v2` | A new major version ([core v2 §3](../core/spec.md#compatibility)) |
 | spec.components | `spec.nodes` | It holds nodes; a component is the definition a node deploys |
 | resolution record components | `nodes` | The same reason |
 | installationSnapshot | `deploymentSnapshot` | "Deployment" is the one lifecycle noun |
 | deployment.installer.identity, .email, .name | `deployment.creator.identity`, `.email`, `.name` | The fact is captured once, when the deployment is created, and names its creator |
 | access AUTHENTICATED | `access: RESTRICTED` | Only viewers who sign in and whom the deployment's access policy admits are forwarded; signing in alone is not enough |
 | a component endpoint's accessExemptions: {paths, bearer} | `exemptibleRequests: {paths, bearerToken}`, read by the blueprint's `accessExemptions` | The component offers; the blueprint grants |
-| record source IMAGE, GIT, EXTERNAL | adds `UPLOAD`, and the fields `uploadDigest`, `recipeDigest` and `builderDigest` | Uploaded source and the build recipe ([ADR 0040](../../../docs/adr/0040-source-and-build-recipe.md)) |
+| record source IMAGE, GIT, EXTERNAL | adds `UPLOAD`, and the fields `uploadDigest`, `recipeDigest` and `builderDigest` | Uploaded source and the build recipe ([ADR 0040](../../docs/adr/0040-source-and-build-recipe.md)) |
 | record blueprintDigest and node digest, 64 hexadecimal digits | `sha256:` and 64 hexadecimal digits | Every digest in the record names its algorithm |
 | record specifications admitting listing | `core`, `component` and `blueprint` only | A resolution depends on no listing release |
-| resolution stages parameters to record | `sources` first, and `build` after `values` | A node's content is pinned before anything is read, and built once the values its build secrets read are resolved ([ADR 0040](../../../docs/adr/0040-source-and-build-recipe.md)) |
-| connection protocols for language models only | any protocol component §6.4 defines | Connections for any protocol ([ADR 0039](../../../docs/adr/0039-provenance-is-chosen-at-deployment.md)) |
+| resolution stages parameters to record | `sources` first, and `build` after `values` | A node's content is pinned before anything is read, and built once the values its build secrets read are resolved ([ADR 0040](../../docs/adr/0040-source-and-build-recipe.md)) |
+| connection protocols for language models only | any protocol component §6.4 defines | Connections for any protocol ([ADR 0039](../../docs/adr/0039-provenance-is-chosen-at-deployment.md)) |
 | BP-REF-001 | `BP-PLACEHOLDER-001` | A `${{ }}` is a placeholder; "reference" means a document reference. `BP-REF-002` and `BP-REF-003` keep their IDs |
 | BP-CONN-002, BP-CONN-003 | `BP-BIND-002`, `BP-BIND-003` | They are binding rules; "connection" names the concept of [§5.3](#connections) |
 | BP-PARAM-006, BP-PARAM-007 | `BP-BIND-006`, `BP-BIND-007` | They govern what a binding names |
@@ -146,7 +146,7 @@ written plainly here because v2 declares none of them.
 | ERR_INVALID_PARAMETER_SOURCE | `ERR_INVALID_PARAMETER_ORIGIN` | "Origin" is the one word for where a value comes from; "source" means a workload source |
 | ERR_INVALID_HASH_SOURCE | `ERR_INVALID_HASHED_PARAMETER` | It names what is wrong: the parameter a hash names |
 | ERR_SECRET_LITERAL | `ERR_SENSITIVE_LITERAL` | It fires for every sensitive value (component §11) |
-| ERR_MALFORMED_REFERENCE, ERR_UNKNOWN_REFERENCE_NAMESPACE, ERR_REFERENCE_NOT_IN_SCOPE | `ERR_MALFORMED_PLACEHOLDER`, `ERR_UNKNOWN_PLACEHOLDER_NAMESPACE`, `ERR_NAMESPACE_NOT_PERMITTED` | Core's renames ([core v2 §1.4](../../core/v2/spec.md#migration)) |
+| ERR_MALFORMED_REFERENCE, ERR_UNKNOWN_REFERENCE_NAMESPACE, ERR_REFERENCE_NOT_IN_SCOPE | `ERR_MALFORMED_PLACEHOLDER`, `ERR_UNKNOWN_PLACEHOLDER_NAMESPACE`, `ERR_NAMESPACE_NOT_PERMITTED` | Core's renames ([core v2 §1.4](../core/spec.md#migration)) |
 | phase capability | phase `admission` | Core's rename |
 | a connections member, a toNode or toInput binding | still rejected, as `ERR_UNKNOWN_FIELD` | The edge-shaped connection was retired before v1; the shape is named here and nowhere else |
 | §4 Component graph | [§4 Node graph](#node-graph) | It is a graph of nodes |
@@ -178,31 +178,31 @@ spec: { parameters: {…}, nodes: {…}, exports: {…} }
 ```
 
 A blueprint is a Musher document as the
-[Musher Document Core Specification](../../core/v2/spec.md) defines one, and
+[Musher Document Core Specification](../core/spec.md) defines one, and
 every rule of core v2 applies to it. This family fixes what
-[core v2 §1.1](../../core/v2/spec.md#family-fixes) leaves to a family:
+[core v2 §1.1](../core/spec.md#family-fixes) leaves to a family:
 
 | Left to the family | This family |
 |---|---|
-| `kind` ([`CORE-ENV-002`](../../core/v2/spec.md#CORE-ENV-002)) | `BLUEPRINT` |
-| `metadata` ([`CORE-ENV-003`](../../core/v2/spec.md#CORE-ENV-003)) | [§3](#identity) |
-| Fields accepting `null` ([`CORE-ENV-007`](../../core/v2/spec.md#CORE-ENV-007)) | `spec.parameters.*.default`; `spec.nodes.*.bindings.*.value` and descendants permitted by receiving schemas ([§4.2](#bindings)) |
-| Item document ([core v2 §4.1](../../core/v2/spec.md#item-directory)) | `blueprint.yaml` |
+| `kind` ([`CORE-ENV-002`](../core/spec.md#CORE-ENV-002)) | `BLUEPRINT` |
+| `metadata` ([`CORE-ENV-003`](../core/spec.md#CORE-ENV-003)) | [§3](#identity) |
+| Fields accepting `null` ([`CORE-ENV-007`](../core/spec.md#CORE-ENV-007)) | `spec.parameters.*.default`; `spec.nodes.*.bindings.*.value` and descendants permitted by receiving schemas ([§4.2](#bindings)) |
+| Item document ([core v2 §4.1](../core/spec.md#item-directory)) | `blueprint.yaml` |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
 cites core by its major version ("core v2 §N"), and the core release a
 blueprint release was built and tested against is recorded with that release
-([core v2 §9](../../core/v2/spec.md#core-releases)).
+([core v2 §9](../core/spec.md#core-releases)).
 
 **Normative dependencies**
 
 | Specification | Major version |
 |---|---|
-| [core](../../core/v2/spec.md) | v2 |
-| [component](../../component/v2/spec.md) | v2 |
+| [core](../core/spec.md) | v2 |
+| [component](../component/spec.md) | v2 |
 
 The compatibility guarantee of
-[core v2 §3](../../core/v2/spec.md#compatibility) runs, for this family, from
+[core v2 §3](../core/spec.md#compatibility) runs, for this family, from
 `2.0.0`.
 
 ## <a id="identity"></a>3. Identity
@@ -216,7 +216,7 @@ with `ERR_UNKNOWN_FIELD` like any other unknown property.
 <a id="description"></a><a id="BP-ID-004"></a>**`BP-ID-004`**: A `description`
 says what the blueprint deploys, in one or two sentences of plain text, 1 to
 280 characters, the limit of a
-[listing summary](../../listing/v2/spec.md#presentation). A consumer MUST NOT
+[listing summary](../listing/spec.md#presentation). A consumer MUST NOT
 render it as Markdown. Structural: an empty description, or one longer than
 280 characters, is `ERR_INVALID_VALUE` at `/metadata/description`. The rule
 binds a description that is present; whether one has to be present is
@@ -224,9 +224,9 @@ binds a description that is present; whether one has to be present is
 
 <a id="BP-ID-005"></a>**`BP-ID-005`**: A published blueprint MUST carry a
 `description`. Admission: one absent at publication is
-[`ERR_DESCRIPTION_REQUIRED`](../../component/v2/spec.md#diagnostics) at
+[`ERR_DESCRIPTION_REQUIRED`](../component/spec.md#diagnostics) at
 `/metadata`. The reasoning is
-[component §4](../../component/v2/spec.md#COMP-DESC-003)'s and is not restated:
+[component §4](../component/spec.md#COMP-DESC-003)'s and is not restated:
 an unwritten description is a blueprint someone is still writing, and only a
 publisher can tell that from one that is finished.
 
@@ -236,13 +236,13 @@ derived from the other.
 
 **`revision` counts publications of the catalog item.** It is an integer, 1 or
 greater, REQUIRED and never defaulted. Like a component's
-([component §4](../../component/v2/spec.md#metadata)) it names a position in one
+([component §4](../component/spec.md#metadata)) it names a position in one
 lineage and nothing more: nothing is derivable from the distance between 2 and
 7, and nothing is promised about how one revision of an item behaves against
 another. It orders, and that is the whole of its job.
 
 **It is the item's only revision.** A blueprint is the one item document that
-carries one: [listing §3](../../listing/v2/spec.md#identity) says why the
+carries one: [listing §3](../listing/spec.md#identity) says why the
 sibling listing carries none, and component §4 says why the component documents
 beneath the item count something else. An item holding no blueprint therefore
 has no item revision at all, and is ordered by the components it publishes.
@@ -250,17 +250,17 @@ has no item revision at all, and is ordered by the components it publishes.
 Two rules bind the item together. Both are semantic, and both are measured
 against the item root [§3.1](#item-directory) locates. The first is stated once
 for every family in
-[core v2 §4.2](../../core/v2/spec.md#item-identity):
-[`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) binds `metadata.slug` to
-the [item name](../../core/v2/spec.md#item-name). The second is this family's:
+[core v2 §4.2](../core/spec.md#item-identity):
+[`CORE-ITEM-001`](../core/spec.md#CORE-ITEM-001) binds `metadata.slug` to
+the [item name](../core/spec.md#item-name). The second is this family's:
 
 | ID | Rule | Phase | Diagnostic |
 |---|---|---|---|
-| <a id="BP-ID-003"></a>`BP-ID-003` | Every [component document of the item](../../core/v2/spec.md#component-documents) MUST be referenced by some node. | `semantic` | `ERR_UNREFERENCED_COMPONENT` at `/spec/nodes` |
+| <a id="BP-ID-003"></a>`BP-ID-003` | Every [component document of the item](../core/spec.md#component-documents) MUST be referenced by some node. | `semantic` | `ERR_UNREFERENCED_COMPONENT` at `/spec/nodes` |
 
 Deciding which files are component documents reads every YAML file of the item
 outside `media/`, and a file that does not parse is
-[`CORE-ITEM-002`](../../core/v2/spec.md#CORE-ITEM-002)'s `ERR_INVALID_YAML`,
+[`CORE-ITEM-002`](../core/spec.md#CORE-ITEM-002)'s `ERR_INVALID_YAML`,
 never a silently skipped file.
 
 **An unreferenced component document is an error, not dead weight.** A
@@ -274,15 +274,15 @@ not in it.
 
 **What v2 does not constrain.** An item holding a `blueprint.yaml` and no
 `listing.yaml` is not rejected. Nothing in
-[core v2 §4.2](../../core/v2/spec.md#item-identity) requires the sibling listing
+[core v2 §4.2](../core/spec.md#item-identity) requires the sibling listing
 [§3.1](#item-directory) shows: an item with no listing is one published to a
 library and not listed in the catalog
-([core v2 §1.3](../../core/v2/spec.md#terms)), deployable and not browsable,
+([core v2 §1.3](../core/spec.md#terms)), deployable and not browsable,
 rather than one that is malformed. Nothing orders
 one item's revisions against another's either, and nothing checks a blueprint
 revision against the lineage it extends: `minimum: 1` is the whole of the rule
 before admission. Component §4 carries an admission rule for a component's
-lineage ([`COMP-ID-001`](../../component/v2/spec.md#COMP-ID-001)), and this
+lineage ([`COMP-ID-001`](../component/spec.md#COMP-ID-001)), and this
 family has no analogue of it. This family's admission rules are `BP-ID-005`,
 about the description, [`BP-GRAPH-001`](#BP-GRAPH-001), about the graph, and
 [`BP-NODE-009`](#BP-NODE-009) to [`BP-NODE-012`](#BP-NODE-012), about the
@@ -291,7 +291,7 @@ compute, placement and storage the platform offers. None is about the lineage.
 ### <a id="item-directory"></a>3.1 The item directory
 
 A blueprint and its sibling listing are the item documents of one
-[catalog item](../../core/v2/spec.md#item-directory).
+[catalog item](../core/spec.md#item-directory).
 
 ```
 <slug>/
@@ -302,13 +302,13 @@ A blueprint and its sibling listing are the item documents of one
 ```
 
 The item directory is named for the item, as here, except in a project, where it
-is `.musher/` ([core v2 §4.1](../../core/v2/spec.md#item-name)).
+is `.musher/` ([core v2 §4.1](../core/spec.md#item-name)).
 
 `blueprint.yaml` is this family's item document, so the directory containing it
-is the **item root** [core v2 §4.1](../../core/v2/spec.md#item-directory)
+is the **item root** [core v2 §4.1](../core/spec.md#item-directory)
 defines. It is what §3's rules are measured against, what
 [§4.1](#component-reference) means by containment, and what
-[listing §5](../../listing/v2/spec.md#media) resolves a media path inside.
+[listing §5](../listing/spec.md#media) resolves a media path inside.
 
 Only two names in that tree are fixed: `blueprint.yaml` and `listing.yaml`.
 Component documents MAY sit anywhere under the root: `components/` is a
@@ -316,14 +316,14 @@ convention, and [§4.1](#component-reference) accepts a flat sibling equally.
 `media/` is fixed too, but by the listing family rather than by this one.
 
 A blueprint handed over with no directory has no item root, so
-[core v2 §4.1](../../core/v2/spec.md#item-directory) forbids reporting any of
+[core v2 §4.1](../core/spec.md#item-directory) forbids reporting any of
 §3's item rules for it. [§4.1](#component-reference) draws the same line for the
 item-local reference, for the same reason.
 
 ## <a id="node-graph"></a><a id="components"></a>4. Node graph
 
 Nodes live in `spec.nodes`, keyed by a name in the
-[DNS-label grammar](../../core/v2/spec.md#dns-label-grammar). Each node requires
+[DNS-label grammar](../core/spec.md#dns-label-grammar). Each node requires
 `componentRef`, and a node whose component runs also requires `compute`
 ([§4.3](#node-compute)). `nodes` itself is REQUIRED, and structurally it MAY be
 empty.
@@ -331,7 +331,7 @@ empty.
 <a id="BP-GRAPH-001"></a>**`BP-GRAPH-001`**: A published blueprint MUST declare
 at least one node. Admission: an empty `nodes` at publication is
 `ERR_NODE_REQUIRED` at `/spec/nodes`. The reasoning is
-[component §4](../../component/v2/spec.md#COMP-DESC-003)'s and is not restated:
+[component §4](../component/spec.md#COMP-DESC-003)'s and is not restated:
 an empty graph is a blueprint someone is still writing, and only a publisher
 can tell that from one that is finished. A validator that stops before
 admission therefore MUST NOT report `ERR_NODE_REQUIRED`.
@@ -377,7 +377,7 @@ nodes:
 Which published components a catalog reference can name is platform policy,
 not a rule of this document: the platform resolves one against the deploying
 organization's library and the catalog
-([core v2 §1.3](../../core/v2/spec.md#terms)), and never against another
+([core v2 §1.3](../core/spec.md#terms)), and never against another
 organization's library. A component need not be listed to be referenced, and
 the validation phases see only the components the context supplies
 ([`BP-REF-002`](#BP-REF-002)).
@@ -400,26 +400,26 @@ file that exists. Semantic: `ERR_COMPONENT_NOT_FOUND` at the node's
 <a id="BP-REF-005"></a>**`BP-REF-005`**: The real path of an item-local
 reference, every symbolic link resolved, MUST lie inside the item root, whether
 or not a file is there: a dangling link that resolves outside the root is an
-escape too ([core v2 §11](../../core/v2/spec.md#security)). Semantic:
+escape too ([core v2 §11](../core/spec.md#security)). Semantic:
 `ERR_REFERENCE_ESCAPE` at the node's `componentRef`, decided before
 `BP-REF-004`, so an escaping reference is never reported as missing.
 
 <a id="BP-REF-003"></a>**`BP-REF-003`**: The component a node deploys MUST meet
 component's publication obligations
-([component §5](../../component/v2/spec.md#publication-obligations)), whether it
+([component §5](../component/spec.md#publication-obligations)), whether it
 is item-local or named by a catalog reference. A component may be stored unfinished, but a
 node deploys it as it will run: one with no workload, source, endpoint, command
 or output has nothing to run, and an input with no description gives the
 deployer nothing to read ([§5.4](#deploy-form)). Semantic, in every validation
 scope: a component that misses one is `ERR_INVALID_DEPENDENCY` at the node's
 `componentRef`. The component's own `metadata.description`
-([`COMP-DESC-003`](../../component/v2/spec.md#COMP-DESC-003)) is the one
+([`COMP-DESC-003`](../component/spec.md#COMP-DESC-003)) is the one
 exception: a node may deploy a component without one.
 
 An item-local component that carries a `build` and no `source` is not
 unfinished. It waits for the image a tool builds from that recipe, and the tool
 writes `source` once it has one
-([component §5.1](../../component/v2/spec.md#build)). At the `document` scope
+([component §5.1](../component/spec.md#build)). At the `document` scope
 its missing source is therefore a deferred obligation of `BP-REF-003` at the
 node's `componentRef`, and the result is `INCOMPLETE`. Every other rule that
 reads the component still applies, and any other obligation it misses is
@@ -494,10 +494,10 @@ receives.
 #### <a id="templates"></a>4.2.1 Templates
 
 A **template** binding composes a string from literal text and placeholders
-([core v2 §5.2](../../core/v2/spec.md#placeholder-grammar)), for the inputs that
+([core v2 §5.2](../core/spec.md#placeholder-grammar)), for the inputs that
 take one string where the documents hold its parts: a connection URL with a
 generated password inside it, or a value with a fixed prefix
-([ADR 0056](../../../docs/adr/0056-a-binding-composes-a-string-and-encodes-what-it-interpolates.md)).
+([ADR 0056](../../docs/adr/0056-a-binding-composes-a-string-and-encodes-what-it-interpolates.md)).
 `format` says how each placeholder's value is written into the text:
 
 ```yaml
@@ -518,13 +518,13 @@ node; any other path in them names none of these explicitly. A placeholder yield
 value: a string as it is, a number as its shortest round-trip JSON text, and a
 boolean as `true` or `false`. Substitution is single-pass, as core says. A
 `template` is a composition position under
-[core's placeholder rule](../../core/v2/spec.md#placeholder-yield): it
+[core's placeholder rule](../core/spec.md#placeholder-yield): it
 produces a string, even when it is one whole placeholder. Semantic, each at the
 binding's `template`:
 
 | Condition | Diagnostic |
 |---|---|
-| A placeholder outside core's grammar, or naming a namespace other than these two | Core's code ([`CORE-PLACEHOLDER-001`](../../core/v2/spec.md#CORE-PLACEHOLDER-001) to [`CORE-PLACEHOLDER-003`](../../core/v2/spec.md#CORE-PLACEHOLDER-003)) |
+| A placeholder outside core's grammar, or naming a namespace other than these two | Core's code ([`CORE-PLACEHOLDER-001`](../core/spec.md#CORE-PLACEHOLDER-001) to [`CORE-PLACEHOLDER-003`](../core/spec.md#CORE-PLACEHOLDER-003)) |
 | A `parameters` path whose first segment is not a declared parameter, or of more than two segments | `ERR_UNKNOWN_PARAMETER` |
 | An import parameter without a property, or a second segment on any other parameter or naming no property ([`BP-EXPORT-004`](#BP-EXPORT-004)) | `ERR_INVALID_IMPORT_BINDING` |
 | A `nodes` path whose node does not exist | `ERR_UNKNOWN_NODE` |
@@ -599,12 +599,12 @@ and the `placement` constraints that narrow where that profile is placed
 ([§4.4](#placement-constraints)).
 
 <a id="BP-NODE-001"></a>**`BP-NODE-001`**: A node whose component runs, a
-`SERVICE`, `WORKER` or `JOB` ([component §5](../../component/v2/spec.md#type)),
+`SERVICE`, `WORKER` or `JOB` ([component §5](../component/spec.md#type)),
 MUST carry `compute`. Semantic: a node without it is `ERR_COMPUTE_REQUIRED` at
 the node.
 
 <a id="BP-NODE-002"></a>**`BP-NODE-002`**: A node whose component is `EXTERNAL`
-([component §5.6](../../component/v2/spec.md#external)) MUST NOT carry `compute`.
+([component §5.6](../component/spec.md#external)) MUST NOT carry `compute`.
 Nothing runs, so there is nothing to size or place. Semantic: `compute` on one
 is `ERR_COMPUTE_FORBIDDEN` at `compute`.
 
@@ -633,7 +633,7 @@ and the result INCOMPLETE.
 
 **Storage.** <a id="BP-NODE-004"></a>**`BP-NODE-004`**: `volumes.<name>.sizeGiB`
 allocates each volume the component declares
-([component §5.5](../../component/v2/spec.md#volumes)) explicitly, at or above
+([component §5.5](../component/spec.md#volumes)) explicitly, at or above
 its `minSizeGiB`. Semantic: a declared volume with no allocation, an allocation
 naming no declared volume, and an allocation below the minimum are
 `ERR_INVALID_VOLUME_ALLOCATION` at the allocation. No storage default is
@@ -673,9 +673,9 @@ visibility, whichever form states it, and the component constrains the choice:
 | Condition | Diagnostic |
 |---|---|
 | The key names no endpoint of the component | `ERR_UNKNOWN_ENDPOINT` |
-| A `WORKER` endpoint is `PUBLIC`: a worker is not request-driven, and its endpoints serve the platform and sibling nodes ([component `COMP-TYPE-003`](../../component/v2/spec.md#COMP-TYPE-003)) | `ERR_ENDPOINT_NOT_EXPOSABLE` |
-| A `PUBLIC` URL-addressed endpoint (`HTTP`, `HTTPS`, `WS`, `GRPC`) of a `SERVICE` has no readiness probe, of any mechanism ([component `COMP-EP-003`](../../component/v2/spec.md#COMP-EP-003)) | `ERR_READINESS_REQUIRED` |
-| An output the component derives from a public property of an endpoint (`publicHostname`, `publicPort`, `publicAddress` or `publicURL`, [component §5.2](../../component/v2/spec.md#endpoints)) reads an endpoint that is not `PUBLIC` | `ERR_ENDPOINT_NOT_PUBLIC` |
+| A `WORKER` endpoint is `PUBLIC`: a worker is not request-driven, and its endpoints serve the platform and sibling nodes ([component `COMP-TYPE-003`](../component/spec.md#COMP-TYPE-003)) | `ERR_ENDPOINT_NOT_EXPOSABLE` |
+| A `PUBLIC` URL-addressed endpoint (`HTTP`, `HTTPS`, `WS`, `GRPC`) of a `SERVICE` has no readiness probe, of any mechanism ([component `COMP-EP-003`](../component/spec.md#COMP-EP-003)) | `ERR_READINESS_REQUIRED` |
+| An output the component derives from a public property of an endpoint (`publicHostname`, `publicPort`, `publicAddress` or `publicURL`, [component §5.2](../component/spec.md#endpoints)) reads an endpoint that is not `PUBLIC` | `ERR_ENDPOINT_NOT_PUBLIC` |
 
 Semantic. Each diagnostic anchors at `exposure/<endpoint>`, except that
 `ERR_ENDPOINT_NOT_PUBLIC` for an endpoint left out of `exposure` anchors at the
@@ -684,7 +684,7 @@ node's `componentRef`.
 Exposure decides who reaches an endpoint, and the component decides how the
 platform connects to it. Traffic for a `PUBLIC` endpoint reaches the workload
 over the endpoint's `protocol` and trust policy, the same ones its probes use
-([component `COMP-EP-007`](../../component/v2/spec.md#COMP-EP-007)), whatever
+([component `COMP-EP-007`](../component/spec.md#COMP-EP-007)), whatever
 scheme the public used to reach the platform.
 
 ### <a id="placement-constraints"></a><a id="advanced-constraints"></a>4.4 Placement constraints
@@ -780,15 +780,15 @@ it constrains exposure. Semantic:
 | Condition | Diagnostic |
 |---|---|
 | `access: RESTRICTED` on an endpoint that is not HTTP-routed (`HTTP`, `HTTPS`, `WS`): a sign-in and a request header exist only there | `ERR_ENDPOINT_NOT_HTTP` at `exposure/<endpoint>/access` |
-| An output the component derives from a viewer identity property ([component §5.2](../../component/v2/spec.md#viewer-identity)) reads an endpoint whose `viewerIdentity` is not the property's mode, or, for `viewerEmailHeader` and `viewerNameHeader`, whose `viewerClaims` lacks `EMAIL` or `NAME` | `ERR_VIEWER_IDENTITY_NOT_FORWARDED`, anchored as `ERR_ENDPOINT_NOT_PUBLIC` is: at `exposure/<endpoint>`, or at the node's `componentRef` for an endpoint left out of `exposure` |
+| An output the component derives from a viewer identity property ([component §5.2](../component/spec.md#viewer-identity)) reads an endpoint whose `viewerIdentity` is not the property's mode, or, for `viewerEmailHeader` and `viewerNameHeader`, whose `viewerClaims` lacks `EMAIL` or `NAME` | `ERR_VIEWER_IDENTITY_NOT_FORWARDED`, anchored as `ERR_ENDPOINT_NOT_PUBLIC` is: at `exposure/<endpoint>`, or at the node's `componentRef` for an endpoint left out of `exposure` |
 
 <a id="BP-NODE-008"></a>**`BP-NODE-008`**: The component declares what a node
 may select beyond sign-in. Semantic:
 
 | Condition | Diagnostic |
 |---|---|
-| `viewerIdentity: OIDC` on an endpoint that declares no `oidc` ([component §5.2](../../component/v2/spec.md#oidc)) | `ERR_ENDPOINT_NOT_OIDC_CLIENT` at `exposure/<endpoint>/viewerIdentity` |
-| `PATHS` in `accessExemptions`, and the endpoint's `exemptibleRequests` ([component §5.2](../../component/v2/spec.md#exemptible-requests)) declares no `paths` | `ERR_EXEMPTION_NOT_DECLARED` at that list entry |
+| `viewerIdentity: OIDC` on an endpoint that declares no `oidc` ([component §5.2](../component/spec.md#oidc)) | `ERR_ENDPOINT_NOT_OIDC_CLIENT` at `exposure/<endpoint>/viewerIdentity` |
+| `PATHS` in `accessExemptions`, and the endpoint's `exemptibleRequests` ([component §5.2](../component/spec.md#exemptible-requests)) declares no `paths` | `ERR_EXEMPTION_NOT_DECLARED` at that list entry |
 | `BEARER` in `accessExemptions`, and the endpoint's `exemptibleRequests` does not declare `bearerToken: true` | `ERR_EXEMPTION_NOT_DECLARED` at that list entry |
 
 The component offers the requests that may pass without a viewer, and the
@@ -813,7 +813,7 @@ nodes:
 
 <a id="BP-ACCESS-001"></a>**`BP-ACCESS-001`**: The public routing facts of an
 endpoint allocation
-([component §5.2](../../component/v2/spec.md#endpoints)) carry a viewer identity
+([component §5.2](../component/spec.md#endpoints)) carry a viewer identity
 property only when that endpoint's exposure selects the property's mode, and,
 for `viewerEmailHeader` and `viewerNameHeader`, its claim: `viewerIdentityHeader`
 and `trustedProxyCIDRs` under `HEADER`, the header of each released claim under
@@ -843,7 +843,7 @@ The rest of this section is what the platform does for an endpoint, most of it
 for one whose access is `RESTRICTED`. No document phase observes a forwarded
 request, so these requirements are verified against implementations, not
 documents, and each is listed with the reason in the conformance runner's
-coverage exceptions ([conformance](../../../docs/conformance.md#requirements)).
+coverage exceptions ([conformance](../../docs/conformance.md#requirements)).
 
 <a id="BP-ACCESS-002"></a>**`BP-ACCESS-002`**: The platform MUST authenticate
 the viewer, and admit them under the deployment's access policy, before it
@@ -858,7 +858,7 @@ is missing, unknown or unavailable, the platform MUST refuse the request and
 MUST NOT forward it. An implementation that does not understand `RESTRICTED`
 MUST reject the exposure rather than treat it as `OPEN`. Probes are sent by the
 platform's probing host, not through viewer authentication, with the headers
-[component `COMP-EP-017`](../../component/v2/spec.md#COMP-EP-017) states.
+[component `COMP-EP-017`](../component/spec.md#COMP-EP-017) states.
 
 <a id="BP-ACCESS-003"></a>**`BP-ACCESS-003`**: Under `viewerIdentity: HEADER`
 or `ASSERTION`, the platform MUST remove every inbound copy of each header the
@@ -937,7 +937,7 @@ forwards the path it matched, and MUST NOT exempt a request whose path holds
 a `\`, a NUL or an empty segment. An encoded `%` is refused because a workload
 that decodes again would see another path than the one the platform matched.
 No document breaks this: an endpoint path holds no `%`
-([component `COMP-EP-016`](../../component/v2/spec.md#COMP-EP-016)). The
+([component `COMP-EP-016`](../component/spec.md#COMP-EP-016)). The
 platform serves its own sign-in under `/.musher` on an endpoint whose access is
 `RESTRICTED`, and no exemption reaches it. An
 exempt path is exempt only once [`BP-ACCESS-012`](#BP-ACCESS-012) lets it be.
@@ -963,7 +963,7 @@ active rollout exempts stays exempt while a later rollout that keeps it starts,
 and a path the later rollout newly exempts waits for that rollout. Endpoints
 without an exemption are unaffected: a `RESTRICTED` one signs every viewer in
 from the start, and an `OPEN` one is reachable as soon as its node is ready
-([ADR 0055](../../../docs/adr/0055-a-node-starts-after-the-nodes-it-names.md)
+([ADR 0055](../../docs/adr/0055-a-node-starts-after-the-nodes-it-names.md)
 §4).
 
 The gate is per path, not per exemption, so a later rollout that exempts one
@@ -994,7 +994,7 @@ blueprint or its owner.
 viewer's standing, so that an app can grant its own administrator role
 without matching an email address. `viewerClaims` takes `ROLE` beside `EMAIL`
 and `NAME`
-([ADR 0060](../../../docs/adr/0060-role-claims-and-client-secret-rotation-for-oidc-apps.md)):
+([ADR 0060](../../docs/adr/0060-role-claims-and-client-secret-rotation-for-oidc-apps.md)):
 
 ```yaml
 exposure:
@@ -1026,7 +1026,7 @@ specification does not require an app to revoke the sessions it holds.
 rotated client secret of an endpoint whose mode is `OIDC` as a rollout of the
 deployment, as it applies an update: every node that reads `oidcClientSecret`
 starts with the new secret, and every `JOB` without a `schedule` runs again
-([component `COMP-JOB-001`](../../component/v2/spec.md#COMP-JOB-001)). The
+([component `COMP-JOB-001`](../component/spec.md#COMP-JOB-001)). The
 issuer MUST keep accepting the previous secret until that rollout has
 completed, by becoming active or by failing
 ([`BP-ORDER-005`](#BP-ORDER-005)), and MUST NOT accept it afterwards. An app that stores its client,
@@ -1038,7 +1038,7 @@ has no viewer session, and the `BEARER` exemption passes its token on
 unchecked, which is safe only for a workload that checks every token itself.
 An exposure whose access is `RESTRICTED` may instead name, in `apiKey`, a
 generated parameter whose value the platform checks
-([ADR 0061](../../../docs/adr/0061-a-platform-checked-api-key-and-exact-exempt-paths.md)):
+([ADR 0061](../../docs/adr/0061-a-platform-checked-api-key-and-exact-exempt-paths.md)):
 
 ```yaml
 parameters:
@@ -1113,7 +1113,7 @@ which no key gates.
 
 A node may wait for other nodes before it starts. `startAfter` lists the nodes
 it waits for, each with the condition it waits on
-([ADR 0055](../../../docs/adr/0055-a-node-starts-after-the-nodes-it-names.md)):
+([ADR 0055](../../docs/adr/0055-a-node-starts-after-the-nodes-it-names.md)):
 
 ```yaml
 nodes:
@@ -1138,8 +1138,8 @@ nodes:
 
 | Condition | Holds once | Names |
 |---|---|---|
-| `READY` | The node has a ready replica in the rollout: its readiness probe passes or, without one, its startup probe has succeeded or, without either, its workload has started ([component §5.4](../../component/v2/spec.md#health)) | A `SERVICE` or a `WORKER` |
-| `SUCCEEDED` | The node's run in the rollout has exited 0 before its time limit ([component `COMP-JOB-008`](../../component/v2/spec.md#COMP-JOB-008)) | A `JOB` without `schedule` |
+| `READY` | The node has a ready replica in the rollout: its readiness probe passes or, without one, its startup probe has succeeded or, without either, its workload has started ([component §5.4](../component/spec.md#health)) | A `SERVICE` or a `WORKER` |
+| `SUCCEEDED` | The node's run in the rollout has exited 0 before its time limit ([component `COMP-JOB-008`](../component/spec.md#COMP-JOB-008)) | A `JOB` without `schedule` |
 
 <a id="BP-ORDER-001"></a>**`BP-ORDER-001`**: `startAfter` is a non-empty list
 without repeats, and each entry is closed and requires `node` and `condition`.
@@ -1176,7 +1176,7 @@ rollout does not change, its current ready replica is a ready replica in the
 rollout. A condition that can no longer hold, because the `JOB` it names
 failed, leaves the node not started and the rollout failed, as the platform API
 reports; v2 defines no retry. A run stopped at its time limit has failed
-([component `COMP-JOB-008`](../../component/v2/spec.md#COMP-JOB-008)), so
+([component `COMP-JOB-008`](../component/spec.md#COMP-JOB-008)), so
 `SUCCEEDED` on it can no longer hold. A run the platform ends to move it to
 another host, rather than at its limit, has not failed: the run that replaces
 it decides the condition. v2 sets no deadline on a wait: every wait ends when
@@ -1184,7 +1184,7 @@ what it waits on succeeds, becomes ready or fails. Ordering governs only when
 a node starts: a node that later stops being ready neither stops nor restarts
 the nodes that waited for it. A `JOB` without `schedule` that neither carries
 `startAfter` nor is named by one keeps
-[component `COMP-JOB-001`](../../component/v2/spec.md#COMP-JOB-001)'s meaning,
+[component `COMP-JOB-001`](../component/spec.md#COMP-JOB-001)'s meaning,
 ordered against no other node; `startAfter` is the exception that rule names,
 and how a blueprint orders one.
 Platform obligation; no document breaks it.
@@ -1204,7 +1204,7 @@ outcome is recorded, and blocks nothing. Platform obligation; no document
 breaks it.
 
 An ordered job runs again in every rollout
-([component `COMP-JOB-001`](../../component/v2/spec.md#COMP-JOB-001)), so it
+([component `COMP-JOB-001`](../component/spec.md#COMP-JOB-001)), so it
 should be written to succeed when its work is already done: a job that claims
 the first administrator account succeeds, and changes nothing, when the account
 is already claimed.
@@ -1214,7 +1214,7 @@ is already claimed.
 Each `PUBLIC` endpoint is reached at a public host, and a deployment may have
 more than one: a node may expose more than one endpoint, and more than one node may
 expose one
-([ADR 0057](../../../docs/adr/0057-a-deployment-has-many-public-hosts-and-one-sign-in.md)).
+([ADR 0057](../../docs/adr/0057-a-deployment-has-many-public-hosts-and-one-sign-in.md)).
 An HTTP-routed endpoint may instead be served under a path of another
 endpoint's host, by `mount`:
 
@@ -1350,7 +1350,7 @@ parameter's value MUST satisfy the value schema of every input it binds, so the
 parameter's value schema is their **intersection**. Inputs that declare
 different schemas MAY share a parameter, a consumer stricter than its producer
 among them, as long as some value satisfies them all
-([ADR 0054](../../../docs/adr/0054-a-parameter-satisfies-every-input-it-binds.md)).
+([ADR 0054](../../docs/adr/0054-a-parameter-satisfies-every-input-it-binds.md)).
 Semantic: `ERR_CONFLICTING_INPUT_SCHEMA` at `/spec/parameters/<name>` when the
 inputs it binds declare different schemas and the intersection is empty by one
 of these conditions, each decided keyword by keyword and through `items` and
@@ -1367,7 +1367,7 @@ inputs could differ.
 | The greatest `minLength` exceeds the least `maxLength` | `minLength`, `maxLength` |
 | The greatest `minItems` exceeds the least `maxItems`, or the arrays must hold an item and their `items` intersect to nothing | `minItems`, `maxItems`, or the item's keywords |
 | An input requires a property another closed object does not declare, which no closed object can hold, or a required property's schemas intersect to nothing | `required`, `properties`, or the property's keywords |
-| An input requires a property beside an [entry map](../../component/v2/spec.md#env-from), which holds any property its grammar names and its string schema admits, and the name is outside that grammar, or the property's schemas and the entry map's string schema intersect to nothing | `required` and `additionalProperties`, or the property's keywords |
+| An input requires a property beside an [entry map](../component/spec.md#env-from), which holds any property its grammar names and its string schema admits, and the name is outside that grammar, or the property's schemas and the entry map's string schema intersect to nothing | `required` and `additionalProperties`, or the property's keywords |
 | A generated parameter whose inputs declare different schemas can produce a value, among those [`BP-PARAM-004`](#BP-PARAM-004)'s output language holds, that fails one of them | The keywords that value fails |
 
 `pattern` is compared with nothing but the members of an `enum` and a
@@ -1390,7 +1390,7 @@ input defaults are not part of a value schema, and do not make inputs
 different. Sensitivity is the union of the receiving inputs and the value
 supplied.
 
-An entry-map input ([component §5.3.1](../../component/v2/spec.md#env-from))
+An entry-map input ([component §5.3.1](../component/spec.md#env-from))
 is bound like any other input, and is always sensitive, so no `value` binding
 ([`BP-BIND-008`](#BP-BIND-008)) and no parameter `default`
 ([`BP-PARAM-014`](#BP-PARAM-014)) supplies it, and a template's string never
@@ -1417,7 +1417,7 @@ existing node and an output its component declares. Semantic: otherwise
 <a id="BP-BIND-007"></a>**`BP-BIND-007`**: Every binding MUST name an input of
 its node's component, and every `parameter` binding a declared parameter.
 Semantic: otherwise
-[`ERR_UNKNOWN_INPUT`](../../component/v2/spec.md#diagnostics), component's
+[`ERR_UNKNOWN_INPUT`](../component/spec.md#diagnostics), component's
 code, at the binding, or `ERR_UNKNOWN_PARAMETER` at the binding's `parameter`.
 
 ### <a id="value-sources"></a><a id="origins"></a>5.2 Origins and resolution
@@ -1449,7 +1449,7 @@ a string that fails it is reported in the semantic phase as
 message SHOULD name the keywords such a string fails. It is a warning, not an
 error, because 2.1.0 and 2.2.0 accepted such a document, and validation never becomes
 stricter within a major version
-([core v2 §3](../../core/v2/spec.md#compatibility)). A generated value that
+([core v2 §3](../core/spec.md#compatibility)). A generated value that
 fails at resolution is still `ERR_VALUE_CONSTRAINT`.
 
 <a id="BP-PARAM-012"></a>**`BP-PARAM-012`**: A `hash` names, in `parameter`, a
@@ -1515,7 +1515,7 @@ conservative type compatibility, not proof of schema containment.
 
 <a id="BP-PLACEHOLDER-001"></a>**`BP-PLACEHOLDER-001`**: `from` is exactly one
 whole placeholder under
-[core's placeholder grammar](../../core/v2/spec.md#placeholder-grammar), in a
+[core's placeholder grammar](../core/spec.md#placeholder-grammar), in a
 namespace this position permits: `variables`, `deployment`, `connections` or
 `exports`. The namespace says what the placeholder names: `variables` one
 value, `deployment` one fact about the deployment, `connections` one
@@ -1525,10 +1525,10 @@ a component or fall back. Semantic, each at the parameter's `from`:
 
 | Condition | Diagnostic |
 |---|---|
-| A `${{` that does not begin a well-formed placeholder ([`CORE-PLACEHOLDER-001`](../../core/v2/spec.md#CORE-PLACEHOLDER-001)) | `ERR_MALFORMED_PLACEHOLDER` |
+| A `${{` that does not begin a well-formed placeholder ([`CORE-PLACEHOLDER-001`](../core/spec.md#CORE-PLACEHOLDER-001)) | `ERR_MALFORMED_PLACEHOLDER` |
 | Well-formed placeholders, but not exactly one whole placeholder | `ERR_INVALID_PARAMETER_ORIGIN` |
 | A namespace core does not reserve, such as `config` | `ERR_UNKNOWN_PLACEHOLDER_NAMESPACE` |
-| A reserved namespace other than `variables`, `deployment`, `connections` and `exports` ([core v2 §5.2](../../core/v2/spec.md#placeholder-grammar)) | `ERR_NAMESPACE_NOT_PERMITTED` |
+| A reserved namespace other than `variables`, `deployment`, `connections` and `exports` ([core v2 §5.2](../core/spec.md#placeholder-grammar)) | `ERR_NAMESPACE_NOT_PERMITTED` |
 
 A blueprint never names a component's endpoints: component defines them, and a
 node consumes them only through the outputs a component names explicitly.
@@ -1594,7 +1594,7 @@ holds no role in it deploys nothing: the platform MUST refuse every deploy and
 update made with it, as it refuses an unauthorized caller, before resolution
 reads any fact, and a `deployment`-scope validation made with it is refused the
 same way
-([ADR 0053](../../../docs/adr/0053-an-organization-api-key-deploys-as-the-user-who-created-it.md)).
+([ADR 0053](../../docs/adr/0053-an-organization-api-key-deploys-as-the-user-who-created-it.md)).
 Platform obligation; no document breaks it.
 
 <a id="BP-PARAM-016"></a>**`BP-PARAM-016`**: A `deployment`-scope validation
@@ -1612,18 +1612,18 @@ under [`BP-RESOLVE-001`](#BP-RESOLVE-001). A validation at any narrower scope
 has no caller to read, and reports no deployment fact.
 
 <a id="BP-RESOLVE-001"></a>**`BP-RESOLVE-001`**: Resolution MUST complete these
-stages, in this order ([core v2 §6.4](../../core/v2/spec.md#resolution-stages)),
+stages, in this order ([core v2 §6.4](../core/spec.md#resolution-stages)),
 before any workload starts:
 
 | Stage | What it does here |
 |---|---|
-| `sources` | Pins the content each running node is made from, and builds nothing. An `image` source with only a tag resolves its reference to an image digest. A `git` source resolves its `ref` to a full commit: the head of the branch, the commit the tag names, the head of the default branch when `ref` is omitted, or the named commit, which must exist. An `upload` source requires the platform to hold an archive whose SHA-256 is `upload.digest` and that extracts under [`COMP-SRC-007`](../../component/v2/spec.md#COMP-SRC-007). Whatever the source, each of the component's [directories](../../component/v2/spec.md#directories) requires the platform to hold an archive whose SHA-256 is its `archive.digest` and that extracts under the same rule. A buildpacks `builderImage` resolves to an image digest |
+| `sources` | Pins the content each running node is made from, and builds nothing. An `image` source with only a tag resolves its reference to an image digest. A `git` source resolves its `ref` to a full commit: the head of the branch, the commit the tag names, the head of the default branch when `ref` is omitted, or the named commit, which must exist. An `upload` source requires the platform to hold an archive whose SHA-256 is `upload.digest` and that extracts under [`COMP-SRC-007`](../component/spec.md#COMP-SRC-007). Whatever the source, each of the component's [directories](../component/spec.md#directories) requires the platform to hold an archive whose SHA-256 is its `archive.digest` and that extracts under the same rule. A buildpacks `builderImage` resolves to an image digest |
 | `parameters` | Reads every parameter's origin: submitted values, generated credentials and hashes, variables and deployment facts |
 | `allocation` | Selects compute, storage and exposure, and allocates endpoint addresses and identity facts |
 | `connections` | Acquires each connection parameter's selection ([§5.3](#connections)) and each import parameter's grant ([§5.5](#exports)) |
 | `values` | Evaluates value dependencies, and validates every input and output against its value schema |
 | `build` | Builds each `git` or `upload` source, from exactly the content the `sources` stage pinned, with its build recipe and the pinned builder, into one image digest. Its build secrets are read from the values the `values` stage resolved |
-| `environment` | Encodes each node's environment variables, one for each entry of an entry map, and refuses an entry whose name another variable claims ([`COMP-ENVFROM-004`](../../component/v2/spec.md#COMP-ENVFROM-004)) |
+| `environment` | Encodes each node's environment variables, one for each entry of an entry map, and refuses an entry whose name another variable claims ([`COMP-ENVFROM-004`](../component/spec.md#COMP-ENVFROM-004)) |
 | `record` | Produces the resolution record and the deployment snapshot |
 
 Incomplete or invalid resolution forbids execution. A missing required
@@ -1632,14 +1632,14 @@ submitted value is invalid; missing external context is incomplete.
 The `sources` stage reads a `git.repositoryURL`, an image reference and a
 builder image as acquisition by the authorized resolver under platform policy,
 which admits `https` alone, no `file:` and no address in a private, loopback or
-link-local range ([core v2 §6](../../core/v2/spec.md#validation-phases)). No
+link-local range ([core v2 §6](../core/spec.md#validation-phases)). No
 validation phase fetches them.
 
 In the `sources` stage, an archive not yet uploaded, a commit not yet resolved,
 and an image or builder digest not yet resolved leave resolution INCOMPLETE.
 Evidence that contradicts the component, such as an archive whose bytes have
 another digest than `upload.digest` or a directory's `archive.digest`, an
-archive that [`COMP-SRC-007`](../../component/v2/spec.md#COMP-SRC-007) rejects,
+archive that [`COMP-SRC-007`](../component/spec.md#COMP-SRC-007) rejects,
 a commit other than the one `ref` names, or an image or builder digest other
 than the one a reference pins, is `ERR_INVALID_RESOLUTION_CONTEXT` at
 `/spec/nodes/<node>/componentRef`, with a related location at the component's
@@ -1661,7 +1661,7 @@ specification: the record pins the image digest either way.
 
 An output can forward an optional input only when that input is guaranteed, so
 an output forwarding an input that may be absent is rejected before resolution,
-with [`ERR_INPUT_NOT_GUARANTEED`](../../component/v2/spec.md#diagnostics).
+with [`ERR_INPUT_NOT_GUARANTEED`](../component/spec.md#diagnostics).
 
 Generated credentials are created once per deployment identity, parameter
 identity and non-negative rotation generation. Atomic, durable get-or-create
@@ -1707,7 +1707,7 @@ Every digest in the record, `blueprintDigest` and each node's artifact `digest`
 included, is `sha256:` followed by 64 lowercase hexadecimal digits. An
 `EXTERNAL` node has empty volume and exposure maps. A built node's `gitCommit`
 or `uploadDigest` is its
-[source content key](../../component/v2/spec.md#source), and `uploadDigest` is
+[source content key](../component/spec.md#source), and `uploadDigest` is
 the component's `upload.digest`. `builderDigest` is the digest the `sources`
 stage resolved the recipe's `buildpacks.builderImage` to, present exactly when
 the recipe is a buildpacks recipe. `recipeDigest` is `sha256:` followed by the
@@ -1776,11 +1776,11 @@ cannot rewrite the record.
 
 A **connection parameter** is a parameter whose `from` is
 `${{ connections.<path> }}`. It names one connection
-([component v2 §6.4](../../component/v2/spec.md#members),
-[ADR 0030](../../../docs/adr/0030-atomic-named-connections.md),
-[ADR 0039](../../../docs/adr/0039-provenance-is-chosen-at-deployment.md)), not
+([component v2 §6.4](../component/spec.md#members),
+[ADR 0030](../../docs/adr/0030-atomic-named-connections.md),
+[ADR 0039](../../docs/adr/0039-provenance-is-chosen-at-deployment.md)), not
 a scalar lookup. It fills a connection input
-([component §6.4](../../component/v2/spec.md#connection-requirements)) through an
+([component §6.4](../component/spec.md#connection-requirements)) through an
 ordinary `parameter` binding. The component that declares the input is an
 `EXTERNAL` node standing for the database, cache, object store or model API, and
 the nodes that use it wire their inputs to its outputs. The dotted path after
@@ -1817,7 +1817,7 @@ connection: an `EXTERNAL` node with a `TELEGRAM_BOT`, `SLACK_APP` or
 runs it. A bot that receives events at a webhook does so at that node's own
 `PUBLIC` endpoint, exempted with `accessExemptions: [PATHS]`
 ([§4.5](#access),
-[component v2 §6.4](../../component/v2/spec.md#event-delivery)).
+[component v2 §6.4](../component/spec.md#event-delivery)).
 
 <a id="BP-CONNECTION-001"></a>**`BP-CONNECTION-001`**: A connection input MUST be
 bound only by a `parameter` binding naming a connection parameter, or by a
@@ -1880,7 +1880,7 @@ exactly the secret members of its views' protocols, such as the `SLACK_APP`
 `appToken` and `signingSecret`, by member; a selection whose protocols define
 none carries no `secrets`. A view carries the locator and parameter
 members of its protocol
-([component v2 §6.4](../../component/v2/spec.md#protocol-registry)), never the
+([component v2 §6.4](../component/spec.md#protocol-registry)), never the
 credential member or a secret member, which the credential supplies, and never
 a derived member such as `url`. It omits an optional member it does not hold. A
 language-model view also carries its capabilities:
@@ -1905,7 +1905,7 @@ The input a view fills receives every member its protocol defines: the view's
 own, the default of each optional member the view omits, the credential member,
 the secret members, and, for `POSTGRES`, `MYSQL` and `REDIS`, the `url` that
 resolution composes from them
-([component v2 §6.4](../../component/v2/spec.md#derived-urls)). An optional
+([component v2 §6.4](../component/spec.md#derived-urls)). An optional
 member without a default that the view omits is absent.
 
 The evidence is malformed, `ERR_INVALID_RESOLUTION_CONTEXT`, when any of these
@@ -1919,7 +1919,7 @@ fails:
 - Every required member, a secret member included, is present in a managed
   selection. Every member a view or the credential's `secrets` carries is
   non-empty and of the type, range and value set its protocol fixes
-  ([component v2 §6.4](../../component/v2/spec.md#members)): `host` a host name
+  ([component v2 §6.4](../component/spec.md#members)): `host` a host name
   or address without a port, `port` an integer from 1 to 65535, the `REDIS`
   `database` a non-negative integer, `tls` and `pathStyle` booleans, and
   `sslMode` one of PostgreSQL's `sslmode` values for `POSTGRES` and one of
@@ -1945,7 +1945,7 @@ credential. The evidence of this stage has the shape of the
 is generated from component's protocol registry, and evidence that schema
 rejects is malformed. How a behavioural fixture spells a selection, and the
 evidence of every other stage, is the fixture format's
-([conformance](../../../docs/conformance.md#behavioural-cases)).
+([conformance](../../docs/conformance.md#behavioural-cases)).
 
 <a id="BP-CONNECTION-003"></a>**`BP-CONNECTION-003`**: The complete selection and
 its scoped credential MUST be persisted before materialization. Retry and
@@ -1984,11 +1984,11 @@ fixture credentials establish no production access.
 
 <a id="provided-connections"></a>**Connections a node provides.** A node
 whose component serves a connection
-([component v2 §6.5](../../component/v2/spec.md#provided-connections)) can fill
+([component v2 §6.5](../component/spec.md#provided-connections)) can fill
 a sibling's connection input in place of a connection parameter. The binding
 names the node and, in `connection`, the provided connection, as a binding
 naming an output names the node and the `output`
-([ADR 0059](../../../docs/adr/0059-an-embeddings-protocol-and-connections-a-node-provides.md)):
+([ADR 0059](../../docs/adr/0059-an-embeddings-protocol-and-connections-a-node-provides.md)):
 
 ```yaml
 nodes:
@@ -2030,7 +2030,7 @@ an input bound to a provided connection receives each member the provided
 connection maps, the value of its output on the providing node; the default of
 each optional member it does not map; and, for `POSTGRES`, `MYSQL` and
 `REDIS`, the `url` composed from them
-([component v2 §6.4](../../component/v2/spec.md#derived-urls)). Every member
+([component v2 §6.4](../component/spec.md#derived-urls)). Every member
 MUST satisfy its protocol's value schema, except that a locator MAY be an
 absolute `http` URL as well as an `https` one, without user information,
 query or fragment. Resolution: a member that does not is `ERR_VALUE_CONSTRAINT`
@@ -2038,7 +2038,7 @@ at the binding.
 
 The locator may be `http` because its authority is exactly the private
 address of an `HTTP` endpoint of the providing node, never a literal host
-([component `COMP-CONNECTION-005`](../../component/v2/spec.md#COMP-CONNECTION-005)),
+([component `COMP-CONNECTION-005`](../component/spec.md#COMP-CONNECTION-005)),
 and only nodes of the same deployment reach that address
 ([`BP-ACCESS-011`](#BP-ACCESS-011)). A member such as `apiKey` therefore
 travels in cleartext only on that private hop, as any `HTTP` endpoint's
@@ -2106,7 +2106,7 @@ independently as well. Labels and descriptions do not override value schemas.
 likely values without closing the value schema of the inputs it binds.
 `ui.options` lists them, each a `value` and the `label` a form shows, and
 `ui.editable: true` lets the deployer type a value that is not among them
-([ADR 0062](../../../docs/adr/0062-a-parameter-offers-options-and-a-generated-secret-can-be-disclosed.md)):
+([ADR 0062](../../docs/adr/0062-a-parameter-offers-options-and-a-generated-secret-can-be-disclosed.md)):
 
 ```yaml
 parameters:
@@ -2180,7 +2180,7 @@ earlier value is gone and when it was rotated, rather than show nothing.
 
 A deployment reaches another deployment's `PRIVATE` endpoint only when both
 blueprints say so
-([ADR 0058](../../../docs/adr/0058-a-deployment-exports-a-private-endpoint-to-a-named-consumer.md)).
+([ADR 0058](../../docs/adr/0058-a-deployment-exports-a-private-endpoint-to-a-named-consumer.md)).
 The exporting blueprint offers an endpoint under a key of `spec.exports`, and
 the importing blueprint declares an import parameter whose `from` names the
 export:
@@ -2244,7 +2244,7 @@ addition: no such path is one DNS label, so today each is rejected
 ([`BP-EXPORT-003`](#BP-EXPORT-003)).
 
 <a id="BP-EXPORT-001"></a>**`BP-EXPORT-001`**: `spec.exports` is optional. Each
-key is in the [DNS-label grammar](../../core/v2/spec.md#dns-label-grammar), and
+key is in the [DNS-label grammar](../core/spec.md#dns-label-grammar), and
 each entry is a closed object requiring `node`, a node name, and `endpoint`, an
 endpoint name. A binding's `property` is one of `privateHostname`,
 `privatePort` and `privateAddress`, and goes only beside `parameter`.
@@ -2275,7 +2275,7 @@ unavailable ([`BP-REF-002`](#BP-REF-002)).
 
 <a id="BP-EXPORT-003"></a>**`BP-EXPORT-003`**: The path of an `exports`
 placeholder is exactly one segment in the
-[DNS-label grammar](../../core/v2/spec.md#dns-label-grammar): the export name.
+[DNS-label grammar](../core/spec.md#dns-label-grammar): the export name.
 Semantic: any other path, such as two segments or a lowerCamelCase name, is
 `ERR_INVALID_EXPORT_PATH` at the parameter's `from`.
 
@@ -2291,7 +2291,7 @@ else names a fact:
 | `privateAddress` | string | Private hostname, a colon and the decimal target port |
 
 These are the private endpoint properties of
-[component v2 §5.2](../../component/v2/spec.md#endpoint-properties), read from the
+[component v2 §5.2](../component/spec.md#endpoint-properties), read from the
 exporting deployment. None is sensitive. Semantic:
 
 | Condition | Diagnostic |
@@ -2356,7 +2356,7 @@ with `ERR_EXPORT_UNAVAILABLE`. Platform obligation; no document breaks it.
 ## <a id="validation-phases"></a><a id="validation-layers"></a>6. Validation phases
 
 Core's phases, validation scopes and statuses apply
-([core v2 §6](../../core/v2/spec.md#validation-phases)). Structural-only success
+([core v2 §6](../core/spec.md#validation-phases)). Structural-only success
 does not claim publication or deployment validity. Item-local and catalog
 components share the semantic checks; acquisition is a separate authorized
 operation. The `publication` scope completes the publication obligations of
@@ -2423,7 +2423,7 @@ Core and component diagnostics apply, with these additions:
 
 ### <a id="warnings"></a>7.1 Warnings
 
-These codes are reported at `WARNING` ([core v2 §7](../../core/v2/spec.md#diagnostics)).
+These codes are reported at `WARNING` ([core v2 §7](../core/spec.md#diagnostics)).
 Each reports a SHOULD the document does not meet. A warning never changes a
 result's status, so no document is rejected for one.
 
@@ -2434,7 +2434,7 @@ result's status, so no document is rejected for one.
 ## <a id="conformance"></a>8. Conformance
 
 An implementation claims a validation scope and runs its family and dependency
-fixtures ([conformance](../../../docs/conformance.md)). The resolution behaviour
+fixtures ([conformance](../../docs/conformance.md)). The resolution behaviour
 suite includes sensitivity, absence, encoding, source pinning and credential
 lifecycle observations. A skipped case is never a passed one.
 
@@ -2449,10 +2449,10 @@ evidence.
 | Component instances shared across deployments | A new origin kind for a binding |
 | A document naming the consumers an export admits; grants are the exporting deployment's policy, managed through the platform API ([§5.5](#exports)) | A new optional member of an export |
 | Importing an export of another organization | An org-qualified path, `<org-handle>/<export-name>`, in the `exports` namespace |
-| Conditional node sets, including swapping a self-hosted `SERVICE` for a connection at deployment ([ADR 0019](../../../docs/adr/0019-external-component-node.md)) | A new optional field on a node |
+| Conditional node sets, including swapping a self-hosted `SERVICE` for a connection at deployment ([ADR 0019](../../docs/adr/0019-external-component-node.md)) | A new optional field on a node |
 | Outputs produced by a job at run time | A new output origin, in component |
 | Recursive templates, and provider-specific maps | A new optional field |
-| Functions in a template, such as trimming a suffix or taking a URL's origin | A placeholder expression, [core v2 §10](../../core/v2/spec.md#not-supported) |
+| Functions in a template, such as trimming a suffix or taking a URL's origin | A placeholder expression, [core v2 §10](../core/spec.md#not-supported) |
 | A component output template that reads the component's own inputs | A new `self` path in component's `template` |
 | A document naming the principals, roles or policy a `RESTRICTED` endpoint admits, or a default membership; the policy is the deployment's, managed through the platform API | A new optional member of the exposure object |
 | `RESTRICTED` access to a `GRPC`, `TCP` or `UDP` endpoint | Permit `RESTRICTED` on those protocols |
@@ -2473,7 +2473,7 @@ digests, parser bounds and component contracts before resolution. Variable,
 connection and export placeholders select organization data the deployment is
 authorized to read; they never grant access by themselves. No validation phase fetches a
 document-chosen URL, and the `sources` stage acquires a repository or an image
-only under the platform policy of [core v2 §6](../../core/v2/spec.md#validation-phases).
+only under the platform policy of [core v2 §6](../core/spec.md#validation-phases).
 Resolved secrets remain in private materialization channels
 and cannot appear in diagnostics or exported resolution records.
 
@@ -2519,4 +2519,4 @@ made from is disclosed only to the people who manage the deployment.
 
 A build secret reaches the build and nothing else: the resolution record names a
 recipe by its digest, which covers each secret's ID and input name and never its
-value ([component §5.1](../../component/v2/spec.md#build)).
+value ([component §5.1](../component/spec.md#build)).

@@ -50,7 +50,7 @@ Structural changes need an accepted ADR first. That covers:
 - Any change requiring a new major version
 - Changing the conformance fixture contract
 - Changing core: admitting a rule to the
-  [core specification](../specifications/core/v2/spec.md), moving one out of it, or
+  [core specification](../specifications/core/spec.md), moving one out of it, or
   changing what a family takes from it
 
 ADRs live in [`docs/adr/`](adr/README.md) and are numbered sequentially. An
@@ -170,7 +170,7 @@ records the set and why it is a list.
 
 ## Release process
 
-Releases are automated, one release-please package per family version, core
+Releases are automated, one release-please package per family, core
 included. Merging a Conventional Commit to `main` makes release-please, running
 as the release GitHub App, open a release pull request. The App's permissions
 and credentials are listed in

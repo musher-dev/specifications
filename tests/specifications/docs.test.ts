@@ -9,6 +9,7 @@ import {
   ADR_INDEX_FILE,
   inRepo,
   REPO_ROOT,
+  TERMINOLOGY_CORE_MAJOR,
   TERMINOLOGY_FILE,
   TERMINOLOGY_SCHEMA_FILE,
   TRACEABILITY_FILE,
@@ -71,6 +72,7 @@ describe('staleDocs', () => {
 
   test('names a glossary output that was edited by hand', () => {
     repo = freshRepo()
+    repo.writeCoreSkeleton(TERMINOLOGY_CORE_MAJOR)
     for (const file of [TERMINOLOGY_SCHEMA_FILE, TERMINOLOGY_FILE])
       repo.writeFile(file, readFileSync(inRepo(REPO_ROOT, file), 'utf8'))
     for (const [path, build] of terminologyOutputs(repo.root)) repo.writeFile(path, build())

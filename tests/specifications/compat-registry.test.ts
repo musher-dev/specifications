@@ -8,6 +8,7 @@ import {
   Failures,
   familyPaths,
   type Json,
+  LayoutError,
   registrySchemaDir,
 } from '../../tools/src/lib/layout.ts'
 import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
@@ -379,13 +380,15 @@ describe('compareRegistries', () => {
     compareRegistries(fx.root, clean)
     expect(clean.messages).toEqual([])
 
-    fx.remove(CORE2.spec)
     fx.remove(`${CORE2.examples}/minimal.yaml`)
     const failures = new Failures()
     compareRegistries(fx.root, failures)
     expect(failures.messages).toEqual([
-      `${CORE2.spec}: core/v2.0.0 delivered it, and the working tree removed it`,
       `${CORE2.examples}/minimal.yaml: core/v2.0.0 delivered it, and the working tree removed it`,
     ])
+
+    // A family is found by its prose, so losing that is refused before any comparison.
+    fx.remove(CORE2.spec)
+    expect(() => compareRegistries(fx.root, new Failures())).toThrow(LayoutError)
   })
 })

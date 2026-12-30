@@ -44,7 +44,7 @@ item.
 ### 2. It belongs here because it is an exchange contract
 
 Core puts runtime state out of scope
-([core v2 §1](../../specifications/core/v2/spec.md#scope)), and
+([core v2 §1](../../specifications/core/spec.md#scope)), and
 [governance](../governance.md#scope-of-this-repository) puts storage schemas and
 API payloads out of this repository. A work item is a live record, so the
 question has to be answered.

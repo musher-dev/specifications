@@ -79,7 +79,7 @@ function blueprint(fx: FixtureRepo): void {
   fx.writeSpec(
     'blueprint',
     'v1',
-    `${fx.kindSpec('blueprint').trim()}\n| [component](../../component/v1/spec.md) | v1 |\n`,
+    `${fx.kindSpec('blueprint').trim()}\n| [component](../component/spec.md) | v1 |\n`,
   )
   fx.writeSources('blueprint', 'v1', fx.bundleDoc('blueprint', 'v1'))
   fx.setManifestVersion(paths.manifestKey, '1.0.0')

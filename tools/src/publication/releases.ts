@@ -70,7 +70,7 @@ export interface Release {
   /** The tag verbatim, e.g. `component/v2.0.0`. */
   readonly tag: string
   readonly family: string
-  /** Major-version directory the release belongs to, e.g. `v2`. */
+  /** Major version the release belongs to, e.g. `v2`. */
   readonly major: string
   /** Exact version without the `v`, e.g. `1.2.0`. */
   readonly version: string

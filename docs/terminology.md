@@ -541,7 +541,7 @@ increases or a description present at publication.
 - **Avoid:** "capability phase" (banned, prose): write "admission phase".
 - **Avoid:** "capability check" (banned, prose): write "admission check".
 - **Avoid:** "capability checks" (banned, prose): write "admission checks".
-- **Source:** [core v2 §6](../specifications/core/v2/spec.md#validation-layers),
+- **Source:** [core v2 §6](../specifications/core/spec.md#validation-layers),
   [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: validation.
 
@@ -552,7 +552,7 @@ compatibility, item, grammar, phase and shared-diagnostic rules every other
 family applies.
 
 - **Kind of:** [family](#core-family)
-- **Source:** [core v2 §1](../specifications/core/v2/spec.md#scope), [ADR
+- **Source:** [core v2 §1](../specifications/core/spec.md#scope), [ADR
   0022](adr/0022-the-musher-document-core-specification.md)
 - **Status:** approved, stable. Tags: document.
 
@@ -569,8 +569,8 @@ records as the one it was built and tested against.
 - **Avoid:** "edition" (banned, prose): write "core release".
 - **Avoid:** "editions" (banned, prose): write "core releases".
 - **Avoid:** "dependency editions" (banned, prose): write "dependency releases".
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §9](../specifications/core/v2/spec.md#editions), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §9](../specifications/core/spec.md#editions), [ADR
   0023](adr/0023-published-bytes-are-immutable-release-assets.md), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: versioning, publication.
@@ -584,8 +584,8 @@ INCOMPLETE.
 - **Part of:** [validation result](#core-validation-result)
 - **Identifiers:** fields: `deferred`, `rule`, `missing`; defs:
   `DeferredObligation`
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §6.1](../specifications/core/v2/spec.md#coverage)
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §6.1](../specifications/core/spec.md#coverage)
 - **Status:** approved, stable. Tags: validation.
 
 #### <a id="core-diagnostic"></a>diagnostic
@@ -600,8 +600,8 @@ document of its item, and non-normative message text.
   `RelatedLocation`
 - **Verbs:** a diagnostic anchors at a path; an implementation reports a
   diagnostic
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §7](../specifications/core/v2/spec.md#diagnostics)
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §7](../specifications/core/spec.md#diagnostics)
 - **Status:** approved, stable. Tags: validation.
 
 #### <a id="core-diagnostic-code"></a>diagnostic code
@@ -613,7 +613,7 @@ the requirement it reports and every phase it may be reported in.
 
 - **Part of:** [diagnostic](#core-diagnostic)
 - **Identifiers:** fields: `code`; defs: `DiagnosticCode`
-- **Source:** [core v2 §7](../specifications/core/v2/spec.md#diagnostics)
+- **Source:** [core v2 §7](../specifications/core/spec.md#diagnostics)
 - **Status:** approved, stable. Tags: validation.
 
 #### <a id="core-diagnostic-registry"></a>diagnostic registry
@@ -623,9 +623,9 @@ family's own diagnostics table, core's, and those of the families it declares as
 normative dependencies, each code with every phase that may report it.
 
 - **lists:** [diagnostic code](#core-diagnostic-code)
-- **Source:** [core v2 §1.1](../specifications/core/v2/spec.md#bindings), [core
-  v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §7](../specifications/core/v2/spec.md#diagnostics)
+- **Source:** [core v2 §1.1](../specifications/core/spec.md#bindings), [core v2
+  §1.3](../specifications/core/spec.md#terms), [core v2
+  §7](../specifications/core/spec.md#diagnostics)
 - **Status:** approved, stable. Tags: validation.
 
 #### <a id="core-dns-label-grammar"></a>DNS-label grammar
@@ -644,8 +644,8 @@ name.
   value.
 - **Avoid:** "the label grammar" (banned, prose): write "the DNS-label grammar".
   Bare 'label grammar' is not flagged, since it sits inside 'DNS-label grammar'.
-- **Source:** [core v2 §5.1](../specifications/core/v2/spec.md#label-grammar),
-  [ADR 0007](adr/0007-naming-conventions.md)
+- **Source:** [core v2 §5.1](../specifications/core/spec.md#label-grammar), [ADR
+  0007](adr/0007-naming-conventions.md)
 - **Status:** approved, stable. Tags: grammar.
 
 #### <a id="core-envelope"></a>envelope
@@ -658,7 +658,7 @@ metadata and spec, and the rules core states for them once for every family.
   `ERR_INVALID_TYPE`, `ERR_INVALID_VALUE`; requirement prefixes: `CORE-ENV`
 - **Not to be confused with:** Kubernetes apiVersion/kind/metadata/spec: a
   different discriminator (ADR 0001).
-- **Source:** [core v2 §2](../specifications/core/v2/spec.md#envelope)
+- **Source:** [core v2 §2](../specifications/core/spec.md#envelope)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-environment-namespace"></a>environment namespace
@@ -669,8 +669,7 @@ reads variable values from.
 - **Kind of:** [reserved namespace](#core-reserved-namespace)
 - **Not to be confused with:** A workload's environment variables, which its
   inputs' targets write.
-- **Source:** [core v2
-  §5.2](../specifications/core/v2/spec.md#reference-grammar)
+- **Source:** [core v2 §5.2](../specifications/core/spec.md#reference-grammar)
 - **Status:** approved, stable. Tags: placeholder.
 
 #### <a id="core-exports-namespace"></a>exports namespace
@@ -682,10 +681,9 @@ it.
 
 - **Kind of:** [namespace](#core-placeholder-namespace)
 - **names:** [export](#blueprint-export)
-- **Source:** [core v2
-  §5.2](../specifications/core/v2/spec.md#reference-grammar), [core v2
-  §10](../specifications/core/v2/spec.md#known-debt), [blueprint v2
-  §5.5](../specifications/blueprint/v2/spec.md#exports), [ADR
+- **Source:** [core v2 §5.2](../specifications/core/spec.md#reference-grammar),
+  [core v2 §10](../specifications/core/spec.md#known-debt), [blueprint v2
+  §5.5](../specifications/blueprint/spec.md#exports), [ADR
   0058](adr/0058-a-deployment-exports-a-private-endpoint-to-a-named-consumer.md)
 - **Status:** approved, stable. Tags: placeholder.
 
@@ -701,8 +699,8 @@ schema bundle.
 - **Example:** The blueprint family depends on core and component.
 - **Not to be confused with:** A compute family (general, memory, gpu), which is
   a part of a compute profile slug.
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §1](../specifications/core/v2/spec.md#scope), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §1](../specifications/core/spec.md#scope), [ADR
   0022](adr/0022-the-musher-document-core-specification.md)
 - **Status:** approved, stable. Tags: document, versioning.
 
@@ -713,8 +711,8 @@ listing.yaml, so that the directory holding it is the root of a catalog item.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **Part of:** [catalog item](#catalog-catalog-item)
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §4.1](../specifications/core/v2/spec.md#item-directory)
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §4.1](../specifications/core/spec.md#item-directory)
 - **Status:** approved, stable. Tags: catalog, document.
 
 #### <a id="core-item-name"></a>item name
@@ -729,8 +727,8 @@ states.
   config.yaml says so.
 - **Not to be confused with:** A listing's displayName, which is the text people
   see.
-- **Source:** [core v2 §4.1](../specifications/core/v2/spec.md#item-directory),
-  [core v2 §4.2](../specifications/core/v2/spec.md#item-identity), [ADR
+- **Source:** [core v2 §4.1](../specifications/core/spec.md#item-directory),
+  [core v2 §4.2](../specifications/core/spec.md#item-identity), [ADR
   0073](adr/0073-a-project-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: catalog, identity.
 
@@ -741,8 +739,8 @@ containment and media rules are measured.
 
 - **Part of:** [catalog item](#catalog-catalog-item)
 - **Example:** A document handed over without a directory has no item root.
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §4.1](../specifications/core/v2/spec.md#item-directory)
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §4.1](../specifications/core/spec.md#item-directory)
 - **Status:** approved, stable. Tags: catalog.
 
 #### <a id="core-kind"></a>kind
@@ -758,7 +756,7 @@ COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT or COMPUTER_TEMPLATE.
 - **Not to be confused with:** A listing's itemType, which says what shape of
   catalog item is presented.
 - **Not to be confused with:** Kubernetes kind, which names an API object type.
-- **Source:** [core v2 §2](../specifications/core/v2/spec.md#envelope), [ADR
+- **Source:** [core v2 §2](../specifications/core/spec.md#envelope), [ADR
   0007](adr/0007-naming-conventions.md), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md), [ADR
@@ -773,8 +771,8 @@ environment variable or a string.
 
 - **Example:** Booleans are encoded lower case only after the logical value is
   validated.
-- **Source:** [core v2 §6.2](../specifications/core/v2/spec.md#yaml-profile),
-  [component v2 §5.3](../specifications/component/v2/spec.md#env-vars)
+- **Source:** [core v2 §6.2](../specifications/core/spec.md#yaml-profile),
+  [component v2 §5.3](../specifications/component/spec.md#env-vars)
 - **Status:** approved, stable. Tags: values.
 
 #### <a id="core-major-version"></a>major version
@@ -789,8 +787,8 @@ the URLs it is published at, inside which validation never becomes stricter.
 - **Avoid:** "compatibility family" (banned, prose): write "major version".
 - **Avoid:** "major line" (banned, prose): write "major version".
 - **Avoid:** "release line" (banned, prose): write "major version".
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §3](../specifications/core/v2/spec.md#compatibility), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §3](../specifications/core/spec.md#compatibility), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: versioning.
 
@@ -801,7 +799,7 @@ requires, and nothing about what the document defines.
 
 - **Part of:** [envelope](#core-envelope)
 - **Identifiers:** fields: `/metadata`
-- **Source:** [core v2 §2](../specifications/core/v2/spec.md#envelope)
+- **Source:** [core v2 §2](../specifications/core/spec.md#envelope)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-musher-document"></a>Musher document
@@ -816,8 +814,8 @@ envelope core defines and validated as that family's kind.
   document.
 - **Avoid:** "specification document" (banned, prose): write "Musher document".
   A document is written to a specification; it is not one.
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §2](../specifications/core/v2/spec.md#envelope), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §2](../specifications/core/spec.md#envelope), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: document.
 
@@ -834,7 +832,7 @@ core-schema scalars, and fixed size bounds.
   `ERR_SCALAR_TOO_LONG`; requirement prefixes: `CORE-YAML`
 - **Not to be confused with:** The overview Markdown profile and the
   value-schema profile: every profile is named with what it restricts.
-- **Source:** [core v2 §6.2](../specifications/core/v2/spec.md#yaml-profile)
+- **Source:** [core v2 §6.2](../specifications/core/spec.md#yaml-profile)
 - **Status:** approved, stable. Tags: parsing.
 
 #### <a id="core-placeholder-namespace"></a>namespace
@@ -856,8 +854,8 @@ expression, which a family permits at a named position or leaves unused.
 - **Avoid:** "reference namespace" (banned, prose): write "placeholder
   namespace".
 - **Avoid:** "admits a namespace" (banned, prose): write "permits a namespace".
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §5.2](../specifications/core/v2/spec.md#reference-grammar), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §5.2](../specifications/core/spec.md#reference-grammar), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: grammar, placeholder.
 
@@ -869,8 +867,8 @@ an endpoint or one a viewer holds open.
 - **Not to be confused with:** A connection: the members of one protocol,
   acquired together. Bare 'connection' means only that.
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [blueprint v2
+  §4.5](../specifications/blueprint/spec.md#access), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: networking.
 
@@ -880,7 +878,7 @@ Another family whose rules a family applies, named with its major version in the
 family's §2 so that its diagnostics table joins the family's registry.
 
 - **relates:** [family](#core-family)
-- **Source:** [core v2 §1.1](../specifications/core/v2/spec.md#bindings)
+- **Source:** [core v2 §1.1](../specifications/core/spec.md#bindings)
 - **Status:** approved, stable. Tags: document, versioning.
 
 #### <a id="core-parser-phase"></a>parser phase
@@ -889,8 +887,8 @@ The first validation phase, which reads bytes under the Musher YAML profile
 before any family is chosen.
 
 - **Kind of:** [validation phase](#core-validation-phase)
-- **Source:** [core v2 §6](../specifications/core/v2/spec.md#validation-layers),
-  [core v2 §6.2](../specifications/core/v2/spec.md#yaml-profile)
+- **Source:** [core v2 §6](../specifications/core/spec.md#validation-layers),
+  [core v2 §6.2](../specifications/core/spec.md#yaml-profile)
 - **Status:** approved, stable. Tags: validation.
 
 #### <a id="core-placeholder"></a>placeholder
@@ -915,8 +913,8 @@ scanned again.
 - **Avoid:** "malformed reference" (banned, prose): write "malformed
   placeholder".
 - **Avoid:** "whole reference" (banned, prose): write "whole placeholder".
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §5.2](../specifications/core/v2/spec.md#reference-grammar), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §5.2](../specifications/core/spec.md#reference-grammar), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: grammar, placeholder.
 
@@ -927,8 +925,7 @@ dot-separated segments, and the closing `}}`, with `$${{` as the only escape.
 
 - **Part of:** [placeholder](#core-placeholder)
 - **Avoid:** "reference grammar" (banned, prose): write "placeholder grammar".
-- **Source:** [core v2
-  §5.2](../specifications/core/v2/spec.md#reference-grammar)
+- **Source:** [core v2 §5.2](../specifications/core/spec.md#reference-grammar)
 - **Status:** approved, stable. Tags: grammar, placeholder.
 
 #### <a id="core-reserved-namespace"></a>reserved namespace
@@ -937,9 +934,8 @@ A placeholder namespace with no meaning yet in any family, held back so that no
 author can ever address it: parameters, environment, organization and nodes.
 
 - **Kind of:** [namespace](#core-placeholder-namespace)
-- **Source:** [core v2
-  §5.2](../specifications/core/v2/spec.md#reference-grammar), [core v2
-  §10](../specifications/core/v2/spec.md#known-debt)
+- **Source:** [core v2 §5.2](../specifications/core/spec.md#reference-grammar),
+  [core v2 §10](../specifications/core/spec.md#known-debt)
 - **Status:** approved, stable. Tags: placeholder.
 
 #### <a id="core-resolution-phase"></a>resolution phase
@@ -949,8 +945,8 @@ also name the resolution stage that found them.
 
 - **Kind of:** [validation phase](#core-validation-phase)
 - **runs during:** [resolution](#deployment-resolution)
-- **Source:** [core v2 §6](../specifications/core/v2/spec.md#validation-layers),
-  [core v2 §7](../specifications/core/v2/spec.md#diagnostics), [ADR
+- **Source:** [core v2 §6](../specifications/core/spec.md#validation-layers),
+  [core v2 §7](../specifications/core/spec.md#diagnostics), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: validation, deployment.
 
@@ -972,9 +968,8 @@ to, which component defines as `self.endpoints.<endpoint>.<property>`.
 
 - **Kind of:** [namespace](#core-placeholder-namespace)
 - **names:** [endpoint property](#component-endpoint-property)
-- **Source:** [core v2
-  §5.2](../specifications/core/v2/spec.md#reference-grammar), [component v2
-  §6.2](../specifications/component/v2/spec.md#outputs)
+- **Source:** [core v2 §5.2](../specifications/core/spec.md#reference-grammar),
+  [component v2 §6.2](../specifications/component/spec.md#outputs)
 - **Status:** approved, stable. Tags: placeholder.
 
 #### <a id="core-semantic-phase"></a>semantic phase
@@ -983,7 +978,7 @@ The validation phase for rules a JSON Schema cannot state, such as containment,
 uniqueness across collections and agreement between documents, decided offline.
 
 - **Kind of:** [validation phase](#core-validation-phase)
-- **Source:** [core v2 §6](../specifications/core/v2/spec.md#validation-layers)
+- **Source:** [core v2 §6](../specifications/core/spec.md#validation-layers)
 - **Status:** approved, stable. Tags: validation.
 
 #### <a id="core-severity"></a>severity
@@ -998,9 +993,9 @@ meet, which never changes the result's status.
 - **Example:** A VALID result may carry WARNING diagnostics.
 - **Not to be confused with:** The validation status: a severity classifies one
   diagnostic, a status the whole result.
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §6.1](../specifications/core/v2/spec.md#coverage), [core v2
-  §7](../specifications/core/v2/spec.md#diagnostics), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §6.1](../specifications/core/spec.md#coverage), [core v2
+  §7](../specifications/core/spec.md#diagnostics), [ADR
   0044](adr/0044-the-validation-result-is-a-released-schema.md)
 - **Status:** approved, stable. Tags: validation.
 
@@ -1011,7 +1006,7 @@ name.
 
 - **Part of:** [metadata](#core-metadata)
 - **Identifiers:** fields: `/metadata/slug`; codes: `ERR_SLUG_MISMATCH`
-- **Source:** [core v2 §4.2](../specifications/core/v2/spec.md#item-identity)
+- **Source:** [core v2 §4.2](../specifications/core/spec.md#item-identity)
 - **Status:** approved, stable. Tags: catalog, identity.
 
 #### <a id="core-spec"></a>spec
@@ -1023,7 +1018,7 @@ schema states.
 - **Identifiers:** fields: `/spec`
 - **Not to be confused with:** The specification (spec.md) a family is defined
   by.
-- **Source:** [core v2 §2](../specifications/core/v2/spec.md#envelope)
+- **Source:** [core v2 §2](../specifications/core/spec.md#envelope)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-spec-version"></a>specVersion
@@ -1038,8 +1033,8 @@ such as v2, and never an exact release.
 - **Not to be confused with:** An API URL version: independent of it.
 - **Not to be confused with:** A release such as 2.3.0: a document never names
   one.
-- **Source:** [core v2 §2](../specifications/core/v2/spec.md#envelope), [core v2
-  §3](../specifications/core/v2/spec.md#compatibility)
+- **Source:** [core v2 §2](../specifications/core/spec.md#envelope), [core v2
+  §3](../specifications/core/spec.md#compatibility)
 - **Status:** approved, stable. Tags: document, versioning.
 
 #### <a id="core-structural-phase"></a>structural phase
@@ -1048,7 +1043,7 @@ The validation phase that checks a document against its family's JSON Schema
 2020-12 bundle.
 
 - **Kind of:** [validation phase](#core-validation-phase)
-- **Source:** [core v2 §6](../specifications/core/v2/spec.md#validation-layers)
+- **Source:** [core v2 §6](../specifications/core/spec.md#validation-layers)
 - **Status:** approved, stable. Tags: validation.
 
 #### <a id="core-validation-phase"></a>validation phase
@@ -1063,8 +1058,8 @@ the earlier ones pass.
 - **Avoid:** "validation layer" (banned, prose): write "validation phase".
 - **Avoid:** "validation layers" (banned, prose): write "validation phases".
 - **Avoid:** "validation stage" (banned, prose): write "validation phase".
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §6](../specifications/core/v2/spec.md#validation-layers), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §6](../specifications/core/spec.md#validation-layers), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: validation.
 
@@ -1078,8 +1073,8 @@ a released core schema states.
   `deferred`
 - **Not to be confused with:** A conformance result, which reports how many
   corpus cases an implementation passed, not one document's validation.
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §6.1](../specifications/core/v2/spec.md#coverage), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §6.1](../specifications/core/spec.md#coverage), [ADR
   0044](adr/0044-the-validation-result-is-a-released-schema.md)
 - **Status:** approved, stable. Tags: validation.
 
@@ -1097,9 +1092,9 @@ an implementation declares it conforms at.
 - **Avoid:** "validation profile" (banned, prose): write "validation scope".
 - **Avoid:** "conformance profile" (discouraged, prose): write "validation
   scope".
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §6.1](../specifications/core/v2/spec.md#coverage), [core v2
-  §8](../specifications/core/v2/spec.md#conformance),
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §6.1](../specifications/core/spec.md#coverage), [core v2
+  §8](../specifications/core/spec.md#conformance),
   [docs/conformance.md](conformance.md), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: validation, conformance.
@@ -1113,7 +1108,7 @@ missing and an obligation was deferred.
 - **Part of:** [validation result](#core-validation-result)
 - **Identifiers:** fields: `status`; values: `VALID`, `INVALID`, `INCOMPLETE`
 - **Example:** No caller may read INCOMPLETE as approval.
-- **Source:** [core v2 §6.1](../specifications/core/v2/spec.md#coverage)
+- **Source:** [core v2 §6.1](../specifications/core/spec.md#coverage)
 - **Status:** approved, stable. Tags: validation.
 
 #### <a id="core-family-parameter"></a>what a family fixes
@@ -1125,7 +1120,7 @@ and the item document, that each family's §2 settles in a table with the column
 - **Part of:** [core](#core-core)
 - **Avoid:** "core parameter" (banned, prose): write "left to the family".
   Parameter means only a deployment parameter.
-- **Source:** [core v2 §1.1](../specifications/core/v2/spec.md#bindings), [ADR
+- **Source:** [core v2 §1.1](../specifications/core/spec.md#bindings), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: document.
 
@@ -1138,7 +1133,7 @@ addition.
 - **Part of:** [core](#core-core)
 - **Avoid:** "core admission" (banned, prose): write "what belongs in core".
   Admission names only the validation phase.
-- **Source:** [core v2 §1.2](../specifications/core/v2/spec.md#admission), [ADR
+- **Source:** [core v2 §1.2](../specifications/core/spec.md#admission), [ADR
   0022](adr/0022-the-musher-document-core-specification.md)
 - **Status:** approved, stable. Tags: document.
 
@@ -1147,7 +1142,7 @@ addition.
 The single node tree one file holds when it is read under the Musher YAML
 profile, before any family's schema has been applied to it.
 
-- **Source:** [core v2 §6.2](../specifications/core/v2/spec.md#yaml-profile)
+- **Source:** [core v2 §6.2](../specifications/core/spec.md#yaml-profile)
 - **Status:** approved, stable. Tags: document, parsing.
 
 ### Component: one reusable definition
@@ -1159,7 +1154,7 @@ build only and never to the running workload.
 
 - **Part of:** [build recipe](#component-build-recipe)
 - **Identifiers:** fields: `arguments`
-- **Source:** [component v2 §5.1](../specifications/component/v2/spec.md#source)
+- **Source:** [component v2 §5.1](../specifications/component/spec.md#source)
 - **Status:** approved, stable. Tags: build.
 
 #### <a id="component-build-context"></a>build context
@@ -1169,9 +1164,8 @@ outside which a build reads nothing.
 
 - **Part of:** [build recipe](#component-build-recipe)
 - **Identifiers:** fields: `context`
-- **Source:** [component v2
-  §5.1](../specifications/component/v2/spec.md#source), [ADR
-  0040](adr/0040-source-and-build-recipe.md)
+- **Source:** [component v2 §5.1](../specifications/component/spec.md#source),
+  [ADR 0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, provisional. Tags: build.
 
 #### <a id="component-build-recipe"></a>build recipe
@@ -1187,8 +1181,8 @@ always named and never detected.
 - **Verbs:** a document names a build recipe; a tool may write a recipe before
   publication
 - **Not to be confused with:** Pelorus BuildRecipe, which this matches.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5.1](../specifications/component/v2/spec.md#source), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5.1](../specifications/component/spec.md#source), [ADR
   0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, provisional. Tags: workload, build.
 
@@ -1200,9 +1194,8 @@ layer, provenance, the build log or the launch environment.
 
 - **Part of:** [build recipe](#component-build-recipe)
 - **Identifiers:** fields: `secrets`; defs: `ComponentBuildSecret`
-- **Source:** [component v2
-  §5.1](../specifications/component/v2/spec.md#source), [ADR
-  0040](adr/0040-source-and-build-recipe.md)
+- **Source:** [component v2 §5.1](../specifications/component/spec.md#source),
+  [ADR 0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, provisional. Tags: build, sensitivity.
 
 #### <a id="component-capability"></a>capability
@@ -1218,7 +1211,7 @@ after dropping, where the platform's runtime grants it.
 - **Not to be confused with:** A connection protocol's capabilities, such as
   STREAMING.
 - **Source:** [component v2
-  §5.10](../specifications/component/v2/spec.md#workload-security), [ADR
+  §5.10](../specifications/component/spec.md#workload-security), [ADR
   0052](adr/0052-workload-security-settings-from-an-allowlist.md)
 - **Status:** approved, provisional. Tags: security.
 
@@ -1231,7 +1224,7 @@ ENTRYPOINT, passed verbatim with no shell.
 - **Identifiers:** fields: `command`; codes: `ERR_COMMAND_REQUIRED`; requirement
   prefixes: `COMP-CMD`
 - **Not to be confused with:** Kubernetes command, which replaces ENTRYPOINT.
-- **Source:** [component v2 §5](../specifications/component/v2/spec.md#workload)
+- **Source:** [component v2 §5](../specifications/component/spec.md#workload)
 - **Status:** approved, stable. Tags: workload.
 
 #### <a id="component-component"></a>component
@@ -1247,8 +1240,8 @@ platform runs for it, if anything, and the values it consumes and produces.
   blueprint.
 - **Avoid:** "graph node" (discouraged, prose): write "component". A component
   is the definition; the graph holds nodes.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §1](../specifications/component/v2/spec.md#scope), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §1](../specifications/component/spec.md#scope), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: component.
 
@@ -1269,8 +1262,8 @@ comes from at deployment.
   documents".
 - **Avoid:** "sensitive contracts" (banned, prose): write "sensitive inputs".
 - **Avoid:** "this contract" (discouraged, prose): write "this specification".
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §6](../specifications/component/v2/spec.md#contract), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §6](../specifications/component/spec.md#contract), [ADR
   0026](adr/0026-a-component-declares-requirements.md), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: component, values.
@@ -1284,9 +1277,8 @@ input or an output is, for the person composing a blueprint.
   `ERR_DESCRIPTION_REQUIRED`; requirement prefixes: `COMP-DESC`
 - **Not to be confused with:** A listing summary or overview, which is
   storefront copy.
-- **Source:** [component v2
-  §4](../specifications/component/v2/spec.md#metadata), [component v2
-  §6](../specifications/component/v2/spec.md#contract)
+- **Source:** [component v2 §4](../specifications/component/spec.md#metadata),
+  [component v2 §6](../specifications/component/spec.md#contract)
 - **Status:** approved, stable. Tags: component, presentation.
 
 #### <a id="component-revision"></a>component revision
@@ -1303,7 +1295,7 @@ greater at each publication, and carrying no compatibility meaning.
 - **Not to be confused with:** A SemVer version.
 - **Avoid:** "ERR_VERSION_NOT_MONOTONIC" (banned, identifier): write
   "ERR_REVISION_NOT_INCREASING".
-- **Source:** [component v2 §4](../specifications/component/v2/spec.md#metadata)
+- **Source:** [component v2 §4](../specifications/component/spec.md#metadata)
 - **Status:** approved, stable. Tags: component, versioning.
 
 #### <a id="component-type"></a>component type
@@ -1315,9 +1307,8 @@ SERVICE, WORKER or JOB, or nothing, for an EXTERNAL one.
 - **Identifiers:** fields: `/spec/type`; requirement prefixes: `COMP-TYPE`
 - **Not to be confused with:** A document's kind, which names its format.
 - **Not to be confused with:** A value schema's type keyword.
-- **Source:** [component v2
-  §5](../specifications/component/v2/spec.md#workload), [ADR
-  0039](adr/0039-provenance-is-chosen-at-deployment.md)
+- **Source:** [component v2 §5](../specifications/component/spec.md#workload),
+  [ADR 0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, stable. Tags: component.
 
 #### <a id="component-compute-requirement"></a>compute requirement
@@ -1331,9 +1322,8 @@ and a recommendation a deploy form pre-selects, never a profile slug.
   `ComponentCompute`, `ComponentComputeResources`
 - **Not to be confused with:** A blueprint node's compute profile, which this is
   judged against.
-- **Source:** [component v2
-  §5.9](../specifications/component/v2/spec.md#compute), [ADR
-  0051](adr/0051-a-component-states-the-compute-it-needs.md)
+- **Source:** [component v2 §5.9](../specifications/component/spec.md#compute),
+  [ADR 0051](adr/0051-a-component-states-the-compute-it-needs.md)
 - **Status:** approved, provisional. Tags: workload, compute.
 
 #### <a id="component-connection-capability"></a>connection capability
@@ -1347,7 +1337,7 @@ protocols.
   `STRUCTURED_OUTPUT`
 - **Not to be confused with:** A host privilege, such as binding a port below 1024.
 - **Source:** [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
+  §6.4](../specifications/component/spec.md#connection-requirements), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, stable. Tags: connections.
 
@@ -1362,7 +1352,7 @@ fixes.
 - **Identifiers:** fields: `connection`; requirement prefixes:
   `COMP-CONNECTION`; defs: `ComponentConnection`
 - **Source:** [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
+  §6.4](../specifications/component/spec.md#connection-requirements), [ADR
   0030](adr/0030-atomic-named-connections.md), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, stable. Tags: values, connections.
@@ -1397,7 +1387,7 @@ forwarded through an output's member.
   POSTGRES connection and MySQL's ssl-mode values on a MYSQL one; neither set is
   valid on the other.
 - **Source:** [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
+  §6.4](../specifications/component/spec.md#connection-requirements), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md), [ADR
   0070](adr/0070-a-mysql-protocol-spoken-by-mysql-and-mariadb.md)
@@ -1420,8 +1410,8 @@ built.
   storage rather than content the document pins.
 - **Not to be confused with:** A file, which is one piece of content from a
   literal or an input.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5.11](../specifications/component/v2/spec.md#directories), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5.11](../specifications/component/spec.md#directories), [ADR
   0064](adr/0064-a-workload-may-mount-a-directory-pinned-by-digest.md)
 - **Status:** approved, provisional. Tags: workload, storage.
 
@@ -1442,8 +1432,8 @@ through which the platform forwards traffic and sends probes.
   endpoint".
 - **Avoid:** "primary endpoint" (banned, prose): write "the named endpoint".
   Every field names its endpoint; none is primary.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5.2](../specifications/component/v2/spec.md#endpoints)
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5.2](../specifications/component/spec.md#endpoints)
 - **Status:** approved, stable. Tags: workload, networking.
 
 #### <a id="component-endpoint-path"></a>endpoint path
@@ -1453,8 +1443,7 @@ characters, with no empty, dot or encoded segment, and never under /.musher.
 
 - **Part of:** [endpoint](#component-endpoint)
 - **Identifiers:** defs: `ComponentEndpointPath`
-- **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints)
+- **Source:** [component v2 §5.2](../specifications/component/spec.md#endpoints)
 - **Status:** approved, stable. Tags: networking.
 
 #### <a id="component-endpoint-property"></a>endpoint property
@@ -1470,8 +1459,7 @@ such as privateAddress or publicURL, that an output or a template may read.
 - **Avoid:** "ERR_UNKNOWN_ADDRESS_PROPERTY" (banned, identifier): write
   "ERR_UNKNOWN_ENDPOINT_PROPERTY".
 - **Avoid:** "address property" (banned, prose): write "endpoint property".
-- **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints)
+- **Source:** [component v2 §5.2](../specifications/component/spec.md#endpoints)
 - **Status:** approved, stable. Tags: networking.
 
 #### <a id="component-entry-map"></a>entry map
@@ -1487,8 +1475,8 @@ named by the entry's name and holding its value.
 - **Not to be confused with:** An object value schema, which declares every
   property and is written as one JSON variable.
 - **Not to be confused with:** A connection, whose members its protocol fixes.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5.3](../specifications/component/v2/spec.md#env-vars), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5.3](../specifications/component/spec.md#env-vars), [ADR
   0066](adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)
 - **Status:** approved, provisional. Tags: workload, values, sensitivity.
 
@@ -1501,8 +1489,8 @@ which the image's CMD is not used and command supplies the arguments.
 - **Identifiers:** fields: `entrypoint`
 - **Not to be confused with:** Kubernetes command, which is this field, not
   component command.
-- **Source:** [component v2
-  §5](../specifications/component/v2/spec.md#workload), [ADR
+- **Source:** [component v2 §5](../specifications/component/spec.md#workload),
+  [ADR
   0050](adr/0050-entrypoint-config-files-and-mixed-case-environment-names.md)
 - **Status:** approved, provisional. Tags: workload.
 
@@ -1518,8 +1506,7 @@ value and by nothing else.
 - **Avoid:** "ERR_CONFLICTING_ENV_KEY" (banned, identifier): write
   "ERR_CONFLICTING_ENV_VAR".
 - **Avoid:** "env key" (banned, prose): write "environment variable".
-- **Source:** [component v2
-  §5.3](../specifications/component/v2/spec.md#env-vars)
+- **Source:** [component v2 §5.3](../specifications/component/spec.md#env-vars)
 - **Status:** approved, stable. Tags: workload, values.
 
 #### <a id="component-exec-probe"></a>exec probe
@@ -1529,9 +1516,8 @@ container with its environment and user, exits 0 in time.
 
 - **Kind of:** [probe](#component-probe)
 - **Identifiers:** fields: `exec`; defs: `ComponentExecProbe`
-- **Source:** [component v2
-  §5.4](../specifications/component/v2/spec.md#health), [ADR
-  0049](adr/0049-tcp-exec-and-grpc-probes-and-probe-headers.md)
+- **Source:** [component v2 §5.4](../specifications/component/spec.md#health),
+  [ADR 0049](adr/0049-tcp-exec-and-grpc-probes-and-probe-headers.md)
 - **Status:** approved, provisional. Tags: health.
 
 #### <a id="component-exemptible-requests"></a>exemptible requests
@@ -1553,7 +1539,7 @@ whether every route checks the bearer token a request carries.
 - **Avoid:** "ComponentEndpointAccessExemptions" (banned, identifier): write
   "ComponentEndpointExemptibleRequests".
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md), [ADR
   0061](adr/0061-a-platform-checked-api-key-and-exact-exempt-paths.md)
 - **Status:** approved, stable. Tags: viewer, access.
@@ -1574,9 +1560,8 @@ the graph.
 - **Not to be confused with:** A Kafka Connect or Airbyte connector, which is
   code that runs.
 - **Avoid:** "connector" (discouraged, prose): write "external component".
-- **Source:** [component v2
-  §5.6](../specifications/component/v2/spec.md#external), [ADR
-  0039](adr/0039-provenance-is-chosen-at-deployment.md)
+- **Source:** [component v2 §5.6](../specifications/component/spec.md#external),
+  [ADR 0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, stable. Tags: component.
 
 #### <a id="component-file"></a>file
@@ -1591,7 +1576,7 @@ the component's own inputs.
   `ComponentFilePath`
 - **Not to be confused with:** A volume, which is persistent storage rather than
   content the document supplies.
-- **Source:** [component v2 §5.8](../specifications/component/v2/spec.md#files),
+- **Source:** [component v2 §5.8](../specifications/component/spec.md#files),
   [ADR
   0050](adr/0050-entrypoint-config-files-and-mixed-case-environment-names.md)
 - **Status:** approved, provisional. Tags: workload, sensitivity.
@@ -1606,9 +1591,8 @@ build recipe.
 - **Identifiers:** fields: `git`, `repositoryURL`, `ref`, `branch`, `tag`,
   `commit`; values: `GIT`; defs: `ComponentGitSource`, `ComponentGitRef`
 - **Not to be confused with:** Pelorus GITHUB snapshot origin.
-- **Source:** [component v2
-  §5.1](../specifications/component/v2/spec.md#source), [ADR
-  0040](adr/0040-source-and-build-recipe.md)
+- **Source:** [component v2 §5.1](../specifications/component/spec.md#source),
+  [ADR 0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, stable. Tags: workload, build.
 
 #### <a id="component-grpc-probe"></a>gRPC probe
@@ -1619,9 +1603,8 @@ for a service or for the whole server, answers SERVING.
 - **Kind of:** [probe](#component-probe)
 - **Identifiers:** fields: `grpc`, `service`; codes: `ERR_ENDPOINT_NOT_GRPC`;
   defs: `ComponentGrpcProbe`
-- **Source:** [component v2
-  §5.4](../specifications/component/v2/spec.md#health), [ADR
-  0049](adr/0049-tcp-exec-and-grpc-probes-and-probe-headers.md)
+- **Source:** [component v2 §5.4](../specifications/component/spec.md#health),
+  [ADR 0049](adr/0049-tcp-exec-and-grpc-probes-and-probe-headers.md)
 - **Status:** approved, provisional. Tags: health.
 
 #### <a id="component-guaranteed-input"></a>guaranteed input
@@ -1630,8 +1613,7 @@ An input that always has a value at resolution: one that is required, or one
 that carries a default.
 
 - **Kind of:** [input](#component-input)
-- **Source:** [component v2
-  §6.2](../specifications/component/v2/spec.md#outputs)
+- **Source:** [component v2 §6.2](../specifications/component/spec.md#outputs)
 - **Status:** approved, stable. Tags: values.
 
 #### <a id="component-http-based"></a>HTTP-based
@@ -1642,7 +1624,7 @@ URLs.
 
 - **Kind of:** [protocol](#component-protocol)
 - **Source:** [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
+  §6.4](../specifications/component/spec.md#connection-requirements), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, provisional. Tags: connections.
@@ -1658,7 +1640,7 @@ or exemptible requests.
 - **Avoid:** "http-family" (banned, prose): write "HTTP-routed".
 - **Avoid:** "http family" (banned, prose): write "HTTP-routed".
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: networking.
 
@@ -1671,7 +1653,7 @@ optional tag and an optional SHA-256 digest, which takes no build recipe.
 - **Identifiers:** fields: `image`; values: `IMAGE`; defs:
   `ComponentImageReference`
 - **Example:** nginx:1.29.4-alpine is an image source.
-- **Source:** [component v2 §5.1](../specifications/component/v2/spec.md#source)
+- **Source:** [component v2 §5.1](../specifications/component/spec.md#source)
 - **Status:** approved, stable. Tags: workload, build.
 
 #### <a id="component-input"></a>input
@@ -1688,8 +1670,8 @@ build secret, a probe credential, a trust bundle or an output.
 - **Verbs:** bind an input; an input is guaranteed; an input is always supplied
 - **Avoid:** "ERR_UNKNOWN_INPUT_REFERENCE" (banned, identifier): write
   "ERR_UNKNOWN_INPUT".
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §6.1](../specifications/component/v2/spec.md#inputs), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §6.1](../specifications/component/spec.md#inputs), [ADR
   0033](adr/0033-inputs-are-the-only-way-into-a-component.md)
 - **Status:** approved, stable. Tags: component, values.
 
@@ -1700,9 +1682,8 @@ a schedule, and serves and declares nothing to probe.
 
 - **Kind of:** [component type](#component-type)
 - **Identifiers:** values: `JOB`; requirement prefixes: `COMP-JOB`
-- **Source:** [component v2
-  §5](../specifications/component/v2/spec.md#workload), [component v2
-  §5.7](../specifications/component/v2/spec.md#jobs)
+- **Source:** [component v2 §5](../specifications/component/spec.md#workload),
+  [component v2 §5.7](../specifications/component/spec.md#jobs)
 - **Status:** approved, stable. Tags: component.
 
 #### <a id="component-lineage"></a>lineage
@@ -1710,7 +1691,7 @@ a schedule, and serves and declares nothing to probe.
 The ordered sequence of every published revision of one component, which the
 platform holds and an offline validator never sees.
 
-- **Source:** [component v2 §4](../specifications/component/v2/spec.md#metadata)
+- **Source:** [component v2 §4](../specifications/component/spec.md#metadata)
 - **Status:** approved, stable. Tags: component, versioning.
 
 #### <a id="component-liveness-probe"></a>liveness probe
@@ -1719,7 +1700,7 @@ The probe whose consecutive failures restart the workload.
 
 - **Kind of:** [probe](#component-probe)
 - **Identifiers:** fields: `liveness`
-- **Source:** [component v2 §5.4](../specifications/component/v2/spec.md#health)
+- **Source:** [component v2 §5.4](../specifications/component/spec.md#health)
 - **Status:** approved, stable. Tags: health.
 
 #### <a id="component-member-role"></a>member role
@@ -1734,7 +1715,7 @@ view supplies it.
 - **Not to be confused with:** A parameter member is carried by a view; it is
   not a blueprint deployment parameter.
 - **Source:** [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
+  §6.4](../specifications/component/spec.md#connection-requirements), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, provisional. Tags: connections, registry.
 
@@ -1748,8 +1729,8 @@ publicURL.
 - **Identifiers:** fields: `oidc`, `redirectPaths`; codes:
   `ERR_ENDPOINT_NOT_OIDC_CLIENT`; defs: `ComponentEndpointOidc`
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access)
+  §5.2](../specifications/component/spec.md#endpoints), [blueprint v2
+  §4.5](../specifications/blueprint/spec.md#access)
 - **Status:** approved, stable. Tags: viewer.
 
 #### <a id="component-output"></a>output
@@ -1766,8 +1747,8 @@ template.
   "ERR_INPUT_NOT_GUARANTEED".
 - **Avoid:** "republishes" (banned, prose): write "forwards".
 - **Avoid:** "republish" (banned, prose): write "forward".
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §6.2](../specifications/component/v2/spec.md#outputs)
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §6.2](../specifications/component/spec.md#outputs)
 - **Status:** approved, stable. Tags: component, values.
 
 #### <a id="component-output-origin"></a>output origin
@@ -1777,8 +1758,7 @@ with an optional member, endpoint with property, or template.
 
 - **Part of:** [output](#component-output)
 - **Identifiers:** fields: `endpoint`, `property`
-- **Source:** [component v2
-  §6.2](../specifications/component/v2/spec.md#outputs)
+- **Source:** [component v2 §6.2](../specifications/component/spec.md#outputs)
 - **Status:** approved, stable. Tags: values.
 
 #### <a id="component-period"></a>period
@@ -1792,8 +1772,8 @@ JOB's time limit stays shorter than.
   hour's :00, so its period is 240 seconds, not 420.
 - **Not to be confused with:** A probe's `periodSeconds`, the interval between
   two of its attempts.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5.7](../specifications/component/v2/spec.md#jobs)
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5.7](../specifications/component/spec.md#jobs)
 - **Status:** approved, provisional. Tags: workload.
 
 #### <a id="component-port-addressed"></a>port-addressed
@@ -1806,7 +1786,7 @@ the protocols publicAddress and publicPort may be read from.
 - **Avoid:** "ERR_ENDPOINT_NOT_L4" (banned, identifier): write
   "ERR_ENDPOINT_NOT_PORT_ADDRESSED".
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: networking.
 
@@ -1821,7 +1801,7 @@ CONNECTION_STRING, that asserts nothing about the value.
 - **Not to be confused with:** ENDPOINT_URL and CONNECTION_STRING are display
   hints, not endpoints or connections.
 - **Source:** [component v2
-  §6.3](../specifications/component/v2/spec.md#value-schema)
+  §6.3](../specifications/component/spec.md#value-schema)
 - **Status:** approved, stable. Tags: values, presentation.
 
 #### <a id="component-probe"></a>probe
@@ -1838,8 +1818,8 @@ container.
 - **Not to be confused with:** Kubernetes probes, which these follow.
 - **Avoid:** "health stage" (banned, prose): write "probe".
 - **Avoid:** "health stages" (banned, prose): write "probes".
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5.4](../specifications/component/v2/spec.md#health), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5.4](../specifications/component/spec.md#health), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: workload, health.
 
@@ -1855,7 +1835,7 @@ token.
   `ComponentBearerAuth`, `ComponentProbeCredential`
 - **Not to be confused with:** A catalog token, which is a vocabulary value.
 - **Not to be confused with:** Exemptible requests' bearerToken.
-- **Source:** [component v2 §5.4](../specifications/component/v2/spec.md#health)
+- **Source:** [component v2 §5.4](../specifications/component/spec.md#health)
 - **Status:** approved, stable. Tags: health, sensitivity.
 
 #### <a id="component-probe-header"></a>probe header
@@ -1869,9 +1849,8 @@ platform, auth or request framing sets.
   `x-forwarded-for`, `content-length`, `transfer-encoding`, `connection`, `te`,
   `upgrade`, `cookie`, `proxy-authorization`, `keep-alive`, `trailer`; defs:
   `ComponentProbeHeader`
-- **Source:** [component v2
-  §5.4](../specifications/component/v2/spec.md#health), [ADR
-  0049](adr/0049-tcp-exec-and-grpc-probes-and-probe-headers.md)
+- **Source:** [component v2 §5.4](../specifications/component/spec.md#health),
+  [ADR 0049](adr/0049-tcp-exec-and-grpc-probes-and-probe-headers.md)
 - **Status:** approved, provisional. Tags: health.
 
 #### <a id="component-protocol"></a>protocol
@@ -1889,8 +1868,8 @@ connection protocols, which fixes its members.
 - **Example:** A connection input with protocol POSTGRES receives host, port,
   database, username, password and sslMode, and a url composed from them.
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [component v2
+  §6.4](../specifications/component/spec.md#connection-requirements), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md), [ADR
   0059](adr/0059-an-embeddings-protocol-and-connections-a-node-provides.md),
@@ -1907,7 +1886,7 @@ document.
 - **Identifiers:** values: `LANGUAGE_MODEL`, `DATABASE`, `CACHE`,
   `OBJECT_STORAGE`, `MESSAGING`
 - **Source:** [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
+  §6.4](../specifications/component/spec.md#connection-requirements), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, provisional. Tags: connections, registry.
 
@@ -1922,7 +1901,7 @@ and the member and view tables are generated.
 - **defines:** [connection member](#component-connection-member)
 - **Avoid:** "protocol table" (discouraged, prose): write "protocol registry".
 - **Source:** [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements), [ADR
+  §6.4](../specifications/component/spec.md#connection-requirements), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, provisional. Tags: connections, registry.
 
@@ -1938,7 +1917,7 @@ blueprint binds to a sibling's connection input.
 - **Not to be confused with:** A connection parameter, which the organization's
   connection configuration answers rather than a node.
 - **Source:** [component v2
-  §6.5](../specifications/component/v2/spec.md#provided-connections), [ADR
+  §6.5](../specifications/component/spec.md#provided-connections), [ADR
   0059](adr/0059-an-embeddings-protocol-and-connections-a-node-provides.md)
 - **Status:** approved, provisional. Tags: values, connections.
 
@@ -1950,7 +1929,7 @@ with an IPv6 host bracketed, read as publicAddress.
 - **Kind of:** [endpoint property](#component-endpoint-property)
 - **Avoid:** "edge address" (banned, prose): write "public address".
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: networking.
 
@@ -1962,7 +1941,7 @@ read as publicPort.
 - **Kind of:** [endpoint property](#component-endpoint-property)
 - **Avoid:** "edge port" (banned, prose): write "public port".
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: networking.
 
@@ -1974,9 +1953,8 @@ included.
 
 - **Kind of:** [probe](#component-probe)
 - **Identifiers:** fields: `readiness`; codes: `ERR_READINESS_REQUIRED`
-- **Source:** [component v2
-  §5.4](../specifications/component/v2/spec.md#health), [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute)
+- **Source:** [component v2 §5.4](../specifications/component/spec.md#health),
+  [blueprint v2 §4.3](../specifications/blueprint/spec.md#node-compute)
 - **Status:** approved, stable. Tags: health.
 
 #### <a id="component-schedule"></a>schedule
@@ -1987,7 +1965,7 @@ a run that falls due while the previous one is still executing.
 - **Part of:** [workload](#component-workload)
 - **Identifiers:** fields: `schedule`, `cron`; codes: `ERR_INVALID_SCHEDULE`;
   defs: `ComponentSchedule`
-- **Source:** [component v2 §5.7](../specifications/component/v2/spec.md#jobs)
+- **Source:** [component v2 §5.7](../specifications/component/spec.md#jobs)
 - **Status:** approved, stable. Tags: workload.
 
 #### <a id="component-secret"></a>secret
@@ -1999,8 +1977,8 @@ key.
 - **Not to be confused with:** A deployment fact, which is sensitive personal
   data but not a secret.
 - **Not to be confused with:** A CA certificate, which is neither.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §11](../specifications/component/v2/spec.md#security), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §11](../specifications/component/spec.md#security), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: sensitivity.
 
@@ -2016,9 +1994,9 @@ value derived from it.
 - **Avoid:** "ERR_SECRET_LITERAL" (banned, identifier): write
   "ERR_SENSITIVE_LITERAL".
 - **Avoid:** "secret literal" (banned, prose): write "sensitive literal".
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §6.1](../specifications/component/v2/spec.md#inputs), [component
-  v2 §11](../specifications/component/v2/spec.md#security), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §6.1](../specifications/component/spec.md#inputs), [component v2
+  §11](../specifications/component/spec.md#security), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: sensitivity.
 
@@ -2031,7 +2009,7 @@ least one endpoint before it is published.
 - **Identifiers:** values: `SERVICE`; codes: `ERR_ENDPOINT_REQUIRED`
 - **Not to be confused with:** A Kubernetes Service, which is a stable network
   address for pods.
-- **Source:** [component v2 §5](../specifications/component/v2/spec.md#workload)
+- **Source:** [component v2 §5](../specifications/component/spec.md#workload)
 - **Status:** approved, stable. Tags: component.
 
 #### <a id="component-source"></a>source
@@ -2045,8 +2023,8 @@ from: exactly one of an image, a git repository or an upload.
   `ComponentSource`
 - **Not to be confused with:** Origin: where a value comes from. Source means
   only a workload source.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5.1](../specifications/component/v2/spec.md#source), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5.1](../specifications/component/spec.md#source), [ADR
   0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, stable. Tags: component, workload, build.
 
@@ -2056,9 +2034,8 @@ The pin naming exactly the content a build reads: the resolved commit of a git
 source, or the upload digest of an upload source.
 
 - **Part of:** [source](#component-source)
-- **Source:** [component v2
-  §5.1](../specifications/component/v2/spec.md#source), [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources), [ADR
+- **Source:** [component v2 §5.1](../specifications/component/spec.md#source),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources), [ADR
   0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, provisional. Tags: build, resolution.
 
@@ -2068,9 +2045,8 @@ The top directory of a git commit or an uploaded archive, against which a build
 context and a Dockerfile path are resolved.
 
 - **Part of:** [source](#component-source)
-- **Source:** [component v2
-  §5.1](../specifications/component/v2/spec.md#source), [ADR
-  0040](adr/0040-source-and-build-recipe.md)
+- **Source:** [component v2 §5.1](../specifications/component/spec.md#source),
+  [ADR 0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, provisional. Tags: build.
 
 #### <a id="component-startup-probe"></a>startup probe
@@ -2080,7 +2056,7 @@ suspended, and whose exhausted failures restart the workload.
 
 - **Kind of:** [probe](#component-probe)
 - **Identifiers:** fields: `startup`
-- **Source:** [component v2 §5.4](../specifications/component/v2/spec.md#health)
+- **Source:** [component v2 §5.4](../specifications/component/spec.md#health)
 - **Status:** approved, stable. Tags: health.
 
 #### <a id="component-target-port"></a>target port
@@ -2090,8 +2066,7 @@ endpoint is forwarded to, never the public port.
 
 - **Part of:** [endpoint](#component-endpoint)
 - **Identifiers:** fields: `targetPort`; codes: `ERR_PRIVILEGED_PORT`
-- **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints)
+- **Source:** [component v2 §5.2](../specifications/component/spec.md#endpoints)
 - **Status:** approved, stable. Tags: networking.
 
 #### <a id="component-tcp-probe"></a>TCP probe
@@ -2102,9 +2077,8 @@ established, sending nothing, on a TCP, HTTP, WS or GRPC endpoint.
 - **Kind of:** [probe](#component-probe)
 - **Identifiers:** fields: `tcp`; codes: `ERR_ENDPOINT_NOT_TCP`; requirement
   prefixes: `COMP-PROBE`; defs: `ComponentTcpProbe`
-- **Source:** [component v2
-  §5.4](../specifications/component/v2/spec.md#health), [ADR
-  0049](adr/0049-tcp-exec-and-grpc-probes-and-probe-headers.md)
+- **Source:** [component v2 §5.4](../specifications/component/spec.md#health),
+  [ADR 0049](adr/0049-tcp-exec-and-grpc-probes-and-probe-headers.md)
 - **Status:** approved, provisional. Tags: health.
 
 #### <a id="component-template"></a>template
@@ -2116,8 +2090,7 @@ pass, and so always produces a string.
 - **Identifiers:** fields: `template`
 - **Example:** "`${{ self.endpoints.web.publicURL }}`/oauth/callback" is a
   template.
-- **Source:** [component v2
-  §6.2](../specifications/component/v2/spec.md#outputs)
+- **Source:** [component v2 §6.2](../specifications/component/spec.md#outputs)
 - **Status:** approved, stable. Tags: values, placeholder.
 
 #### <a id="component-time-limit"></a>time limit
@@ -2133,8 +2106,8 @@ default, and for a scheduled JOB always shorter than the schedule's period.
   waits for an answer.
 - **Not to be confused with:** Kubernetes `activeDeadlineSeconds`, which bounds
   a whole Job, its retries included.
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5.7](../specifications/component/v2/spec.md#jobs)
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5.7](../specifications/component/spec.md#jobs)
 - **Status:** approved, provisional. Tags: workload.
 
 #### <a id="component-trust-policy"></a>trust policy
@@ -2147,8 +2120,7 @@ optional server name.
 - **Identifiers:** fields: `tls`, `verify`, `serverName`, `trustBundle`; values:
   `SYSTEM`, `BUNDLE`, `NONE`; codes: `WARN_ENDPOINT_SERVER_NAME`; defs:
   `ComponentEndpointTls`
-- **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints)
+- **Source:** [component v2 §5.2](../specifications/component/spec.md#endpoints)
 - **Status:** approved, stable. Tags: networking, security.
 
 #### <a id="component-upload-source"></a>upload source
@@ -2160,9 +2132,8 @@ with a build recipe.
 - **Kind of:** [source](#component-source)
 - **Identifiers:** fields: `upload`; values: `UPLOAD`; defs:
   `ComponentUploadSource`
-- **Source:** [component v2
-  §5.1](../specifications/component/v2/spec.md#source), [ADR
-  0040](adr/0040-source-and-build-recipe.md)
+- **Source:** [component v2 §5.1](../specifications/component/spec.md#source),
+  [ADR 0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, provisional. Tags: workload, build.
 
 #### <a id="component-url-addressed"></a>URL-addressed
@@ -2175,7 +2146,7 @@ the protocols publicURL and publicHostname may be read from.
 - **Avoid:** "address family" (banned, prose): write "URL-addressed or
   port-addressed".
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: networking.
 
@@ -2185,7 +2156,7 @@ An input that declares a value schema and optionally a default, sensitivity and
 an environment target.
 
 - **Kind of:** [input](#component-input)
-- **Source:** [component v2 §6.1](../specifications/component/v2/spec.md#inputs)
+- **Source:** [component v2 §6.1](../specifications/component/spec.md#inputs)
 - **Status:** approved, stable. Tags: values.
 
 #### <a id="component-value-schema"></a>value schema
@@ -2204,8 +2175,8 @@ its logical value, with no references, composition or conditionals.
 - **Avoid:** "logical schemas" (banned, prose): write "value schemas".
 - **Avoid:** "value shape" (banned, prose): write "value schema".
 - **Avoid:** "value shapes" (banned, prose): write "value schemas".
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §6.3](../specifications/component/v2/spec.md#value-schema), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §6.3](../specifications/component/spec.md#value-schema), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: values.
 
@@ -2221,8 +2192,7 @@ oidcClientSecret.
   `viewerEmailHeader`, `viewerNameHeader`, `viewerAssertionHeader`,
   `viewerAssertionIssuer`, `viewerAssertionAudience`, `viewerAssertionKeysURL`,
   `oidcIssuerURL`, `oidcClientID`, `oidcClientSecret`
-- **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints)
+- **Source:** [component v2 §5.2](../specifications/component/spec.md#endpoints)
 - **Status:** approved, stable. Tags: networking, viewer.
 
 #### <a id="component-volume"></a>volume
@@ -2236,8 +2206,7 @@ the smallest size it can run with, read-only or shared on request.
   `ComponentVolume`
 - **Not to be confused with:** A volume allocation, the size a blueprint node
   gives it.
-- **Source:** [component v2
-  §5.5](../specifications/component/v2/spec.md#volumes)
+- **Source:** [component v2 §5.5](../specifications/component/spec.md#volumes)
 - **Status:** approved, stable. Tags: workload, storage.
 
 #### <a id="component-worker"></a>WORKER
@@ -2247,7 +2216,7 @@ endpoints serve the platform and sibling nodes and are never PUBLIC.
 
 - **Kind of:** [component type](#component-type)
 - **Identifiers:** values: `WORKER`
-- **Source:** [component v2 §5](../specifications/component/v2/spec.md#workload)
+- **Source:** [component v2 §5](../specifications/component/spec.md#workload)
 - **Status:** approved, stable. Tags: component.
 
 #### <a id="component-workload"></a>workload
@@ -2258,8 +2227,8 @@ build recipe, command, endpoints, probes, volumes and schedule.
 - **Part of:** [component](#component-component)
 - **Identifiers:** fields: `/spec/workload`; codes: `ERR_WORKLOAD_REQUIRED`;
   defs: `ComponentWorkload`
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [component v2 §5](../specifications/component/v2/spec.md#workload)
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [component v2 §5](../specifications/component/spec.md#workload)
 - **Status:** approved, stable. Tags: component, workload.
 
 #### <a id="component-workload-security"></a>workload security
@@ -2280,7 +2249,7 @@ admission.
   `ERR_SECCOMP_NOT_GRANTED`, `ERR_SYSCTL_NOT_GRANTED`; requirement prefixes:
   `COMP-SECURITY`; defs: `ComponentSecurity`
 - **Source:** [component v2
-  §5.10](../specifications/component/v2/spec.md#workload-security), [ADR
+  §5.10](../specifications/component/spec.md#workload-security), [ADR
   0052](adr/0052-workload-security-settings-from-an-allowlist.md)
 - **Status:** approved, provisional. Tags: workload, security.
 
@@ -2295,9 +2264,8 @@ RESTRICTED.
 - **Part of:** [exposure](#blueprint-exposure)
 - **Identifiers:** fields: `access`; requirement prefixes: `BP-ACCESS`
 - **Avoid:** "AUTHENTICATED" (banned, identifier): write "RESTRICTED".
-- **Source:** [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access), [ADR
-  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access),
+  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: access.
 
 #### <a id="blueprint-access-exemption"></a>access exemption
@@ -2308,7 +2276,7 @@ endpoint's exemptible requests offer: PATHS or BEARER.
 - **Part of:** [exposure](#blueprint-exposure)
 - **Identifiers:** fields: `accessExemptions`; values: `PATHS`, `BEARER`; codes:
   `ERR_EXEMPTION_NOT_DECLARED`
-- **Source:** [blueprint v2 §4.5](../specifications/blueprint/v2/spec.md#access)
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access)
 - **Status:** approved, stable. Tags: access.
 
 #### <a id="blueprint-access-policy"></a>access policy
@@ -2317,7 +2285,7 @@ The deployment's rule, resolved in its owning organization and project and named
 by no document, deciding which signed-in viewers a RESTRICTED endpoint admits.
 
 - **belongs to:** [deployment](#deployment-deployment)
-- **Source:** [blueprint v2 §4.5](../specifications/blueprint/v2/spec.md#access)
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access)
 - **Status:** approved, provisional. Tags: access.
 
 #### <a id="blueprint-acquisition-status"></a>acquisition status
@@ -2332,7 +2300,7 @@ whether resolution defers, rejects or reads a persisted selection.
 - **Not to be confused with:** A validation result's status, VALID, INVALID or
   INCOMPLETE, which is core's.
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+  §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, provisional. Tags: connections.
 
@@ -2343,8 +2311,8 @@ job, a JOB without a schedule that carries startAfter or that a startAfter
 names, has succeeded; one whose ordered job fails never is.
 
 - **Part of:** [node graph](#blueprint-node-graph)
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §4.6](../specifications/blueprint/v2/spec.md#start-order), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4.6](../specifications/blueprint/spec.md#start-order), [ADR
   0055](adr/0055-a-node-starts-after-the-nodes-it-names.md)
 - **Status:** approved, provisional. Tags: lifecycle.
 
@@ -2366,8 +2334,8 @@ deployment parameter, another node's output, or a literal value.
 - **Avoid:** "BP-CONN" (banned, identifier): write "BP-BIND".
 - **Avoid:** "explicit binding" (discouraged, prose): write "binding". Every
   binding is explicit.
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §4.2](../specifications/blueprint/v2/spec.md#bindings), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4.2](../specifications/blueprint/spec.md#bindings), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: composition, values.
 
@@ -2393,8 +2361,8 @@ from outside the documents.
   composed set of nodes is a blueprint.
 - **Avoid:** "deployable application" (banned, prose): write "blueprint".
 - **Avoid:** "composition time" (discouraged, prose): write "the blueprint".
-- **Source:** [blueprint v2 §1](../specifications/blueprint/v2/spec.md#scope),
-  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [blueprint v2 §1](../specifications/blueprint/spec.md#scope), [ADR
+  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: blueprint.
 
 #### <a id="blueprint-catalog-reference"></a>catalog reference
@@ -2410,10 +2378,9 @@ revision on the node that selects which publication.
   library and the catalog.
 - **Avoid:** "published reference" (discouraged, prose): write "catalog
   reference".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2
-  §4.1](../specifications/blueprint/v2/spec.md#component-reference), [ADR
-  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4.1](../specifications/blueprint/spec.md#component-reference),
+  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md), [ADR
   0046](adr/0046-the-catalog-is-curated-and-an-organization-publishes-to-its-library.md)
 - **Status:** approved, stable. Tags: composition, catalog.
 
@@ -2435,10 +2402,10 @@ or a network class, written in a placement constraint or a volume allocation.
 - **Avoid:** "storage class token" (banned, prose): write "storage class catalog
   value".
 - **Avoid:** "placement token" (banned, prose): write "placement catalog value".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §4.3](../specifications/blueprint/v2/spec.md#node-compute),
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4.3](../specifications/blueprint/spec.md#node-compute),
   [blueprint v2
-  §4.4](../specifications/blueprint/v2/spec.md#placement-constraints), [ADR
+  §4.4](../specifications/blueprint/spec.md#placement-constraints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md), [ADR
   0046](adr/0046-the-catalog-is-curated-and-an-organization-publishes-to-its-library.md)
 - **Status:** approved, stable. Tags: compute, catalog.
@@ -2455,9 +2422,8 @@ RESTRICTED endpoint, and checks before forwarding it.
 - **Not to be confused with:** The BEARER exemption, which passes any bearer
   token on for the workload to check.
 - **Not to be confused with:** The apiKey member of a language-model connection.
-- **Source:** [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access), [ADR
-  0061](adr/0061-a-platform-checked-api-key-and-exact-exempt-paths.md)
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access),
+  [ADR 0061](adr/0061-a-platform-checked-api-key-and-exact-exempt-paths.md)
 - **Status:** approved, provisional. Tags: access.
 
 #### <a id="blueprint-completed"></a>completed
@@ -2466,8 +2432,8 @@ A rollout that has become active or has failed, after which nothing of it is
 still starting.
 
 - **Part of:** [node graph](#blueprint-node-graph)
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §4.6](../specifications/blueprint/v2/spec.md#start-order), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4.6](../specifications/blueprint/spec.md#start-order), [ADR
   0055](adr/0055-a-node-starts-after-the-nodes-it-names.md)
 - **Status:** approved, provisional. Tags: lifecycle.
 
@@ -2483,7 +2449,7 @@ EXTERNAL one.
 - **Avoid:** "ERR_CONFLICTING_NODE_COMPUTE" (banned, identifier): write
   "ERR_COMPUTE_REQUIRED or ERR_COMPUTE_FORBIDDEN".
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute), [ADR
+  §4.3](../specifications/blueprint/spec.md#node-compute), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: compute.
 
@@ -2495,7 +2461,7 @@ general, compute, memory, storage, gpu or accelerator.
 - **Part of:** [compute profile](#blueprint-compute-profile)
 - **Not to be confused with:** A specification family, such as component.
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute), [ADR
+  §4.3](../specifications/blueprint/spec.md#node-compute), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: compute.
 
@@ -2508,7 +2474,7 @@ resolution selects and the resolution record keeps.
 - **Identifiers:** fields: `profile`; codes: `ERR_COMPUTE_PROFILE_UNAVAILABLE`
 - **Example:** general.standard.small is a compute profile.
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute)
+  §4.3](../specifications/blueprint/spec.md#node-compute)
 - **Status:** approved, stable. Tags: compute.
 
 #### <a id="blueprint-compute-size"></a>compute size
@@ -2518,7 +2484,7 @@ xlarge.
 
 - **Part of:** [compute profile](#blueprint-compute-profile)
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute)
+  §4.3](../specifications/blueprint/spec.md#node-compute)
 - **Status:** approved, stable. Tags: compute.
 
 #### <a id="blueprint-compute-tier"></a>compute tier
@@ -2528,7 +2494,7 @@ premium.
 
 - **Part of:** [compute profile](#blueprint-compute-profile)
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute)
+  §4.3](../specifications/blueprint/spec.md#node-compute)
 - **Status:** approved, stable. Tags: compute.
 
 #### <a id="blueprint-connection"></a>connection
@@ -2551,11 +2517,11 @@ platform supplies, reached through a parameter in the connections namespace.
   protocol's case.
 - **Avoid:** "atomic connection" (banned, prose): write "connection".
 - **Avoid:** "atomic connections" (banned, prose): write "connections".
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
   [component v2
-  §6.4](../specifications/component/v2/spec.md#connection-requirements),
-  [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms), [blueprint
-  v2 §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+  §6.4](../specifications/component/spec.md#connection-requirements), [blueprint
+  v2 §1.1](../specifications/blueprint/spec.md#terms), [blueprint v2
+  §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0030](adr/0030-atomic-named-connections.md), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, stable. Tags: connections.
@@ -2572,7 +2538,7 @@ schema generated from the protocol registry.
   `ERR_INVALID_RESOLUTION_CONTEXT`; defs: `ConnectionAcquisition`,
   `ConnectionSelection`, `ConnectionRequest`, `Text`
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+  §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, provisional. Tags: connections, conformance.
 
@@ -2586,7 +2552,7 @@ connection the organization has configured, which binds only connection inputs.
 - **Identifiers:** codes: `ERR_INVALID_CONNECTION_BINDING`,
   `ERR_UNKNOWN_PROVIDED_CONNECTION`
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+  §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0030](adr/0030-atomic-named-connections.md)
 - **Status:** approved, stable. Tags: parameters, connections.
 
@@ -2600,7 +2566,7 @@ view.
 - **supplies:** [member role](#component-member-role)
 - **Identifiers:** fields: `secrets`
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+  §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, provisional. Tags: connections, security.
 
@@ -2615,8 +2581,8 @@ label, order, prominence, enum labels and examples.
   requirement prefixes: `BP-UI`; defs: `BlueprintParameterUi`
 - **Avoid:** "install form" (banned, prose): write "deploy form".
 - **Avoid:** "install-form" (banned, prose): write "deploy form".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.4](../specifications/blueprint/v2/spec.md#deploy-form), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.4](../specifications/blueprint/spec.md#deploy-form), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: parameters, presentation.
 
@@ -2638,8 +2604,8 @@ parameter origin, that a node reaches only through a parameter binding.
   parameter".
 - **Avoid:** "installation parameters" (banned, prose): write "deployment
   parameters".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5](../specifications/blueprint/v2/spec.md#parameters), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5](../specifications/blueprint/spec.md#parameters), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: parameters.
 
@@ -2653,7 +2619,7 @@ deployment.creator.<fact> }}`.
 - **Identifiers:** codes: `ERR_UNKNOWN_DEPLOYMENT_FACT`,
   `ERR_DEPLOYMENT_FACT_UNAVAILABLE`
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: parameters.
 
 #### <a id="blueprint-disclosed-value"></a>disclosed value
@@ -2665,7 +2631,7 @@ keep, such as a key that encrypts backed-up data.
 - **Part of:** [deploy form](#blueprint-deploy-form)
 - **Identifiers:** fields: `disclosed`
 - **Source:** [blueprint v2
-  §5.4](../specifications/blueprint/v2/spec.md#deploy-form), [ADR
+  §5.4](../specifications/blueprint/spec.md#deploy-form), [ADR
   0062](adr/0062-a-parameter-offers-options-and-a-generated-secret-can-be-disclosed.md)
 - **Status:** approved, provisional. Tags: parameters, presentation.
 
@@ -2682,9 +2648,8 @@ item-local path or as a catalog identity with a revision.
   reference.
 - **Not to be confused with:** Blueprint §4.1's title, Component reference,
   which names the field rather than the term.
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2
-  §4.1](../specifications/blueprint/v2/spec.md#component-reference)
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4.1](../specifications/blueprint/spec.md#component-reference)
 - **Status:** approved, stable. Tags: composition.
 
 #### <a id="blueprint-export"></a>export
@@ -2703,8 +2668,8 @@ no consumer.
   reaches and which needs no export.
 - **Not to be confused with:** Terraform outputs and stack exports, which
   publish values, not network reach.
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.5](../specifications/blueprint/v2/spec.md#exports), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.5](../specifications/blueprint/spec.md#exports), [ADR
   0058](adr/0058-a-deployment-exports-a-private-endpoint-to-a-named-consumer.md)
 - **Status:** approved, stable. Tags: exports.
 
@@ -2720,8 +2685,8 @@ access exemptions.
 - **Not to be confused with:** Compose expose, which only publishes a port to
   linked services.
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute), [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access)
+  §4.3](../specifications/blueprint/spec.md#node-compute), [blueprint v2
+  §4.5](../specifications/blueprint/spec.md#access)
 - **Status:** approved, stable. Tags: networking, access.
 
 #### <a id="blueprint-generated-parameter"></a>generated parameter
@@ -2734,7 +2699,7 @@ persisted random credential of a fixed byte length and encoding.
   `BASE64`, `BASE64URL`; codes: `WARN_GENERATOR_OUTSIDE_SCHEMA`; defs:
   `BlueprintParameterGenerator`
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: parameters, sensitivity.
 
 #### <a id="blueprint-granted"></a>granted
@@ -2744,8 +2709,8 @@ deployment, connection parameter and permitted service on acquisition.
 
 - **Kind of:** [managed](#blueprint-managed)
 - **Identifiers:** values: `GRANTED`
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, provisional. Tags: connections.
 
@@ -2760,7 +2725,7 @@ hash of a generated parameter, recomputed only when its source rotates.
 - **Avoid:** "ERR_INVALID_HASH_SOURCE" (banned, identifier): write
   "ERR_INVALID_HASHED_PARAMETER".
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources), [ADR
+  §5.2](../specifications/blueprint/spec.md#value-sources), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: parameters, sensitivity.
 
@@ -2779,9 +2744,9 @@ takes one at a time through a property.
 - **Not to be confused with:** A connection parameter, which fills a connection
   input with a protocol's members; an import yields addresses any value input
   takes.
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5](../specifications/blueprint/v2/spec.md#parameters),
-  [blueprint v2 §5.5](../specifications/blueprint/v2/spec.md#exports), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5](../specifications/blueprint/spec.md#parameters), [blueprint
+  v2 §5.5](../specifications/blueprint/spec.md#exports), [ADR
   0058](adr/0058-a-deployment-exports-a-private-endpoint-to-a-named-consumer.md)
 - **Status:** approved, stable. Tags: parameters, exports.
 
@@ -2793,7 +2758,7 @@ catalog item, and that no other item document carries.
 - **Part of:** [blueprint](#blueprint-blueprint)
 - **Not to be confused with:** A component revision, which counts one
   component's publications.
-- **Source:** [blueprint v2 §3](../specifications/blueprint/v2/spec.md#identity)
+- **Source:** [blueprint v2 §3](../specifications/blueprint/spec.md#identity)
 - **Status:** approved, stable. Tags: blueprint, versioning.
 
 #### <a id="blueprint-item-local-reference"></a>item-local reference
@@ -2804,10 +2769,9 @@ document.
 
 - **Kind of:** [document reference](#blueprint-document-reference)
 - **Avoid:** "repo-local" (banned, prose): write "item-local".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2
-  §4.1](../specifications/blueprint/v2/spec.md#component-reference), [ADR
-  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4.1](../specifications/blueprint/spec.md#component-reference),
+  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: composition.
 
 #### <a id="blueprint-managed"></a>managed
@@ -2820,7 +2784,7 @@ decides whether the connection is granted or provisioned.
 - **Avoid:** "managed database" (banned, prose): write "a database an external
   node stands for". Managed means only supplied and operated by Musher.
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+  §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, stable. Tags: connections.
 
@@ -2835,7 +2799,7 @@ than on a host of its own, with the path forwarded unchanged.
   `BlueprintMount`
 - **Not to be confused with:** A custom domain, which v2 does not support.
 - **Source:** [blueprint v2
-  §4.7](../specifications/blueprint/v2/spec.md#public-hosts), [ADR
+  §4.7](../specifications/blueprint/spec.md#public-hosts), [ADR
   0057](adr/0057-a-deployment-has-many-public-hosts-and-one-sign-in.md)
 - **Status:** approved, provisional. Tags: networking, access.
 
@@ -2857,8 +2821,8 @@ storage, exposure and bindings that this use gives it.
   these specs say 'host' for that.
 - **Avoid:** "components" (banned, identifier): write "nodes". A component is
   the definition a node deploys.
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §4](../specifications/blueprint/v2/spec.md#node-graph), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4](../specifications/blueprint/spec.md#node-graph), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: blueprint, composition.
 
@@ -2870,8 +2834,8 @@ publication holds at least one node.
 - **Part of:** [blueprint](#blueprint-blueprint)
 - **Identifiers:** requirement prefixes: `BP-GRAPH`
 - **Avoid:** "component graph" (banned, prose): write "node graph".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §4](../specifications/blueprint/v2/spec.md#node-graph), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §4](../specifications/blueprint/spec.md#node-graph), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: composition.
 
@@ -2882,8 +2846,7 @@ for a discovery dependency.
 
 - **Kind of:** [binding](#blueprint-binding)
 - **Identifiers:** fields: `node`, `output`; codes: `ERR_UNKNOWN_OUTPUT`
-- **Source:** [blueprint v2
-  §4.2](../specifications/blueprint/v2/spec.md#bindings)
+- **Source:** [blueprint v2 §4.2](../specifications/blueprint/spec.md#bindings)
 - **Status:** approved, stable. Tags: values.
 
 #### <a id="blueprint-open-access"></a>OPEN
@@ -2893,7 +2856,7 @@ a viewer in.
 
 - **Kind of:** [access](#blueprint-access)
 - **Identifiers:** values: `OPEN`
-- **Source:** [blueprint v2 §4.5](../specifications/blueprint/v2/spec.md#access)
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access)
 - **Status:** approved, stable. Tags: access.
 
 #### <a id="blueprint-optional-parameter"></a>optional parameter
@@ -2904,9 +2867,9 @@ leaves absent.
 
 - **Kind of:** [submitted parameter](#blueprint-submitted-parameter)
 - **Identifiers:** codes: `ERR_PARAMETER_NOT_OFFERED`
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.2](../specifications/blueprint/v2/spec.md#value-sources),
-  [blueprint v2 §5.4](../specifications/blueprint/v2/spec.md#deploy-form)
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources),
+  [blueprint v2 §5.4](../specifications/blueprint/spec.md#deploy-form)
 - **Status:** approved, stable. Tags: parameters.
 
 #### <a id="blueprint-organization-variable"></a>organization variable
@@ -2918,7 +2881,7 @@ environment may override and a variable parameter reads by identity and version.
   admitted customer-facing synonym.
 - **Not to be confused with:** An environment variable, which a workload reads.
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: parameters.
 
 #### <a id="blueprint-origin"></a>origin
@@ -2930,10 +2893,10 @@ from or a parameter, and never spelled 'source'.
 - **Avoid:** "supplier" (banned, prose): write "origin".
 - **Avoid:** "value source" (banned, prose): write "origin".
 - **Avoid:** "value sources" (banned, prose): write "origins".
-- **Source:** [component v2 §1.1](../specifications/component/v2/spec.md#terms),
-  [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms), [blueprint
-  v2 §4.2](../specifications/blueprint/v2/spec.md#bindings), [blueprint v2
-  §5](../specifications/blueprint/v2/spec.md#parameters), [ADR
+- **Source:** [component v2 §1.1](../specifications/component/spec.md#terms),
+  [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms), [blueprint v2
+  §4.2](../specifications/blueprint/spec.md#bindings), [blueprint v2
+  §5](../specifications/blueprint/spec.md#parameters), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: values.
 
@@ -2944,8 +2907,7 @@ outside the documents reaches a node.
 
 - **Kind of:** [binding](#blueprint-binding)
 - **Identifiers:** fields: `parameter`
-- **Source:** [blueprint v2
-  §4.2](../specifications/blueprint/v2/spec.md#bindings)
+- **Source:** [blueprint v2 §4.2](../specifications/blueprint/spec.md#bindings)
 - **Status:** approved, stable. Tags: values.
 
 #### <a id="blueprint-parameter-from"></a>parameter from
@@ -2955,7 +2917,7 @@ the variables, deployment, connections or exports namespace.
 
 - **Part of:** [deployment parameter](#blueprint-deployment-parameter)
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: parameters, placeholder.
 
 #### <a id="blueprint-parameter-option"></a>parameter option
@@ -2970,7 +2932,7 @@ a value in.
 - **Not to be confused with:** An enum in the receiving input's value schema,
   which closes the value for every blueprint and is labelled with enumLabels.
 - **Source:** [blueprint v2
-  §5.4](../specifications/blueprint/v2/spec.md#deploy-form), [ADR
+  §5.4](../specifications/blueprint/spec.md#deploy-form), [ADR
   0062](adr/0062-a-parameter-offers-options-and-a-generated-secret-can-be-disclosed.md)
 - **Status:** approved, provisional. Tags: parameters, presentation.
 
@@ -2981,8 +2943,7 @@ submitted, generated, hash, variable, deployment-fact, connection or import.
 
 - **Kind of:** [origin](#blueprint-origin)
 - **Part of:** [deployment parameter](#blueprint-deployment-parameter)
-- **Source:** [blueprint v2
-  §5](../specifications/blueprint/v2/spec.md#parameters)
+- **Source:** [blueprint v2 §5](../specifications/blueprint/spec.md#parameters)
 - **Status:** approved, stable. Tags: parameters.
 
 #### <a id="blueprint-placement-constraint"></a>placement constraint
@@ -3002,9 +2963,9 @@ grants a resource.
 - **Avoid:** "placement pins" (banned, prose): write "placement constraints".
 - **Avoid:** "advanced constraint" (discouraged, prose): write "placement
   constraint".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
   [blueprint v2
-  §4.4](../specifications/blueprint/v2/spec.md#placement-constraints), [ADR
+  §4.4](../specifications/blueprint/spec.md#placement-constraints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: compute.
 
@@ -3016,8 +2977,8 @@ deployment is deleted.
 
 - **Kind of:** [managed](#blueprint-managed)
 - **Identifiers:** values: `PROVISIONED`
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, provisional. Tags: connections.
 
@@ -3028,9 +2989,8 @@ access policy admits reach the endpoint.
 
 - **Kind of:** [access](#blueprint-access)
 - **Identifiers:** values: `RESTRICTED`
-- **Source:** [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access), [ADR
-  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access),
+  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: access.
 
 #### <a id="blueprint-scoped-credential"></a>scoped credential
@@ -3044,7 +3004,7 @@ may reach.
 - **Identifiers:** fields: `credential`, `permittedBaseURLs`; defs:
   `ConnectionCredential`
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+  §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0030](adr/0030-atomic-named-connections.md)
 - **Status:** approved, stable. Tags: connections, security.
 
@@ -3060,8 +3020,8 @@ views.
   `ERR_CONNECTION_NOT_FOUND`, `ERR_CONNECTION_DENIED`,
   `ERR_CONNECTION_INCOMPATIBLE`
 - **Avoid:** "source reference" (banned, prose): write "requested path".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.3](../specifications/blueprint/v2/spec.md#connections)
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.3](../specifications/blueprint/spec.md#connections)
 - **Status:** approved, stable. Tags: connections.
 
 #### <a id="blueprint-selection-kind"></a>selection kind
@@ -3071,8 +3031,8 @@ USER, a complete set the deployer supplies.
 
 - **Part of:** [selection](#blueprint-selection)
 - **Identifiers:** fields: `selectionKind`; values: `MANAGED`, `USER`
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0039](adr/0039-provenance-is-chosen-at-deployment.md)
 - **Status:** approved, stable. Tags: connections.
 
@@ -3089,7 +3049,7 @@ without a schedule, which together MUST form no cycle.
 - **Not to be confused with:** A value dependency, which orders no start.
 - **Not to be confused with:** Compose's depends_on, which this follows.
 - **Source:** [blueprint v2
-  §4.6](../specifications/blueprint/v2/spec.md#start-order), [ADR
+  §4.6](../specifications/blueprint/spec.md#start-order), [ADR
   0055](adr/0055-a-node-starts-after-the-nodes-it-names.md)
 - **Status:** approved, provisional. Tags: composition, lifecycle.
 
@@ -3103,7 +3063,7 @@ local-nvme, from the catalog's versioned vocabulary.
 - **Not to be confused with:** A Kubernetes StorageClass, which is a provisioner
   configuration.
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute)
+  §4.3](../specifications/blueprint/spec.md#node-compute)
 - **Status:** approved, stable. Tags: storage.
 
 #### <a id="blueprint-submitted-parameter"></a>submitted parameter
@@ -3113,9 +3073,8 @@ default, and the only kind a deploy form edits.
 
 - **Kind of:** [deployment parameter](#blueprint-deployment-parameter)
 - **Identifiers:** codes: `ERR_MISSING_PARAMETER_VALUE`
-- **Source:** [blueprint v2
-  §5](../specifications/blueprint/v2/spec.md#parameters), [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+- **Source:** [blueprint v2 §5](../specifications/blueprint/spec.md#parameters),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: parameters.
 
 #### <a id="blueprint-template-binding"></a>template
@@ -3129,8 +3088,8 @@ format says.
   `ERR_INVALID_TEMPLATE`
 - **Not to be confused with:** A component output template, which reads only the
   component's own endpoint properties.
-- **Source:** [blueprint v2
-  §4.2](../specifications/blueprint/v2/spec.md#bindings), [ADR
+- **Source:** [blueprint v2 §4.2](../specifications/blueprint/spec.md#bindings),
+  [ADR
   0056](adr/0056-a-binding-composes-a-string-and-encodes-what-it-interpolates.md)
 - **Status:** approved, provisional. Tags: values.
 
@@ -3141,7 +3100,7 @@ never merged with a managed selection.
 
 - **Kind of:** [selection kind](#blueprint-selection-kind)
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections)
+  §5.3](../specifications/blueprint/spec.md#connections)
 - **Status:** approved, stable. Tags: connections.
 
 #### <a id="blueprint-value-binding"></a>value binding
@@ -3151,8 +3110,7 @@ blueprint.
 
 - **Kind of:** [binding](#blueprint-binding)
 - **Identifiers:** fields: `value`
-- **Source:** [blueprint v2
-  §4.2](../specifications/blueprint/v2/spec.md#bindings)
+- **Source:** [blueprint v2 §4.2](../specifications/blueprint/spec.md#bindings)
 - **Status:** approved, stable. Tags: values.
 
 #### <a id="blueprint-value-dependency"></a>value dependency
@@ -3164,8 +3122,7 @@ or an output that forwards an input, which together MUST form no cycle.
 - **Identifiers:** codes: `ERR_VALUE_CYCLE`
 - **Not to be confused with:** A discovery dependency on an allocated endpoint
   property, which may form a loop.
-- **Source:** [blueprint v2
-  §4.2](../specifications/blueprint/v2/spec.md#bindings)
+- **Source:** [blueprint v2 §4.2](../specifications/blueprint/spec.md#bindings)
 - **Status:** approved, stable. Tags: composition, values.
 
 #### <a id="blueprint-variable-parameter"></a>variable parameter
@@ -3178,7 +3135,7 @@ variable values from.
 - **reads:** [organization variable](#blueprint-organization-variable)
 - **Identifiers:** codes: `ERR_VARIABLE_NOT_AUTHORIZED`
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: parameters.
 
 #### <a id="blueprint-view"></a>view
@@ -3191,7 +3148,7 @@ satisfy the requested protocol, capabilities and input schemas.
   `AnthropicMessagesView`, `OpenaiEmbeddingsView`, `PostgresView`, `MysqlView`,
   `RedisView`, `S3View`, `TelegramBotView`, `SlackAppView`, `DiscordBotView`
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections), [ADR
+  §5.3](../specifications/blueprint/spec.md#connections), [ADR
   0045](adr/0045-connection-protocols-are-a-registry.md)
 - **Status:** approved, stable. Tags: connections.
 
@@ -3202,7 +3159,7 @@ platform may sign in and identify to the workload.
 
 - **Not to be confused with:** A deployer, who creates or changes the
   deployment.
-- **Source:** [blueprint v2 §4.5](../specifications/blueprint/v2/spec.md#access)
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access)
 - **Status:** approved, stable. Tags: access, viewer.
 
 #### <a id="blueprint-viewer-claim"></a>viewer claim
@@ -3215,9 +3172,8 @@ they created the deployment, travels only in a token.
 - **Identifiers:** fields: `viewerClaims`; values: `EMAIL`, `NAME`, `ROLE`
 - **Not to be confused with:** An OIDC claim in general; only these three are
   released.
-- **Source:** [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access), [ADR
-  0035](adr/0035-how-identity-and-credentials-reach-a-workload.md), [ADR
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access),
+  [ADR 0035](adr/0035-how-identity-and-credentials-reach-a-workload.md), [ADR
   0060](adr/0060-role-claims-and-client-secret-rotation-for-oidc-apps.md)
 - **Status:** approved, stable. Tags: viewer.
 
@@ -3229,9 +3185,8 @@ HEADER, a signed ASSERTION, or as an OIDC client.
 - **Part of:** [exposure](#blueprint-exposure)
 - **Identifiers:** fields: `viewerIdentity`; values: `HEADER`, `ASSERTION`,
   `OIDC`; codes: `ERR_VIEWER_IDENTITY_NOT_FORWARDED`
-- **Source:** [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access), [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [ADR
+- **Source:** [blueprint v2 §4.5](../specifications/blueprint/spec.md#access),
+  [component v2 §5.2](../specifications/component/spec.md#endpoints), [ADR
   0035](adr/0035-how-identity-and-credentials-reach-a-workload.md)
 - **Status:** approved, stable. Tags: viewer.
 
@@ -3245,8 +3200,8 @@ the platform and sibling nodes, PRIVATE, the default.
 - **Example:** A PRIVATE endpoint is unreachable from another deployment,
   another organization or the public.
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute), [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access)
+  §4.3](../specifications/blueprint/spec.md#node-compute), [blueprint v2
+  §4.5](../specifications/blueprint/spec.md#access)
 - **Status:** approved, stable. Tags: networking, access.
 
 #### <a id="blueprint-volume-allocation"></a>volume allocation
@@ -3260,7 +3215,7 @@ the volume's minimum, and optionally a storage class and an IOPS floor.
   `ERR_INVALID_VOLUME_ALLOCATION`, `ERR_STORAGE_UNAVAILABLE`,
   `ERR_VOLUME_TOO_LARGE`; defs: `BlueprintVolumeAllocation`
 - **Source:** [blueprint v2
-  §4.3](../specifications/blueprint/v2/spec.md#node-compute)
+  §4.3](../specifications/blueprint/spec.md#node-compute)
 - **Status:** approved, stable. Tags: storage.
 
 ### Listing: how an item is presented
@@ -3278,8 +3233,8 @@ for an item that fills none.
   on.
 - **Not to be confused with:** A part in an agent document, which an agent
   assembles rather than a listing claims.
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §4.3](../specifications/listing/v2/spec.md#agent-parts), [ADR
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §4.3](../specifications/listing/spec.md#agent-parts), [ADR
   0067](adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
 - **Status:** approved, provisional. Tags: presentation, vocabulary.
 
@@ -3293,9 +3248,9 @@ catalog does not hold, by name and https or http URL.
 - **Identifiers:** fields: `alternatives`, `listingRef`, `name`, `url`; codes:
   `ERR_UNKNOWN_LISTING`; requirement prefixes: `LIST-ALT`; defs:
   `ListingAlternative`
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
   [listing v2
-  §4.4](../specifications/listing/v2/spec.md#questions-and-alternatives)
+  §4.4](../specifications/listing/spec.md#questions-and-alternatives)
 - **Status:** approved, provisional. Tags: presentation.
 
 #### <a id="listing-category"></a>category
@@ -3313,8 +3268,8 @@ grows by minor release and shrinks only in a new major version.
   v2: AGENTS for an agent or an agent builder, MODELS for anything else.
 - **Avoid:** "GAMING" (banned, identifier): write "MEDIA". Retired in v2: a game
   is entertainment, which MEDIA holds.
-- **Source:** [listing v2 §1.2](../specifications/listing/v2/spec.md#migration),
-  [listing v2 §4.2](../specifications/listing/v2/spec.md#vocabularies), [ADR
+- **Source:** [listing v2 §1.2](../specifications/listing/spec.md#migration),
+  [listing v2 §4.2](../specifications/listing/spec.md#vocabularies), [ADR
   0003](adr/0003-controlled-vocabulary-placement.md), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: presentation, vocabulary.
@@ -3325,7 +3280,7 @@ The item's title on the storefront, at most 200 characters.
 
 - **Part of:** [listing](#listing-listing)
 - **Identifiers:** fields: `displayName`
-- **Source:** [listing v2 §4](../specifications/listing/v2/spec.md#presentation)
+- **Source:** [listing v2 §4](../specifications/listing/spec.md#presentation)
 - **Status:** approved, stable. Tags: presentation.
 
 #### <a id="listing-faq"></a>FAQ
@@ -3339,9 +3294,9 @@ Markdown profile of at most 1 000.
   `LIST-FAQ`; defs: `ListingFAQ`
 - **Not to be confused with:** The overview, the long Markdown body a longer
   answer belongs in.
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
   [listing v2
-  §4.4](../specifications/listing/v2/spec.md#questions-and-alternatives)
+  §4.4](../specifications/listing/spec.md#questions-and-alternatives)
 - **Status:** approved, provisional. Tags: presentation.
 
 #### <a id="listing-getting-started"></a>getting started
@@ -3352,8 +3307,8 @@ never holding a value.
 
 - **Part of:** [listing](#listing-listing)
 - **Identifiers:** fields: `gettingStarted`
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §4](../specifications/listing/v2/spec.md#presentation), [ADR
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §4](../specifications/listing/spec.md#presentation), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, provisional. Tags: presentation.
 
@@ -3364,7 +3319,7 @@ item on the storefront.
 
 - **Part of:** [listing](#listing-listing)
 - **Identifiers:** fields: `icon`
-- **Source:** [listing v2 §5](../specifications/listing/v2/spec.md#media), [ADR
+- **Source:** [listing v2 §5](../specifications/listing/spec.md#media), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: media.
 
@@ -3376,7 +3331,7 @@ exactly when the item root holds blueprint.yaml, otherwise COMPONENT.
 - **Part of:** [listing](#listing-listing)
 - **Identifiers:** fields: `itemType`; codes: `ERR_ITEM_TYPE_MISMATCH`
 - **Not to be confused with:** A document's kind.
-- **Source:** [listing v2 §3](../specifications/listing/v2/spec.md#identity)
+- **Source:** [listing v2 §3](../specifications/listing/spec.md#identity)
 - **Status:** approved, stable. Tags: presentation, catalog.
 
 #### <a id="listing-license"></a>license
@@ -3388,9 +3343,8 @@ admission.
 - **Part of:** [listing](#listing-listing)
 - **Identifiers:** fields: `license`; codes: `ERR_UNKNOWN_LICENSE`; requirement
   prefixes: `LIST-LICENSE`
-- **Source:** [listing v2
-  §4](../specifications/listing/v2/spec.md#presentation), [ADR
-  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [listing v2 §4](../specifications/listing/spec.md#presentation),
+  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: presentation.
 
 #### <a id="listing-lifecycle-stage"></a>lifecycle stage
@@ -3403,8 +3357,7 @@ or the terminal SUNSET saying the item is going away.
   `STABLE`, `SUNSET`
 - **Not to be confused with:** Backstage lifecycle (experimental, production,
   deprecated), a different scale.
-- **Source:** [listing v2
-  §4.2](../specifications/listing/v2/spec.md#vocabularies)
+- **Source:** [listing v2 §4.2](../specifications/listing/spec.md#vocabularies)
 - **Status:** approved, stable. Tags: presentation, vocabulary.
 
 #### <a id="listing-listing"></a>listing
@@ -3417,7 +3370,7 @@ runs.
 - **Part of:** [catalog item](#catalog-catalog-item)
 - **Identifiers:** requirement prefixes: `LIST-ITEM`, `LIST-PRES`; defs:
   `ListingSpec`, `ListingMetadata`
-- **Source:** [listing v2 §1](../specifications/listing/v2/spec.md#scope)
+- **Source:** [listing v2 §1](../specifications/listing/spec.md#scope)
 - **Status:** approved, stable. Tags: presentation.
 
 #### <a id="listing-listing-url"></a>listing URL
@@ -3429,9 +3382,8 @@ source repository or its support channel.
 - **Identifiers:** fields: `homepageURL`, `sourceRepositoryURL`, `supportURL`;
   requirement prefixes: `LIST-URL`
 - **Avoid:** "sourceRepoURL" (banned, identifier): write "sourceRepositoryURL".
-- **Source:** [listing v2
-  §4](../specifications/listing/v2/spec.md#presentation), [ADR
-  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [listing v2 §4](../specifications/listing/spec.md#presentation),
+  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: presentation.
 
 #### <a id="listing-media-path"></a>media path
@@ -3444,8 +3396,8 @@ image headers and never decoded before admission.
 - **Identifiers:** codes: `ERR_MEDIA_NOT_FOUND`, `ERR_PATH_ESCAPE`,
   `ERR_DUPLICATE_MEDIA_PATH`, `ERR_MEDIA_TOO_LARGE`, `ERR_MEDIA_DIMENSIONS`;
   requirement prefixes: `LIST-MEDIA`
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §5](../specifications/listing/v2/spec.md#media), [ADR
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §5](../specifications/listing/spec.md#media), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: presentation, media.
 
@@ -3458,8 +3410,8 @@ profile listing §4.1 states.
 - **Identifiers:** fields: `overview`
 - **Avoid:** "description" (banned, identifier): write "overview". listing
   spec.description.
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §4](../specifications/listing/v2/spec.md#presentation), [ADR
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §4](../specifications/listing/spec.md#presentation), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: presentation.
 
@@ -3469,8 +3421,8 @@ A Markdown image in a listing's overview or getting-started text, which is a
 media path and is not part of the screenshot gallery.
 
 - **Kind of:** [media path](#listing-media-path)
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §4.1](../specifications/listing/v2/spec.md#overview-markdown)
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §4.1](../specifications/listing/spec.md#overview-markdown)
 - **Status:** approved, stable. Tags: media.
 
 #### <a id="listing-overview-markdown-profile"></a>overview Markdown profile
@@ -3484,9 +3436,9 @@ MUST NOT exceed.
   `ERR_IMAGE_NOT_LOCAL`; requirement prefixes: `LIST-MD`
 - **Avoid:** "description markdown profile" (banned, prose): write "overview
   Markdown profile".
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §4.1](../specifications/listing/v2/spec.md#overview-markdown),
-  [ADR 0004](adr/0004-listing-description-trust-boundary.md), [ADR
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §4.1](../specifications/listing/spec.md#overview-markdown), [ADR
+  0004](adr/0004-listing-description-trust-boundary.md), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: presentation, security.
 
@@ -3496,8 +3448,8 @@ The mapping from each media path of an item to the location a consumer serves
 that file's bytes from after ingest.
 
 - **Part of:** [listing](#listing-listing)
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §5.1](../specifications/listing/v2/spec.md#media-resolution)
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §5.1](../specifications/listing/spec.md#media-resolution)
 - **Status:** approved, stable. Tags: media, publication.
 
 #### <a id="listing-screenshot"></a>screenshot
@@ -3508,7 +3460,7 @@ with an optional caption and a basename unique in the gallery.
 - **Part of:** [listing](#listing-listing)
 - **Identifiers:** fields: `screenshots`, `file`, `caption`; defs:
   `ListingScreenshot`
-- **Source:** [listing v2 §5](../specifications/listing/v2/spec.md#media), [ADR
+- **Source:** [listing v2 §5](../specifications/listing/spec.md#media), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: media.
 
@@ -3521,8 +3473,8 @@ link to an item's storefront page previews as.
 - **Identifiers:** fields: `ogImage`
 - **Not to be confused with:** The icon, which is square and stands for the item
   inside the storefront.
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §5](../specifications/listing/v2/spec.md#media)
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §5](../specifications/listing/spec.md#media)
 - **Status:** approved, provisional. Tags: media.
 
 #### <a id="listing-summary"></a>summary
@@ -3532,7 +3484,7 @@ Markdown.
 
 - **Part of:** [listing](#listing-listing)
 - **Identifiers:** fields: `summary`
-- **Source:** [listing v2 §4](../specifications/listing/v2/spec.md#presentation)
+- **Source:** [listing v2 §4](../specifications/listing/spec.md#presentation)
 - **Status:** approved, stable. Tags: presentation.
 
 #### <a id="listing-tag"></a>tag
@@ -3544,7 +3496,7 @@ whose vocabulary stays open.
 - **Identifiers:** fields: `tags`; requirement prefixes: `LIST-TAG`
 - **Not to be confused with:** An OCI image tag.
 - **Not to be confused with:** A release tag.
-- **Source:** [listing v2 §4](../specifications/listing/v2/spec.md#presentation)
+- **Source:** [listing v2 §4](../specifications/listing/spec.md#presentation)
 - **Status:** approved, stable. Tags: presentation.
 
 ### Agent: who an agent is and what it is given
@@ -3559,7 +3511,7 @@ and verification are platform state.
 - **Identifiers:** fields: `system`, `handle`, `account`; values: `USER`, `BOT`,
   `APP`, `SERVICE`; codes: `ERR_UNKNOWN_ACCOUNT`; requirement prefixes:
   `AGENT-ACCOUNT`; defs: `AgentAccount`, `AgentSystem`
-- **Source:** [agent v2 §5](../specifications/agent/v2/spec.md#accounts), [ADR
+- **Source:** [agent v2 §5](../specifications/agent/spec.md#accounts), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, identity.
 
@@ -3580,9 +3532,9 @@ its sign-in as itself.
   changes whom it acts as without becoming another agent.
 - **Not to be confused with:** The account a credential slot acts as (agent v2
   §6.1), which is one credential's login on one system.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §1.2](../specifications/agent/v2/spec.md#platform-state), [agent v2
-  §9](../specifications/agent/v2/spec.md#runs-on), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §1.2](../specifications/agent/spec.md#platform-state), [agent v2
+  §9](../specifications/agent/spec.md#runs-on), [ADR
   0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md),
   [ADR
   0080](adr/0080-an-agent-that-runs-elsewhere-acts-as-itself-once-a-member-approves-its-sign-in.md)
@@ -3609,7 +3561,7 @@ same actor across a change of model, harness, computer or channel.
   which nobody sponsors and which is out of scope for agent v2.
 - **Not to be confused with:** The listing category AGENTS, which classifies
   agent software such as a harness, not an agent.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, document.
 
@@ -3629,8 +3581,8 @@ and its engine, and never a credential or a grant.
   document says.
 - **Not to be confused with:** A prompt or an instruction, which is behaviour
   and the harness's to hold.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §10.1](../specifications/agent/v2/spec.md#briefing), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §10.1](../specifications/agent/spec.md#briefing), [ADR
   0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
 - **Status:** approved, provisional. Tags: agent, interface.
 
@@ -3641,8 +3593,8 @@ document alone: its slug, profile, charter, placement, and the names of its
 channels and surfaces.
 
 - **Identifiers:** fields: `slug`
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §10](../specifications/agent/v2/spec.md#agent-context), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §10](../specifications/agent/spec.md#agent-context), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, interface.
 
@@ -3661,8 +3613,8 @@ observes.
   `runsOn`, `allowances`
 - **Not to be confused with:** The agent's record on the platform's API, which
   holds its id, phase, sponsor, granted access and sealed credential values.
-- **Source:** [agent v2 §1](../specifications/agent/v2/spec.md#scope), [agent v2
-  §3](../specifications/agent/v2/spec.md#identity), [ADR
+- **Source:** [agent v2 §1](../specifications/agent/spec.md#scope), [agent v2
+  §3](../specifications/agent/spec.md#identity), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, document.
@@ -3676,8 +3628,8 @@ request the organization decides.
 - **Part of:** [agent document](#agent-agent-document)
 - **Identifiers:** fields: `deploymentLimit`, `listingRefs`, `blueprintRefs`;
   requirement prefixes: `AGENT-ALLOW`; defs: `AgentAllowances`
-- **Source:** [agent v2 §9.1](../specifications/agent/v2/spec.md#allowances),
-  [ADR 0065](adr/0065-an-agent-is-a-document-family.md), [ADR
+- **Source:** [agent v2 §9.1](../specifications/agent/spec.md#allowances), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, deployment.
 
@@ -3695,8 +3647,8 @@ instruct it there.
 - **Not to be confused with:** A connection, a component's named link to an
   outside service such as a model API or a chat bot, which a blueprint selects
   at deployment.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §7](../specifications/agent/v2/spec.md#channels), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §7](../specifications/agent/spec.md#channels), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
 
@@ -3710,7 +3662,7 @@ behaviour.
 - **Identifiers:** requirement prefixes: `AGENT-CHARTER`
 - **Not to be confused with:** A desk's charter, which an agent at the desk is
   handed beside its own. The limits of both apply.
-- **Source:** [agent v2 §4.1](../specifications/agent/v2/spec.md#charter), [ADR
+- **Source:** [agent v2 §4.1](../specifications/agent/spec.md#charter), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0088](adr/0088-an-agents-charter-and-its-desks-combine-and-the-limits-of-both-apply.md)
 - **Status:** approved, provisional. Tags: agent, presentation.
@@ -3731,8 +3683,8 @@ virtual machine or nothing.
   machine where people may watch it.
 - **Not to be confused with:** A host, which on the platform is a server that
   runs many workloads.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §10.2](../specifications/agent/v2/spec.md#computer), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §10.2](../specifications/agent/spec.md#computer), [ADR
   0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
 - **Status:** approved, provisional. Tags: agent, computer.
 
@@ -3750,8 +3702,8 @@ the credential's value.
   which the platform seals or a vault holds.
 - **Not to be confused with:** A service token, one type of credential a slot
   may name.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §6.1](../specifications/agent/v2/spec.md#credentials), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §6.1](../specifications/agent/spec.md#credentials), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, security.
 
@@ -3762,8 +3714,8 @@ format.
 
 - **form of:** [computer](#agent-computer)
 - **Identifiers:** fields: `devContainer`
-- **Source:** [agent v2 §10.2](../specifications/agent/v2/spec.md#computer),
-  [ADR 0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
+- **Source:** [agent v2 §10.2](../specifications/agent/spec.md#computer), [ADR
+  0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
 - **Status:** approved, provisional. Tags: agent, computer.
 
 #### <a id="agent-grant"></a>grant
@@ -3782,8 +3734,8 @@ the organization issued is platform state.
 - **Not to be confused with:** Granted access, what the organization actually
   issued, and effective access, what the issuing system enforces: both platform
   state, never in a document.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §6](../specifications/agent/v2/spec.md#access), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §6](../specifications/agent/spec.md#access), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, security.
@@ -3795,8 +3747,8 @@ part comes from its document, and its assignment, computer and engine come from
 the platform and the host. Never any behaviour.
 
 - **carried by:** [agent briefing](#agent-agent-briefing)
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §10.1](../specifications/agent/v2/spec.md#briefing), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §10.1](../specifications/agent/spec.md#briefing), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
 - **Status:** approved, provisional. Tags: agent.
@@ -3808,8 +3760,8 @@ context, holds the conversation and calls the tools.
 
 - **Kind of:** [part](#agent-part)
 - **Identifiers:** fields: `harness`
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §8](../specifications/agent/v2/spec.md#parts), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §8](../specifications/agent/spec.md#parts), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
 
@@ -3831,8 +3783,8 @@ agent document marks it.
   may be replaced without changing it.
 - **Not to be confused with:** An approved sign-in, which lets an agent that
   runs elsewhere act as itself with no address.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §5](../specifications/agent/v2/spec.md#accounts), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §5](../specifications/agent/spec.md#accounts), [ADR
   0075](adr/0075-an-agent-acts-for-its-sponsor-until-it-has-an-identity.md),
   [ADR
   0080](adr/0080-an-agent-that-runs-elsewhere-acts-as-itself-once-a-member-approves-its-sign-in.md)
@@ -3848,7 +3800,7 @@ all of them the same agent.
   another slug is one, and another running copy is not.
 - **Not to be confused with:** An identity, which says who the agent is however
   many copies run.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [ADR
   0083](adr/0083-an-agent-has-one-identity-and-may-ask-whom-it-acts-as.md)
 - **Status:** approved, provisional. Tags: agent, identity.
 
@@ -3860,8 +3812,8 @@ container, a virtual machine, another kind of layer, or none.
 - **property of:** [computer](#agent-computer)
 - **Identifiers:** fields: `isolation`; values: `NONE`, `CONTAINER`,
   `VIRTUAL_MACHINE`, `OTHER`
-- **Source:** [agent v2 §10.2](../specifications/agent/v2/spec.md#computer),
-  [ADR 0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
+- **Source:** [agent v2 §10.2](../specifications/agent/spec.md#computer), [ADR
+  0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
 - **Status:** approved, provisional. Tags: agent, computer.
 
 #### <a id="agent-part"></a>part
@@ -3874,8 +3826,8 @@ the model, which is named by protocol.
 - **Identifiers:** fields: `name`, `model`, `preferred`, `memory`, `tools`,
   `computer`; requirement prefixes: `AGENT-PART`; defs: `AgentPart`,
   `AgentParts`, `AgentModel`, `AgentCatalogReference`
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §8](../specifications/agent/v2/spec.md#parts), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §8](../specifications/agent/spec.md#parts), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
 
@@ -3891,8 +3843,8 @@ front door, never a person.
   `AGENT-PLACE`; defs: `AgentPlacement`, `ContextPlacement`
 - **Not to be confused with:** A placement constraint, which narrows the hosts a
   blueprint node may run on.
-- **Source:** [agent v2 §4.2](../specifications/agent/v2/spec.md#placement),
-  [ADR 0065](adr/0065-an-agent-is-a-document-family.md)
+- **Source:** [agent v2 §4.2](../specifications/agent/spec.md#placement), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
 
 #### <a id="agent-principal"></a>principal
@@ -3903,8 +3855,8 @@ anyone who can reach an address.
 
 - **Identifiers:** fields: `group`, `watch`, `control`; values: `MEMBERS`,
   `GROUP`, `AGENTS`, `ANYONE`; defs: `AgentPrincipal`
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §7](../specifications/agent/v2/spec.md#channels), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §7](../specifications/agent/spec.md#channels), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, security.
 
@@ -3917,7 +3869,7 @@ in the names SCIM gives a directory entry.
 - **Part of:** [agent document](#agent-agent-document)
 - **Identifiers:** fields: `title`, `avatar`, `locale`, `timezone`; requirement
   prefixes: `AGENT-PROFILE`; defs: `AgentProfile`, `ContextProfile`
-- **Source:** [agent v2 §4](../specifications/agent/v2/spec.md#profile), [ADR
+- **Source:** [agent v2 §4](../specifications/agent/spec.md#profile), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent.
@@ -3932,7 +3884,7 @@ running.
 - **Part of:** [agent document](#agent-agent-document)
 - **Identifiers:** fields: `blueprintRef`; values: `HOSTED`, `ELSEWHERE`;
   requirement prefixes: `AGENT-RUN`; defs: `AgentRunsOn`
-- **Source:** [agent v2 §9](../specifications/agent/v2/spec.md#runs-on), [ADR
+- **Source:** [agent v2 §9](../specifications/agent/spec.md#runs-on), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, deployment.
@@ -3943,8 +3895,8 @@ A credential a service issues to an agent for machine access, such as an
 access-proxy token pair, as opposed to one a person signs in with.
 
 - **Identifiers:** values: `SERVICE_TOKEN`
-- **Source:** [agent v2 §6.1](../specifications/agent/v2/spec.md#credentials),
-  [ADR 0065](adr/0065-an-agent-is-a-document-family.md)
+- **Source:** [agent v2 §6.1](../specifications/agent/spec.md#credentials), [ADR
+  0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent, security.
 
 #### <a id="agent-sponsor"></a>sponsor
@@ -3957,7 +3909,7 @@ document.
 - **Not to be confused with:** An owner: the platform's wording is sponsor,
   because an organization does not own an agent, and an agent has deployments
   rather than owning them.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
 
@@ -3971,8 +3923,8 @@ canvas, with who may watch it there and who may take control.
   defs: `AgentSurface`, `ContextSurface`
 - **Not to be confused with:** A part: the computer an agent's work runs in is a
   part, and the same machine is a surface when people may watch it.
-- **Source:** [agent v2 §1.1](../specifications/agent/v2/spec.md#terms), [agent
-  v2 §7.1](../specifications/agent/v2/spec.md#surfaces), [ADR
+- **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
+  §7.1](../specifications/agent/spec.md#surfaces), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
 
@@ -3990,8 +3942,8 @@ read and change, or something else in a line.
   and exact.
 - **Not to be confused with:** Granted access: a level grants nothing, and
   nothing checks it.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §7](../specifications/desk/v2/spec.md#access-requirements), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §7](../specifications/desk/spec.md#access-requirements), [ADR
   0078](adr/0078-a-desk-says-what-its-access-is-for-in-plain-words.md)
 - **Status:** approved, provisional. Tags: desk, access.
 
@@ -4012,8 +3964,8 @@ the work, whoever does it.
   requirement: both platform state.
 - **Not to be confused with:** A requirement ID, which names a rule of a
   specification.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §7](../specifications/desk/v2/spec.md#access-requirements), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §7](../specifications/desk/spec.md#access-requirements), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md), [ADR
   0078](adr/0078-a-desk-says-what-its-access-is-for-in-plain-words.md)
 - **Status:** approved, provisional. Tags: desk, access.
@@ -4030,7 +3982,7 @@ answer, other work comes first, or something outside is in the way.
   while it has one.
 - **Not to be confused with:** A YAML mapping under one key, such as a
   component's workload block.
-- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+- **Source:** [desk v2 §13.1](../specifications/desk/spec.md#work-item), [ADR
   0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4046,7 +3998,7 @@ was found to hold, or dropped with a reason.
 - **Not to be confused with:** A success criterion, which is about how well the
   whole desk does.
 - **Not to be confused with:** A repository check, such as one CI runs.
-- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+- **Source:** [desk v2 §13.1](../specifications/desk/spec.md#work-item), [ADR
   0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4057,7 +4009,7 @@ it, and that may close the item but gains no other right.
 
 - **works for:** [holder](#desk-holder)
 - **Identifiers:** fields: `delegate`
-- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+- **Source:** [desk v2 §13.1](../specifications/desk/spec.md#work-item), [ADR
   0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4078,7 +4030,7 @@ reach, kept whether or not any agent staffs it.
   a desk names no agent.
 - **Not to be confused with:** The agent placement's function, which a desk
   makes a thing of its own.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk, document.
 
@@ -4095,8 +4047,8 @@ nothing.
 - **Not to be confused with:** An agent's channel, which says how one agent is
   reached and whom it admits.
 - **Not to be confused with:** An intake, where one kind of work comes in.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §5.2](../specifications/desk/v2/spec.md#channels), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §5.2](../specifications/desk/spec.md#channels), [ADR
   0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4115,8 +4067,8 @@ together, written out, a charter an agent can be handed.
   concept with another holder. An agent at the desk is handed both.
 - **Not to be confused with:** A prompt or a playbook, which say how work is
   gone about.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §5](../specifications/desk/v2/spec.md#charter), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §5](../specifications/desk/spec.md#charter), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md), [ADR
   0088](adr/0088-an-agents-charter-and-its-desks-combine-and-the-limits-of-both-apply.md)
 - **Status:** approved, provisional. Tags: desk, presentation.
@@ -4135,8 +4087,8 @@ keeps.
 - **Not to be confused with:** The desk's record on the platform's API, which
   holds its id, phase, sponsor, readiness and who confirmed its access
   requirements.
-- **Source:** [desk v2 §1](../specifications/desk/v2/spec.md#scope), [desk v2
-  §3](../specifications/desk/v2/spec.md#identity), [ADR
+- **Source:** [desk v2 §1](../specifications/desk/spec.md#scope), [desk v2
+  §3](../specifications/desk/spec.md#identity), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk, document.
 
@@ -4146,7 +4098,7 @@ The agent that has taken a work item and answers for it, by the name it reports.
 
 - **takes:** [work item](#desk-work-item)
 - **Identifiers:** fields: `holder`; defs: `WorkParty`
-- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+- **Source:** [desk v2 §13.1](../specifications/desk/spec.md#work-item), [ADR
   0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4158,8 +4110,8 @@ that brings it and, optionally, the condition the event must meet.
 - **Part of:** [kind of work](#desk-kind-of-work)
 - **Identifiers:** fields: `occurrence`, `onlyWhen`; defs: `WorkIntake`,
   `DeskSystem`
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §6](../specifications/desk/v2/spec.md#kinds-of-work), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §6](../specifications/desk/spec.md#kinds-of-work), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4173,8 +4125,8 @@ result: a description, never a piece of work done under it.
   prefixes: `DESK-WORK`; defs: `KindOfWork`
 - **Not to be confused with:** A workflow, a job, a task or a trigger.
 - **Not to be confused with:** A component kind, or the document kind.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §6](../specifications/desk/v2/spec.md#kinds-of-work), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §6](../specifications/desk/spec.md#kinds-of-work), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4186,8 +4138,8 @@ document.
 
 - **Not to be confused with:** A phase: a desk is open or closed, and readiness
   is read, never kept.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §8](../specifications/desk/v2/spec.md#readiness), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §8](../specifications/desk/spec.md#readiness), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md), [ADR
   0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
 - **Status:** approved, provisional. Tags: desk.
@@ -4203,7 +4155,7 @@ a code, after which nothing has changed.
   `NOT_SHAPED`, `CHECKS_OPEN`, `RESULT_NEEDED`; defs: `RefusalCode`
 - **Not to be confused with:** A diagnostic, which says a document is wrong, in
   a validation phase.
-- **Source:** [desk v2 §13.4](../specifications/desk/v2/spec.md#refusals), [ADR
+- **Source:** [desk v2 §13.4](../specifications/desk/spec.md#refusals), [ADR
   0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4213,8 +4165,8 @@ What a kind of work gives back: what goes out, and when the work is done.
 
 - **Part of:** [kind of work](#desk-kind-of-work)
 - **Identifiers:** fields: `deliverable`, `doneWhen`; defs: `WorkResult`
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §6](../specifications/desk/v2/spec.md#kinds-of-work), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §6](../specifications/desk/spec.md#kinds-of-work), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4225,7 +4177,7 @@ the platform and never written in a desk document.
 
 - **Not to be confused with:** Staff as a noun for agents: Musher's staff are
   its people, and a desk has staffing, not staff.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4240,8 +4192,8 @@ to people and to whoever works the desk.
   piece of work is finished.
 - **Not to be confused with:** An outcome or a measurement: nothing here says
   whether a criterion is met.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §5](../specifications/desk/v2/spec.md#charter), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §5](../specifications/desk/spec.md#charter), [ADR
   0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
 - **Status:** approved, provisional. Tags: desk, presentation.
 
@@ -4264,8 +4216,8 @@ summary that links to where the details live, in one of four phases.
 - **Not to be confused with:** A kind of work, one standing route through a
   desk, described in the desk's document.
 - **Not to be confused with:** A catalog item, a directory of documents.
-- **Source:** [desk v2 §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+- **Source:** [desk v2 §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §13.1](../specifications/desk/spec.md#work-item), [ADR
   0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4280,7 +4232,7 @@ issue, named by its system and its identifier there.
 - **Not to be confused with:** A component's source, where its code or image
   comes from.
 - **Not to be confused with:** An intake, where one kind of work comes in.
-- **Source:** [desk v2 §13.1](../specifications/desk/v2/spec.md#work-item), [ADR
+- **Source:** [desk v2 §13.1](../specifications/desk/spec.md#work-item), [ADR
   0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4296,9 +4248,9 @@ the open ones in order, then the closed ones, newest first.
   takes an item from this.
 - **Not to be confused with:** A desk document, which an author writes and which
   carries no work.
-- **Source:** [desk v2 §1](../specifications/desk/v2/spec.md#scope), [desk v2
-  §1.1](../specifications/desk/v2/spec.md#terms), [desk v2
-  §13](../specifications/desk/v2/spec.md#worklist), [ADR
+- **Source:** [desk v2 §1](../specifications/desk/spec.md#scope), [desk v2
+  §1.1](../specifications/desk/spec.md#terms), [desk v2
+  §13](../specifications/desk/spec.md#worklist), [ADR
   0079](adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)
 - **Status:** approved, provisional. Tags: desk.
 
@@ -4315,7 +4267,7 @@ the image built from one component document is pushed.
 - **Not to be confused with:** An image source, which names an image that exists
   already.
 - **Not to be confused with:** A git repository.
-- **Source:** [project v2 §4](../specifications/project/v2/spec.md#images), [ADR
+- **Source:** [project v2 §4](../specifications/project/spec.md#images), [ADR
   0073](adr/0073-a-project-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: project, build.
 
@@ -4333,8 +4285,8 @@ it.
 - **Not to be confused with:** A catalog item, which is the project's .musher/
   directory and not the source beside it.
 - **Not to be confused with:** The Cloudflare Pages project behind the site.
-- **Source:** [project v2 §1.1](../specifications/project/v2/spec.md#terms),
-  [ADR 0073](adr/0073-a-project-is-a-document-family.md)
+- **Source:** [project v2 §1.1](../specifications/project/spec.md#terms), [ADR
+  0073](adr/0073-a-project-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: project.
 
 #### <a id="project-project-config"></a>project config
@@ -4349,9 +4301,9 @@ setting, no local state and no secret.
   `PROJ-ID`, `PROJ-LOC`
 - **Not to be confused with:** A tool's own settings, which belong to a person
   or a machine and are never committed here.
-- **Source:** [project v2 §1](../specifications/project/v2/spec.md#scope),
-  [project v2 §1.1](../specifications/project/v2/spec.md#terms), [project v2
-  §3](../specifications/project/v2/spec.md#identity), [ADR
+- **Source:** [project v2 §1](../specifications/project/spec.md#scope), [project
+  v2 §1.1](../specifications/project/spec.md#terms), [project v2
+  §3](../specifications/project/spec.md#identity), [ADR
   0073](adr/0073-a-project-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: project, document.
 
@@ -4363,9 +4315,9 @@ a build recipe and no source.
 
 - **Part of:** [project](#project-project)
 - **Not to be confused with:** The item root, which is .musher/ itself.
-- **Source:** [project v2 §1.1](../specifications/project/v2/spec.md#terms),
-  [project v2 §3](../specifications/project/v2/spec.md#identity), [project v2
-  §5](../specifications/project/v2/spec.md#building), [ADR
+- **Source:** [project v2 §1.1](../specifications/project/spec.md#terms),
+  [project v2 §3](../specifications/project/spec.md#identity), [project v2
+  §5](../specifications/project/spec.md#building), [ADR
   0073](adr/0073-a-project-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: project, build.
 
@@ -4389,8 +4341,8 @@ agents work on are built from, and that changes none of them once they run.
 - **Not to be confused with:** A compute profile, which is a size a platform
   offers.
 - **Source:** [computer-template v2
-  §1](../specifications/computer-template/v2/spec.md#scope), [computer-template
-  v2 §1.1](../specifications/computer-template/v2/spec.md#terms), [ADR
+  §1](../specifications/computer-template/spec.md#scope), [computer-template v2
+  §1.1](../specifications/computer-template/spec.md#terms), [ADR
   0085](adr/0085-a-computer-template-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: document, compute.
 
@@ -4405,9 +4357,8 @@ work with, neither of which decides what a computer gets.
 - **Not to be confused with:** A blueprint node's compute profile, which decides
   the size.
 - **Source:** [computer-template v2
-  §1.1](../specifications/computer-template/v2/spec.md#terms),
-  [computer-template v2
-  §7](../specifications/computer-template/v2/spec.md#compute), [ADR
+  §1.1](../specifications/computer-template/spec.md#terms), [computer-template
+  v2 §7](../specifications/computer-template/spec.md#compute), [ADR
   0085](adr/0085-a-computer-template-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: compute.
 
@@ -4424,9 +4375,8 @@ devcontainer.json inside the item.
 - **Not to be confused with:** A component's source, which may name a tag, a git
   repository or an upload.
 - **Source:** [computer-template v2
-  §1.1](../specifications/computer-template/v2/spec.md#terms),
-  [computer-template v2
-  §5](../specifications/computer-template/v2/spec.md#source), [ADR
+  §1.1](../specifications/computer-template/spec.md#terms), [computer-template
+  v2 §5](../specifications/computer-template/spec.md#source), [ADR
   0085](adr/0085-a-computer-template-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: build.
 
@@ -4439,9 +4389,9 @@ blueprint's nodes reference, and listing.yaml once it is listed in the catalog.
 
 - **Kind of:** [catalog item](#catalog-catalog-item)
 - **Identifiers:** codes: `ERR_UNREFERENCED_COMPONENT`
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [blueprint v2 §3](../specifications/blueprint/v2/spec.md#identity), [blueprint
-  v2 §3.1](../specifications/blueprint/v2/spec.md#item-directory)
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [blueprint v2 §3](../specifications/blueprint/spec.md#identity), [blueprint v2
+  §3.1](../specifications/blueprint/spec.md#item-directory)
 - **Status:** approved, stable. Tags: catalog.
 
 #### <a id="catalog-catalog"></a>catalog
@@ -4461,9 +4411,9 @@ storefront offers.
 - **Avoid:** "component registry" (discouraged, prose): write "catalog".
 - **Avoid:** "the registry" (discouraged, prose): write "the catalog". Say
   catalog for the published collection; an OCI registry stays a registry.
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [listing
-  v2 §1.1](../specifications/listing/v2/spec.md#terms), [core v2
-  §4.1](../specifications/core/v2/spec.md#item-directory), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [listing v2
+  §1.1](../specifications/listing/spec.md#terms), [core v2
+  §4.1](../specifications/core/spec.md#item-directory), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md), [ADR
   0046](adr/0046-the-catalog-is-curated-and-an-organization-publishes-to-its-library.md)
 - **Status:** approved, stable. Tags: catalog.
@@ -4478,10 +4428,10 @@ component item.
 - **Not to be confused with:** Membership of the catalog: the name is the item's
   form, and an item in a library is one too.
 - **Avoid:** "deployable thing" (banned, prose): write "catalog item".
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §4.1](../specifications/core/v2/spec.md#item-directory), [core v2
-  §4.2](../specifications/core/v2/spec.md#item-identity), [ADR
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms), [core
+  v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §4.1](../specifications/core/spec.md#item-directory), [core v2
+  §4.2](../specifications/core/spec.md#item-identity), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md), [ADR
   0046](adr/0046-the-catalog-is-curated-and-an-organization-publishes-to-its-library.md)
 - **Status:** approved, stable. Tags: catalog.
@@ -4493,8 +4443,8 @@ one component document, and no blueprint.
 
 - **Kind of:** [catalog item](#catalog-catalog-item)
 - **Identifiers:** codes: `ERR_COMPONENT_COUNT`
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §3.1](../specifications/listing/v2/spec.md#item-directory), [ADR
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §3.1](../specifications/listing/spec.md#item-directory), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: catalog.
 
@@ -4513,7 +4463,7 @@ storefront offers and which need no listing.
   in a library is listed in the catalog only by publishing a listing there.
 - **Avoid:** "private catalog" (discouraged, prose): write "library".
 - **Avoid:** "organization catalog" (discouraged, prose): write "library".
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [ADR
   0046](adr/0046-the-catalog-is-curated-and-an-organization-publishes-to-its-library.md)
 - **Status:** approved, stable. Tags: catalog.
 
@@ -4529,10 +4479,9 @@ completed.
 - **Verbs:** publish a component; a revision counts publications
 - **Avoid:** "counts releases" (banned, prose): write "counts publications".
   Release means only a specification release.
-- **Source:** [component v2
-  §4](../specifications/component/v2/spec.md#metadata), [blueprint v2
-  §3](../specifications/blueprint/v2/spec.md#identity), [core v2
-  §6.1](../specifications/core/v2/spec.md#coverage), [ADR
+- **Source:** [component v2 §4](../specifications/component/spec.md#metadata),
+  [blueprint v2 §3](../specifications/blueprint/spec.md#identity), [core v2
+  §6.1](../specifications/core/spec.md#coverage), [ADR
   0046](adr/0046-the-catalog-is-curated-and-an-organization-publishes-to-its-library.md)
 - **Status:** approved, stable. Tags: catalog, publication.
 
@@ -4544,7 +4493,7 @@ when it is published, checked in the admission phase and never offline.
 - **Part of:** [publication](#catalog-publication)
 - **Example:** A SERVICE without an endpoint validates, and fails the
   publication obligation ERR_ENDPOINT_REQUIRED.
-- **Source:** [component v2 §5](../specifications/component/v2/spec.md#workload)
+- **Source:** [component v2 §5](../specifications/component/spec.md#workload)
 - **Status:** approved, stable. Tags: catalog, validation.
 
 #### <a id="catalog-storefront"></a>storefront
@@ -4553,8 +4502,8 @@ The browsing interface that renders listings so that people can find, compare
 and deploy catalog items.
 
 - **renders:** [listing](#listing-listing)
-- **Source:** [listing v2 §1.1](../specifications/listing/v2/spec.md#terms),
-  [listing v2 §1](../specifications/listing/v2/spec.md#scope), [ADR
+- **Source:** [listing v2 §1.1](../specifications/listing/spec.md#terms),
+  [listing v2 §1](../specifications/listing/spec.md#scope), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: catalog, presentation.
 
@@ -4568,8 +4517,8 @@ connection selection.
 
 - **supplies:** [resolution](#deployment-resolution)
 - **Source:** [blueprint v2
-  §4.1](../specifications/blueprint/v2/spec.md#component-reference), [blueprint
-  v2 §5.3](../specifications/blueprint/v2/spec.md#connections)
+  §4.1](../specifications/blueprint/spec.md#component-reference), [blueprint v2
+  §5.3](../specifications/blueprint/spec.md#connections)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-allocation"></a>allocation
@@ -4580,8 +4529,8 @@ changed only by reallocation.
 
 - **Part of:** [deployment snapshot](#deployment-deployment-snapshot)
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [blueprint v2
-  §4.5](../specifications/blueprint/v2/spec.md#access)
+  §5.2](../specifications/component/spec.md#endpoints), [blueprint v2
+  §4.5](../specifications/blueprint/spec.md#access)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-allocation-stage"></a>allocation stage
@@ -4591,7 +4540,7 @@ endpoint addresses.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-artifact-digest"></a>artifact digest
@@ -4602,8 +4551,8 @@ identity and revision fixes exactly what a node deployed.
 - **Part of:** [resolution record](#deployment-resolution-record)
 - **Identifiers:** fields: `digest`
 - **Source:** [blueprint v2
-  §4.1](../specifications/blueprint/v2/spec.md#component-reference), [blueprint
-  v2 §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §4.1](../specifications/blueprint/spec.md#component-reference), [blueprint v2
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-build-stage"></a>build stage
@@ -4613,9 +4562,8 @@ its pinned content into an image digest, reading its build secrets from resolved
 values.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
-- **Source:** [core v2
-  §6.4](../specifications/core/v2/spec.md#resolution-stages), [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources), [ADR
+- **Source:** [core v2 §6.4](../specifications/core/spec.md#resolution-stages),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources), [ADR
   0040](adr/0040-source-and-build-recipe.md)
 - **Status:** approved, provisional. Tags: resolution, build.
 
@@ -4625,7 +4573,7 @@ The resolution stage that acquires one selection per connection parameter.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
 - **Source:** [blueprint v2
-  §5.3](../specifications/blueprint/v2/spec.md#connections)
+  §5.3](../specifications/blueprint/spec.md#connections)
 - **Status:** approved, stable. Tags: resolution, connections.
 
 #### <a id="deployment-creator"></a>creator
@@ -4637,9 +4585,9 @@ captured once at creation as deployment facts.
 - **Not to be confused with:** Pelorus Installer, renamed Creator.
 - **Avoid:** "deployment.installer" (banned, identifier): write
   "deployment.creator".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.2](../specifications/blueprint/v2/spec.md#value-sources),
-  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources), [ADR
+  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: deployment.
 
 #### <a id="deployment-deployer"></a>deployer
@@ -4651,8 +4599,8 @@ deploy form.
 - **Not to be confused with:** The creator, the deployer who created it, whose
   facts are captured once.
 - **Avoid:** "installer" (banned, prose): write "deployer".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5](../specifications/blueprint/v2/spec.md#parameters), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5](../specifications/blueprint/spec.md#parameters), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: deployment.
 
@@ -4671,8 +4619,8 @@ deleted.
   conventions.
 - **Avoid:** "installation" (banned, prose and identifier): write "deployment".
 - **Avoid:** "installations" (banned, prose): write "deployments".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5](../specifications/blueprint/v2/spec.md#parameters), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5](../specifications/blueprint/spec.md#parameters), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: deployment.
 
@@ -4683,7 +4631,7 @@ email or name, captured once at creation and kept in the deployment snapshot.
 
 - **Part of:** [deployment snapshot](#deployment-deployment-snapshot)
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: deployment, sensitivity.
 
 #### <a id="deployment-deployment-snapshot"></a>deployment snapshot
@@ -4698,9 +4646,9 @@ allocations and connection selections.
   "deploymentSnapshot".
 - **Avoid:** "installation snapshot" (banned, prose): write "deployment
   snapshot".
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.2](../specifications/blueprint/v2/spec.md#value-sources),
-  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources), [ADR
+  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: resolution, sensitivity.
 
 #### <a id="deployment-environment-stage"></a>environment stage
@@ -4710,8 +4658,8 @@ variables.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources), [component v2
-  §5.3](../specifications/component/v2/spec.md#env-vars)
+  §5.2](../specifications/blueprint/spec.md#value-sources), [component v2
+  §5.3](../specifications/component/spec.md#env-vars)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-export-grant"></a>export grant
@@ -4721,8 +4669,8 @@ its deployment ID, to one export, managed through the platform API and named by
 no document.
 
 - **admits to:** [export](#blueprint-export)
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.5](../specifications/blueprint/v2/spec.md#exports), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.5](../specifications/blueprint/spec.md#exports), [ADR
   0058](adr/0058-a-deployment-exports-a-private-endpoint-to-a-named-consumer.md)
 - **Status:** approved, stable. Tags: exports.
 
@@ -4737,8 +4685,8 @@ names the export.
   blueprint chooses and the default name ends with.
 - **Not to be confused with:** The organization Handle, its global human name,
   which a later version may prefix to an export name.
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.5](../specifications/blueprint/v2/spec.md#exports), [ADR
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.5](../specifications/blueprint/spec.md#exports), [ADR
   0058](adr/0058-a-deployment-exports-a-private-endpoint-to-a-named-consumer.md)
 - **Status:** approved, stable. Tags: exports.
 
@@ -4749,7 +4697,7 @@ through private channels, after the snapshot is persisted.
 
 - **follows:** [resolution](#deployment-resolution)
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-parameters-stage"></a>parameters stage
@@ -4759,7 +4707,7 @@ deployment facts and persisted generated values.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-record-stage"></a>record stage
@@ -4769,7 +4717,7 @@ resolution record.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-replica"></a>replica
@@ -4783,9 +4731,8 @@ most one at a time.
   workload is a replica, and the platform glossary bans 'instance' for it.
 - **Avoid:** "running instance" (banned, prose): write "replica".
 - **Avoid:** "running instances" (banned, prose): write "replicas".
-- **Source:** [component v2
-  §5.5](../specifications/component/v2/spec.md#volumes), [ADR
-  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+- **Source:** [component v2 §5.5](../specifications/component/spec.md#volumes),
+  [ADR 0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: deployment.
 
 #### <a id="deployment-resolution"></a>resolution
@@ -4797,8 +4744,8 @@ public record and the private snapshot.
 - **Part of:** [deployment](#deployment-deployment)
 - **Identifiers:** codes: `ERR_INVALID_RESOLUTION_CONTEXT`; requirement
   prefixes: `BP-RESOLVE`
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: deployment, resolution.
 
 #### <a id="deployment-resolution-record"></a>resolution record
@@ -4815,8 +4762,8 @@ credential references, with no secret in it.
   `BlueprintResolvedCredential`
 - **Not to be confused with:** A Terraform state file, which holds secrets; this
   never does.
-- **Source:** [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms),
-  [blueprint v2 §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+- **Source:** [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-rollout"></a>rollout
@@ -4827,8 +4774,8 @@ which each unscheduled JOB runs once.
 
 - **Part of:** [deployment](#deployment-deployment)
 - **Not to be confused with:** Pelorus Release, the same concept.
-- **Source:** [component v2 §5.7](../specifications/component/v2/spec.md#jobs),
-  [blueprint v2 §1.1](../specifications/blueprint/v2/spec.md#terms), [ADR
+- **Source:** [component v2 §5.7](../specifications/component/spec.md#jobs),
+  [blueprint v2 §1.1](../specifications/blueprint/spec.md#terms), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: deployment.
 
@@ -4839,9 +4786,8 @@ a commit, an upload or a directory's archive to its verified digest, and a
 tag-only image or a buildpacks builder to an image digest.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
-- **Source:** [core v2
-  §6.4](../specifications/core/v2/spec.md#resolution-stages), [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources), [ADR
+- **Source:** [core v2 §6.4](../specifications/core/spec.md#resolution-stages),
+  [blueprint v2 §5.2](../specifications/blueprint/spec.md#value-sources), [ADR
   0040](adr/0040-source-and-build-recipe.md), [ADR
   0064](adr/0064-a-workload-may-mount-a-directory-pinned-by-digest.md)
 - **Status:** approved, provisional. Tags: resolution, build.
@@ -4855,7 +4801,7 @@ resolution was performed against: core, component and blueprint.
 - **Identifiers:** fields: `specifications`, `core`, `component`, `blueprint`;
   defs: `BlueprintResolvedSpecifications`
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution, versioning.
 
 #### <a id="deployment-resolution-stage"></a>stage
@@ -4869,10 +4815,10 @@ values, build, environment and record, that a resolution-phase diagnostic names.
   `ResolutionStage`
 - **Not to be confused with:** A validation phase; stage means only a resolution
   step, and is written 'resolution stage' where the context does not say so.
-- **Source:** [core v2 §1.3](../specifications/core/v2/spec.md#terms), [core v2
-  §6.4](../specifications/core/v2/spec.md#resolution-stages), [core v2
-  §7](../specifications/core/v2/spec.md#diagnostics), [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources), [ADR
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §6.4](../specifications/core/spec.md#resolution-stages), [core v2
+  §7](../specifications/core/spec.md#diagnostics), [blueprint v2
+  §5.2](../specifications/blueprint/spec.md#value-sources), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: resolution.
 
@@ -4883,7 +4829,7 @@ and output against its value schema.
 
 - **Kind of:** [stage](#deployment-resolution-stage)
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution.
 
 #### <a id="deployment-versioned-identity"></a>versioned identity
@@ -4894,7 +4840,7 @@ variable, a snapshot or an allocation it does not contain.
 - **Identifiers:** fields: `identity`, `version`; defs:
   `BlueprintVersionedIdentity`
 - **Source:** [blueprint v2
-  §5.2](../specifications/blueprint/v2/spec.md#value-sources)
+  §5.2](../specifications/blueprint/spec.md#value-sources)
 - **Status:** approved, stable. Tags: resolution.
 
 ### Repository: how the specifications are made
@@ -4927,7 +4873,7 @@ The set of every case a family version ships under conformance/, which a
 conforming implementation runs in its own CI together with the core corpus of
 the core release it records.
 
-- **Source:** [core v2 §8](../specifications/core/v2/spec.md#conformance),
+- **Source:** [core v2 §8](../specifications/core/spec.md#conformance),
   [docs/conformance.md](conformance.md)
 - **Status:** approved, stable. Tags: conformance.
 
@@ -4961,7 +4907,7 @@ port below 1024, which admission may refuse.
 
 - **Not to be confused with:** A connection capability such as STREAMING.
 - **Source:** [component v2
-  §5.2](../specifications/component/v2/spec.md#endpoints), [ADR
+  §5.2](../specifications/component/spec.md#endpoints), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: security.
 

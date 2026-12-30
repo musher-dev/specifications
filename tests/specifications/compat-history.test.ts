@@ -1,5 +1,11 @@
 import { afterEach, expect, test } from 'bun:test'
-import { discoverFamilies, Failures, familyPaths, type Json } from '../../tools/src/lib/layout.ts'
+import {
+  discoverFamilies,
+  Failures,
+  familyPaths,
+  type Json,
+  SPECIFICATIONS_ROOT,
+} from '../../tools/src/lib/layout.ts'
 import { readLedger, taggedEntries } from '../../tools/src/publication/ledger.ts'
 import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
 import { Pipeline } from '../../tools/src/testing/pipeline.ts'
@@ -74,7 +80,8 @@ test('historical semantic acceptance survives removal of the current fixture', (
   expect(count).toBe(2)
   expect(failures.count).toBeGreaterThan(0)
 })
-const SPEC = familyPaths('component', 'v1').spec
+// Where the family was when a case cited its clause by path (docs/adr/0089 §1).
+const SPEC = `${SPECIFICATIONS_ROOT}/component/v1/spec.md`
 test.each([
   ['a path, as released cases did', `${SPEC}#scope`, /^$/],
   ['a path and an anchor nothing declares', `${SPEC}#nowhere`, /anchor #nowhere is not declared/],

@@ -9,16 +9,16 @@ the platform keeps.
 
 The specification also defines the desk's worklist: the live list of the work
 done there, which agents write and exchange. It is an interface, not part of the
-document ([§13](v2/spec.md#worklist)).
+document ([§13](spec.md#worklist)).
 
-A desk document is an [item document](../core/v2/spec.md#item-directory),
+A desk document is an [item document](../core/spec.md#item-directory),
 `desk.yaml`, at the root of the item that holds it and its media.
 
 ## Versions
 
 | Major | Specification | Examples | Released? |
 |---|---|---|---|
-| `v2` | [`v2/spec.md`](v2/spec.md) | [`v2/examples/`](v2/examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/desk%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
+| `v2` | [`v2/spec.md`](spec.md) | [`v2/examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/desk%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
 
 The family starts at v2 and has no v1: documents declare `specVersion: v2`, as
 every other family's do
@@ -27,20 +27,20 @@ every other family's do
 ## Start here
 
 1. The [core specification](../core/README.md), which this one applies
-2. [§1.1 Terms](v2/spec.md#terms) and
-   [§1.2 What the document leaves to the platform](v2/spec.md#platform-state)
-3. [§2 Document envelope](v2/spec.md#envelope), for what this family fixes and
+2. [§1.1 Terms](spec.md#terms) and
+   [§1.2 What the document leaves to the platform](spec.md#platform-state)
+3. [§2 Document envelope](spec.md#envelope), for what this family fixes and
    the families it applies
-4. [§5 Charter](v2/spec.md#charter) and
-   [§5.1 The charter written out](v2/spec.md#written-out), the text an agent is
+4. [§5 Charter](spec.md#charter) and
+   [§5.1 The charter written out](spec.md#written-out), the text an agent is
    handed
-5. [§6 Kinds of work](v2/spec.md#kinds-of-work) and
-   [§7 Access requirements](v2/spec.md#access-requirements)
-6. [§8 Readiness](v2/spec.md#readiness) and
-   [§12 Security considerations](v2/spec.md#security)
+5. [§6 Kinds of work](spec.md#kinds-of-work) and
+   [§7 Access requirements](spec.md#access-requirements)
+6. [§8 Readiness](spec.md#readiness) and
+   [§12 Security considerations](spec.md#security)
 
-7. [§13 The worklist](v2/spec.md#worklist), its schema
-   [`v2/interfaces/desk-work.schema.json`](v2/interfaces/desk-work.schema.json) and
+7. [§13 The worklist](spec.md#worklist), its schema
+   [`v2/interfaces/desk-work.schema.json`](interfaces/desk-work.schema.json) and
    its [cases](../../docs/conformance.md#worklist-cases), to keep or show the work
    at a desk
 
@@ -53,17 +53,17 @@ cite. A program that only validates desk documents leaves out §13. The list abo
 Core v2, listing v2 (the overview Markdown profile and the media rules) and
 agent v2 (the charter's bound, and the grammars of a system and a permission
 name). The authoritative list is the "Normative dependencies" table in
-[§2](v2/spec.md#envelope).
+[§2](spec.md#envelope).
 
 ## Requirement IDs
 
 | Prefix | Covers | Section |
 |---|---|---|
-| `DESK-CHARTER` | The charter written out fits the agent charter's bound | [§5.1](v2/spec.md#written-out) |
-| `DESK-ITEM` | What a work item holds, and the changes it admits | [§13.2](v2/spec.md#work-actions) |
-| `DESK-LIST` | The worklist's order, and how a change to it is accepted or refused | [§13.3](v2/spec.md#worklist-order) |
-| `DESK-WORK` | The keys and the count of kinds of work | [§6](v2/spec.md#kinds-of-work) |
-| `DESK-ACCESS` | One requirement per system and resource, and what it asks first about and holds at most | [§7](v2/spec.md#access-requirements) |
+| `DESK-CHARTER` | The charter written out fits the agent charter's bound | [§5.1](spec.md#written-out) |
+| `DESK-ITEM` | What a work item holds, and the changes it admits | [§13.2](spec.md#work-actions) |
+| `DESK-LIST` | The worklist's order, and how a change to it is accepted or refused | [§13.3](spec.md#worklist-order) |
+| `DESK-WORK` | The keys and the count of kinds of work | [§6](spec.md#kinds-of-work) |
+| `DESK-ACCESS` | One requirement per system and resource, and what it asks first about and holds at most | [§7](spec.md#access-requirements) |
 
 Every ID, the clause stating it, and the cases pinning it:
 [desk/v2 in docs/traceability.md](../../docs/traceability.md#deskv2).
@@ -77,4 +77,4 @@ Every ID, the clause stating it, and the cases pinning it:
 
 Which one to use, and how to bind it, is in
 [Using the schemas](../../docs/using-schemas.md). The schema is authored in
-[`v2/schemas/src/`](v2/schemas/src/) and built with `task bundle`.
+[`v2/schemas/src/`](schemas/src/) and built with `task bundle`.

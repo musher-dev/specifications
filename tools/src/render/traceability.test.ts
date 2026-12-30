@@ -37,7 +37,7 @@ describe('buildMatrix', () => {
     const blueprint = matrix.indexOf('## blueprint/v1')
     expect(core).toBeGreaterThan(-1)
     expect(blueprint).toBeGreaterThan(core)
-    expect(matrix).toContain('(../specifications/core/v1/spec.md#CORE-ENV-001)')
+    expect(matrix).toContain('(../specifications/core/spec.md#CORE-ENV-001)')
     expect(matrix).toContain('2 requirement(s)')
   })
 
@@ -61,7 +61,7 @@ describe('buildMatrix', () => {
       '## <a id="workload"></a><a id="type"></a>5. The shape\n\n<a id="COMP-TYPE-001"></a>rule\n',
     )
     const matrix = buildMatrix(fx.root)
-    expect(matrix).toContain('[§The shape](../specifications/component/v1/spec.md#workload)')
+    expect(matrix).toContain('[§The shape](../specifications/component/spec.md#workload)')
     expect(matrix).not.toContain('<a id="type">')
   })
 })

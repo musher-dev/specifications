@@ -12,49 +12,49 @@
   "group-pull-request-title-pattern": "chore(release): release specifications from ${branch}",
   "signoff": "musher-release[bot] <330958847+musher-release[bot]@users.noreply.github.com>",
   "packages": {
-    "specifications/core/v2": {
+    "specifications/core": {
       "component": "core",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/component/v2": {
+    "specifications/component": {
       "component": "component",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/blueprint/v2": {
+    "specifications/blueprint": {
       "component": "blueprint",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/listing/v2": {
+    "specifications/listing": {
       "component": "listing",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/agent/v2": {
+    "specifications/agent": {
       "component": "agent",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/desk/v2": {
+    "specifications/desk": {
       "component": "desk",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/project/v2": {
+    "specifications/project": {
       "component": "project",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
-    "specifications/computer-template/v2": {
+    "specifications/computer-template": {
       "component": "computer-template",
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,

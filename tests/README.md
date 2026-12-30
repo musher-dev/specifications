@@ -63,7 +63,7 @@ Two checks hold a `spec.md`'s rules to their cases.
 | `check:adr` | `ci:lint` | ADR numbering, headers and relations hold, and an accepted ADR changed only in its link targets (ADR-01..ADR-04) |
 | `check:md` | `ci:lint` | markdownlint finds no fault in any Markdown file |
 | `check:spelling` | `ci:lint` | Prose, tooling sources and schema descriptions are spelled correctly |
-| `check:prose` | `ci:lint` | Vale raises no alert on a README, a guide under `docs/` or a v2 specification (COPY-01..COPY-04). Decision records, CHANGELOGs and the two generated pages are left out |
+| `check:prose` | `ci:lint` | Vale raises no alert on a README, a guide under `docs/` or a specification (COPY-01..COPY-04). Decision records, CHANGELOGs and the two generated pages are left out |
 | `check:workflow` | `ci:lint` | actionlint finds no fault in a workflow |
 | `check:workflow:security` | `ci:lint` | zizmor finds no security issue in a workflow (GHA-33) |
 | `check:secrets` | `ci:lint` | gitleaks finds no secret in any commit |

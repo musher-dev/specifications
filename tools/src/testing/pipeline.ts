@@ -11,9 +11,11 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CORE_FAMILY, familyPaths, type Json } from '../lib/layout.ts'
+import { CORE_FAMILY, familyPaths, type Json, LEDGER_FILE } from '../lib/layout.ts'
 import { fetchReleases } from '../publication/fetch.ts'
+import { readLedger, serializeLedger } from '../publication/ledger.ts'
 import { record } from '../publication/record.ts'
+import { parseReleaseTag } from '../publication/releases.ts'
 import { stageRelease } from '../publication/stage.ts'
 import { FixtureRepo } from './fixture.ts'
 import { FakeReleaseSource } from './release-source.ts'
@@ -57,8 +59,39 @@ export class Pipeline {
   /** Record, commit the ledger, and tag: the release pull request and its merge. */
   recordAndTag(tag: string): void {
     record(this.fx.root)
+    if (this.nested) this.nestRecorded(tag)
     this.fx.commit(`chore(release): release ${tag}`)
     this.fx.tag(tag)
+    if (!this.nested) return
+    this.fx.flattenFamilies()
+    this.fx.commit('refactor(repo): move each family up from under its major version')
+  }
+
+  /**
+   * Whether to tag each release as every one before docs/adr/0089 §2 was: with its
+   * family under `v<N>/`, and an entry that records it there.
+   */
+  nested = false
+
+  private nestRecorded(tag: string): void {
+    this.fx.nestFamilies()
+    this.fx.commit(`refactor(repo): lay ${tag} out as its day did`)
+    const ledger = readLedger(this.fx.root)
+    const entry = ledger.releases[tag]
+    const { family, major } = parseReleaseTag(tag) ?? {}
+    if (entry === undefined || family === undefined || major === undefined)
+      throw new Error(`${tag} was not recorded`)
+    const path = `${familyPaths(family, major).dir}/${major}`
+    this.fx.writeFile(
+      LEDGER_FILE,
+      serializeLedger({
+        ...ledger,
+        releases: {
+          ...ledger.releases,
+          [tag]: { ...entry, path, tree: this.fx.treeId('HEAD', path) },
+        },
+      }),
+    )
   }
 
   /** Stage a tagged release and publish the staged files as an immutable release. */
@@ -100,7 +133,7 @@ export class Pipeline {
       readonly publish?: boolean
     } = {},
   ): string {
-    if (!this.fx.hasTag(`${CORE_FAMILY}/v1.0.0`)) this.releaseCore('1.0.0')
+    if (!this.fx.hasTag(`${CORE_FAMILY}/v*`)) this.releaseCore('1.0.0')
     const paths = familyPaths(family, major)
     if (options.skeleton !== false) this.fx.writeFamilySkeleton(family, major)
     if (options.prose !== undefined || !this.fx.hasBindings(paths.spec)) {

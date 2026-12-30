@@ -12,10 +12,10 @@ BCP 14 [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and
 appear in all capitals, as shown here.
 
 > **What is normative.** This document, together with the
-> [Musher Document Core Specification](../../core/v2/spec.md) it applies,
+> [Musher Document Core Specification](../core/spec.md) it applies,
 > defines the complete behaviour of this specification. The JSON Schema bundle
 > is its executable form for structural validity, and the
-> [conformance corpus](../../../docs/conformance.md) is its executable form for
+> [conformance corpus](../../docs/conformance.md) is its executable form for
 > observable outcomes. Both are normative, and neither is permitted to disagree
 > with this document or with the other. Schema `description` fields, examples,
 > generated documentation, and validator message text are informative.
@@ -41,13 +41,13 @@ nothing reads it to deploy anything.
 
 - **Catalog**: the curated, public collection of catalog items, each with a
   listing, that a storefront offers. It is core's term
-  ([core v2 §1.3](../../core/v2/spec.md#terms)), and so is an organization's
+  ([core v2 §1.3](../core/spec.md#terms)), and so is an organization's
   library: an item published only to its library needs no listing.
 - **Storefront**: the interface people browse the catalog in.
 - A catalog item is a blueprint item or a component item. An agent, a desk or the
   work done at a desk is neither, so no listing presents one. "Catalog item" is
-  core's term ([core v2 §1.3](../../core/v2/spec.md#terms)), and so is a
-  [component document of an item](../../core/v2/spec.md#component-documents).
+  core's term ([core v2 §1.3](../core/spec.md#terms)), and so is a
+  [component document of an item](../core/spec.md#component-documents).
 - **Blueprint item**: a catalog item whose root holds `blueprint.yaml`.
 - **Component item**: a catalog item whose root holds no `blueprint.yaml` and
   exactly one component document ([`LIST-ITEM-002`](#LIST-ITEM-002)).
@@ -88,13 +88,13 @@ v2 is a new major version. Every v1 name it changes is listed here.
 | `spec.description` | `spec.overview` | "description" means short plain text in every family; the Markdown body is a different thing. |
 | "description Markdown profile", "description image" | overview Markdown profile, overview image | They follow the field. The anchor `#description-markdown` is kept. |
 | Diagnostic paths `/spec/description` | `/spec/overview`, or `/spec/gettingStarted` | They follow the field. |
-| `spec.sourceRepoURL` | `spec.sourceRepositoryURL` | Words are spelled out; only `URL` stays an initialism ([ADR 0007](../../../docs/adr/0007-naming-conventions.md)). |
+| `spec.sourceRepoURL` | `spec.sourceRepositoryURL` | Words are spelled out; only `URL` stays an initialism ([ADR 0007](../../docs/adr/0007-naming-conventions.md)). |
 | `category: AI_ML` | `AGENTS` for an agent or an agent builder; `MODELS` for anything else | `AI_ML` named a technology rather than what a person browses for, and every agent stack would fit it ([§4.2](#vocabularies)). |
 | `category: GAMING` | `MEDIA` | A game is entertainment; one shelf for it sits outside what the catalog offers. |
 | `category: INFRASTRUCTURE`, for a database, cache, vector store or search engine | `DATABASES` | Kept, with a narrower meaning: `DATABASES` now holds the data stores it used to absorb. |
 | "known debt" (`#known-debt`) | Not supported in v2 (anchor kept) | Each row now says how it closes, and every one closes by a relaxation. |
 | "storefront" and "catalog" as synonyms | catalog, storefront ([§1.1](#terms)) | One concept per word. |
-| the "label" grammar | the DNS-label grammar | Core v2 renames it ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)). |
+| the "label" grammar | the DNS-label grammar | Core v2 renames it ([core v2 §5.1](../core/spec.md#dns-label-grammar)). |
 | a URL field: any characters but whitespace | printable ASCII other than space ([`LIST-URL-001`](#LIST-URL-001)) | The schema names the characters it admits, so a control character or a non-ASCII one cannot slip through a whitespace class. |
 
 <!-- vale MusherSpecifications.Terms = YES -->
@@ -124,48 +124,48 @@ spec: { itemType: …, displayName: …, … }
 ```
 
 A listing document is a Musher document as the
-[Musher Document Core Specification](../../core/v2/spec.md) defines one, and
+[Musher Document Core Specification](../core/spec.md) defines one, and
 every rule of core v2 applies to it. This family fixes what
-[core v2 §1.1 (What a family fixes)](../../core/v2/spec.md#family-fixes) leaves to
+[core v2 §1.1 (What a family fixes)](../core/spec.md#family-fixes) leaves to
 a family:
 
 | Left to the family | This family |
 |---|---|
-| `kind` ([`CORE-ENV-002`](../../core/v2/spec.md#CORE-ENV-002)) | `LISTING` |
-| `metadata` ([`CORE-ENV-003`](../../core/v2/spec.md#CORE-ENV-003)) | [§3](#identity) |
-| Fields accepting `null` ([`CORE-ENV-007`](../../core/v2/spec.md#CORE-ENV-007)) | None |
-| Item document ([core v2 §4.1](../../core/v2/spec.md#item-directory)) | `listing.yaml` |
+| `kind` ([`CORE-ENV-002`](../core/spec.md#CORE-ENV-002)) | `LISTING` |
+| `metadata` ([`CORE-ENV-003`](../core/spec.md#CORE-ENV-003)) | [§3](#identity) |
+| Fields accepting `null` ([`CORE-ENV-007`](../core/spec.md#CORE-ENV-007)) | None |
+| Item document ([core v2 §4.1](../core/spec.md#item-directory)) | `listing.yaml` |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
 cites core by its major version ("core v2 §N"), and the core release a release
 of this family was built and tested against is recorded with that release
-([core v2 §9](../../core/v2/spec.md#core-releases)).
+([core v2 §9](../core/spec.md#core-releases)).
 
 **Normative dependencies**
 
 | Specification | Major version |
 |---|---|
-| [core](../../core/v2/spec.md) | v2 |
+| [core](../core/spec.md) | v2 |
 
 ## <a id="identity"></a>3. Identity
 
 `metadata` carries `slug` and nothing else. It is bound by the rule stated once
-for every family in [core v2 §4.2](../../core/v2/spec.md#item-identity):
-[`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) binds it to the
-[item name](../../core/v2/spec.md#item-name), measured against the item root [§3.1](#item-directory) locates.
+for every family in [core v2 §4.2](../core/spec.md#item-identity):
+[`CORE-ITEM-001`](../core/spec.md#CORE-ITEM-001) binds it to the
+[item name](../core/spec.md#item-name), measured against the item root [§3.1](#item-directory) locates.
 `slug` follows the DNS-label grammar
-([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)).
+([core v2 §5.1](../core/spec.md#dns-label-grammar)).
 
 **A listing carries no revision, and the absence is deliberate.** A listing
 presents an item; it does not publish one. What counts publications of a
 blueprint item is the blueprint's `metadata.revision`
-([blueprint §3](../../blueprint/v2/spec.md#identity)), and a component item is
+([blueprint §3](../blueprint/spec.md#identity)), and a component item is
 counted by its component document's own
-([component §4](../../component/v2/spec.md#metadata)). A copy of either number
+([component §4](../component/spec.md#metadata)). A copy of either number
 on this document could only agree with the original or be wrong, and a reader
 who found the two disagreeing would have no way to tell which one described
 what would be deployed.
-[ADR 0025](../../../docs/adr/0025-the-listing-carries-no-revision.md) records
+[ADR 0025](../../docs/adr/0025-the-listing-carries-no-revision.md) records
 the withdrawal, and the rule that policed the copy with it.
 
 `spec.itemType` says which of the two kinds of catalog item this is, and the
@@ -178,9 +178,9 @@ item decides:
 
 Both are `semantic` because they read the item root rather than the document.
 `LIST-ITEM-002` counts the item's
-[component documents](../../core/v2/spec.md#component-documents) as core
+[component documents](../core/spec.md#component-documents) as core
 defines them, and a YAML file of the item that does not parse is
-[`CORE-ITEM-002`](../../core/v2/spec.md#CORE-ITEM-002)'s `ERR_INVALID_YAML`,
+[`CORE-ITEM-002`](../core/spec.md#CORE-ITEM-002)'s `ERR_INVALID_YAML`,
 never a file the count skips.
 
 **A classification the storefront renders should be a fact rather than a
@@ -199,14 +199,14 @@ holding none presents nothing. `LIST-ITEM-002` makes either one an error rather
 than a shelf entry.
 
 Do not confuse `kind` with `spec.itemType`. `kind` identifies the document
-format, and [ADR 0007](../../../docs/adr/0007-naming-conventions.md) §1 reserves
+format, and [ADR 0007](../../docs/adr/0007-naming-conventions.md) §1 reserves
 the word for that; `itemType` identifies the kind of catalog item this document
 presents.
 
 ### <a id="item-directory"></a>3.1 The item directory
 
 `listing.yaml` is this family's item document, so the directory containing it is
-the item root [core v2 §4.1](../../core/v2/spec.md#item-directory) defines. A
+the item root [core v2 §4.1](../core/spec.md#item-directory) defines. A
 component item holds no `blueprint.yaml`, and it has a root all the same:
 `metadata.slug` is measured against it, [§3](#identity) looks inside it, and
 [§5](#media) resolves every media path within it.
@@ -220,15 +220,15 @@ component item holds no `blueprint.yaml`, and it has a root all the same:
 ```
 
 The item directory is named for the item, as here, except in a project, where it
-is `.musher/` ([core v2 §4.1](../../core/v2/spec.md#item-name)).
+is `.musher/` ([core v2 §4.1](../core/spec.md#item-name)).
 
 Two names in that tree are fixed: `listing.yaml`, and `media/` by
 [§5](#media). Component documents MAY sit anywhere under the root.
 `components/` is the convention
-[blueprint §3.1](../../blueprint/v2/spec.md#item-directory) describes, and a
+[blueprint §3.1](../blueprint/spec.md#item-directory) describes, and a
 flat sibling is equally valid.
 
-The no-directory rule of [core v2 §4.1](../../core/v2/spec.md#item-directory)
+The no-directory rule of [core v2 §4.1](../core/spec.md#item-directory)
 reaches §5 as well as §3. A listing handed over without a directory has no item
 root, so an implementation in that position MUST NOT report
 `ERR_ITEM_TYPE_MISMATCH`, `ERR_COMPONENT_COUNT`, `ERR_MEDIA_NOT_FOUND`,
@@ -258,7 +258,7 @@ profile and held to the same link, image and media rules, with the same
 diagnostics reported at `/spec/gettingStarted`. It says what a person does
 right after a deployment of the item is running: where to sign in, which
 account to create first, what to open. It MAY name a parameter by its
-`ui.label` ([blueprint §5.4](../../blueprint/v2/spec.md#deploy-form)), and it
+`ui.label` ([blueprint §5.4](../blueprint/spec.md#deploy-form)), and it
 SHOULD NOT hold a parameter's value or any credential. When the platform hands
 a running deployment to a person, this is what it shows them, and an assistant
 doing the same reads it rather than mining the overview for instructions. A
@@ -284,7 +284,7 @@ specification's.
 `license` names the licence of the listed software, as an SPDX licence
 expression. The identifiers are published at <https://spdx.org/licenses/> and
 are deliberately not restated here, for the reason
-[ADR 0003](../../../docs/adr/0003-controlled-vocabulary-placement.md) §2 gives.
+[ADR 0003](../../docs/adr/0003-controlled-vocabulary-placement.md) §2 gives.
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
@@ -331,7 +331,7 @@ nest, and holds at most nine identifiers. `(MIT OR Apache-2.0) AND Unicode-3.0` 
 **Membership is an `admission` rule.** Whether an identifier is one SPDX
 publishes depends on the SPDX License List release the platform pins, which is
 the platform's state rather than this repository's: placement two in
-[ADR 0003](../../../docs/adr/0003-controlled-vocabulary-placement.md) §1, with
+[ADR 0003](../../docs/adr/0003-controlled-vocabulary-placement.md) §1, with
 its failure in the phase ADR 0003 §3 assigns. For `LIST-LICENSE-002`:
 
 - identifiers compare case-insensitively, as SPDX defines;
@@ -368,7 +368,7 @@ resolves against whatever parser it happened to have.
 A listing is authored by a third party and rendered by the storefront, so both
 fields are untrusted content displayed in a first-party origin. These are the
 rules that make them safe to render. The reasoning is recorded in
-[ADR 0004](../../../docs/adr/0004-listing-description-trust-boundary.md).
+[ADR 0004](../../docs/adr/0004-listing-description-trust-boundary.md).
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
@@ -429,7 +429,7 @@ decisions, not gaps: v2 will not narrow either.
 `category` and `lifecycleStage` are **fixed by this specification**: the schema
 carries each as a closed `enum`, and a value outside it is rejected in the
 `structural` phase with `ERR_INVALID_VALUE` at the field. That is
-[ADR 0003](../../../docs/adr/0003-controlled-vocabulary-placement.md) §1's
+[ADR 0003](../../docs/adr/0003-controlled-vocabulary-placement.md) §1's
 placement one, and it is the right one for the reason that ADR gives: the test
 is who decides membership, and a category becomes real when this repository
 releases, not when an operator provisions something.
@@ -442,7 +442,7 @@ the same way: a publisher whose item fits nothing reaches for a new value, and
 no individual value is the one that does the damage. Adding a value is a minor
 release and removing one is a new major, so growth is cheap in every single
 case and irreversible in aggregate. The rule that governs it is editorial and
-lives in [docs/governance.md](../../../docs/governance.md#changing-a-controlled-vocabulary),
+lives in [docs/governance.md](../../docs/governance.md#changing-a-controlled-vocabulary),
 because it is a process rule and that is where process rules live.
 
 **The v2 set was reviewed once, against that rule.** A category answers "what
@@ -505,9 +505,9 @@ no part of one unbound.
 the deployment supplies, not through a catalog item it deploys, and an item that
 serves models is on the `MODELS` shelf. Adding a value is a minor release that
 needs an accepted ADR
-([docs/governance.md](../../../docs/governance.md#changing-a-controlled-vocabulary));
+([docs/governance.md](../../docs/governance.md#changing-a-controlled-vocabulary));
 removing one is a new major.
-[ADR 0067](../../../docs/adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
+[ADR 0067](../../docs/adr/0067-a-listing-says-which-parts-of-an-agent-it-provides.md)
 records the set, the list and the name.
 
 ### <a id="questions-and-alternatives"></a>4.4 Questions and alternatives
@@ -526,7 +526,7 @@ markup on the page.
 display order: at most six. Each entry is exactly one of:
 
 - a catalog alternative, `listingRef`: the slug of another listing in the
-  catalog, in the DNS-label grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)).
+  catalog, in the DNS-label grammar ([core v2 §5.1](../core/spec.md#dns-label-grammar)).
   The storefront links it to that listing's page;
 - an outside alternative, `name` and `url`: plain text of at most 100
   characters naming a project the catalog does not hold, and its `https` or
@@ -549,7 +549,7 @@ answer is a fifth of `gettingStarted`'s for the same reason.
 outside name is what a searcher types; a catalog alternative is the link the
 storefront can follow. A list that admitted only one would drop the other, and
 each kind is a different key, so neither is mistaken for the other
-([ADR 0031](../../../docs/adr/0031-one-grammar-for-the-authored-documents.md)
+([ADR 0031](../../docs/adr/0031-one-grammar-for-the-authored-documents.md)
 §1: the key present names where a value comes from).
 
 **Whether a slug names a listing is an `admission` rule.** It depends on which
@@ -568,7 +568,7 @@ Musher's assessment of either.
 
 `icon`, `ogImage`, `screenshots[].file` and every overview image are media
 paths, resolved inside the item root
-[core v2 §4.1](../../core/v2/spec.md#item-directory) defines.
+[core v2 §4.1](../core/spec.md#item-directory) defines.
 
 `ogImage` is the social preview image: what a link to the item's storefront
 page previews as when it is shared, so that the preview shows the item rather
@@ -620,7 +620,7 @@ unspellable, so no path can escape by traversal. One can still escape by
 symlink: `media/icon.png` pointing outside the item is a legal spelling
 resolving to an illegal target. Containment is a property of the resolved
 location rather than of the string, the same distinction
-[core v2 §11](../../core/v2/spec.md#security) draws for every path inside an
+[core v2 §11](../core/spec.md#security) draws for every path inside an
 item.
 
 **Media identity is the full item-relative path**, compared case-sensitively.
@@ -684,7 +684,7 @@ location it serves MUST rewrite every other media path field the same way, and
 MUST resolve an overview image destination through the same mapping.**
 The obligation carries no requirement ID: no document can violate it, so an
 identifier on it would name a rule the corpus could never pin, which is what
-[docs/conformance.md](../../../docs/conformance.md#requirements) reserves prose
+[docs/conformance.md](../../docs/conformance.md#requirements) reserves prose
 for. It is cited by section, as the two output rules beside it are.
 
 **The mapping is keyed on the media path**, whole and unmodified: not on the
@@ -713,7 +713,7 @@ the author no longer controls.
 [§4.1](#overview-markdown) counts them, and the grounds are the same in each
 case. Left unsaid, the resolution is invented once per consumer and in private.
 That is the objection
-[ADR 0004](../../../docs/adr/0004-listing-description-trust-boundary.md) opens
+[ADR 0004](../../docs/adr/0004-listing-description-trust-boundary.md) opens
 with, reaching one step further downstream than it did.
 
 **No fixture pins this section.** The corpus validates documents, and nothing in
@@ -723,9 +723,9 @@ saying so is better than a fixture that appears to cover it.
 
 ## <a id="validation-phases"></a><a id="validation-layers"></a>6. Validation phases
 
-As defined in [core v2 §6](../../core/v2/spec.md#validation-phases), and
+As defined in [core v2 §6](../core/spec.md#validation-phases), and
 written in the YAML profile
-[core v2 §6.2](../../core/v2/spec.md#yaml-profile) states. This family's rules
+[core v2 §6.2](../core/spec.md#yaml-profile) states. This family's rules
 run in four of the five phases:
 
 | Phase | This family's rules |
@@ -739,7 +739,7 @@ A listing is never deployed, so it has no `resolution` rules.
 
 ## <a id="diagnostics"></a>7. Diagnostics
 
-The codes in [core v2 §7](../../core/v2/spec.md#diagnostics) apply to every
+The codes in [core v2 §7](../core/spec.md#diagnostics) apply to every
 document in this family. This family adds:
 
 | Code | Phase | Meaning |
@@ -761,9 +761,9 @@ document in this family. This family adds:
 
 An implementation conforms to this specification when it produces the declared
 outcome for every case in [this family's corpus](conformance/) and in the
-[core corpus](../../core/v2/conformance/) at the core release the release
-records ([core v2 §8](../../core/v2/spec.md#conformance)). It MUST declare the
-validation scope it claims, as [core v2 §8](../../core/v2/spec.md#conformance)
+[core corpus](../core/conformance/) at the core release the release
+records ([core v2 §8](../core/spec.md#conformance)). It MUST declare the
+validation scope it claims, as [core v2 §8](../core/spec.md#conformance)
 requires. A skipped case is never a passed one.
 
 The `admission` cases carry real image headers, because `LIST-MEDIA-005` reads
@@ -797,7 +797,7 @@ decide.
 
 ## <a id="security"></a>10. Security considerations
 
-[Core v2 §11](../../core/v2/spec.md#security) applies in full: a listing
+[Core v2 §11](../core/spec.md#security) applies in full: a listing
 document is untrusted input. This section adds what is specific to listing: its
 content is **rendered to other people**. The agent and desk families apply it to
 the charters and images they show.
@@ -805,7 +805,7 @@ the charters and images they show.
 **`overview`, `gettingStarted` and each FAQ answer are a stored-injection
 surface.**
 [§4.1](#overview-markdown) is the trust boundary, and
-[ADR 0004](../../../docs/adr/0004-listing-description-trust-boundary.md)
+[ADR 0004](../../docs/adr/0004-listing-description-trust-boundary.md)
 records why it is drawn where it is. Two things about it are security rules
 rather than formatting ones.
 
@@ -845,7 +845,7 @@ parameter by its label and tells it not to hold one.
 
 **Media paths are paths.** `ERR_PATH_ESCAPE` is the listing's form of the
 containment rule; the symlink and resolved-location requirements
-[core v2 §11](../../core/v2/spec.md#security) sets for every path inside an item
+[core v2 §11](../core/spec.md#security) sets for every path inside an item
 apply to it.
 
 **Media bytes are read as little as possible.** An implementation MUST NOT

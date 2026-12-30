@@ -2,7 +2,7 @@
  * The `${{ namespace.path }}` placeholder grammar.
  *
  * NON-NORMATIVE, like everything under tools/. The definitive rule is
- * [core v2 §5.2](../../../specifications/core/v2/spec.md#placeholder-grammar);
+ * [core v2 §5.2](../../../specifications/core/spec.md#placeholder-grammar);
  * this module is one adapter's reading of it, and where the two disagree the
  * prose wins.
  *

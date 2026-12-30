@@ -48,6 +48,7 @@ import {
   sourceModules,
   TERMINOLOGY_FILE,
   TERMINOLOGY_SCHEMA_FILE,
+  workingSpec,
 } from '../lib/layout.ts'
 import { REQUIREMENT_ID, readOutline } from '../lib/outline.ts'
 import { headerLines, STATUS } from './adr.ts'
@@ -754,8 +755,8 @@ export function checkSources(terms: readonly Term[], repoRoot: string = REPO_ROO
   const sectionsOf = (name: string, major: string): ReadonlyMap<string, string> | null => {
     const key = `${name}/${major}`
     if (!outlines.has(key)) {
-      const path = inRepo(repoRoot, familyPaths(name, major).spec)
-      outlines.set(key, existsSync(path) ? readOutline(readFileSync(path, 'utf8')).byNumber : null)
+      const markdown = workingSpec(repoRoot, name, major)
+      outlines.set(key, markdown === null ? null : readOutline(markdown).byNumber)
     }
     return outlines.get(key) ?? null
   }

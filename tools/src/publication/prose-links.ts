@@ -2,7 +2,7 @@
  * Where a relative link in released prose leads once the prose has left this
  * repository (docs/adr/0089 §1).
  *
- * Prose is written for the source tree: `../../core/v2/spec.md#envelope`. The
+ * Prose is written for the source tree: `../core/spec.md#envelope`. The
  * site renders it on a page and a release archive carries it as a file, and in
  * neither is that path anything. Both ask this module what a link points at and
  * then say where that is: the site from the pages it renders, an archive from

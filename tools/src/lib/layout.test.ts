@@ -100,7 +100,7 @@ describe('the layout guard', () => {
 
   test('catches a path spelled or assembled, and passes a fixture file written whole', () => {
     for (const line of [
-      "const dir = 'specifications/component/v2'",
+      "const dir = 'specifications/component'",
       "join(dir, 'schemas', 'dist')",
       "join(REPO_ROOT, '.github', 'dependabot.yml')",
       "join(repoRoot, '.config', 'commits', 'committed.toml')",
@@ -113,26 +113,26 @@ describe('the layout guard', () => {
 describe('familyPaths', () => {
   test('names every part of a family version, repo-relative', () => {
     expect(familyPaths('component', 'v1')).toEqual({
-      dir: 'specifications/component/v1',
-      spec: 'specifications/component/v1/spec.md',
-      schemas: 'specifications/component/v1/schemas',
-      src: 'specifications/component/v1/schemas/src',
+      dir: 'specifications/component',
+      spec: 'specifications/component/spec.md',
+      schemas: 'specifications/component/schemas',
+      src: 'specifications/component/schemas/src',
       bundle: 'dist/component/v1/component.schema.json',
-      examples: 'specifications/component/v1/examples',
-      conformance: 'specifications/component/v1/conformance',
-      registry: 'specifications/component/v1/registry',
-      interfaces: 'specifications/component/v1/interfaces',
-      protocols: 'specifications/component/v1/protocols',
-      dependencies: 'specifications/component/v1/dependencies.json',
-      changelog: 'specifications/component/v1/CHANGELOG.md',
+      examples: 'specifications/component/examples',
+      conformance: 'specifications/component/conformance',
+      registry: 'specifications/component/registry',
+      interfaces: 'specifications/component/interfaces',
+      protocols: 'specifications/component/protocols',
+      dependencies: 'specifications/component/dependencies.json',
+      changelog: 'specifications/component/CHANGELOG.md',
       readme: 'specifications/component/README.md',
-      manifestKey: 'specifications/component/v1',
+      manifestKey: 'specifications/component',
     })
   })
 
   test('the manifest key and the prose path name their family, with or without a major', () => {
     const paths = familyPaths('listing', 'v2')
-    for (const dir of [paths.dir, 'specifications/listing/v2', 'specifications/listing']) {
+    for (const dir of [paths.dir, 'specifications/listing/v2']) {
       expect(manifestFamily(dir)).toBe('listing')
       expect(specFamily(`${dir}/spec.md`)).toBe('listing')
       expect(specFamily(`${dir}/README.md`)).toBeNull()
@@ -144,7 +144,7 @@ describe('familyPaths', () => {
 
   test('a conformance link is relative to the page that carries it', () => {
     expect(conformanceLink('docs', 'component', 'v1', 'parser/parser-001-x')).toBe(
-      '../specifications/component/v1/conformance/parser/parser-001-x/',
+      '../specifications/component/conformance/parser/parser-001-x/',
     )
   })
 })
@@ -174,6 +174,7 @@ describe('familyAtRef', () => {
     const fx = new FixtureRepo()
     repo = fx
     fx.writeFamilySkeleton('component', 'v2')
+    fx.nestFamilies()
     fx.commit('feat(component): under v2/')
     fx.tag('nested')
     fx.flattenFamilies()
@@ -224,10 +225,33 @@ describe('discoverFamilies', () => {
     expect(discoverKinds(repo.root).map((f) => f.name)).toEqual(['blueprint', 'listing'])
   })
 
-  test('throws when specifications/ has children but no family version', () => {
+  test('throws for a directory that declares no major version, empty or in the layout before', () => {
     scratch = mkdtempSync(join(tmpdir(), 'musher-layout-'))
-    mkdirSync(join(scratch, 'specifications', 'component'), { recursive: true })
+    mkdirSync(join(scratch, 'specifications', 'component', 'v2'), { recursive: true })
     expect(() => discoverFamilies(scratch as string)).toThrow(LayoutError)
+  })
+
+  test('throws for a directory inside a family that is no part of one', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeCoreSkeleton('v2')
+    fx.writeFile(`${familyPaths('core', 'v2').dir}/v2/examples/late.yaml`, 'kind: LATE\n')
+    expect(() => discoverFamilies(fx.root)).toThrow('core/v2: not a part of a family')
+  })
+
+  test('reads the major version from the title', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeCoreSkeleton('v1')
+    fx.writeFamilySkeleton('component', 'v3')
+    expect(discoverFamilies(fx.root).map(({ name, major }) => `${name}/${major}`)).toEqual([
+      'core/v1',
+      'component/v3',
+    ])
+    fx.writeFile(familyPaths('component', 'v3').spec, '# Component\n')
+    expect(() => discoverFamilies(fx.root)).toThrow(
+      /title that declares the family's major version/,
+    )
   })
 })
 
@@ -348,10 +372,10 @@ describe('requireAtRef', () => {
 
   test('throws a LayoutError naming the ref and the path when the ref lacks it', () => {
     const fx = tagged()
-    const missing = 'specifications/component/v1/moved'
+    const missing = 'specifications/component/moved'
     expect(() => requireAtRef(fx.root, 'component/v1.0.0', missing, 'corpus')).toThrow(LayoutError)
     expect(() => requireAtRef(fx.root, 'component/v1.0.0', missing, 'corpus')).toThrow(
-      /component\/v1\.0\.0.*specifications\/component\/v1\/moved/,
+      /component\/v1\.0\.0.*specifications\/component\/moved/,
     )
   })
 

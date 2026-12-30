@@ -14,7 +14,7 @@ appear in all capitals, as shown here.
 > **What is normative.** This document, together with the specifications it
 > applies ([§2](#envelope)), defines the complete behaviour of this
 > specification. The JSON Schema bundle is its executable form for structural
-> validity, and the [conformance corpus](../../../docs/conformance.md) is its
+> validity, and the [conformance corpus](../../docs/conformance.md) is its
 > executable form for observable outcomes. Both are normative, and neither is
 > permitted to disagree with this document or with the other. Schema
 > `description` fields, examples, generated documentation, and validator
@@ -43,7 +43,7 @@ agent to have and to run, are platform state ([§1.2](#platform-state)).
 It describes the agent's authored half only. What exists because something was
 provisioned, granted or observed is the platform's, and
 [§1.2](#platform-state) lists it.
-[ADR 0065](../../../docs/adr/0065-an-agent-is-a-document-family.md) records
+[ADR 0065](../../docs/adr/0065-an-agent-is-a-document-family.md) records
 why the line falls there.
 
 ### <a id="terms"></a>1.1 Terms
@@ -95,7 +95,7 @@ why the line falls there.
 
 A running agent is an agent, driven by a harness, using a
 model, on a computer. Change any of the last three and it is still the same
-agent. [Concepts](../../../docs/concepts.md) draws this and compares it with a
+agent. [Concepts](../../docs/concepts.md) draws this and compares it with a
 person at work.
 
 An agent has deployments and runs on one; it never owns them. Neither
@@ -120,7 +120,7 @@ NOT carry any of them, and the schema defines no field that could:
 | Surfaces and parts | The deployments it has and runs on |
 | What it asks to run on, and the deployments it asks to be allowed | What it runs on, the revision running, and the deployments it is allowed |
 | — | Which desk it staffs, if any |
-| — | The work it holds, which is on that desk's worklist ([desk §13](../../desk/v2/spec.md#worklist)) |
+| — | The work it holds, which is on that desk's worklist ([desk §13](../desk/spec.md#worklist)) |
 
 Suspending an agent is an action on the platform, not an edit to its document.
 A person's own AI client acting as that person is not an agent and is out of
@@ -136,22 +136,22 @@ spec: { profile: { displayName: … }, … }
 ```
 
 An agent document is a Musher document as the
-[Musher Document Core Specification](../../core/v2/spec.md) defines one, and
+[Musher Document Core Specification](../core/spec.md) defines one, and
 every rule of core v2 applies to it. This family fixes what
-[core v2 §1.1 (What a family fixes)](../../core/v2/spec.md#family-fixes) leaves
+[core v2 §1.1 (What a family fixes)](../core/spec.md#family-fixes) leaves
 to a family:
 
 | Left to the family | This family |
 |---|---|
-| `kind` ([`CORE-ENV-002`](../../core/v2/spec.md#CORE-ENV-002)) | `AGENT` |
-| `metadata` ([`CORE-ENV-003`](../../core/v2/spec.md#CORE-ENV-003)) | [§3](#identity) |
-| Fields accepting `null` ([`CORE-ENV-007`](../../core/v2/spec.md#CORE-ENV-007)) | None |
-| Item document ([core v2 §4.1](../../core/v2/spec.md#item-directory)) | `agent.yaml` |
+| `kind` ([`CORE-ENV-002`](../core/spec.md#CORE-ENV-002)) | `AGENT` |
+| `metadata` ([`CORE-ENV-003`](../core/spec.md#CORE-ENV-003)) | [§3](#identity) |
+| Fields accepting `null` ([`CORE-ENV-007`](../core/spec.md#CORE-ENV-007)) | None |
+| Item document ([core v2 §4.1](../core/spec.md#item-directory)) | `agent.yaml` |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
 cites core by its major version ("core v2 §N"), and the core release a release
 of this family was built and tested against is recorded with that release
-([core v2 §9](../../core/v2/spec.md#core-releases)).
+([core v2 §9](../core/spec.md#core-releases)).
 
 The family applies two other families, each for rules it reuses rather than
 restates: listing, for the overview Markdown profile `charter` is written in
@@ -163,9 +163,9 @@ protocol registry a model part names.
 
 | Specification | Major version |
 |---|---|
-| [core](../../core/v2/spec.md) | v2 |
-| [listing](../../listing/v2/spec.md) | v2 |
-| [component](../../component/v2/spec.md) | v2 |
+| [core](../core/spec.md) | v2 |
+| [listing](../listing/spec.md) | v2 |
+| [component](../component/spec.md) | v2 |
 
 An agent document references a blueprint by a catalog reference
 ([§9](#runs-on)) and applies no blueprint rule, so blueprint is not a
@@ -174,9 +174,9 @@ dependency.
 ## <a id="identity"></a>3. Identity
 
 `metadata` carries `slug` and nothing else. It follows the DNS-label grammar
-([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)) and is bound by
-[`CORE-ITEM-001`](../../core/v2/spec.md#CORE-ITEM-001) to the
-[item name](../../core/v2/spec.md#item-name). The slug is the agent's stable name in the
+([core v2 §5.1](../core/spec.md#dns-label-grammar)) and is bound by
+[`CORE-ITEM-001`](../core/spec.md#CORE-ITEM-001) to the
+[item name](../core/spec.md#item-name). The slug is the agent's stable name in the
 document's own world: it does not change when the agent's display name,
 model, harness or host does.
 
@@ -187,7 +187,7 @@ repository's history is the document's lineage.
 ### <a id="item-directory"></a>3.1 The item directory
 
 `agent.yaml` is this family's item document, so the directory containing it is
-the item root [core v2 §4.1](../../core/v2/spec.md#item-directory) defines:
+the item root [core v2 §4.1](../core/spec.md#item-directory) defines:
 
 ```
 <slug>/
@@ -215,7 +215,7 @@ The other fields are OPTIONAL:
   Release 2.0.0 required it.
 - `description` is plain text, at most 280 characters, and MUST NOT be rendered
   as Markdown, for the reason listing gives for its `summary`
-  ([listing §4](../../listing/v2/spec.md#presentation)).
+  ([listing §4](../listing/spec.md#presentation)).
 - `avatar` is a media path naming the agent's profile image.
 - `locale` is the language and region the agent works in.
 - `timezone` is the time zone the agent keeps.
@@ -234,14 +234,14 @@ Whether a tag or a zone exists is the reader's concern, and a reader that
 cannot use one falls back to its own default rather than rejecting the agent.
 
 **The avatar is held to listing's icon rules.** `avatar` is a media path in the
-grammar of [listing §5](../../listing/v2/spec.md#media), resolved inside the
+grammar of [listing §5](../listing/spec.md#media), resolved inside the
 item root ([§3.1](#item-directory)), and every rule listing §5 states for an
 icon applies to it, reported at `/spec/profile/avatar`:
-[`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001) (the file exists),
-[`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002) (it lies inside the
-item root), [`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) (at most
+[`LIST-MEDIA-001`](../listing/spec.md#LIST-MEDIA-001) (the file exists),
+[`LIST-MEDIA-002`](../listing/spec.md#LIST-MEDIA-002) (it lies inside the
+item root), [`LIST-MEDIA-004`](../listing/spec.md#LIST-MEDIA-004) (at most
 1 MiB) and, at `admission`,
-[`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005) (square, at least
+[`LIST-MEDIA-005`](../listing/spec.md#LIST-MEDIA-005) (square, at least
 256 pixels per side). A profile image is shown where an icon is, at the sizes
 an icon is, and a second set of bounds would be a second answer to the same
 question. A path outside the grammar is `ERR_INVALID_VALUE`, structural.
@@ -251,11 +251,11 @@ question. A path outside the grammar is `ERR_INVALID_VALUE`, structural.
 `charter` says what the agent is responsible for and its hard lines: the work
 it owns, what it never does, and when it stops and asks. It is Markdown, at
 most 20 000 characters, written in listing's overview Markdown profile
-([listing §4.1](../../listing/v2/spec.md#overview-markdown)), and every rule of
+([listing §4.1](../listing/spec.md#overview-markdown)), and every rule of
 that profile applies to it, reported at `/spec/charter`:
-[`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) (no raw HTML),
-[`LIST-MD-002`](../../listing/v2/spec.md#LIST-MD-002) (link schemes) and
-[`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003) (an image is a media
+[`LIST-MD-001`](../listing/spec.md#LIST-MD-001) (no raw HTML),
+[`LIST-MD-002`](../listing/spec.md#LIST-MD-002) (link schemes) and
+[`LIST-MD-003`](../listing/spec.md#LIST-MD-003) (an image is a media
 path), with the media rules [§4](#profile) applies to an avatar applied to each
 image at the screenshot bounds listing gives an overview image. The renderer
 obligation of listing §4.1 binds a consumer that renders a charter.
@@ -274,7 +274,7 @@ A charter is guidance, never access control. It grants nothing and enforces
 nothing: what an agent can do is decided by the credentials its environment holds.
 
 **At a desk, two charters apply.** An agent that staffs no desk stands on its own
-charter. A desk can have a charter of its own ([desk §5](../../desk/v2/spec.md#charter)),
+charter. A desk can have a charter of its own ([desk §5](../desk/spec.md#charter)),
 and an agent that staffs the desk works under both. Each says two kinds of thing,
 and they combine differently:
 
@@ -358,7 +358,7 @@ accountable for it either way.
 ## <a id="accounts"></a>5. Accounts
 
 `accounts` holds the agent's own logins on other systems, keyed by a name in
-the DNS-label grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)),
+the DNS-label grammar ([core v2 §5.1](../core/spec.md#dns-label-grammar)),
 at most 32. Each names its `system`, its `type` and its `handle`:
 
 - `system` is the outside system, in lowercase kebab-case of 2 to 40
@@ -433,7 +433,7 @@ An action or a privilege is letters, digits and `.`, `_`, `:`, `/`, `*` and
 system's permission names are its own, and translating them into a common
 verb list would lose precision both ways; only the frame around them is common.
 A desk may say what its work needs in plain words instead
-([desk §7](../../desk/v2/spec.md#access-requirements)). A grant asks for exact
+([desk §7](../desk/spec.md#access-requirements)). A grant asks for exact
 permissions, so it names them.
 
 | ID | Rule | Phase | Diagnostic | Path |
@@ -464,7 +464,7 @@ holds one. Each slot has:
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
-| <a id="AGENT-CRED-001"></a>`AGENT-CRED-001` | A slot's name MUST be an environment-variable name as [`COMP-ENVVAR-004`](../../component/v2/spec.md#COMP-ENVVAR-004) defines one, and `credentials` holds at most 64 slots. | `structural` | `ERR_INVALID_VALUE` | `/spec/credentials` |
+| <a id="AGENT-CRED-001"></a>`AGENT-CRED-001` | A slot's name MUST be an environment-variable name as [`COMP-ENVVAR-004`](../component/spec.md#COMP-ENVVAR-004) defines one, and `credentials` holds at most 64 slots. | `structural` | `ERR_INVALID_VALUE` | `/spec/credentials` |
 | <a id="AGENT-CRED-002"></a>`AGENT-CRED-002` | A slot MUST NOT carry a credential's value. A slot has no member that could hold one, so a `value`, a `secret` or any other member the schema does not define is rejected. | `structural` | `ERR_UNKNOWN_FIELD` | the slot |
 
 **A slot's name is the name a deployment receives it under.** The names follow
@@ -556,7 +556,7 @@ into a harness are the harness's, and need not be listed: a part is named where
 another could take its place.
 
 Each part but `model` names either a catalog component, by `componentRef`, a
-catalog reference in [blueprint §4.1](../../blueprint/v2/spec.md#component-reference)'s
+catalog reference in [blueprint §4.1](../blueprint/spec.md#component-reference)'s
 grammar, with an OPTIONAL `revision`, or a product the catalog does not hold,
 by `name`, plain text of at most 100 characters, such as "Claude Code". A part
 without a `revision` names the component across its revisions.
@@ -564,7 +564,7 @@ without a `revision` names the component across its revisions.
 The model is a connection requirement by protocol, never a catalog reference: a
 model is reached, not deployed. `model` carries the `connection` shape a
 component's connection input carries
-([component §6.4](../../component/v2/spec.md#connection-requirements)): a
+([component §6.4](../component/spec.md#connection-requirements)): a
 `protocol`, and the `capabilities` the agent needs of it. `preferred`, OPTIONAL,
 names the models the agent was written for, best first, each by its provider's
 own name for it. It is advice: a host that offers none of them still runs the
@@ -573,7 +573,7 @@ agent on a model that meets the requirement.
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
 | <a id="AGENT-PART-001"></a>`AGENT-PART-001` | A part other than `model` MUST carry exactly one of `componentRef` and `name`, and MAY carry `revision` only beside `componentRef`. `componentRef` is a lowercase UUID, `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. | `structural` | `ERR_INVALID_VALUE` at the part, or `ERR_MISSING_FIELD` at the part for a `revision` without `componentRef` | the part |
-| <a id="AGENT-PART-002"></a>`AGENT-PART-002` | `model.protocol` MUST be a protocol of component's [protocol registry](../../component/v2/spec.md#protocol-registry) whose record lists capabilities, and each member of `model.capabilities` one of them, at most once. | `structural` | `ERR_INVALID_VALUE` | the field |
+| <a id="AGENT-PART-002"></a>`AGENT-PART-002` | `model.protocol` MUST be a protocol of component's [protocol registry](../component/spec.md#protocol-registry) whose record lists capabilities, and each member of `model.capabilities` one of them, at most once. | `structural` | `ERR_INVALID_VALUE` | the field |
 | <a id="AGENT-PART-003"></a>`AGENT-PART-003` | `model.preferred` MUST hold one to eight names, none repeated. | `structural` | `ERR_INVALID_VALUE` | `/spec/parts/model/preferred` |
 
 **Parts describe; they do not deploy.** A hosted agent runs on the blueprint
@@ -622,7 +622,7 @@ revision actually running is platform state.
 
 Which blueprints a catalog reference can name is platform policy, as it is for
 a blueprint's component reference
-([blueprint §4.1](../../blueprint/v2/spec.md#component-reference)). The
+([blueprint §4.1](../blueprint/spec.md#component-reference)). The
 deployments an agent has, and which one it runs on now, are platform state
 ([§1.2](#platform-state)): the document names what the agent asks to be
 deployed from, not where it is.
@@ -637,7 +637,7 @@ organization allows is platform state.
   to 1000.
 - `listingRefs` is the catalog listings whose items it asks to deploy, each a
   listing's slug, the shape a catalog alternative's `listingRef` has
-  ([listing §4.4](../../listing/v2/spec.md#questions-and-alternatives)).
+  ([listing §4.4](../listing/spec.md#questions-and-alternatives)).
   People and the platform's deployment limits think in catalog listings, not
   in blueprint identifiers.
 - `blueprintRefs` is the blueprints it asks to deploy, as catalog references.
@@ -655,7 +655,7 @@ platform state either way.
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
-| <a id="AGENT-ALLOW-001"></a>`AGENT-ALLOW-001` | Each entry of `listingRefs` MUST be a slug in the DNS-label grammar ([core v2 §5.1](../../core/v2/spec.md#dns-label-grammar)), and `listingRefs` MUST hold at most 256 entries, none repeated. | `structural` | `ERR_INVALID_VALUE` | the entry, or `/spec/allowances/listingRefs` |
+| <a id="AGENT-ALLOW-001"></a>`AGENT-ALLOW-001` | Each entry of `listingRefs` MUST be a slug in the DNS-label grammar ([core v2 §5.1](../core/spec.md#dns-label-grammar)), and `listingRefs` MUST hold at most 256 entries, none repeated. | `structural` | `ERR_INVALID_VALUE` | the entry, or `/spec/allowances/listingRefs` |
 
 Which listings an agent may name, and whether a slug names a listing in the
 catalog, is platform policy decided when the request is granted, as it is for
@@ -782,24 +782,24 @@ document, and the projection runs one way.
 
 ## <a id="validation-phases"></a>11. Validation phases
 
-As defined in [core v2 §6](../../core/v2/spec.md#validation-phases), and
+As defined in [core v2 §6](../core/spec.md#validation-phases), and
 written in the YAML profile
-[core v2 §6.2](../../core/v2/spec.md#yaml-profile) states. This family's rules
+[core v2 §6.2](../core/spec.md#yaml-profile) states. This family's rules
 run in four of the five phases:
 
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
 | `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-ACTS-001`](#AGENT-ACTS-001), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-PART-003`](#AGENT-PART-003), [`AGENT-RUN-001`](#AGENT-RUN-001) and [`AGENT-ALLOW-001`](#AGENT-ALLOW-001) |
-| `semantic` | [`AGENT-PLACE-001`](#AGENT-PLACE-001), [`AGENT-PLACE-002`](#AGENT-PLACE-002), [`AGENT-ACCOUNT-001`](#AGENT-ACCOUNT-001), [`AGENT-ACCESS-001`](#AGENT-ACCESS-001), and the listing rules [§4](#profile) and [§4.1](#charter) apply: [`LIST-MD-001`](../../listing/v2/spec.md#LIST-MD-001) to [`LIST-MD-003`](../../listing/v2/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../../listing/v2/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../../listing/v2/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../../listing/v2/spec.md#LIST-MEDIA-004) |
-| `admission` | [`LIST-MEDIA-005`](../../listing/v2/spec.md#LIST-MEDIA-005), for the avatar and the charter's images, when an agent document is published |
+| `semantic` | [`AGENT-PLACE-001`](#AGENT-PLACE-001), [`AGENT-PLACE-002`](#AGENT-PLACE-002), [`AGENT-ACCOUNT-001`](#AGENT-ACCOUNT-001), [`AGENT-ACCESS-001`](#AGENT-ACCESS-001), and the listing rules [§4](#profile) and [§4.1](#charter) apply: [`LIST-MD-001`](../listing/spec.md#LIST-MD-001) to [`LIST-MD-003`](../listing/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../listing/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../listing/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../listing/spec.md#LIST-MEDIA-004) |
+| `admission` | [`LIST-MEDIA-005`](../listing/spec.md#LIST-MEDIA-005), for the avatar and the charter's images, when an agent document is published |
 
 An agent document is never deployed, so it has no `resolution` rules. A
 deployment a hosted agent runs on is resolved from its blueprint.
 
 ## <a id="diagnostics"></a>12. Diagnostics
 
-The codes in [core v2 §7](../../core/v2/spec.md#diagnostics) apply to every
+The codes in [core v2 §7](../core/spec.md#diagnostics) apply to every
 document in this family, and so do those of the families
 [§2](#envelope) declares as dependencies. This family adds:
 
@@ -815,9 +815,9 @@ document in this family, and so do those of the families
 An implementation conforms to this specification when it produces the declared
 outcome for every case in [this family's corpus](conformance/), and in the
 corpora of core and of the families [§2](#envelope) declares, at the releases
-the release records ([core v2 §8](../../core/v2/spec.md#conformance)). It MUST
+the release records ([core v2 §8](../core/spec.md#conformance)). It MUST
 declare the validation scope it claims, as
-[core v2 §8](../../core/v2/spec.md#conformance) requires. A skipped case is
+[core v2 §8](../core/spec.md#conformance) requires. A skipped case is
 never a passed one.
 
 The corpus carries listing's rules where this family applies them, reported at
@@ -834,7 +834,7 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 | Not supported | Why | How it closes |
 |---|---|---|
 | A person's own AI client acting as that person | It is the person's own tool: nobody sponsors it and the organization keeps no record of it, unlike an agent that acts as its sponsor ([§4.3](#acts-as)) | A later ADR deciding whether it is a kind of agent or a different document |
-| Listing an agent in the catalog | Sharing an agent definition is a separate decision ([ADR 0065](../../../docs/adr/0065-an-agent-is-a-document-family.md) §10); this version defines no relation between `agent.yaml` and a `listing.yaml` beside it | Define that relation, and what a listing of an agent presents |
+| Listing an agent in the catalog | Sharing an agent definition is a separate decision ([ADR 0065](../../docs/adr/0065-an-agent-is-a-document-family.md) §10); this version defines no relation between `agent.yaml` and a `listing.yaml` beside it | Define that relation, and what a listing of an agent presents |
 | A sponsor in the document | A sponsor is a person, and a public document carries no person's identifier ([§1.2](#platform-state)) | An optional field naming the sponsor by role |
 | Behaviour: prompts, schedules, workflows, tool policies | Not identity, and the harness's to hold | A separate document or field family, by ADR |
 | A part named by an item-local reference, or agreement between a hosted agent's parts and its blueprint | A part describes; the blueprint deploys ([§8](#parts)) | Admit an item-local `componentRef`, or add a semantic rule over a supplied blueprint |
@@ -850,9 +850,9 @@ fixture that appears to cover it.
 
 ## <a id="security"></a>15. Security considerations
 
-[Core v2 §11](../../core/v2/spec.md#security) applies in full: an agent
+[Core v2 §11](../core/spec.md#security) applies in full: an agent
 document is untrusted input, and listing's considerations for Markdown and
-media ([listing §10](../../listing/v2/spec.md#security)) apply to `charter` and
+media ([listing §10](../listing/spec.md#security)) apply to `charter` and
 `avatar`. This section adds what is specific to agents.
 
 **A document never holds a secret.** An author MUST NOT write a credential's
@@ -862,7 +862,7 @@ console, and a secret written in one is disclosed to every reader of each.
 [`AGENT-CRED-002`](#AGENT-CRED-002) closes the structural route; the plain-text
 fields remain the author's responsibility, and an implementation that finds a
 recognisable credential in one SHOULD refuse the document and MUST NOT echo the
-value in a diagnostic ([core v2 §11](../../core/v2/spec.md#security)).
+value in a diagnostic ([core v2 §11](../core/spec.md#security)).
 
 **A document never identifies a person.** An author MUST NOT write a person's
 name, email address, chat member ID or account handle in an agent document. A

@@ -190,7 +190,7 @@ export function familyRole(name: string): FamilyRole {
 
 /** Every repository path belonging to one family version, repo-relative. */
 export interface FamilyPaths {
-  /** `specifications/<name>/<major>`. */
+  /** `specifications/<name>`: the working tree holds one major, the one `spec.md` declares. */
   readonly dir: string
   readonly spec: string
   /** `schemas/`, which a core family version must not carry. */
@@ -228,7 +228,7 @@ export interface FamilyPaths {
   readonly manifestKey: string
 }
 
-/** The parts of a family version directory, wherever that directory is. */
+/** The parts of a family's directory, wherever that directory is. */
 export type ReleaseDirPaths = Pick<
   FamilyPaths,
   | 'dir'
@@ -261,14 +261,24 @@ export function releaseDirPaths(dir: string): ReleaseDirPaths {
   }
 }
 
+/** The parts of a family that are directories of its own. */
+const FAMILY_PARTS = [
+  'schemas',
+  'examples',
+  'conformance',
+  'registry',
+  'interfaces',
+  'protocols',
+] as const satisfies readonly (keyof ReleaseDirPaths)[]
+
 export function familyPaths(name: string, major: string): FamilyPaths {
-  const dir = `${SPECIFICATIONS_ROOT}/${name}/${major}`
+  const dir = `${SPECIFICATIONS_ROOT}/${name}`
   return {
     ...releaseDirPaths(dir),
     bundle: `${DIST_DIR}/${name}/${major}/${name}.schema.json`,
     dependencies: `${dir}/dependencies.json`,
     changelog: `${dir}/CHANGELOG.md`,
-    readme: `${SPECIFICATIONS_ROOT}/${name}/README.md`,
+    readme: `${dir}/README.md`,
     manifestKey: dir,
   }
 }
@@ -434,8 +444,9 @@ const FAMILY_PART_SINCE: {
 const ABSENT_PARTS: { readonly [familyVersion: string]: readonly FamilyPart[] } = {}
 
 /**
- * Majors that are recorded and tagged but have no directory on `main`: the
- * **retired majors** (docs/adr/0038, docs/publication.md#retired-majors).
+ * Majors that are recorded and tagged but are not the one `spec.md` declares on
+ * `main`: the **retired majors** (docs/adr/0038, docs/adr/0089 §3,
+ * docs/publication.md#retired-majors).
  *
  * A retired major's releases stay exactly as published. Their tags, immutable
  * GitHub releases and ledger entries are untouched, and the site keeps serving
@@ -453,7 +464,7 @@ export const RETIRED_MAJORS: { readonly [family: string]: readonly string[] } = 
   listing: ['v1'],
 }
 
-/** Whether a family major is retired: released history with no working tree. */
+/** Whether a family major is retired: released history, which the working tree no longer holds. */
 export function isRetiredMajor(name: string, major: string): boolean {
   return (RETIRED_MAJORS[name] ?? []).includes(major)
 }
@@ -585,6 +596,29 @@ export function familyAtRef(
   return newest === undefined ? null : { dir: `${dir}/${newest}`, major: newest }
 }
 
+/**
+ * Refuse a release about to be tagged at `HEAD` whose version is of another major
+ * than the one its prose declares there (docs/adr/0089 §2). The directory no
+ * longer says which major it holds, so nothing else would notice version 3's
+ * prose going out as 2.18.0.
+ */
+export function assertDeclaredMajor(
+  repoRoot: string,
+  tag: string,
+  name: string,
+  major: string,
+  failures: Failures,
+): boolean {
+  const declared = familyAtRef(repoRoot, 'HEAD', name)?.major
+  if (declared === major) return true
+  failures.add(
+    `${tag}: ${familyPaths(name, major).spec} declares ${declared ?? 'nothing'} at HEAD, not ` +
+      `${major}. A new major version releases from a commit marked breaking, so that ` +
+      'release-please proposes a version of it.',
+  )
+  return false
+}
+
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 // A wrong depth does not fail loudly on its own: family discovery finds no
 // `specifications/` to walk, returns nothing, and every tool reports success.
@@ -622,7 +656,7 @@ export interface Family {
   readonly repoRoot: string
   /** Family name, e.g. `component`. */
   readonly name: string
-  /** Major-version directory, e.g. `v2`. */
+  /** The major version its `spec.md` declares, e.g. `v2`. */
   readonly major: string
   /** `core` for the schema-less base family, `kind` for every other. */
   readonly role: FamilyRole
@@ -632,7 +666,7 @@ export interface Family {
    * such a family rather than reporting it.
    */
   readonly hasSchema: boolean
-  /** Absolute path to `specifications/<name>/<major>`. */
+  /** Absolute path to `specifications/<name>`. */
   readonly dir: string
   /** Absolute path to `schemas/`. */
   readonly schemasDir: string
@@ -649,7 +683,6 @@ export interface Family {
 }
 
 const DIR_NAME = /^[a-z][a-z0-9-]*$/
-const MAJOR_DIR = /^v\d+$/
 
 function listDirs(parent: string): string[] {
   let entries: string[]
@@ -662,16 +695,18 @@ function listDirs(parent: string): string[] {
 }
 
 /**
- * Discover every `specifications/<family>/v<major>` tree, core first.
+ * Discover every `specifications/<family>` tree, core first. Each holds one
+ * major version, the one the title of its `spec.md` declares (docs/adr/0089 §2).
  *
  * Core leads because every kind family is built on it: a report read top to
  * bottom states the shared rules before the ones that narrow them. The rest
- * follow in name order, then major order.
+ * follow in name order.
  *
- * Returns an empty array when no family tree has been authored yet. A
- * `specifications/` that has children but yields no family is not that state:
- * it is a layout this function no longer recognises, and answering "nothing to
- * check" there would turn every tool green, so it throws.
+ * Returns an empty array when no family tree has been authored yet. A directory
+ * under `specifications/` that declares no major version is not that state: it
+ * is a layout this function no longer recognises, and passing over it would
+ * leave a family unchecked, so it throws. So does a directory inside a family
+ * that is no part of one, such as a `v2/` a branch cut before the move brings back.
  */
 export function discoverFamilies(repoRoot: string = REPO_ROOT): Family[] {
   const specificationsDir = inRepo(repoRoot, SPECIFICATIONS_ROOT)
@@ -683,42 +718,53 @@ export function discoverFamilies(repoRoot: string = REPO_ROOT): Family[] {
         `${SPECIFICATIONS_ROOT}/${name}: family directory must be lowercase kebab-case`,
       )
     }
-    for (const major of listDirs(join(specificationsDir, name))) {
-      if (!MAJOR_DIR.test(major)) {
-        throw new Error(
-          `${SPECIFICATIONS_ROOT}/${name}/${major}: version directory must match v<MAJOR>`,
-        )
-      }
-      const paths = familyPaths(name, major)
-      const srcDir = inRepo(repoRoot, paths.src)
-      families.push({
-        repoRoot,
-        name,
-        major,
-        role: familyRole(name),
-        hasSchema: existsSync(srcDir),
-        dir: inRepo(repoRoot, paths.dir),
-        schemasDir: inRepo(repoRoot, paths.schemas),
-        srcDir,
-        examplesDir: inRepo(repoRoot, paths.examples),
-        specPath: inRepo(repoRoot, paths.spec),
-        bundlePath: inRepo(repoRoot, paths.bundle),
-        bundleUrl: bundleUrl(name, major),
-        conformanceDir: inRepo(repoRoot, paths.conformance),
-      })
+    const spec = releaseDirPaths(`${SPECIFICATIONS_ROOT}/${name}`).spec
+    const specPath = inRepo(repoRoot, spec)
+    const major = existsSync(specPath) ? declaredMajor(readFileSync(specPath, 'utf8')) : null
+    if (major === null) {
+      throw new LayoutError(
+        `${spec}: must open with a title that declares the family's major version, such as ` +
+          '"# Musher Component Document Specification, version 2"',
+      )
     }
+    const paths = familyPaths(name, major)
+    const parts = new Set(FAMILY_PARTS.map((part) => paths[part]))
+    for (const inside of listDirs(inRepo(repoRoot, paths.dir))) {
+      if (!parts.has(`${paths.dir}/${inside}`))
+        throw new LayoutError(`${paths.dir}/${inside}: not a part of a family, so nothing reads it`)
+    }
+    const srcDir = inRepo(repoRoot, paths.src)
+    families.push({
+      repoRoot,
+      name,
+      major,
+      role: familyRole(name),
+      hasSchema: existsSync(srcDir),
+      dir: inRepo(repoRoot, paths.dir),
+      schemasDir: inRepo(repoRoot, paths.schemas),
+      srcDir,
+      examplesDir: inRepo(repoRoot, paths.examples),
+      specPath,
+      bundlePath: inRepo(repoRoot, paths.bundle),
+      bundleUrl: bundleUrl(name, major),
+      conformanceDir: inRepo(repoRoot, paths.conformance),
+    })
   }
-  if (families.length === 0 && names.length > 0) {
-    throw new LayoutError(
-      `${SPECIFICATIONS_ROOT}/ holds ${names.join(', ')} but no family version was found. ` +
-        `Expected ${SPECIFICATIONS_ROOT}/<family>/v<MAJOR>/.`,
-    )
-  }
-  // Stable: `names` and each major list are already sorted.
+  // Stable: `names` is already sorted.
   return [
     ...families.filter((family) => family.role === 'core'),
     ...families.filter((family) => family.role === 'kind'),
   ]
+}
+
+/**
+ * A family version's prose in the working tree, or null where the tree holds no
+ * such family, or another major version of it.
+ */
+export function workingSpec(repoRoot: string, name: string, major: string): string | null {
+  const path = inRepo(repoRoot, familyPaths(name, major).spec)
+  const markdown = existsSync(path) ? readFileSync(path, 'utf8') : null
+  return markdown !== null && declaredMajor(markdown) === major ? markdown : null
 }
 
 /**

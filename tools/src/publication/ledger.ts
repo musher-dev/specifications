@@ -6,7 +6,7 @@
  *     "releases": {
  *       "component/v2.0.0": {
  *         "bundleSha256": "<sha256 of the bytes served at the pinned URL>",
- *         "path": "specifications/component/v2",
+ *         "path": "specifications/component",
  *         "requires": { "core": "2.0.0" },
  *         "tree": "<git tree id of path at the tagged commit>"
  *       },
@@ -41,7 +41,7 @@ export { LEDGER_FILE }
 
 /** One recorded release. */
 export interface LedgerEntry {
-  /** Repo-relative family version directory the release was cut from. */
+  /** Repo-relative directory of the family at the tag the release was cut from. */
   readonly path: string
   /** Git's tree id for `path` at the tagged commit. */
   readonly tree: string

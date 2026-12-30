@@ -23,21 +23,6 @@ const COMPONENT = familyPaths('component', 'v1')
 const { fixture, released, p, release } = siteFixtures()
 
 describe('assembleSite', () => {
-  test('a ref carrying no spec.md renders no prose page and offers no link to one', () => {
-    const fx = fixture()
-    fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
-    fx.commit('feat(component): a bundle with no prose beside it')
-
-    const site = join(fx.root, 'site')
-    assembleSite({ repoRoot: fx.root, siteDir: site })
-    expect(servedPaths(site)).not.toContain('/reference/component/v1/spec/index.html')
-    // Not a bare '/spec/' or 'spec.md': the GitHub source link to the prose may
-    // legitimately remain. What must be absent is the on-origin page.
-    expect(readSite(fx, 'reference', 'component', 'v1', 'index.html')).not.toContain(
-      'href="/reference/component/v1/spec/"',
-    )
-  })
-
   test('a pending release is left out under ALLOW_PENDING_RELEASES, and fails the build without it', async () => {
     const fx = await released()
     p().releaseKind(
@@ -261,7 +246,7 @@ describe('assembleSite', () => {
     }
   })
 
-  test('a release is recorded against the family version directory it was built from', async () => {
+  test('a release is recorded against the directory it was built from', async () => {
     const fx = await released()
 
     // No bundle is tracked, so the ledger names where the release's sources

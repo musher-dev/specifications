@@ -25,7 +25,7 @@ describe('changedRequirements', () => {
     const problems = changedRequirements(declare('It MUST be v3.'), accepted, cited)
     expect(problems).toHaveLength(1)
     expect(problems[0]).toContain('CORE-ENV-001 was reworded')
-    expect(problems[0]).toContain('listing/v2/conformance/structural/021-missing')
+    expect(problems[0]).toContain('listing/conformance/structural/021-missing')
     expect(problems[0]).toContain('task requirements:accept -- CORE-ENV-001')
   })
 

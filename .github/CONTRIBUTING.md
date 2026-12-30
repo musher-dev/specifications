@@ -8,7 +8,7 @@ for an ordinary codebase.
 
 The [README](../README.md) routes you by task under "I want to…": use a schema,
 implement a validator, change a specification, or understand a decision. To
-change a specification, read what a family version holds in
+change a specification, read what a family holds in
 [specifications/README.md](../specifications/README.md#anatomy), then continue
 below.
 
@@ -28,7 +28,7 @@ below.
    the one pre-publication exception, are in
    [Governance → Compatibility review](../docs/governance.md#compatibility-review).
 5. **Shared rules live in core.** A family cites the
-   [core specification](../specifications/core/v2/spec.md). It does not restate
+   [core specification](../specifications/core/spec.md). It does not restate
    core's rules. What core is, and why it has no schema, is in
    [How the families relate](../specifications/README.md#how-the-families-relate).
 
@@ -68,21 +68,21 @@ tool's own flag. Adding one has a fixed shape, which that page describes.
 
 ```sh
 # 1. State the rule in the prose first. spec.md is where the rule is defined.
-$EDITOR specifications/component/v2/spec.md
+$EDITOR specifications/component/spec.md
 
 # 2. Express it in the authored modules
-$EDITOR specifications/component/v2/schemas/src/component.schema.json
+$EDITOR specifications/component/schemas/src/component.schema.json
 
 # 3. Optional: build the bundle into dist/ to read it. Every check builds it in memory.
 task bundle
 
-# 4. Add cases proving the new behaviour, in that family version's corpus.
+# 4. Add cases proving the new behaviour, in that family's corpus.
 #    <NNN> is the next free number in the phase: list the directory to find it.
-ls specifications/component/v2/conformance/structural/
-mkdir -p specifications/component/v2/conformance/structural/<NNN>-my-new-rule
+ls specifications/component/conformance/structural/
+mkdir -p specifications/component/conformance/structural/<NNN>-my-new-rule
 
 # 5. Index every new case in the corpus's cases.json. An unindexed case runs nowhere.
-$EDITOR specifications/component/v2/conformance/cases.json
+$EDITOR specifications/component/conformance/cases.json
 
 # 6. Verify
 task check
@@ -108,8 +108,8 @@ A case is a `case.yaml` when the rule is decided by reading one document. It is 
 as a slug checked against its directory or a reference checked against a file.
 See [docs/conformance.md](../docs/conformance.md#case-trees).
 
-A case lives inside the family version it tests, at
-`specifications/<family>/v<N>/conformance/`. A commit that adds or corrects a
+A case lives inside the family it tests, at
+`specifications/<family>/conformance/`. A commit that adds or corrects a
 case therefore enters that family's release, like a change to its prose or
 schema (see [Commit messages](#commit-messages)).
 
@@ -184,12 +184,11 @@ disagrees with it.
 ### How a commit reaches a release
 
 [release-please](https://github.com/googleapis/release-please) keeps eight
-packages, one per family version: `specifications/core/v2`,
-`specifications/component/v2`, `specifications/blueprint/v2`,
-`specifications/listing/v2`, `specifications/agent/v2`,
-`specifications/desk/v2`, `specifications/project/v2` and
-`specifications/computer-template/v2`. v1 is a retired major of the first four
-and has no package
+packages, one per family: `specifications/core`, `specifications/component`,
+`specifications/blueprint`, `specifications/listing`, `specifications/agent`,
+`specifications/desk`, `specifications/project` and
+`specifications/computer-template`. Each holds the major version its `spec.md`
+declares, v2 today. v1 is a retired major of the first four and has no package
 ([Publication → Retired majors](../docs/publication.md#retired-majors)); the
 agent, desk, project and computer-template families start at v2 and have no v1
 ([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
@@ -198,17 +197,19 @@ agent, desk, project and computer-template families start at v2 and have no v1
 [ADR 0085](../docs/adr/0085-a-computer-template-is-a-document-family.md) §2). It
 assigns a commit to a package by the **paths the commit changes**, not by its
 scope. The scope only labels the area for a reader.
-A family version's conformance corpus sits inside its package, so a case change
-releases the family just as a prose or schema change does.
+A family's conformance corpus sits inside its package, so a case change releases
+the family just as a prose or schema change does. Its `README.md` sits there too
+and is in no release, so a change to that file alone takes a type that releases
+nothing, such as `chore`. `task check:title` fails otherwise.
 
 Pick the type by what the change does to a package:
 
-| Change under `specifications/<family>/v<N>/` | Type | Releases |
+| Change under `specifications/<family>/` | Type | Releases |
 |---|---|---|
 | Adds a field, a rule, or a case pinning a new rule | `feat` | Yes |
 | Corrects a rule, a schema, or a case that was wrong | `fix` | Yes |
 | Changes prose without changing a rule | `docs` | Yes |
-| Changes nothing a release asserts | `refactor`, `chore`, `test`, `ci`, `build`, `style`, `perf` | No |
+| Changes nothing a release asserts, such as the family's `README.md` | `refactor`, `chore`, `test`, `ci`, `build`, `style`, `perf` | No |
 | Reverts an earlier commit | `revert` | No |
 
 `revert` releases nothing, because `.github/release-please/config.json` gives it

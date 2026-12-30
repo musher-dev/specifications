@@ -235,7 +235,7 @@ tasks:
       - task: setup:prose
     cmds:
       # The files are the ones the config's styled section matches: every
-      # README, the guides under docs/ and the v2 specifications, without the
+      # README, the guides under docs/ and the specifications, without the
       # decision records, release-please's CHANGELOGs or the two generated
       # pages, docs/traceability.md and docs/terminology.md. Vale's globs match
       # the paths it is given, so it runs from the repository root. Vale exits
@@ -244,7 +244,7 @@ tasks:
       # specification would pass every one unread, so one left out fails too.
       - |
         set -eu
-        specs='specifications/*/v2/*.md'
+        specs='specifications/*/spec.md'
         missed="$(git ls-files --cached --others --exclude-standard -- \
           ':(glob)specifications/**/spec.md' ":(exclude,glob)${specs}")"
         if [ -n "${missed}" ]; then

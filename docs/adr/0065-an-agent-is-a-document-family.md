@@ -95,7 +95,7 @@ API, and the document never carries it:
 The left column passes ADR 0019's category test where a provisioned instance
 fails it. An agent document is written by hand, reviewed and versioned in a
 repository, and identified by its path: `agent.yaml` is an item document
-([core v2 §4.1](../../specifications/core/v2/spec.md#item-directory)), and
+([core v2 §4.1](../../specifications/core/spec.md#item-directory)), and
 `CORE-ITEM-001` binds its `metadata.slug` to the directory holding it, so the
 family's identity rule has its second operand. Nothing in it becomes real when
 something is provisioned. The right column is exactly what ADR 0019 sent to the

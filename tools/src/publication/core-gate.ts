@@ -176,10 +176,8 @@ function lineOf(version: string): string {
 }
 
 /**
- * The non-merge commits in `from..to` that touch one core major, classified.
- * A releasable commit anywhere else does not count. The major is required:
- * every core major lives in its own directory, so no default could be right
- * for more than one of them.
+ * The non-merge commits in `from..to` that touch core, classified. A releasable
+ * commit anywhere else does not count.
  */
 export function coreCommitsBetween(
   repoRoot: string,
@@ -227,7 +225,7 @@ export function citedCoreLine(markdown: string, label: string, failures: Failure
 /** A kind family release recorded, or about to be, and not yet tagged. */
 export interface PendingKindRelease {
   readonly tag: string
-  /** The family version directory, which is also its manifest key. */
+  /** The family's directory, which is also its manifest key. */
   readonly path: string
   readonly requiresCore: string
 }

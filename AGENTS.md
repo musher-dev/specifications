@@ -17,7 +17,7 @@ The CLI, the platform API and every SDK implement what is defined here.
 ## Non-negotiables
 
 1. **Edit sources, never build output.** Schemas are authored in
-   `specifications/<family>/v<N>/schemas/src/`. Bundles, `catalog.json` and
+   `specifications/<family>/schemas/src/`. Bundles, `catalog.json` and
    `dist/` are build output, and `task check:generated` fails if any of them is
    tracked. `site/` is build output too: `check:generated` does not cover it,
    but `task check:config` fails if it is tracked, because `ROOT_ENTRIES` does
@@ -38,8 +38,8 @@ The CLI, the platform API and every SDK implement what is defined here.
    [How the families relate](specifications/README.md#how-the-families-relate).
    See [ADR 0022](docs/adr/0022-the-musher-document-core-specification.md).
 5. **Validation never becomes stricter inside a major version.** A breaking
-   change needs a new `v<N>` directory, *except* inside ADR 0005 §1's
-   pre-publication window. That window drops the directory and the migration
+   change needs a new major version, *except* inside ADR 0005 §1's
+   pre-publication window. That window drops the new major and the migration
    note, but not maintainer approval or the breaking-change declaration.
    `git tag -l '<family>/*'` decides which case applies, and `task check:compat`
    guards every released version that has a directory on `main`. A
@@ -82,7 +82,7 @@ The CLI, the platform API and every SDK implement what is defined here.
     does not change**, except to retarget a relative link whose target moved:
     [Accepted ADRs do not change](docs/adr/README.md#accepted-adrs-do-not-change).
 12. **release-please assigns commits by path, not by scope.** A `feat`, `fix` or
-    `docs` commit under `specifications/<family>/v<N>/` enters that family's
+    `docs` commit under `specifications/<family>/` enters that family's
     next release, whatever its scope says. Use `refactor`, `chore`, `test`,
     `ci` or `build` for a change there that should release nothing. `main`
     squash-merges under the pull request title, so a pull request carrying more
@@ -97,7 +97,7 @@ the generated `/reference/` pages are informative; see
 ## Where things are
 
 ```
-specifications/   one directory per family; each major version, v<N>/, releases under its own tag prefix
+specifications/   one directory per family, each released under its own tag prefix
 docs/             guides, governance, the fixture format, traceability, and decisions
 tools/            non-normative build and check scripts (Bun and TypeScript)
 tests/            the one list of checks, and what runs them
@@ -109,8 +109,8 @@ AGENTS.md         the brief for every coding agent, Claude Code included
 published.json    append-only ledger of every release (docs/publication.md#the-ledger)
 ```
 
-- [Anatomy of a family version](specifications/README.md#anatomy): what
-  `specifications/<family>/v<N>/` holds
+- [Anatomy of a family](specifications/README.md#anatomy): what
+  `specifications/<family>/` holds
 - [Repository conventions](docs/conventions.md): naming for directories,
   modules, `$id`s and case IDs. Field and value naming is
   [ADR 0007](docs/adr/0007-naming-conventions.md)

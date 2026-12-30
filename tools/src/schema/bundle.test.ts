@@ -212,7 +212,7 @@ describe('the DNS-label grammar', () => {
 
   test('is never read from a core major the family does not cite', () => {
     const { family } = grammarSources('v2', 'v1', '<a id="label-grammar"></a>')
-    expect(() => buildBundle(family)).toThrow(/DNS-label grammar is missing from .*core\/v2/)
+    expect(() => buildBundle(family)).toThrow(/a core grammar of core v2, but .* declares v1/)
   })
 
   test('the retired marker is refused', () => {
@@ -229,6 +229,7 @@ describe('the DNS-label grammar', () => {
 
   test('is read from a commit that kept the family in either layout', () => {
     const { fx, family } = grammarSources('v2', 'v2', '<a id="label-grammar"></a>')
+    fx.nestFamilies()
     fx.commit('feat(component): under v2/')
     const nested = fx.head()
     fx.flattenFamilies()

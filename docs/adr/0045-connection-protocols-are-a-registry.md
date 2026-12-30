@@ -209,7 +209,7 @@ app.
 
 **Optional mode-specific members.** One protocol with `appToken` and
 `signingSecret` optional. It was rejected because an output may only forward
-a guaranteed member ([`COMP-OUT-003`](../../specifications/component/v2/spec.md#COMP-OUT-003)),
+a guaranteed member ([`COMP-OUT-003`](../../specifications/component/spec.md#COMP-OUT-003)),
 so a component could not hand either secret on, and a later change to required
 would be breaking.
 

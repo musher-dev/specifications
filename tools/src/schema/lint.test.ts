@@ -195,20 +195,6 @@ describe('lintFamilies', () => {
     expect(messages.join('\n')).not.toContain('requirements.schema.json')
   })
 
-  test('fails a specification whose title does not declare its major version', () => {
-    for (const title of ['# Musher Document Core', '# Musher Document Core, version 2']) {
-      const fx = new FixtureRepo()
-      repo = fx
-      fx.writeCoreSkeleton('v1')
-      fx.writeFile(familyPaths(CORE_FAMILY, 'v1').spec, `${title}\n`)
-      const { failures, messages } = collecting()
-      lintFamilies(fx.root, failures)
-      expect(messages).toHaveLength(1)
-      expect(messages[0]).toContain('the title must declare major version 1')
-      fx.cleanup()
-    }
-  })
-
   test('lints a kind root module for its envelope', () => {
     const fx = new FixtureRepo()
     repo = fx
@@ -218,7 +204,7 @@ describe('lintFamilies', () => {
       title: 'Musher Listing Document',
       ...envelope({ additionalProperties: true }),
     }
-    fx.writeFile(`${familyPaths('listing', 'v1').src}/listing.schema.json`, JSON.stringify(doc))
+    fx.writeSources('listing', 'v1', doc)
     const { failures, messages } = collecting()
     expect(lintFamilies(fx.root, failures).moduleCount).toBe(1)
     expect(messages.some((m) => m.includes('"additionalProperties": false at the root'))).toBe(true)

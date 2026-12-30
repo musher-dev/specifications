@@ -799,7 +799,7 @@ function main(): void {
     console.log(
       `> **${narrowing} change(s) can reject a document that validates today.** ` +
         'That is a breaking change: it needs maintainer approval, a `BREAKING CHANGE:` ' +
-        'trailer and a new `v<N>` directory.\n',
+        'trailer and a new major version, which the title of `spec.md` declares.\n',
     )
   } else {
     console.log('> No change here rejects a document that validates today.\n')

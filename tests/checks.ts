@@ -84,7 +84,7 @@ export const CHECKS: readonly Check[] = [
     task: 'check:prose',
     group: 'lint',
     proves:
-      'Vale raises no alert on a README, a guide under `docs/` or a v2 specification (COPY-01..COPY-04). Decision records, CHANGELOGs and the two generated pages are left out',
+      'Vale raises no alert on a README, a guide under `docs/` or a specification (COPY-01..COPY-04). Decision records, CHANGELOGs and the two generated pages are left out',
   },
   { task: 'check:workflow', group: 'lint', proves: 'actionlint finds no fault in a workflow' },
   {
