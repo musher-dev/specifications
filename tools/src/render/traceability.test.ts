@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 describe('buildMatrix', () => {
-  test('puts a core section first, then each kind family in name order', () => {
+  test('puts a core section first, then each family in name order', () => {
     const fx = new FixtureRepo()
     repo = fx
     fx.writeSpec(
@@ -62,7 +62,7 @@ describe('buildMatrix', () => {
       '## <a id="workload"></a><a id="type"></a>5. The shape\n\n<a id="COMP-TYPE-001"></a>rule\n',
     )
     const matrix = buildMatrix(fx.root)
-    const spec = repoLink(dirname(TRACEABILITY_FILE), familyPaths('component', 'v1', fx.root).spec)
+    const spec = repoLink(dirname(TRACEABILITY_FILE), familyPaths('component', 'v1').spec)
     expect(matrix).toContain(`[§The shape](${spec}#workload)`)
     expect(matrix).not.toContain('<a id="type">')
   })

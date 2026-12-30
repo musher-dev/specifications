@@ -1,24 +1,18 @@
 /**
- * `check:published`, offline: the three states in `verifyPublications`, the
- * ledger's field rules, and both forms of the core gate.
+ * `check:published`, offline, over releases of one family: what `verifyPublications`
+ * holds each to, and the ledger's field rules. `pack-release.test.ts` has packs.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { git } from '../lib/git.ts'
-import { Failures, familyPaths, LEDGER_FILE } from '../lib/layout.ts'
-import { pinnedBundle } from '../schema/bundle.ts'
-import { gitReader } from '../schema/sources.ts'
-import { FixtureRepo, RELEASE_SECTIONS } from '../testing/fixture.ts'
+import { Failures, LEDGER_FILE } from '../lib/layout.ts'
+import { FixtureRepo } from '../testing/fixture.ts'
 import type { Pipeline } from '../testing/pipeline.ts'
 import { pipelineTemplate, releaseComponent, releaseCore } from '../testing/template.ts'
 import { type LedgerEntry, readLedger, serializeLedger } from './ledger.ts'
-import { record } from './record.ts'
-import { sha256 } from './releases.ts'
 import { verifyPublications } from './verify.ts'
-
-const COMPONENT = familyPaths('component', 'v1')
 
 let repo: FixtureRepo | null = null
 let scratch: string | null = null
@@ -53,43 +47,6 @@ function verify(root: string): { failures: string[]; warnings: string[] } {
   const warnings: string[] = []
   verifyPublications(root, failures, warnings)
   return { failures: [...failures.messages], warnings }
-}
-
-/** Commit component sources at `version`, ready to record. */
-function prepare(fx: FixtureRepo, version: string, extra: object = {}): void {
-  fx.writeFamilySkeleton('component', 'v1')
-  if (!fx.hasBindings(COMPONENT.spec)) fx.writeSpec('component', 'v1', fx.kindSpec('component'))
-  fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', extra as never))
-  fx.setManifestVersion(COMPONENT.manifestKey, version)
-  fx.commit(`feat(component): component ${version}`)
-}
-
-/**
- * Record a component release by hand, bypassing the core gate, then tag it:
- * the forgery a rewritten ledger or a tag cut outside the flow would produce.
- */
-function forge(fx: FixtureRepo, version: string, requiresCore = '1.0.0'): void {
-  const bundle = pinnedBundle({ name: 'component', major: 'v1', repoRoot: fx.root }, version, {
-    reader: gitReader(fx.root, 'HEAD'),
-  })
-  const ledger = readLedger(fx.root)
-  fx.writeFile(
-    LEDGER_FILE,
-    serializeLedger({
-      version: 2,
-      releases: {
-        ...ledger.releases,
-        [`component/v${version}`]: {
-          path: COMPONENT.dir,
-          tree: fx.treeId('HEAD', COMPONENT.dir),
-          bundleSha256: sha256(bundle as string),
-          requires: { core: requiresCore },
-        },
-      },
-    }),
-  )
-  fx.commit(`chore(release): release component ${version}`)
-  fx.tag(`component/v${version}`)
 }
 
 describe('verifyPublications', () => {
@@ -132,13 +89,13 @@ describe('verifyPublications', () => {
   })
 
   test('a tagged entry absent from the tag’s own ledger fails', async () => {
-    const { fx } = await withCore()
-    prepare(fx, '1.0.0')
-    record(fx.root)
+    const { fx, p } = await withCore()
+    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
     const recorded = readFileSync(join(fx.root, LEDGER_FILE), 'utf8')
     // Tag first, record after: the order ADR 0006 §4 exists to rule out.
-    git(fx.root, ['checkout', '--', LEDGER_FILE])
-    fx.tag('component/v1.0.0')
+    fx.writeFile(LEDGER_FILE, git(fx.root, ['show', `core/v1.0.0:${LEDGER_FILE}`]))
+    fx.commit('chore(repo): not recorded yet')
+    fx.forceTag('component/v1.0.0', 'HEAD')
     fx.writeFile(LEDGER_FILE, recorded)
     fx.commit('chore(repo): record after the tag')
     expect(verify(fx.root).failures).toEqual([
@@ -146,55 +103,28 @@ describe('verifyPublications', () => {
     ])
   })
 
-  test('a pending entry passes, and goes stale when the branch moves without re-recording', async () => {
-    const { fx } = await withCore()
-    prepare(fx, '1.0.0')
-    record(fx.root)
-    fx.commit('chore(release): release component 1.0.0')
-    expect(verify(fx.root)).toEqual({ failures: [], warnings: [] })
-
-    fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', { description: 'moved' }))
-    fx.commit('feat(component): moved after recording')
-    const { failures } = verify(fx.root)
-    expect(failures).toEqual([
-      expect.stringContaining('at HEAD, but published.json records'),
-      expect.stringContaining('records bundleSha256'),
+  test('an entry whose tag is gone fails: no family has a release pending', async () => {
+    const { fx } = await withComponent()
+    git(fx.root, ['tag', '-d', 'component/v1.0.0'])
+    expect(verify(fx.root).failures).toEqual([
+      expect.stringContaining('component/v1.0.0 has no tag'),
     ])
   })
 
-  test('a pending entry whose manifest disagrees fails', async () => {
-    const { fx } = await withCore()
-    prepare(fx, '1.0.0')
-    record(fx.root)
-    fx.setManifestVersion(COMPONENT.manifestKey, '1.2.0')
-    fx.commit('chore: the manifest moved out from under the entry')
+  test('an entry that requires a release nobody recorded fails', async () => {
+    const { fx, p } = await withCore()
+    p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
+    const ledger = readLedger(fx.root)
+    const entry = ledger.releases['component/v1.0.0'] as LedgerEntry
+    const releases = {
+      ...ledger.releases,
+      'component/v1.0.0': { ...entry, requires: { core: '1.9.0' } },
+    }
+    fx.writeFile(LEDGER_FILE, serializeLedger({ ...ledger, releases }))
+    fx.commit('chore(repo): forge what it requires')
+    fx.forceTag('component/v1.0.0', 'HEAD')
     expect(verify(fx.root).failures).toEqual([
-      expect.stringContaining('only valid while its release is pending'),
-      expect.stringContaining('reads 1.2.0, which is neither tagged nor recorded'),
-    ])
-  })
-
-  test('an uncommitted change under a pending release warns', async () => {
-    const { fx } = await withCore()
-    prepare(fx, '1.0.0')
-    record(fx.root)
-    fx.commit('chore(release): release component 1.0.0')
-    fx.writeFile(`${COMPONENT.examples}/draft.yaml`, 'kind: COMPONENT\n')
-    expect(verify(fx.root)).toEqual({
-      failures: [],
-      warnings: [expect.stringContaining('has uncommitted changes')],
-    })
-  })
-
-  test('a pending entry fails the core gate after a releasable core commit', async () => {
-    const { fx } = await withCore()
-    prepare(fx, '1.0.0')
-    record(fx.root)
-    fx.commit('chore(release): release component 1.0.0')
-    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, amended\n')
-    fx.commit('fix(core): amend a rule')
-    expect(verify(fx.root).failures).toEqual([
-      expect.stringContaining('releasable commit(s) since core/v1.0.0'),
+      expect.stringContaining('core/v1.9.0, which it requires, has no ledger entry'),
     ])
   })
 
@@ -206,70 +136,19 @@ describe('verifyPublications', () => {
     doc.releases['component/v1.0.0'].bundleSha256 = null
     fx.writeFile(LEDGER_FILE, JSON.stringify(doc))
     expect(verify(fx.root).failures).toEqual([
-      expect.stringContaining('a kind family\'s "bundleSha256" must be a sha256 hex digest'),
+      expect.stringContaining('a family\'s "bundleSha256" must be a sha256 hex digest'),
       expect.stringContaining('core publishes no schema, so "bundleSha256" must be null'),
     ])
   })
 
-  describe('the tagged core gate', () => {
-    test('fails when the required core tag is not an ancestor of the release', async () => {
-      const { fx } = await withComponent()
-      fx.commit('chore: a later commit')
-      // Moved, not rewritten: the core tree and ledger entry still match.
-      fx.forceTag('core/v1.0.0', 'HEAD')
-      expect(verify(fx.root).failures).toEqual([
-        expect.stringContaining('core/v1.0.0 is not an ancestor of it'),
-      ])
-    })
-
-    test('does not reclassify history: a releasable core commit before the release is stage’s to refuse', async () => {
-      const { fx } = await withCore()
-      fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, extended\n')
-      fx.commit('feat(core): a rule core never released')
-      prepare(fx, '1.0.0')
-      forge(fx, '1.0.0')
-      expect(verify(fx.root).failures).toEqual([])
-    })
-
-    test('a later config change that unhides a type does not fail an existing tagged release', async () => {
-      const { fx, p } = await withCore()
-      fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, tidied\n')
-      fx.commit('chore(core): tidy')
-      p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
-      expect(verify(fx.root)).toEqual({ failures: [], warnings: [] })
-
-      fx.writeReleaseConfig(
-        RELEASE_SECTIONS.map((s) => (s.type === 'chore' ? { type: 'chore' } : s)),
-      )
-      fx.commit('ci(repo): show maintenance in the changelog')
-      expect(verify(fx.root)).toEqual({ failures: [], warnings: [] })
-    })
-  })
-
-  describe('a manifest version neither tagged nor recorded', () => {
-    test('fails on the release branch, and still fails once tagged without an entry', async () => {
-      const { fx } = await withCore()
-      // The release pull request before release.yml's ledger job has pushed its entry.
-      prepare(fx, '1.0.0')
-      expect(verify(fx.root).failures).toEqual([
-        expect.stringContaining(
-          `${COMPONENT.manifestKey} reads 1.0.0, which is neither tagged nor recorded`,
-        ),
-      ])
-
-      // Merged and tagged anyway: now it is a tag with no entry.
-      fx.tag('component/v1.0.0')
-      expect(verify(fx.root).failures).toEqual([
-        expect.stringContaining('component/v1.0.0 is tagged but absent from published.json'),
-      ])
-    })
-
-    test('0.0.0 is never released, so it is never unrecorded', async () => {
-      const { fx } = await withCore()
-      fx.setManifestVersion(COMPONENT.manifestKey, '0.0.0')
-      fx.commit('chore(repo): an unreleased package')
-      expect(verify(fx.root).failures).toEqual([])
-    })
+  test('fails when the required core tag is not an ancestor of the release', async () => {
+    const { fx } = await withComponent()
+    fx.commit('chore: a later commit')
+    // Moved, not rewritten: the core tree and ledger entry still match.
+    fx.forceTag('core/v1.0.0', 'HEAD')
+    expect(verify(fx.root).failures).toEqual([
+      expect.stringContaining('core/v1.0.0 is not an ancestor of it'),
+    ])
   })
 
   test('a shallow clone with recorded releases and no tags fails', async () => {

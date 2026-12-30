@@ -6,12 +6,11 @@
  * It lists every interface `.repo/outputs.toml` says the archive's bundle output
  * delivers, each with every archive member that holds it and that member's
  * SHA-256, so a repository that vendors the archive can prove its copy offline
- * (DEPS-05). A kind family's schema is one member, the bundle; a registry is
- * one member per file. Core's archive carries a record from the release that
- * first delivers an interface. The declarations are read at the tag being
+ * (DEPS-05). A family's schema is one member, the bundle; a registry is
+ * one member per file. The declarations are read at the tag being
  * staged, like every other byte of a release.
  *
- * This repository's own record, with the dependency closure, sits beside it as
+ * This repository's own record, the ledger entry, sits beside it as
  * `specification.json` (docs/adr/0023 §6).
  *
  * NON-NORMATIVE, like everything under tools/.
@@ -33,11 +32,6 @@ export interface Declarations {
   /** The repository's name (`REPOSITORY_NAME`). */
   readonly repository: string
   readonly interfaces: readonly DeclaredInterface[]
-}
-
-/** The bundle output that delivers a family's release archive, as `.repo/outputs.toml` names it. */
-export function releaseOutputId(family: string): string {
-  return `${family}-release`
 }
 
 /** The bundle output that delivers a pack, and with it every interface (docs/adr/0091 §6). */

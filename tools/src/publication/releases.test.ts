@@ -3,7 +3,7 @@
  * differ in `$id` and nothing else.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { buildBundle, pinnedBundle } from '../schema/bundle.ts'
+import { buildBundle } from '../schema/bundle.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import {
   aliasUrl,
@@ -106,12 +106,11 @@ describe('stampId', () => {
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', { minProperties: 1 }))
     const family = { name: 'component', major: 'v1', repoRoot: fx.root }
     const alias = buildBundle(family) as string
-    const pinned = pinnedBundle(family, '1.0.0') as string
+    const url = pinnedUrl(parseReleaseTag('component/v1.0.0') as Release)
+    const pinned = buildBundle(family, { id: url }) as string
 
     expect(pinned).not.toBe(alias)
     expect(stampId(pinned, aliasUrl('component', 'v1'))).toBe(alias)
-    expect(
-      stampId(Buffer.from(alias), pinnedUrl(parseReleaseTag('component/v1.0.0') as Release)),
-    ).toBe(pinned)
+    expect(stampId(Buffer.from(alias), url)).toBe(pinned)
   })
 })

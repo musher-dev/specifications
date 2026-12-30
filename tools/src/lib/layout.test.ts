@@ -12,9 +12,9 @@ import { join, relative, sep } from 'node:path'
 import { FixtureRepo } from '../testing/fixture.ts'
 import {
   CORE_FAMILY,
-  conformanceFormatFile,
   conformanceLink,
   declaredMajor,
+  directoryFamily,
   discoverFamilies,
   discoverKinds,
   familyAtRef,
@@ -24,10 +24,10 @@ import {
   isRetiredMajor,
   LayoutError,
   LEDGER_FILE,
-  manifestFamily,
   PART_SINCE,
   REPO_ROOT,
   RETIRED_MAJORS,
+  releaseDirPaths,
   requireAtRef,
   requireFileAtRef,
   requireTreeAtRef,
@@ -113,58 +113,45 @@ describe('the layout guard', () => {
 
 describe('familyPaths', () => {
   test('names every part of a family version, repo-relative', () => {
-    const fx = new FixtureRepo()
-    repo = fx
-    fx.writeFamilySkeleton('component', 'v1')
-    fx.layOut('flat')
-    expect(familyPaths('component', 'v1', fx.root)).toEqual({
-      dir: 'specifications/component',
-      spec: 'specifications/component/spec.md',
-      schemas: 'specifications/component/schemas',
-      src: 'specifications/component/schemas/src',
-      bundle: 'dist/component/v1/component.schema.json',
-      examples: 'specifications/component/examples',
-      conformance: 'specifications/component/conformance',
-      registry: 'specifications/component/registry',
-      interfaces: 'specifications/component/interfaces',
-      protocols: 'specifications/component/protocols',
-      readme: 'specifications/component/README.md',
-      manifestKey: 'specifications/component',
-    })
-  })
-
-  test('follows the tree to families/, where the schema has no src/ and core is not', () => {
-    const fx = new FixtureRepo()
-    repo = fx
-    fx.writeCoreSkeleton('v1')
-    fx.writeFamilySkeleton('component', 'v1')
-    fx.layOut('families')
     const dir = 'specifications/families/component'
-    expect(familyPaths('component', 'v1', fx.root)).toMatchObject({
+    expect(familyPaths('component', 'v1')).toEqual({
       dir,
       spec: `${dir}/spec.md`,
       schemas: `${dir}/schemas`,
       src: `${dir}/schemas`,
       bundle: 'dist/component/v1/component.schema.json',
-      manifestKey: dir,
+      examples: `${dir}/examples`,
+      conformance: `${dir}/conformance`,
+      registry: `${dir}/registry`,
+      interfaces: `${dir}/interfaces`,
+      protocols: `${dir}/protocols`,
+      readme: `${dir}/README.md`,
     })
-    expect(familyPaths('listing', 'v1', fx.root).dir).toBe('specifications/families/listing')
-    expect(familyPaths(CORE_FAMILY, 'v1', fx.root).dir).toBe('specifications/core')
+    expect(familyPaths(CORE_FAMILY, 'v1').dir).toBe('specifications/core')
   })
 
-  test('the manifest key and the prose path name their family, in every layout', () => {
+  test('a release recorded in a layout before is read at its schemas/src/', () => {
+    for (const dir of ['specifications/component', 'specifications/component/v1'])
+      expect(releaseDirPaths(dir)).toMatchObject({
+        spec: `${dir}/spec.md`,
+        schemas: `${dir}/schemas`,
+        src: `${dir}/schemas/src`,
+      })
+  })
+
+  test('the directory and the prose path name their family, in every layout', () => {
     for (const dir of [
       'specifications/families/listing',
       'specifications/listing',
       'specifications/listing/v2',
     ]) {
-      expect(manifestFamily(dir)).toBe('listing')
+      expect(directoryFamily(dir)).toBe('listing')
       expect(specFamily(`${dir}/spec.md`)).toBe('listing')
       expect(specFamily(`${dir}/README.md`)).toBeNull()
     }
-    expect(manifestFamily('tools')).toBeNull()
-    expect(manifestFamily('specifications/families')).toBeNull()
-    expect(manifestFamily('specifications/listing/v2/examples')).toBeNull()
+    expect(directoryFamily('tools')).toBeNull()
+    expect(directoryFamily('specifications/families')).toBeNull()
+    expect(directoryFamily('specifications/listing/v2/examples')).toBeNull()
     expect(specFamily('specifications/listing/examples/spec.md')).toBeNull()
   })
 
@@ -172,38 +159,6 @@ describe('familyPaths', () => {
     expect(conformanceLink('docs', CORE_FAMILY, 'v1', 'parser/parser-001-x')).toBe(
       '../specifications/core/conformance/parser/parser-001-x/',
     )
-  })
-})
-
-describe('conformanceFormatFile', () => {
-  const OLD = 'docs/conformance.md'
-  const NEW = 'specifications/conformance.md'
-
-  test('finds the format where the tree and each ref keep it', () => {
-    const fx = new FixtureRepo()
-    repo = fx
-    fx.writeFile(OLD, '# Format\n')
-    fx.commit('docs(conformance): the format')
-    fx.tag('before')
-    fx.remove(OLD)
-    fx.writeFile(NEW, '# Format\n')
-    fx.commit('refactor(repo): beside the specifications')
-    expect(conformanceFormatFile(fx.root, 'before')).toBe(OLD)
-    expect(conformanceFormatFile(fx.root, 'HEAD')).toBe(NEW)
-    expect(conformanceFormatFile(fx.root)).toBe(NEW)
-  })
-
-  test('refuses a tree or a ref with none, or with two', () => {
-    const fx = new FixtureRepo()
-    repo = fx
-    fx.commit('chore: nothing')
-    expect(() => conformanceFormatFile(fx.root)).toThrow(LayoutError)
-    expect(() => conformanceFormatFile(fx.root, 'HEAD')).toThrow(/HEAD: .* neither exists/)
-    fx.writeFile(OLD, '# Format\n')
-    fx.writeFile(NEW, '# Format\n')
-    fx.commit('docs(conformance): twice')
-    expect(() => conformanceFormatFile(fx.root)).toThrow(/is in both/)
-    expect(() => conformanceFormatFile(fx.root, 'HEAD')).toThrow(/HEAD: .* is in both/)
   })
 })
 
@@ -272,25 +227,21 @@ describe('discoverFamilies', () => {
     expect(discoverFamilies(scratch)).toEqual([])
   })
 
-  test.each(['flat', 'families'] as const)(
-    'lists core first and the rest by name, with their schemas: %s',
-    (layout) => {
-      repo = new FixtureRepo()
-      repo.writeFamilySkeleton('listing', 'v1')
-      repo.writeSources('listing', 'v1', repo.bundleDoc('listing', 'v1'))
-      repo.writeFamilySkeleton('blueprint', 'v1')
-      repo.writeCoreSkeleton('v1')
-      repo.layOut(layout)
+  test('lists core first and the rest by name, with their schemas', () => {
+    repo = new FixtureRepo()
+    repo.writeFamilySkeleton('listing', 'v1')
+    repo.writeSources('listing', 'v1', repo.bundleDoc('listing', 'v1'))
+    repo.writeFamilySkeleton('blueprint', 'v1')
+    repo.writeCoreSkeleton('v1')
 
-      const families = discoverFamilies(repo.root)
-      expect(families.map((f) => `${f.name}:${f.role}:${f.hasSchema}`)).toEqual([
-        'core:core:false',
-        'blueprint:kind:false',
-        'listing:kind:true',
-      ])
-      expect(discoverKinds(repo.root).map((f) => f.name)).toEqual(['blueprint', 'listing'])
-    },
-  )
+    const families = discoverFamilies(repo.root)
+    expect(families.map((f) => `${f.name}:${f.role}:${f.hasSchema}`)).toEqual([
+      'core:core:false',
+      'blueprint:kind:false',
+      'listing:kind:true',
+    ])
+    expect(discoverKinds(repo.root).map((f) => f.name)).toEqual(['blueprint', 'listing'])
+  })
 
   test('throws for a directory that declares no major version, empty or in the layout before', () => {
     scratch = mkdtempSync(join(tmpdir(), 'musher-layout-'))
@@ -306,26 +257,27 @@ describe('discoverFamilies', () => {
     expect(() => discoverFamilies(fx.root)).toThrow('core/v2: not a part of a family')
   })
 
-  test('throws for a family in two places, and for core among the families', () => {
+  test('throws for a family outside families/, and for core inside it', () => {
     const fx = new FixtureRepo()
     repo = fx
     fx.writeFile('specifications/component/spec.md', '# Component, version 2\n')
-    fx.writeFile('specifications/families/component/spec.md', '# Component, version 2\n')
-    expect(() => discoverFamilies(fx.root)).toThrow('component is in both')
+    expect(() => discoverFamilies(fx.root)).toThrow(
+      'component belongs at specifications/families/component',
+    )
     fx.remove('specifications/component')
     fx.writeFile('specifications/families/core/spec.md', '# Core, version 2\n')
     expect(() => discoverFamilies(fx.root)).toThrow('core belongs at specifications/core')
   })
 
-  test.each([
-    ['specifications/component', 'schemas/component.schema.json'],
-    ['specifications/families/component', 'schemas/src/component.schema.json'],
-  ])('throws for a schema where %s does not keep one', (dir, schema) => {
+  test('throws for a schema in schemas/src/, where the layouts before kept one', () => {
     const fx = new FixtureRepo()
     repo = fx
+    const dir = 'specifications/families/component'
     fx.writeFile(`${dir}/spec.md`, '# Component, version 2\n')
-    fx.writeFile(`${dir}/${schema}`, '{}\n')
-    expect(() => discoverFamilies(fx.root)).toThrow(`${dir}/${schema}: a schema of component`)
+    fx.writeFile(`${dir}/schemas/src/component.schema.json`, '{}\n')
+    expect(() => discoverFamilies(fx.root)).toThrow(
+      `${dir}/schemas/src/component.schema.json: a schema of component`,
+    )
   })
 
   test('says that core ships no document schema, not where one would go', () => {
@@ -360,7 +312,7 @@ describe('hasPart', () => {
     expect(hasPart(CORE_FAMILY, 'v2', 'examples')).toBe(false)
   })
 
-  test('a kind family carries every document part', () => {
+  test('a family carries every document part', () => {
     for (const part of ['spec', 'schema', 'examples', 'conformance'] as const) {
       expect(hasPart('component', 'v1', part)).toBe(true)
     }

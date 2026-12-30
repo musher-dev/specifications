@@ -77,10 +77,9 @@ export function writeInterfaces(
 export function releaseCoreWith(p: Pipeline, version: string, interfaces: Interfaces): string {
   p.fx.writeCoreSkeleton('v2')
   writeInterfaces(p, CORE_FAMILY, interfaces)
-  p.fx.setManifestVersion(CORE.manifestKey, version)
   p.fx.commit(`feat(core): core ${version}`)
-  p.recordAndTag(`${CORE_FAMILY}/v${version}`)
-  return p.publish(`${CORE_FAMILY}/v${version}`)
+  p.tagFamily(`${CORE_FAMILY}/v${version}`)
+  return p.publishFamily(`${CORE_FAMILY}/v${version}`)
 }
 
 /** Release agent v2 with these interface schemas, and publish it. Core must be released. */

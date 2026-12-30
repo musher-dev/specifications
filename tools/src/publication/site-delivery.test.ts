@@ -7,7 +7,7 @@ import type { FixtureRepo } from '../testing/fixture.ts'
 import { parseHeaders, readSite, resolve, servedPaths, siteFixtures } from '../testing/site.ts'
 import { assembleSite, type HeaderRule, renderHeaders } from './site.ts'
 
-const COMPONENT = familyPaths('component', 'v1')
+const _COMPONENT = familyPaths('component', 'v1')
 const { fixture, released, p, release } = siteFixtures()
 
 describe('the delivery of the site', () => {
@@ -127,7 +127,6 @@ describe('the delivery of the site', () => {
   test('no GitHub Pages artifact is published', () => {
     const fx = fixture()
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
-    fx.setManifest({ [COMPONENT.manifestKey]: '0.0.0' })
     fx.commit('feat(component): initial')
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })

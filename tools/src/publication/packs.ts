@@ -14,17 +14,17 @@ import { posix } from 'node:path'
 import { parseBindings } from '../lib/bindings.ts'
 import { readTreeAtRef, treeId } from '../lib/git.ts'
 import {
+  CONFORMANCE_FORMAT_FILE,
   CORE_FAMILY,
   canonicalJson,
-  conformanceFormatFile,
   declaredMajor,
+  directoryFamily,
   type Failures,
   type FamilyPart,
   hasPart,
   type Json,
   LayoutError,
   LEDGER_FILE,
-  manifestFamily,
   releaseDirPaths,
   SPECIFICATIONS_ROOT,
   specFamily,
@@ -148,10 +148,10 @@ export function releasedFiles(
  * built into a bundle. A `README.md` that introduces a specification is not in one,
  * nor is anything else outside the parts above.
  */
-export function isReleasedFile(file: string, repoRoot: string): boolean {
-  if (file === conformanceFormatFile(repoRoot)) return true
+export function isReleasedFile(file: string): boolean {
+  if (file === CONFORMANCE_FORMAT_FILE) return true
   for (let dir = posix.dirname(file); dir !== '.'; dir = posix.dirname(dir)) {
-    if (manifestFamily(dir) !== null) return partPaths(dir).some(([, at]) => isUnder(at)(file))
+    if (directoryFamily(dir) !== null) return partPaths(dir).some(([, at]) => isUnder(at)(file))
   }
   return false
 }

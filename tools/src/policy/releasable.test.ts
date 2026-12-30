@@ -1,17 +1,9 @@
 /**
- * How the core gate classifies a commit, and which commits it reads.
- * `record.test.ts` and `verify.test.ts` exercise the gate itself.
+ * How a commit is classified, and the types release-please's configuration shows.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { CORE_FAMILY, Failures, familyPaths } from '../lib/layout.ts'
 import { FixtureRepo, RELEASE_SECTIONS } from '../testing/fixture.ts'
-import {
-  assertCoreGatePending,
-  classifyCommit,
-  coreCommitsBetween,
-  coreManifestVersionFor,
-  releasableTypes,
-} from './core-gate.ts'
+import { classifyCommit, releasableTypes } from './releasable.ts'
 
 const TYPES = new Set(['feat', 'fix', 'docs'])
 
@@ -90,54 +82,5 @@ describe('releasableTypes', () => {
   test('a config without the file fails rather than guessing', () => {
     const fx = fixture()
     expect(() => releasableTypes(fx.root)).toThrow(/is missing/)
-  })
-})
-
-describe('coreCommitsBetween', () => {
-  test('reads only commits touching core, and ignores merges', () => {
-    const fx = fixture()
-    fx.writeReleaseConfig()
-    fx.writeCoreSkeleton('v1')
-    fx.commit('feat(core): the base family')
-    fx.tag('core/v1.0.0')
-
-    fx.writeSpec('component', 'v1', '# component\n')
-    fx.commit('feat(component): outside core does not count')
-
-    fx.branch('topic')
-    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, tidied\n')
-    fx.commit('chore(core): tidy')
-    fx.checkout('main')
-    fx.merge('topic', 'feat(core): a merge commit is never read')
-
-    const commits = coreCommitsBetween(fx.root, 'core/v1.0.0', 'HEAD', { line: 'v1' })
-    expect(commits.map((c) => [c.subject, c.class])).toEqual([
-      ['chore(core): tidy', 'non-releasable'],
-    ])
-  })
-})
-
-describe('a core major that has not released', () => {
-  test('is never satisfied by a previous major’s manifest version', () => {
-    const fx = fixture()
-    fx.writeReleaseConfig()
-    const component = familyPaths('component', 'v2')
-    fx.writeSpec('component', 'v2', fx.kindSpec('component', undefined, 'v2'))
-    // core moved to v2, and its manifest key still carries v1's version.
-    fx.setManifest({ [familyPaths(CORE_FAMILY, 'v2').manifestKey]: '1.1.1' })
-    fx.commit('feat(component): cite core v2')
-    expect(coreManifestVersionFor(fx.root, component.dir)).toBe('0.0.0')
-
-    const failures = new Failures()
-    assertCoreGatePending(
-      fx.root,
-      failures,
-      [],
-      [{ tag: 'component/v2.0.0', path: component.dir, requiresCore: '1.1.1' }],
-    )
-    expect(failures.messages.join('\n')).toContain(
-      'core v2 has never been released: .github/release-please/manifest.json reads 1.1.1',
-    )
-    expect(failures.messages.join('\n')).toContain('so core releases first')
   })
 })

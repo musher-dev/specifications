@@ -34,7 +34,7 @@
 import { git } from '../../tools/src/lib/git.ts'
 import { COMMIT_RULES_FILE, REPO_ROOT, SPECIFICATIONS_ROOT } from '../../tools/src/lib/layout.ts'
 import { readCommitRules } from '../../tools/src/policy/commits.ts'
-import { classifyCommit } from '../../tools/src/publication/core-gate.ts'
+import { classifyCommit } from '../../tools/src/policy/releasable.ts'
 import { isReleasedFile } from '../../tools/src/publication/packs.ts'
 
 export interface Vocabulary {
@@ -99,7 +99,7 @@ export function unreleasedFiles(
 ): string[] {
   if (classifyCommit(title, '', types) === 'non-releasable') return []
   const files = changed.filter((file) => file.startsWith(`${SPECIFICATIONS_ROOT}/`))
-  return files.some((file) => isReleasedFile(file, REPO_ROOT)) ? [] : files
+  return files.some((file) => isReleasedFile(file)) ? [] : files
 }
 
 /** The files the pull request from `BASE_SHA` to `HEAD_SHA` changes; null where neither is given. */

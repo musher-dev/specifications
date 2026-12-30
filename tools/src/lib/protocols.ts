@@ -78,7 +78,7 @@ export function registryFamily(repoRoot: string = REPO_ROOT): Family | undefined
     .filter(
       (f) =>
         f.name === 'component' &&
-        existsSync(inRepo(repoRoot, familyPaths(f.name, f.major, repoRoot).protocols)),
+        existsSync(inRepo(repoRoot, familyPaths(f.name, f.major).protocols)),
     )
     .at(-1)
 }
@@ -98,7 +98,7 @@ export function loadProtocolRegistry(
 ): ProtocolRegistry {
   if (major === undefined)
     throw new Error('no component family version carries a protocol registry')
-  const dir = inRepo(repoRoot, familyPaths('component', major, repoRoot).protocols)
+  const dir = inRepo(repoRoot, familyPaths('component', major).protocols)
   const schemaPath = join(
     inRepo(repoRoot, familyPaths(CORE_FAMILY, major).interfaces),
     PROTOCOL_SCHEMA_FILE,

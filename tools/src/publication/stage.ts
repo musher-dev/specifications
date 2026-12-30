@@ -1,41 +1,18 @@
 /**
- * Stage the files a release attaches: `task release:stage TAG=<tag>`
- * (docs/adr/0023 §2, §6).
+ * Stage the files a pack's release attaches: `task release:stage TAG=v<X.Y.Z>`
+ * (docs/adr/0023 §2, docs/adr/0091 §6).
  *
- * Runs in the release job, checked out at the tag, on the tag's own tooling.
- * Before staging anything it refuses unless:
+ * Runs in the release job, checked out at the tag, on the tag's own tooling. So
+ * a release of one family, from before the first pack, is staged by the tools at
+ * its own tag, and these stage packs alone.
  *
- *   - the tag exists, its own ledger records it, and the default branch's
- *     ledger holds the same entry (`origin/main`, or `BASE_LEDGER_REF`);
- *   - `<tag>:<path>` has the recorded tree id;
- *   - a kind family passes the whole tagged core gate on this, the tag's own
- *     tooling, carries `examples/`, and the pinned bundle it builds at the tag
- *     hashes to `bundleSha256`, a determinism assertion, since `record` hashed
- *     the same tree;
- *   - core records `bundleSha256: null` and carries no `schemas/`.
- *
- * A kind family stages `<family>.schema.json` and `<family>-v<X.Y.Z>.tar.gz`.
- * The archive's root `<family>-v<major>/` holds the bundle, `spec.md`,
- * `examples/`, `conformance/` with the fixture format as `conformance/README.md`,
- * the family version's `registry/`, `interfaces/` and `protocols/` where it
- * carries them, dependency specifications, corpora and those same parts read
- * from their exact tags, plus dependency schemas read from verified published
- * assets (never rebuilt, but for one tagged at the same commit, which is built
- * and held to its recorded hash, docs/adr/0082 §3), `LICENSE`, `NOTICE`, `specification.json` (this
- * repository's record: tag, commit and dependency closure) and `release.json`
- * (the conventions' release record of the interfaces the archive delivers,
- * docs/adr/0037). Core stages only its archive. From 2.1.0 it carries its
- * `registry/` and `interfaces/` and a `release.json` of its own interfaces
- * (docs/adr/0043); an older core release carries `specification.json` alone.
- * A part younger than the release (`PART_SINCE` in the layout) is copied if
- * present and never required.
- *
- * A pack (`stagePack`) is read again whole at its tag and refused unless it is
- * what both ledgers record. It stages every family's bundle, one
+ * The pack is read again whole at its tag and refused unless it is what both the
+ * tag's own ledger and the default branch's record (`origin/main`, or
+ * `BASE_LEDGER_REF`). It stages every family's bundle, one
  * `specifications-pack-v<X.Y.Z>.tar.gz` that holds each specification once at its
- * root (docs/adr/0091 §6), and the SHA256SUMS of them all. Its `release.json`
- * lists every interface the output `pack` delivers, and its `specification.json`
- * is the ledger's entry with the tag and commit. It needs no other release.
+ * root, and the SHA256SUMS of them all. Its `release.json` lists every interface
+ * the output `pack` delivers, and its `specification.json` is the ledger's entry
+ * with the tag and commit. It needs no other release.
  *
  * Every file is read out of git at a tag, never from the working tree. The
  * archive is deterministic: sorted names, owner and group 0, a fixed mtime, and
@@ -49,35 +26,21 @@
 import { spawnSync } from 'node:child_process'
 import {
   chmodSync,
-  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
-  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { readBlobAtRef, tagCommit, tagExists } from '../lib/git.ts'
 import {
-  listTreeFiles,
-  readBlobAtRef,
-  readTreeAtRef,
-  tagCommit,
-  tagExists,
-  treeId,
-} from '../lib/git.ts'
-import {
-  CONFORMANCE_FORMAT_ARCHIVE_PATH,
-  CORE_FAMILY,
+  CONFORMANCE_FORMAT_FILE,
   canonicalJson,
-  conformanceFormatFile,
   Failures,
-  type FamilyPart,
   failCli,
-  familyAtRef,
-  hasPart,
   inRepo,
   type Json,
   LayoutError,
@@ -85,31 +48,12 @@ import {
   NOTICE_FILE,
   PACK_CONFORMANCE_FORMAT_PATH,
   packArchiveDir,
-  RELEASE_CACHE_DIR,
   RELEASE_RECORD_ARCHIVE_PATH,
   RELEASE_STAGE_DIR,
   REPO_ROOT,
-  releaseDirPaths,
   SPECIFICATION_RECORD_ARCHIVE_PATH,
 } from '../lib/layout.ts'
-import { pinnedBundle } from '../schema/bundle.ts'
-import { gitReader } from '../schema/sources.ts'
-import { assertCoreGateTaggedContent } from './core-gate.ts'
-import {
-  assertDependencyContent,
-  dependencyClosure,
-  type PinnedDependency,
-} from './dependency-gate.ts'
-import { readCachedBundle, readPendingReleases } from './fetch.ts'
-import {
-  type Ledger,
-  type LedgerEntry,
-  ledgerAtRef,
-  packsOf,
-  recordedAt,
-  sameEntry,
-  samePack,
-} from './ledger.ts'
+import { type Ledger, ledgerAtRef, packsOf, recordedAt, samePack } from './ledger.ts'
 import {
   describePack,
   digestsOf,
@@ -128,19 +72,9 @@ import {
   PACK_OUTPUT_ID,
   type RecordFile,
   readDeclarations,
-  releaseOutputId,
   releaseRecord,
 } from './release-record.ts'
-import {
-  assetNames,
-  CHECKSUMS_FILE,
-  isCore,
-  parsePackTag,
-  parseReleaseTag,
-  releaseAssets,
-  releaseTag,
-  sha256,
-} from './releases.ts'
+import { assetNames, CHECKSUMS_FILE, parsePackTag, releaseAssets, sha256 } from './releases.ts'
 
 export interface StagedFile {
   readonly name: string
@@ -173,50 +107,6 @@ export function resolveBaseLedgerRef(
 export function archiveEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const { TAR_OPTIONS: _tar, GZIP: _gzip, ...rest } = env
   return { ...rest, LC_ALL: 'C' }
-}
-
-/** Copy every file under `from` at `ref` to `to`, keeping relative paths. Returns the count. */
-function extractTree(repoRoot: string, ref: string, from: string, to: string): number {
-  const files = readTreeAtRef(repoRoot, ref, from)
-  for (const [file, bytes] of files) {
-    writeMember(join(to, ...file.slice(from.length + 1).split('/')), bytes)
-  }
-  return files.size
-}
-
-function requireTree(repoRoot: string, ref: string, from: string, to: string): void {
-  if (extractTree(repoRoot, ref, from, to) === 0) {
-    throw new StageError(`${ref}: ${from} is empty or absent, and every release carries it`)
-  }
-}
-
-function requireFile(repoRoot: string, ref: string, from: string, to: string): void {
-  const bytes = readBlobAtRef(repoRoot, ref, from)
-  if (bytes === null) throw new StageError(`${ref}: ${from} does not exist at that ref`)
-  writeMember(to, bytes)
-}
-
-/**
- * Copy a Markdown file with its relative links made full URLs: they were written
- * for this repository, and the archive has another shape (docs/adr/0089 §1).
- */
-function requireProse(
-  repoRoot: string,
-  release: { readonly tag: string; readonly entry: LedgerEntry },
-  from: string,
-  to: string,
-): void {
-  const { tag, entry } = release
-  const parsed = parseReleaseTag(tag)
-  if (parsed === null) throw new StageError(`${tag} is not a release tag`)
-  const bytes = readBlobAtRef(repoRoot, tag, from)
-  if (bytes === null) throw new StageError(`${tag}: ${from} does not exist at that ref`)
-  const versions = { ...entry.requires, [parsed.family]: parsed.version }
-  try {
-    writeMember(to, releasedText(bytes.toString('utf8'), { file: from, tag, versions }))
-  } catch (error) {
-    throw new StageError(`${tag}: ${(error as Error).message}`)
-  }
 }
 
 function writeMember(path: string, bytes: Buffer | string): void {
@@ -267,77 +157,6 @@ export function deterministicArchive(parent: string, ...members: string[]): Buff
   return gzip.stdout
 }
 
-/** The parts a release copies verbatim beside its prose: what is not a document. */
-const DATA_PARTS = ['registry', 'interfaces', 'protocols'] as const satisfies readonly FamilyPart[]
-
-/**
- * Copy a release's data parts from `dir` at `ref` into `to`. A part the layout
- * says the release carries must be there; a part it does not, because the
- * family never carries it or the release predates it, is copied only if
- * present.
- */
-function copyDataParts(
-  repoRoot: string,
-  ref: string,
-  release: { readonly family: string; readonly major: string; readonly version: string },
-  dir: string,
-  to: string,
-): void {
-  const paths = releaseDirPaths(dir)
-  for (const part of DATA_PARTS) {
-    if (hasPart(release.family, release.major, part, release.version)) {
-      requireTree(repoRoot, ref, paths[part], join(to, part))
-    } else {
-      extractTree(repoRoot, ref, paths[part], join(to, part))
-    }
-  }
-}
-
-/**
- * Resolve one declared interface to the archive members that deliver it.
- *
- * A definition under the family's `schemas/` is its source, and what
- * the archive delivers for it is the bundle. Any other definition names files
- * the archive holds at the same path below its root as below the family's
- * directory; each must have been staged, so a declaration naming a
- * file the archive leaves out is refused rather than recorded.
- */
-function interfaceFiles(
-  repoRoot: string,
-  tag: string,
-  dir: string,
-  root: string,
-  declared: DeclaredInterface,
-  bundle: RecordFile | null,
-): RecordFile[] {
-  const paths = releaseDirPaths(dir)
-  const files: RecordFile[] = []
-  const tagged = listTreeFiles(repoRoot, tag, dir)
-  for (const definition of declared.definitions) {
-    if (definition === `${paths.schemas}/` || definition.startsWith(`${paths.schemas}/`)) {
-      if (bundle === null) {
-        throw new StageError(
-          `${tag}: interface "${declared.id}" names a schema, but no bundle is built`,
-        )
-      }
-      if (!files.some((f) => f.path === bundle.path)) files.push(bundle)
-      continue
-    }
-    for (const file of tagged.filter((f) => matchesDefinition(definition, f))) {
-      const member = file.slice(dir.length + 1)
-      const staged = join(root, ...member.split('/'))
-      if (!existsSync(staged)) {
-        throw new StageError(
-          `${tag}: interface "${declared.id}" names ${file}, which the archive does not carry`,
-        )
-      }
-      if (files.some((f) => f.path === member)) continue
-      files.push({ path: member, sha256: sha256(readFileSync(staged)) })
-    }
-  }
-  return files
-}
-
 /** The release record, or a `StageError` naming what the declarations got wrong. */
 function stagedRecord(
   declarations: Declarations,
@@ -378,242 +197,6 @@ function readLedgerAt(repoRoot: string, ref: string): Ledger {
   }
 }
 
-/**
- * The bundle of a dependency tagged at the commit being staged. It may not be
- * published yet, so it is built here, and its own ledger entry says what the
- * bytes must be: the ones its release publishes.
- */
-function siblingBundle(
-  repoRoot: string,
-  tag: string,
-  released: { readonly family: string; readonly major: string; readonly version: string },
-  dependency: PinnedDependency,
-): Buffer {
-  const { family: name, major, version } = released
-  const reader = gitReader(repoRoot, dependency.tag)
-  const bundle = pinnedBundle({ name, major, repoRoot }, version, { reader })
-  if (bundle === null || sha256(bundle) !== dependency.entry.bundleSha256) {
-    throw new StageError(
-      `${tag}: ${dependency.tag}, of the same set, builds a bundle that hashes to ` +
-        `${bundle === null ? '<none>' : sha256(bundle)}, but the ledger records ` +
-        `${dependency.entry.bundleSha256}`,
-    )
-  }
-  return Buffer.from(bundle)
-}
-
-export function stageRelease(
-  repoRoot: string,
-  tag: string,
-  outDir: string,
-  options: StageOptions = {},
-): StagedFile[] {
-  const pack = parsePackTag(tag)
-  if (pack !== null) return stagePack(repoRoot, tag, pack, outDir, options)
-  const release = parseReleaseTag(tag)
-  if (release === null) throw new StageError(`${tag} is not a release tag`)
-  const names = assetNames(release)
-  // This tag's outputs only: a directory may hold other releases' assets.
-  for (const name of [names.bundle, names.archive]) rmSync(join(outDir, name), { force: true })
-  if (!tagExists(repoRoot, tag)) throw new StageError(`${tag} does not exist`)
-
-  const atTag = readLedgerAt(repoRoot, tag)
-  const entry = atTag.releases[tag]
-  if (entry === undefined) throw new StageError(`${tag}: the tag's own ledger does not record it`)
-  const baseRef = options.baseLedgerRef ?? resolveBaseLedgerRef()
-  const onBase = readLedgerAt(repoRoot, baseRef).releases[tag]
-  if (onBase === undefined) {
-    throw new StageError(
-      `${tag}: ${baseRef}'s ledger does not record it. A release is staged only once its ` +
-        'entry is on the default branch.',
-    )
-  }
-  if (!sameEntry(onBase, entry)) {
-    throw new StageError(`${tag}: the tag's ledger entry differs from ${baseRef}'s`)
-  }
-  const ledger = atTag
-
-  const tree = treeId(repoRoot, tag, entry.path)
-  if (tree !== entry.tree) {
-    throw new StageError(
-      `${tag}: ${entry.path} has tree ${tree ?? '<absent>'} at the tag, but the ledger records ${entry.tree}`,
-    )
-  }
-
-  const dir = releaseDirPaths(entry.path)
-  const rootName = `${release.family}-${release.major}`
-  const staging = mkdtempSync(join(tmpdir(), 'musher-stage-'))
-  const root = join(staging, rootName)
-  const commit = tagCommit(repoRoot, tag)
-  let bundle: string | null = null
-
-  try {
-    // Before the release record, which lists it (docs/adr/0076).
-    requireProse(repoRoot, { tag, entry }, dir.spec, join(root, 'spec.md'))
-    if (isCore(release.family)) {
-      if (entry.bundleSha256 !== null) {
-        throw new StageError(`${tag}: core publishes no schema, so bundleSha256 must be null`)
-      }
-      if (listTreeFiles(repoRoot, tag, dir.schemas).length > 0) {
-        throw new StageError(
-          `${tag}: core publishes no schema, but ${dir.schemas} exists at the tag`,
-        )
-      }
-      writeMember(join(root, SPECIFICATION_RECORD_ARCHIVE_PATH), canonicalJson({ tag, commit }))
-      copyDataParts(repoRoot, tag, release, entry.path, root)
-      // From the release that carries a registry, core delivers interfaces and
-      // its record is required. An older core release delivered none, and
-      // carries specification.json alone, as it was published.
-      if (hasPart(release.family, release.major, 'registry', release.version)) {
-        const declarations = readDeclarationsAt(repoRoot, tag)
-        const record = stagedRecord(
-          declarations,
-          releaseOutputId(release.family),
-          release.version,
-          tag,
-          commit,
-          (declared) => interfaceFiles(repoRoot, tag, entry.path, root, declared, null),
-        )
-        writeMember(join(root, RELEASE_RECORD_ARCHIVE_PATH), canonicalJson(record))
-      }
-    } else {
-      const requires = entry.requires
-      if (requires === undefined || entry.bundleSha256 === null) {
-        throw new StageError(`${tag}: a kind family entry needs bundleSha256 and requires.core`)
-      }
-      const failures = new Failures()
-      assertCoreGateTaggedContent(repoRoot, tag, requires.core, failures, entry.path)
-      assertDependencyContent(repoRoot, tag, entry.path, requires, failures, [], tag)
-      const dependencies = dependencyClosure(repoRoot, tag, requires, failures, ledger, tag)
-      if (failures.count > 0) throw new StageError(failures.messages.join('\n'))
-
-      const kept = familyAtRef(repoRoot, tag, release.family, release.major)?.dir
-      if (entry.path !== kept) {
-        throw new StageError(
-          `${tag}: recorded at ${entry.path}, but the tag keeps ${release.family} ` +
-            `${release.major} at ${kept ?? 'no path'}`,
-        )
-      }
-      bundle = pinnedBundle(
-        { name: release.family, major: release.major, repoRoot },
-        release.version,
-        {
-          reader: gitReader(repoRoot, tag),
-        },
-      )
-      if (bundle === null) throw new StageError(`${tag}: no schema modules at ${dir.src}`)
-      const actual = sha256(bundle)
-      if (actual !== entry.bundleSha256) {
-        throw new StageError(
-          `${tag}: the pinned bundle built at the tag hashes to ${actual}, but the ledger ` +
-            `records ${entry.bundleSha256}. The build is not deterministic, or the tooling ` +
-            'differs from the one that recorded it.',
-        )
-      }
-
-      const coreTag = releaseTag(CORE_FAMILY, requires.core)
-      writeMember(join(root, names.bundle), bundle)
-      if (hasPart(release.family, release.major, 'examples')) {
-        requireTree(repoRoot, tag, dir.examples, join(root, 'examples'))
-      } else {
-        extractTree(repoRoot, tag, dir.examples, join(root, 'examples'))
-      }
-      copyDataParts(repoRoot, tag, release, entry.path, root)
-      const dependencyManifest: Record<string, Json> = {}
-      const pendingDependencies = readPendingReleases(inRepo(repoRoot, RELEASE_CACHE_DIR))
-      for (const [family, dependency] of dependencies) {
-        // Tagged at this very commit: one of the same set, staged beside this
-        // release and published with it (docs/adr/0082 §3, §4).
-        const sibling = tagCommit(repoRoot, dependency.tag) === commit
-        if (!sibling && pendingDependencies.has(dependency.tag))
-          throw new StageError(`${tag}: dependency ${dependency.tag} has not been published`)
-        const paths = releaseDirPaths(dependency.entry.path)
-        requireProse(repoRoot, dependency, paths.spec, join(root, family, 'spec.md'))
-        requireTree(repoRoot, dependency.tag, paths.conformance, join(root, family, 'conformance'))
-        requireProse(
-          repoRoot,
-          dependency,
-          conformanceFormatFile(repoRoot, dependency.tag),
-          join(root, family, 'conformance', 'README.md'),
-        )
-        extractTree(repoRoot, dependency.tag, paths.examples, join(root, family, 'examples'))
-        const released = parseReleaseTag(dependency.tag)
-        if (released === null)
-          throw new StageError(`${tag}: ${dependency.tag} is not a release tag`)
-        copyDataParts(repoRoot, dependency.tag, released, dependency.entry.path, join(root, family))
-        if (dependency.entry.bundleSha256 !== null) {
-          const bytes = sibling
-            ? siblingBundle(repoRoot, tag, released, dependency)
-            : readCachedBundle(
-                inRepo(repoRoot, RELEASE_CACHE_DIR),
-                released,
-                dependency.entry.bundleSha256,
-              )
-          if (bytes === null)
-            throw new StageError(
-              `${tag}: verified dependency bundle ${dependency.tag} is missing; run task site:fetch`,
-            )
-          writeMember(join(root, family, `${family}.schema.json`), bytes)
-        }
-        dependencyManifest[family] = {
-          tag: dependency.tag,
-          commit: tagCommit(repoRoot, dependency.tag),
-          tree: dependency.entry.tree,
-          bundleSha256: dependency.entry.bundleSha256,
-          requires: { ...dependency.entry.requires },
-        }
-      }
-      const manifest: Json = {
-        tag,
-        commit,
-        requires: { ...requires },
-        dependencies: dependencyManifest,
-        bundleSha256: entry.bundleSha256,
-        coreTag,
-        coreCommit: tagCommit(repoRoot, coreTag),
-      }
-      writeMember(join(root, SPECIFICATION_RECORD_ARCHIVE_PATH), canonicalJson(manifest))
-      const bundleFile: RecordFile = { path: names.bundle, sha256: entry.bundleSha256 }
-      const record = stagedRecord(
-        readDeclarationsAt(repoRoot, tag),
-        releaseOutputId(release.family),
-        release.version,
-        tag,
-        commit,
-        (declared) => interfaceFiles(repoRoot, tag, entry.path, root, declared, bundleFile),
-      )
-      writeMember(join(root, RELEASE_RECORD_ARCHIVE_PATH), canonicalJson(record))
-    }
-
-    requireTree(repoRoot, tag, dir.conformance, join(root, 'conformance'))
-    requireProse(
-      repoRoot,
-      { tag, entry },
-      conformanceFormatFile(repoRoot, tag),
-      join(root, ...CONFORMANCE_FORMAT_ARCHIVE_PATH.split('/')),
-    )
-    requireFile(repoRoot, tag, LICENSE_FILE, join(root, LICENSE_FILE))
-    requireFile(repoRoot, tag, NOTICE_FILE, join(root, NOTICE_FILE))
-
-    normalizeModes(root)
-    const archive = deterministicArchive(staging, rootName)
-
-    mkdirSync(outDir, { recursive: true })
-    const staged: StagedFile[] = []
-    if (bundle !== null) {
-      const path = join(outDir, names.bundle)
-      writeFileSync(path, bundle, 'utf8')
-      staged.push({ name: names.bundle, path, sha256: sha256(bundle) })
-    }
-    const archivePath = join(outDir, names.archive)
-    writeFileSync(archivePath, archive)
-    staged.push({ name: names.archive, path: archivePath, sha256: sha256(archive) })
-    return staged
-  } finally {
-    rmSync(staging, { recursive: true, force: true })
-  }
-}
-
 /** Every file of a pack's archive, by path, and where each came from at the tag. */
 interface PackMembers {
   readonly bytes: Map<string, Buffer | string>
@@ -646,11 +229,14 @@ function packMembers(
     return found
   }
   for (const file of [LICENSE_FILE, NOTICE_FILE]) bytes.set(file, required(file))
-  const format = conformanceFormatFile(repoRoot, tag)
   const versions = Object.fromEntries([...held.keys()].map((name) => [name, version]))
   bytes.set(
     PACK_CONFORMANCE_FORMAT_PATH,
-    releasedText(required(format).toString('utf8'), { file: format, tag, versions }),
+    releasedText(required(CONFORMANCE_FORMAT_FILE).toString('utf8'), {
+      file: CONFORMANCE_FORMAT_FILE,
+      tag,
+      versions,
+    }),
   )
   return { bytes, bySource }
 }
@@ -678,13 +264,14 @@ function packInterfaceFiles(
 }
 
 /** Stage a pack: every bundle, the one archive, and the SHA256SUMS of them. */
-function stagePack(
+export function stageRelease(
   repoRoot: string,
   tag: string,
-  version: string,
   outDir: string,
-  options: StageOptions,
+  options: StageOptions = {},
 ): StagedFile[] {
+  const version = parsePackTag(tag)
+  if (version === null) throw new StageError(`${tag} is not the tag of a pack`)
   rmSync(join(outDir, CHECKSUMS_FILE), { force: true })
   if (!tagExists(repoRoot, tag)) throw new StageError(`${tag} does not exist`)
   const atTag = readLedgerAt(repoRoot, tag)
@@ -760,7 +347,7 @@ function checksums(staged: readonly StagedFile[]): string {
 function main(): void {
   const [tag, out] = process.argv.slice(2)
   if (tag === undefined || tag === '') {
-    console.error('Usage: bun src/publication/stage.ts <family>/v<X.Y.Z>|v<X.Y.Z> [out-dir]')
+    console.error('Usage: bun src/publication/stage.ts v<X.Y.Z> [out-dir]')
     process.exit(2)
   }
   let staged: StagedFile[]

@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { dirname } from 'node:path'
-import { conformanceFormatFile, familyPaths, repoLink, SPECIFICATIONS_ROOT } from '../lib/layout.ts'
+import {
+  CONFORMANCE_FORMAT_FILE,
+  familyPaths,
+  repoLink,
+  SPECIFICATIONS_ROOT,
+} from '../lib/layout.ts'
 import {
   linkTargets,
   releasedText,
@@ -51,7 +56,7 @@ describe('releasedText', () => {
   })
 
   test('resolves from the directory the text was written in', () => {
-    const file = conformanceFormatFile()
+    const file = CONFORMANCE_FORMAT_FILE
     const text = `[core](${repoLink(dirname(file), CORE.spec)}#phases)`
     expect(releasedText(text, { ...source, file })).toBe(
       `[core](${SITE}/reference/core/v2.3.0/spec/#phases)`,

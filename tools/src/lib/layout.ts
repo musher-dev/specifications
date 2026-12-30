@@ -23,19 +23,13 @@ import { listTreeFiles, readBlobAtRef } from './git.ts'
 
 /** Where every family's tree lives. */
 export const SPECIFICATIONS_ROOT = 'specifications'
-/** Where every family but core lives from docs/adr/0091 §5 on. */
+/** Where every family lives. Core, which is not one, is beside it (docs/adr/0091 §5). */
 const FAMILIES_DIR = `${SPECIFICATIONS_ROOT}/families`
 /**
- * Where the fixture format has been, the newest first: beside the
- * specifications (docs/adr/0091 §5), and in docs/ before that (docs/adr/0024 §5).
+ * The fixture format and the profiles every corpus follows. Each corpus itself
+ * lives inside its specification (docs/adr/0021 §2, docs/adr/0091 §5).
  */
-const CONFORMANCE_FORMAT_FILES = [`${SPECIFICATIONS_ROOT}/conformance.md`, 'docs/conformance.md']
-/**
- * Where a release archive carries the fixture format. Deliberately not the
- * repository path: an adapter reading a vendored release finds it beside the
- * corpus, and that member name outlives any move in this tree (docs/adr/0023 §6).
- */
-export const CONFORMANCE_FORMAT_ARCHIVE_PATH = 'conformance/README.md'
+export const CONFORMANCE_FORMAT_FILE = `${SPECIFICATIONS_ROOT}/conformance.md`
 /**
  * Where a pack's archive keeps a specification: under the archive's root as it is
  * under `specifications/` (docs/adr/0091 §6).
@@ -119,18 +113,17 @@ export const REPOSITORY_NAME = 'specifications'
  */
 export const OUTPUTS_DECLARATION_FILE = '.repo/outputs.toml'
 /**
- * Where a kind family's archive carries the conventions' release record, which
- * lists each interface file with its SHA-256 (EC-0031; docs/adr/0037). The name
+ * Where an archive carries the conventions' release record, which lists each
+ * interface file with its SHA-256 (EC-0031; docs/adr/0037). The name
  * is the conventions', so a consumer's vendoring check finds it.
  */
 export const RELEASE_RECORD_ARCHIVE_PATH = 'release.json'
 /**
- * Where every archive carries this repository's own record: the tag, commit and
- * dependency closure it was built from (docs/adr/0023 §6, as docs/adr/0037
- * renames it).
+ * Where every archive carries this repository's own record: the tag, the
+ * commit and what the release holds (docs/adr/0023 §6, docs/adr/0091 §6).
  */
 export const SPECIFICATION_RECORD_ARCHIVE_PATH = 'specification.json'
-/** Carried in every release archive beside the family's own files. */
+/** Carried in every release archive beside the specifications. */
 export const LICENSE_FILE = 'LICENSE'
 export const NOTICE_FILE = 'NOTICE'
 /** The tooling's sources, which a base commit's own bundler is extracted from. */
@@ -186,8 +179,8 @@ export const ROOT_ENTRIES: readonly string[] = [
  * The base family: the Musher Document Core Specification (docs/adr/0022).
  *
  * It defines no `kind` and ships no schema, only prose and a parser-phase
- * corpus. Every other family is a *kind* family, which fixes what core leaves
- * to it in its own §2 and publishes a bundle.
+ * corpus. Every family fixes what core leaves to it in its own §2 and publishes a
+ * bundle.
  */
 export const CORE_FAMILY = 'core'
 
@@ -200,7 +193,7 @@ export function familyRole(name: string): FamilyRole {
 
 /** Every repository path belonging to one family version, repo-relative. */
 export interface FamilyPaths {
-  /** `familyDir`: the working tree holds one major, the one `spec.md` declares. */
+  /** The working tree holds one major, the one `spec.md` declares. */
   readonly dir: string
   readonly spec: string
   /** `schemas/`, which a core family version must not carry. */
@@ -228,8 +221,6 @@ export interface FamilyPaths {
   readonly protocols: string
   /** The family's `README.md`, which introduces it and is in no release. */
   readonly readme: string
-  /** The key release-please's manifest used for this family before the first pack. */
-  readonly manifestKey: string
 }
 
 /** The parts of a family's directory, wherever that directory is. */
@@ -266,26 +257,6 @@ export function releaseDirPaths(dir: string): ReleaseDirPaths {
   }
 }
 
-/**
- * The fixture format and the profiles every family's corpus follows, in the
- * working tree at `repoRoot` or, with `ref`, at that ref. Each corpus itself
- * lives inside its family (docs/adr/0021 §2).
- */
-export function conformanceFormatFile(repoRoot: string = REPO_ROOT, ref?: string): string {
-  const [file, ...others] = CONFORMANCE_FORMAT_FILES.filter((path) =>
-    ref === undefined
-      ? existsSync(inRepo(repoRoot, path))
-      : readBlobAtRef(repoRoot, ref, path) !== null,
-  )
-  if (file === undefined)
-    throw new LayoutError(
-      `${ref ?? 'the working tree'}: the fixture format is expected at ` +
-        `${CONFORMANCE_FORMAT_FILES.join(' or ')}, and neither exists`,
-    )
-  if (others.length > 0) throw keptTwice('the fixture format', CONFORMANCE_FORMAT_FILES, ref)
-  return file
-}
-
 /** The parts of a family that are directories of its own. */
 const FAMILY_PARTS = [
   'schemas',
@@ -296,43 +267,18 @@ const FAMILY_PARTS = [
   'protocols',
 ] as const satisfies readonly (keyof ReleaseDirPaths)[]
 
-/**
- * Every directory a family may be in, the newest layout first. Core is not one
- * of the kinds of document that `families/` holds, so it has one place.
- */
-export function familyDirs(name: string): readonly string[] {
-  const dir = `${SPECIFICATIONS_ROOT}/${name}`
-  return name === CORE_FAMILY ? [dir] : [`${FAMILIES_DIR}/${name}`, dir]
+/** A family's directory in the working tree. */
+function familyDir(name: string): string {
+  return name === CORE_FAMILY ? `${SPECIFICATIONS_ROOT}/${name}` : `${FAMILIES_DIR}/${name}`
 }
 
-/**
- * Where the working tree at `repoRoot` keeps a family: the one of `familyDirs`
- * that exists. A family it does not hold is named where the tree would keep it.
- */
-function familyDir(repoRoot: string, name: string): string {
-  const dirs = familyDirs(name)
-  const found = dirs.filter((dir) => existsSync(inRepo(repoRoot, dir)))
-  if (found.length > 1) throw keptTwice(name, found)
-  return found[0] ?? (dirs.at(existsSync(inRepo(repoRoot, FAMILIES_DIR)) ? 0 : -1) as string)
-}
-
-function keptTwice(what: string, paths: readonly string[], ref?: string): LayoutError {
-  const at = ref === undefined ? '' : `${ref}: `
-  return new LayoutError(`${at}${what} is in both ${paths.join(' and ')}. Keep one.`)
-}
-
-/** A family's paths in the working tree at `repoRoot`. */
-export function familyPaths(
-  name: string,
-  major: string,
-  repoRoot: string = REPO_ROOT,
-): FamilyPaths {
-  const dir = familyDir(repoRoot, name)
+/** A family's paths in the working tree. */
+export function familyPaths(name: string, major: string): FamilyPaths {
+  const dir = familyDir(name)
   return {
     ...releaseDirPaths(dir),
     bundle: `${DIST_DIR}/${name}/${major}/${name}.schema.json`,
     readme: `${dir}/README.md`,
-    manifestKey: dir,
   }
 }
 
@@ -381,12 +327,12 @@ const FAMILY_SEGMENT = '[a-z][a-z0-9-]*'
  * tagged and linked under the path of its day, so each is read for good.
  */
 const FAMILY_DIR = `${SPECIFICATIONS_ROOT}/(?:families/)?(?!families(?:/|$))(${FAMILY_SEGMENT})(?:/v\\d+)?`
-const MANIFEST_KEY = new RegExp(`^${FAMILY_DIR}$`)
+const DIR_PATH = new RegExp(`^${FAMILY_DIR}$`)
 const SPEC_PATH = new RegExp(`^${FAMILY_DIR}/spec\\.md$`)
 
-/** The family a release-please manifest key names, or null. */
-export function manifestFamily(key: string): string | null {
-  return MANIFEST_KEY.exec(key)?.[1] ?? null
+/** The family whose directory a repo-relative path is, or null. */
+export function directoryFamily(path: string): string | null {
+  return DIR_PATH.exec(path)?.[1] ?? null
 }
 
 /** The family whose prose a repo-relative path is, or null. */
@@ -417,9 +363,8 @@ export function conformanceLink(
   name: string,
   major: string,
   casePath: string,
-  repoRoot: string = REPO_ROOT,
 ): string {
-  return `${repoLink(fromDir, `${familyPaths(name, major, repoRoot).conformance}/${casePath}`)}/`
+  return `${repoLink(fromDir, `${familyPaths(name, major).conformance}/${casePath}`)}/`
 }
 
 /** The parts of a family version a released ref is expected to carry. */
@@ -454,9 +399,8 @@ const PART_FAMILIES: { readonly [part in FamilyPart]?: readonly string[] } = {
 /**
  * The first release that carries a part, for the parts added after a family's
  * first release. A release older than its part's floor legitimately lacks it:
- * the 2.0.0 tags were cut before registries existed, and `check:published`,
- * `task site:fetch`, `task check:compat:registry` and `task release:stage`
- * still read them. At or after the floor the part is as required as `spec.md`
+ * the 2.0.0 tags were cut before registries existed, and `task site:fetch`,
+ * `task site:build` and `task check:compat:registry` still read them. At or after the floor the part is as required as `spec.md`
  * (docs/adr/0043 §6).
  */
 export const PART_SINCE: { readonly [part in FamilyPart]?: string } = {
@@ -477,8 +421,7 @@ const FLOORED_FAMILIES: readonly string[] = [CORE_FAMILY, 'component', 'blueprin
  * Floors of a part one family gained after its own first release, where that is
  * not the part's floor. Desk released without `interfaces/` until its worklist
  * (docs/adr/0079 §3). Set each to the version of the release that first carries
- * the part, before merging it: a release below the floor that did carry the part
- * would be staged without it.
+ * the part, before merging it: from there on a release without it is refused.
  */
 const FAMILY_PART_SINCE: {
   readonly [family: string]: { readonly [part in FamilyPart]?: string }
@@ -490,7 +433,7 @@ const FAMILY_PART_SINCE: {
  * Family versions that legitimately lack a part beyond their role, keyed
  * `<name>/<major>`.
  *
- * Empty: every kind family version today carries its prose, its schema, its
+ * Empty: every family version today carries its prose, its schema, its
  * examples, and its corpus. A part not listed here is required at every released
  * ref, so a tool reading a moved or missing path fails instead of finding
  * nothing and passing.
@@ -640,8 +583,8 @@ function majorsAtRef(repoRoot: string, ref: string, dir: string): FamilyAtRef[] 
 }
 
 /**
- * Find a family at any ref, in the layout of its day: one of `familyDirs`, or
- * `v<N>/` inside it. The newest major when none is named, and null when the ref
+ * Find a family at any ref, in the layout of its day: where the working tree
+ * keeps it, or directly under `specifications/`, or in `v<N>/` inside that. The newest major when none is named, and null when the ref
  * carries no such family.
  *
  * For a ref with no ledger entry to say where the family is, such as a pull
@@ -653,34 +596,13 @@ export function familyAtRef(
   name: string,
   major?: string,
 ): FamilyAtRef | null {
-  const [kept, ...others] = familyDirs(name)
+  const dirs = [...new Set([familyDir(name), `${SPECIFICATIONS_ROOT}/${name}`])]
+  const [kept, ...others] = dirs
     .map((dir) => majorsAtRef(repoRoot, ref, dir))
     .filter((majors) => majors.length > 0)
-  if (others.length > 0) throw keptTwice(name, familyDirs(name), ref)
+  if (others.length > 0)
+    throw new LayoutError(`${ref}: ${name} is in both ${dirs.join(' and ')}. Keep one.`)
   return kept?.find((found) => major === undefined || found.major === major) ?? null
-}
-
-/**
- * Refuse a release about to be tagged at `HEAD` whose version is of another major
- * than the one its prose declares there (docs/adr/0089 §2). The directory no
- * longer says which major it holds, so nothing else would notice version 3's
- * prose going out as 2.18.0.
- */
-export function assertDeclaredMajor(
-  repoRoot: string,
-  tag: string,
-  name: string,
-  major: string,
-  failures: Failures,
-): boolean {
-  const declared = familyAtRef(repoRoot, 'HEAD', name)?.major
-  if (declared === major) return true
-  failures.add(
-    `${tag}: ${familyPaths(name, major, repoRoot).spec} declares ${declared ?? 'nothing'} at HEAD, not ` +
-      `${major}. A new major version releases from a commit marked breaking, so that ` +
-      'release-please proposes a version of it.',
-  )
-  return false
 }
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
@@ -740,7 +662,7 @@ export interface Family {
   readonly role: FamilyRole
   /**
    * Whether the directory of its authored schema exists in the working tree.
-   * False for core, and for a kind family whose schema has not been authored
+   * False for core, and for a family whose schema has not been authored
    * yet; every schema tool skips such a family rather than reporting it.
    */
   readonly hasSchema: boolean
@@ -773,11 +695,11 @@ function listDirs(parent: string): string[] {
 }
 
 /**
- * Discover every family's tree, core first, in either layout (`familyDirs`).
+ * Discover core's tree and every family's, core first.
  * Each holds one major version, the one the title of its `spec.md` declares
  * (docs/adr/0089 §2).
  *
- * Core leads because every kind family is built on it: a report read top to
+ * Core leads because every family is built on it: a report read top to
  * bottom states the shared rules before the ones that narrow them. The rest
  * follow in name order.
  *
@@ -786,7 +708,7 @@ function listDirs(parent: string): string[] {
  * is a layout this function no longer recognises, and passing over it would
  * leave a family unchecked, so it throws. So does a directory inside a family
  * that is no part of one, such as a `v2/` a branch cut before a move brings
- * back, a schema outside `src`, and a family in two places.
+ * back, a schema outside `src`, and a family outside `families/`.
  */
 export function discoverFamilies(repoRoot: string = REPO_ROOT): Family[] {
   const families: Family[] = []
@@ -808,7 +730,7 @@ export function discoverFamilies(repoRoot: string = REPO_ROOT): Family[] {
           '"# Musher Component Document Specification, version 2"',
       )
     }
-    const paths = familyPaths(name, major, repoRoot)
+    const paths = familyPaths(name, major)
     if (paths.dir !== dir) throw new LayoutError(`${dir}: ${name} belongs at ${paths.dir}`)
     const parts = new Set(FAMILY_PARTS.map((part) => paths[part]))
     for (const inside of listDirs(inRepo(repoRoot, paths.dir))) {
@@ -854,13 +776,13 @@ export function discoverFamilies(repoRoot: string = REPO_ROOT): Family[] {
  * such family, or another major version of it.
  */
 export function workingSpec(repoRoot: string, name: string, major: string): string | null {
-  const path = inRepo(repoRoot, familyPaths(name, major, repoRoot).spec)
+  const path = inRepo(repoRoot, familyPaths(name, major).spec)
   const markdown = existsSync(path) ? readFileSync(path, 'utf8') : null
   return markdown !== null && declaredMajor(markdown) === major ? markdown : null
 }
 
 /**
- * Every kind family version, each one a document format with a schema. What
+ * Every family version, each one a document format with a schema. What
  * the catalog, the field reference, and the compatibility replay iterate.
  */
 export function discoverKinds(repoRoot: string = REPO_ROOT): Family[] {
@@ -901,10 +823,7 @@ export function filesUnder(dir: string): string[] {
  * authored document (docs/adr/0043).
  */
 export function interfaceSchemaFiles(family: Family): string[] {
-  const dir = inRepo(
-    family.repoRoot,
-    familyPaths(family.name, family.major, family.repoRoot).interfaces,
-  )
+  const dir = inRepo(family.repoRoot, familyPaths(family.name, family.major).interfaces)
   return filesUnder(dir).filter((path) => path.endsWith('.schema.json'))
 }
 
@@ -920,10 +839,7 @@ export function isRegistrySchema(family: Family, path: string): boolean {
 
 /** Absolute paths of every `*.json` file in a family version's `protocols/`, in name order. */
 export function protocolFiles(family: Family): string[] {
-  const dir = inRepo(
-    family.repoRoot,
-    familyPaths(family.name, family.major, family.repoRoot).protocols,
-  )
+  const dir = inRepo(family.repoRoot, familyPaths(family.name, family.major).protocols)
   return filesUnder(dir).filter((path) => path.endsWith('.json'))
 }
 
@@ -1034,24 +950,9 @@ export function failCli(error: unknown): never {
 /** Collected failures, reported together so one run surfaces every problem. */
 export class Failures {
   private readonly items: string[] = []
-  private readonly waits: string[] = []
 
   add(message: string): void {
     this.items.push(message)
-  }
-
-  /** Add a failure that `family` releasing first clears, and that names nothing wrong. */
-  addWait(family: string, message: string): void {
-    this.items.push(message)
-    this.waits.push(family)
-  }
-
-  /**
-   * The families to release first, sorted, when waiting for them is all that
-   * failed. Empty when nothing failed, or when any failure is not a wait.
-   */
-  get waitsFor(): readonly string[] {
-    return this.waits.length === this.items.length ? [...new Set(this.waits)].sort() : []
   }
 
   get count(): number {
@@ -1131,10 +1032,10 @@ export function agentInterfacePath(
   major: string,
   name: 'agent-context' | 'agent-briefing' | 'computer',
 ): string {
-  return join(repoRoot, familyPaths('agent', major, repoRoot).interfaces, `${name}.schema.json`)
+  return join(repoRoot, familyPaths('agent', major).interfaces, `${name}.schema.json`)
 }
 
 /** Absolute path of desk `<major>`'s worklist schema in `repoRoot` (docs/adr/0079). */
 export function deskWorkSchemaPath(repoRoot: string, major: string): string {
-  return join(repoRoot, familyPaths('desk', major, repoRoot).interfaces, 'desk-work.schema.json')
+  return join(repoRoot, familyPaths('desk', major).interfaces, 'desk-work.schema.json')
 }

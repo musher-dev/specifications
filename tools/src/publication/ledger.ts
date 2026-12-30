@@ -34,7 +34,7 @@
  *
  * The ledger answers what git alone cannot: whether a missing tag means "never
  * fetched" or "never released", where each release lived, which bytes its
- * pinned URL serves, and which core release a kind family was built against. Its
+ * pinned URL serves, and which core release a family was built against. Its
  * readers ask `taggedEntries`, which answers alike for a release and for a pack.
  *
  * Entries are written on the release pull request by `record.ts`, and only
@@ -43,7 +43,7 @@
  * NON-NORMATIVE, like everything under tools/.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { assertCommit, listTags, readBlobAtRef, tagExists, treeId } from '../lib/git.ts'
+import { assertCommit, listTags, readBlobAtRef } from '../lib/git.ts'
 import {
   canonicalJson,
   Failures,
@@ -146,7 +146,7 @@ function validateContents(
       failures.add(`${where}: core publishes no schema, so "bundleSha256" must be null`)
     }
   } else if (typeof bundleSha256 !== 'string' || !SHA256.test(bundleSha256)) {
-    failures.add(`${where}: a kind family's "bundleSha256" must be a sha256 hex digest`)
+    failures.add(`${where}: a family's "bundleSha256" must be a sha256 hex digest`)
   }
 }
 
@@ -170,7 +170,7 @@ function validatePacked(name: string, value: Json, failures: Failures, where: st
       failures.add(`${where}: core applies nothing, so "applies" must be absent`)
     }
   } else if (!isObject(applies) || applies.core === undefined) {
-    failures.add(`${where}: a kind family must record "applies": { "core": "v<N>" }`)
+    failures.add(`${where}: a family must record "applies": { "core": "v<N>" }`)
   }
 }
 
@@ -276,7 +276,7 @@ export function validateLedger(
       }
     } else {
       if (!isObject(requires)) {
-        failures.add(`${where}: a kind family must record "requires": { "core": "X.Y.Z" }`)
+        failures.add(`${where}: a family must record "requires": { "core": "X.Y.Z" }`)
       } else {
         for (const key of Object.keys(requires)) {
           if (!NAME.test(key) || key === release.family) {
@@ -361,20 +361,6 @@ export function sameEntry(a: LedgerEntry, b: LedgerEntry): boolean {
 /** Whether two packs record the same specifications. */
 export function samePack(a: Pack, b: Pack): boolean {
   return canonicalJson(a as unknown as Json) === canonicalJson(b as unknown as Json)
-}
-
-/**
- * Whether `tag` is a pending release whose recorded tree is HEAD's own: one that
- * the merge of this commit will tag, beside every other in the ledger that is
- * (docs/adr/0082 §3).
- */
-export function pendingAtHead(repoRoot: string, tag: string, ledger: Ledger): boolean {
-  const entry = ledger.releases[tag]
-  return (
-    entry !== undefined &&
-    !tagExists(repoRoot, tag) &&
-    treeId(repoRoot, 'HEAD', entry.path) === entry.tree
-  )
 }
 
 /**

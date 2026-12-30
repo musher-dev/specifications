@@ -382,8 +382,8 @@ Each release from before the first pack is in `releases`, which gets no new entr
 | `changedIn` | In a pack: the version of the last pack that changed a released file in this directory. In the first pack it is that pack for all of them. It does not follow what the family applies, so a reader who asks whether a family means the same as before takes the newest `changedIn` among the family and what it applies ([ADR 0091 §3](adr/0091-the-specifications-release-as-one-pack.md)). |
 | `requires` | In `releases`: the exact versions of the families that release was built against. Core has none. |
 
-The first pack makes the file version 3. Until then it is version 2 and has no
-`packs`.
+The file is version 3 from the first pack on. At the tags before it the file is
+version 2 and has no `packs`.
 
 **The ledger is append-only.** An entry is *pending* until its tag exists, and
 *tagged* after that. `task release:record` inserts or updates the pending pack
@@ -409,7 +409,8 @@ The checks that read the ledger:
   - A pack's version must be above every version before it, and its major must rise
     exactly when that of a specification in it does.
   - An entry in `releases` is held to its tag's tree and to the tag's own
-    `published.json`, and what it `requires` must be its tag's ancestor.
+    `published.json`, and what it `requires` must be its tag's ancestor. One with no
+    tag fails, because no family's release is pending any more.
   - A manifest version other than `0.0.0` that is neither tagged nor recorded
     fails.
   - A tag with no entry fails.
@@ -431,17 +432,18 @@ The checks that read the ledger:
 A tagged release is never rebuilt by newer tooling. Its tree is checked in git,
 and its bytes are checked on GitHub.
 
-## The dependency gate
+<a id="the-dependency-gate"></a>
+
+## What pins the specifications to each other
 
 A pack waits for no other release. Core and every family are in one commit, so the
 pack is what pins them to each other
 ([ADR 0091 §9](adr/0091-the-specifications-release-as-one-pack.md)).
 
-Before the first pack, each family was released by itself. A dependency gate and a
-core gate then held a family's release until what it applies was released, and its
-entry records the exact versions in `requires`. Two uses of them remain:
-`task check:published` holds that record to git, and `task release:stage` applies the
-gates of an older tag, on that tag's own tooling, when a recovery stages it again.
+Before the first pack, each family was released by itself, and its entry records the
+exact versions it was built against in `requires`. `task check:published` holds that
+record to git. The gates that decided those releases are in the tooling of their own
+tags, which a recovery uses to stage one again.
 
 <a id="core-release-alignment"></a>**One pack holds one core.** Two families of the
 same pack always apply the same core. Before the first pack, a consumer that held two

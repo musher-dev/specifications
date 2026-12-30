@@ -27,7 +27,7 @@ import { type RecordError, record } from './record.ts'
 import { sha256 } from './releases.ts'
 import { assembleSite } from './site.ts'
 import { stageRelease } from './stage.ts'
-import { unrecordedVersions, verifyPublications } from './verify.ts'
+import { unrecordedVersion, verifyPublications } from './verify.ts'
 
 const ARCHIVE = 'specifications-pack-v2.20.0.tar.gz'
 
@@ -147,7 +147,7 @@ describe('recording a pack', () => {
     const p = await copyOf(firstPack)
     p.fx.layOut('major')
     p.fx.commit('refactor(repo): move every family')
-    releasePack(p, '2.20.1')
+    p.recordAndTag(proposePack(p, '2.20.1'))
     expect(packAt(p, 'v2.20.1').agent?.path).not.toBe(packAt(p, 'v2.20.0').agent?.path as string)
     expect(changedIn(p, 'v2.20.1')).toEqual(changedIn(p, 'v2.20.0'))
     expect(verified(p)).toEqual([])
@@ -175,7 +175,7 @@ describe('recording a pack', () => {
     expect(record(p.fx.root)).toMatchObject({ recorded: [], changed: false })
     expect(readFileSync(join(p.fx.root, LEDGER_FILE), 'utf8')).toBe(before)
     expect(verified(p)).toEqual([])
-    expect(unrecordedVersions(p.fx.root)).toEqual([])
+    expect(unrecordedVersion(p.fx.root)).toBeNull()
     proposePack(p, '2.20.0')
     expect(verified(p)).toEqual([
       expect.stringContaining(`${SPECIFICATIONS_ROOT} reads 2.20.0, which is neither tagged`),
@@ -296,7 +296,7 @@ describe('verifying a pack', () => {
   test('refuses a pack tag nobody recorded, and a pack nobody proposes', async () => {
     const p = await copyOf(firstPack)
     p.fx.tag('v2.22.0')
-    expect(verified(p)).toEqual([expect.stringContaining('v2.22.0 is')])
+    expect(verified(p)).toEqual([expect.stringContaining('v2.22.0 is tagged but absent')])
     p.fx.setManifest({ [SPECIFICATIONS_ROOT]: '2.21.0' })
     p.fx.commit('chore(release): propose pack 2.21.0')
     record(p.fx.root)

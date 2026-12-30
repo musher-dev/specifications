@@ -42,13 +42,7 @@ import {
   walkObjects,
 } from '../lib/layout.ts'
 import { buildCatalog } from '../publication/catalog.ts'
-import {
-  isVersion,
-  packManifestVersion,
-  packTag,
-  pinnedUrl,
-  readManifest,
-} from '../publication/releases.ts'
+import { isVersion, packTag, pinnedUrl } from '../publication/releases.ts'
 import { fsReader, type ModuleReader } from './sources.ts'
 
 /** A family version by name. A discovered `Family` is one, and so is a release. */
@@ -228,7 +222,7 @@ const memo = new Map<string, string | null>()
 export function familyBundle(family: FamilyRef): string | null {
   const repoRoot = family.repoRoot ?? REPO_ROOT
   const disk = fsReader(repoRoot)
-  const src = familyPaths(family.name, family.major, repoRoot).src
+  const src = familyPaths(family.name, family.major).src
   // Read each module once, and both key and build from those bytes: a module
   // written between hashing and building must not be cached under a key that
   // describes other bytes.
@@ -244,7 +238,7 @@ export function familyBundle(family: FamilyRef): string | null {
   }
   // The bundle inlines the core grammar its §2 cites, so the key covers both
   // the family's own prose and that core spec.
-  const specBytes = disk.read(familyPaths(family.name, family.major, repoRoot).spec)
+  const specBytes = disk.read(familyPaths(family.name, family.major).spec)
   if (specBytes) hash.update(specBytes)
   const corePath = coreSpecPath(disk, family)
   const coreBytes = corePath === null ? null : disk.read(corePath)
@@ -261,22 +255,13 @@ export function familyBundle(family: FamilyRef): string | null {
         ? (snapshot.get(path.slice(src.length + 1)) ?? null)
         : path === corePath
           ? coreBytes
-          : path === familyPaths(family.name, family.major, repoRoot).spec
+          : path === familyPaths(family.name, family.major).spec
             ? specBytes
             : disk.read(path),
   }
   const built = buildBundle(family, { reader })
   memo.set(key, built)
   return built
-}
-
-/** The bundle of a family's own release: the same bytes as the alias but for an exact-version `$id`. */
-export function pinnedBundle(
-  family: FamilyRef,
-  version: string,
-  options: { readonly reader?: ModuleReader } = {},
-): string | null {
-  return buildBundle(family, { ...options, id: bundleUrl(family.name, `v${version}`) })
 }
 
 /** A family's bundle as the pack `version` publishes it, whatever major the family is at. */
@@ -287,19 +272,6 @@ export function packedBundle(
 ): string | null {
   const release = { tag: packTag(version), family: family.name, version }
   return buildBundle(family, { ...options, id: pinnedUrl(release) })
-}
-
-/**
- * A family's bundle as the exact release `version` publishes it: a pack where the
- * manifest names one, and else a release of the family's own, which must then be
- * of its major. Null when no module is authored.
- */
-export function exactBundle(family: FamilyRef, version: string): string | null {
-  if (packManifestVersion(readManifest(family.repoRoot ?? REPO_ROOT)) !== null)
-    return packedBundle(family, version)
-  if (`v${version.split('.')[0]}` !== family.major)
-    throw new RangeError(`--version ${version} is not in ${label(family)}`)
-  return pinnedBundle(family, version)
 }
 
 /**
@@ -367,13 +339,7 @@ function printOne(args: readonly string[]): void {
     if (!isVersion(version)) usage(`--version must be X.Y.Z; got ${version}`)
   }
 
-  let bundle: string | null
-  try {
-    bundle = version === undefined ? buildBundle(family) : exactBundle(family, version)
-  } catch (error) {
-    if (error instanceof RangeError) usage(error.message)
-    throw error
-  }
+  const bundle = version === undefined ? buildBundle(family) : packedBundle(family, version)
   if (bundle === null) {
     process.stderr.write(`${family.name}/${family.major}: no schema modules authored\n`)
     process.exit(1)
@@ -383,8 +349,8 @@ function printOne(args: readonly string[]): void {
 
 function writeAll(): void {
   let written = 0
-  // Kind families only: core has no schema by design (docs/adr/0022),
-  // and a kind family that has not authored one has nothing to say either.
+  // Families only: core has no schema by design (docs/adr/0022),
+  // and a family that has not authored one has nothing to say either.
   for (const family of discoverKinds()) {
     if (!family.hasSchema) continue
     const path = ensureBundleFile(family)

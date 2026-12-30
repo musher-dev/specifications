@@ -280,7 +280,7 @@ export function registryOutputs(repoRoot: string = REPO_ROOT): [string, () => st
   const families = discoverFamilies(repoRoot)
   const outputs: [string, () => string][] = []
   for (const family of families) {
-    const dir = familyPaths(family.name, family.major, repoRoot).registry
+    const dir = familyPaths(family.name, family.major).registry
     outputs.push([
       `${dir}/${REQUIREMENTS_REGISTRY_FILE}`,
       () => registryJson(buildRequirements(family)),

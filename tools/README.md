@@ -32,7 +32,7 @@ tool, as the Script column of the tables below shows.
   connection cases observe, and `worklist.ts`, the desk worklist the worklist
   cases change), and `exemptions.ts`, every exemption a check allows, with why.
 - **`publication/`**: the ledger, recording and staging a release, verifying
-  releases offline and against GitHub, the core and dependency gates, the change
+  releases offline and against GitHub, the change
   report, the catalog, and the site assembler.
 - **`render/`**: generated pages and documents: the connection protocol
   registry's projections (`protocols.ts`), the traceability matrix, the
@@ -41,7 +41,7 @@ tool, as the Script column of the tables below shows.
   field reference, the page chrome they share (`html.ts`), and the post-deploy
   live check.
 - **`policy/`**: the rules other code reads as well as a check: the commit
-  vocabulary (`commits.ts`), the term records (`terms.ts`) and the ADRs
+  vocabulary (`commits.ts`), which commits release (`releasable.ts`), the term records (`terms.ts`) and the ADRs
   (`adr.ts`).
 - **`testing/`**: test support only. No task runs anything here.
 
@@ -103,7 +103,7 @@ the command line) and environment variables shown.
 | `check:published:online` | Verifies every tagged release's GitHub release and assets, without caching | `src/publication/fetch.ts --verify-only` | `GITHUB_TOKEN`, else `gh auth token`; `GITHUB_REPOSITORY` |
 | `release:record` | Records the pending pack in `published.json` | `src/publication/record.ts` | — |
 | `release:plan` | Writes which releases `release.yml` has to finish: every tag in the ledger with no published release, with the assets it attaches | `src/publication/release-plan.ts` | `RELEASES`, a file holding GitHub's list of releases, and `PLAN`, the file to write: variables, both required; `TAG` and `CUT` environment variables |
-| `release:stage` | Verifies a tagged release and stages its assets into `dist/release/` | `src/publication/stage.ts` | `TAG` variable, required; `SOURCE_DATE_EPOCH`, default `0`; `BASE_LEDGER_REF`, default `origin/main` |
+| `release:stage` | Verifies a tagged pack and stages its assets into `dist/release/` | `src/publication/stage.ts` | `TAG` variable, required; `SOURCE_DATE_EPOCH`, default `0`; `BASE_LEDGER_REF`, default `origin/main` |
 | `site:fetch` | Verifies every tagged release on GitHub and caches its bundle in `.cache/releases/` | `src/publication/fetch.ts` | `GITHUB_TOKEN`, else `gh auth token`; `GITHUB_REPOSITORY`; `ALLOW_PENDING_RELEASES=1` turns an unpublished tagged release into a warning and records it in `.cache/releases/pending.json` |
 | `site:build` | Runs `site:fetch` when the ledger has a tagged entry, then assembles `site/`, leaving out releases `pending.json` lists | `src/publication/site.ts` | As `site:fetch`, including `GITHUB_TOKEN` and `ALLOW_PENDING_RELEASES` |
 | `site:deploy` | Uploads `site/` to Cloudflare Pages | `wrangler pages deploy` | `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, both required; `PAGES_PROJECT` variable |
@@ -116,8 +116,9 @@ tasks fit together in a release is in [Publication](../docs/publication.md).
 
 `src/lib/layout.ts` is the only place a repository path is spelled. Every other
 script asks it where a family's prose, schema sources, examples and corpus live.
-It finds each family where the tree, or a ref, keeps it, and refuses one kept in
-two places: released tags hold the layouts of their day.
+`familyPaths` names a family's place in the working tree. Released tags hold the
+layouts of their day, so `familyAtRef` finds a family wherever a ref keeps it, and
+`releaseDirPaths` names the parts of the directory a ledger entry recorded.
 A guard test in `src/lib/layout.test.ts` fails the suite when a line of code in
 any other module outside `testing/` quotes a string beginning `specifications/`
 or `conformance/`, assembles a path from `'schemas', 'dist'` or
@@ -160,17 +161,17 @@ schema instead ([Using the schemas](../docs/using-schemas.md#which-url)).
 
 Tests sit beside the code they test, most as `<module>.test.ts`. A few are
 named for what they cover across modules instead, such as
-`publication/e2e.test.ts`, the whole release flow in order. `task check:test`
+`publication/pack-release.test.ts`, a pack from its proposal to its staged assets. `task check:test`
 runs them all. Nothing in a test touches this
 repository's own history. The support modules in `src/testing/` provide what the
 tests need instead:
 
 - **`fixture.ts`**: `FixtureRepo`, a throwaway git repository with helpers to
-  write families, sources, ledgers and release configuration, and to commit,
-  branch and tag. Git configuration is neutralised, so a developer's global
+  write families, sources, ledgers and release configuration, and to commit
+  and tag. Git configuration is neutralised, so a developer's global
   config cannot change a result.
 - **`pipeline.ts`**: `Pipeline`, the release flow run locally against a
   `FixtureRepo`: record, tag, stage, publish and fetch, in the order CI runs
-  them.
+  them. It also writes a release from before the first pack, as history.
 - **`release-source.ts`**: `FakeReleaseSource`, an in-memory stand-in for GitHub
   releases, with a toggle for every property `fetch.ts` refuses on.

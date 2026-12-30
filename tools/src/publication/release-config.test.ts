@@ -12,7 +12,7 @@ import {
   SPECIFICATIONS_ROOT,
 } from '../lib/layout.ts'
 import { readLedger } from './ledger.ts'
-import { compareVersions, packManifestVersion, parseReleaseTag, readManifest } from './releases.ts'
+import { compareVersions, manifestVersion, parseReleaseTag, readManifest } from './releases.ts'
 
 const { packages, ...config } = JSON.parse(
   readFileSync(join(REPO_ROOT, RELEASE_PLEASE_CONFIG_FILE), 'utf8'),
@@ -23,9 +23,7 @@ describe(RELEASE_PLEASE_CONFIG_FILE, () => {
   test('releases what is under specifications/ as one package, and nothing else', () => {
     expect(Object.keys(packages)).toEqual([SPECIFICATIONS_ROOT])
     expect(Object.keys(readManifest(REPO_ROOT))).toEqual([SPECIFICATIONS_ROOT])
-    expect(packManifestVersion(readManifest(REPO_ROOT)), RELEASE_PLEASE_MANIFEST_FILE).toMatch(
-      /^\d+\.\d+\.\d+$/,
-    )
+    expect(manifestVersion(REPO_ROOT), RELEASE_PLEASE_MANIFEST_FILE).toMatch(/^\d+\.\d+\.\d+$/)
   })
 
   // With either name, release-please puts it in the name of the branch, and then

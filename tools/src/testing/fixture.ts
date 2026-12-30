@@ -39,9 +39,7 @@ import {
   OUTPUTS_DECLARATION_FILE,
   RELEASE_PLEASE_CONFIG_FILE,
   RELEASE_PLEASE_MANIFEST_FILE,
-  REPO_ROOT,
   type ReleaseDirPaths,
-  readJson,
   releaseDirPaths,
   repoLink,
   SPECIFICATIONS_ROOT,
@@ -90,16 +88,12 @@ export type FamilyLayout = keyof typeof LAYOUTS
 export const formatFileIn = (layout: FamilyLayout): string =>
   layout === 'families' ? `${SPECIFICATIONS_ROOT}/conformance.md` : 'docs/conformance.md'
 
-/** The layout of this repository, so that a test may name a fixture's path with `familyPaths`. */
-export const PRESENT_LAYOUT: FamilyLayout = existsSync(
-  join(REPO_ROOT, SPECIFICATIONS_ROOT, 'families'),
-)
-  ? 'families'
-  : 'flat'
-
 export class FixtureRepo {
   readonly root: string
-  /** Where this repository's families are, and where the next one is written. */
+  /**
+   * Where this repository's families are, and where the next one is written: the
+   * layout of this repository, which `familyPaths` names, unless a test moves them.
+   */
   private layout: FamilyLayout
 
   /**
@@ -110,7 +104,7 @@ export class FixtureRepo {
    */
   constructor(template?: FixtureRepo) {
     this.root = mkdtempSync(join(tmpdir(), 'musher-spec-'))
-    this.layout = template?.layout ?? PRESENT_LAYOUT
+    this.layout = template?.layout ?? 'families'
     if (template === undefined) {
       git(this.root, ['init', '-b', 'main', '--quiet'])
       // A commit otherwise starts `git maintenance` in the background, and a
@@ -218,14 +212,7 @@ export class FixtureRepo {
     this.writeFile(RELEASE_PLEASE_MANIFEST_FILE, canonicalJson(entries))
   }
 
-  /** Set one package's manifest version, keeping the others. */
-  setManifestVersion(key: string, version: string): void {
-    const path = join(this.root, RELEASE_PLEASE_MANIFEST_FILE)
-    const current = existsSync(path) ? (readJson(path) as { [k: string]: string }) : {}
-    this.setManifest({ ...current, [key]: version })
-  }
-
-  /** The release-please config the core gate reads its releasable types from. */
+  /** The release-please config `releasableTypes` reads. */
   writeReleaseConfig(
     sections: readonly { type: string; hidden?: boolean }[] = RELEASE_SECTIONS,
   ): void {
@@ -246,10 +233,7 @@ export class FixtureRepo {
     this.writeDeclarations()
   }
 
-  /**
-   * The `.repo/` declaration `release:stage` reads the release record from:
-   * one schema interface per kind family, delivered by that family's bundle.
-   */
+  /** The `.repo/` declarations: one schema interface for each family, which the pack delivers. */
   writeDeclarations(families: readonly string[] = ['component', 'blueprint', 'listing']): void {
     this.writeFile(
       OUTPUTS_DECLARATION_FILE,
@@ -261,7 +245,7 @@ export class FixtureRepo {
           `id = "${family}-schema"`,
           'format = "json-schema"',
           `definitions = ["${this.paths(family, 'v1').src}/"]`,
-          `delivered_by = "${family}-release"`,
+          'delivered_by = "pack"',
           'compatibility = "gated"',
         ]),
         '',
@@ -270,8 +254,8 @@ export class FixtureRepo {
   }
 
   /**
-   * A kind family spec.md: `prose`, then a §2 carrying the "Left to the family"
-   * and dependency tables the core gate reads the cited core major version from.
+   * A family spec.md: `prose`, then a §2 carrying the "Left to the family"
+   * and dependency tables that say which core major version it applies.
    */
   kindSpec(family: string, prose = '## <a id="scope"></a>1. Scope\n', coreLine = 'v1'): string {
     const core = repoLink(this.paths(family, coreLine).dir, this.paths(CORE_FAMILY, coreLine).spec)
@@ -302,7 +286,7 @@ export class FixtureRepo {
 
   /**
    * Move every family and the fixture format to where `layout` keeps them, with
-   * the links, the manifest keys and the declarations that name a family.
+   * the links and the declarations that name a family.
    */
   layOut(layout: FamilyLayout): void {
     const families = this.specs().map((spec) => {
@@ -319,12 +303,11 @@ export class FixtureRepo {
         const target = moved.get(posix.join(from.dir, href as string))
         return target === undefined ? link : `](${repoLink(to.dir, target)}`
       })
-      for (const file of [RELEASE_PLEASE_MANIFEST_FILE, OUTPUTS_DECLARATION_FILE])
-        this.replaceIn(
-          file,
-          new RegExp(`${from.dir}(/schemas(?:/src)?)?(?=[/"])`, 'g'),
-          (_, src) => (src === undefined ? to.dir : to.src),
-        )
+      this.replaceIn(
+        OUTPUTS_DECLARATION_FILE,
+        new RegExp(`${from.dir}(/schemas(?:/src)?)?(?=[/"])`, 'g'),
+        (_, src) => (src === undefined ? to.dir : to.src),
+      )
       this.move(from.dir, to.dir)
       this.move(`${to.dir}${from.src.slice(from.dir.length)}`, to.src)
     }
@@ -366,20 +349,6 @@ export class FixtureRepo {
     git(this.root, ['add', '-A'])
     const bodyArgs = body === undefined ? [] : ['-m', body]
     git(this.root, [...IDENTITY, 'commit', '--allow-empty', '-m', message, ...bodyArgs, '--quiet'])
-  }
-
-  /** Create and switch to a branch at HEAD. */
-  branch(name: string): void {
-    git(this.root, ['checkout', '-q', '-b', name])
-  }
-
-  checkout(name: string): void {
-    git(this.root, ['checkout', '-q', name])
-  }
-
-  /** Merge a branch with a merge commit, as a non-squash merge would. */
-  merge(name: string, message: string): void {
-    git(this.root, [...IDENTITY, 'merge', '--no-ff', '-q', '-m', message, name])
   }
 
   /** Git's tree id for a path at a ref. */

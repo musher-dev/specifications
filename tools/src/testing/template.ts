@@ -1,8 +1,8 @@
 /**
  * Fixture histories built once per test file and copied per test.
  *
- * Releasing through the `Pipeline` runs the tooling against git: recording,
- * tagging, staging and fetching one release spawns dozens of git processes,
+ * Releasing through the `Pipeline` runs git: tagging, publishing and fetching
+ * one release spawns dozens of git processes,
  * and most publication tests start from the same one or two releases. A
  * template runs that history once, the first time a test in the file asks for
  * it, and every test gets `Pipeline.copy()` of it: a fresh directory holding

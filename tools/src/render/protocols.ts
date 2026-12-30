@@ -493,8 +493,8 @@ export function protocolOutputs(repoRoot: string = REPO_ROOT): [string, () => st
     cached ??= loadProtocolRegistry(repoRoot, major)
     return cached
   }
-  const component = familyPaths('component', major, repoRoot)
-  const blueprint = familyPaths('blueprint', major, repoRoot)
+  const component = familyPaths('component', major)
+  const blueprint = familyPaths('blueprint', major)
   const read = (path: string) => readFileSync(inRepo(repoRoot, path), 'utf8')
   const schemaPath = `${component.src}/component.schema.json`
   return [
@@ -529,7 +529,7 @@ function agentOutputs(
   registry: () => ProtocolRegistry,
   read: (path: string) => string,
 ): [string, () => string][] {
-  const path = `${familyPaths('agent', major, repoRoot).src}/agent.schema.json`
+  const path = `${familyPaths('agent', major).src}/agent.schema.json`
   if (!existsSync(inRepo(repoRoot, path))) return []
   return [[path, () => agentSchema(registry(), read(path))]]
 }
