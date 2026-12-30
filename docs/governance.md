@@ -64,8 +64,9 @@ under the same pinned external context is a
 **breaking change**. It requires:
 
 1. Explicit approval from a maintainer, a member of the team CODEOWNERS names
-2. A new major version, which replaces the current one on `main`; every release of
-   the previous major keeps working unchanged
+2. A new major version of the family, which replaces the current one on `main` and
+   gives the next pack a new major too; every release of the previous major keeps
+   working unchanged
    ([ADR 0089](adr/0089-a-version-belongs-to-what-is-published.md) §3)
 3. A migration note in the new major's `spec.md`
 
@@ -91,13 +92,13 @@ both, and the bound on the first: the rule must be one a reader can be shown in
 the released prose. A rule that has to be reconstructed is a new rule, and a new
 rule that narrows validation is a new major.
 
-One narrow exception applies before a family's first release.
+One narrow exception applies before the first pack that holds a family.
 [ADR 0005](adr/0005-platform-divergence-reconciliation.md) §1 sets it out:
 while a family has no published version, requirements 2 and 3 do not apply,
 because the compatibility guarantee is stated against a released version and
 there is none to run from. Requirement 1 still applies, as does declaring the
-change as breaking. The exception closes for a family the moment its first tag
-is created. It was reopened once, for component and blueprint v1
+change as breaking. The exception closes for a family the moment that pack is tagged
+([ADR 0091](adr/0091-the-specifications-release-as-one-pack.md) §8). It was reopened once, for component and blueprint v1
 ([ADR 0033](adr/0033-inputs-are-the-only-way-into-a-component.md) §5), and that
 reset is spent: any later narrowing is a new major.
 
@@ -170,18 +171,19 @@ records the set and why it is a list.
 
 ## Release process
 
-Releases are automated, one release-please package per family, core
-included. Merging a Conventional Commit to `main` makes release-please, running
-as the release GitHub App, open a release pull request. The App's permissions
+Releases are automated. Core and every family are released together, as one
+[pack](publication.md#from-commit-to-release). Merging a releasable Conventional
+Commit under `specifications/` to `main` makes release-please, running as the
+release GitHub App, open a release pull request. The App's permissions
 and credentials are listed in
 [Publication → Prerequisites](publication.md#prerequisites-before-the-first-tag).
-That pull request records the pending version in the
+That pull request records the pending pack in the
 [ledger](publication.md#the-ledger), [`published.json`](../published.json),
-and merging it tags `<family>/v<MAJOR>.<MINOR>.<PATCH>`. The schema and a
+and merging it tags `v<MAJOR>.<MINOR>.<PATCH>`. Every family's schema and one
 release archive are then attached, with SLSA provenance, to a GitHub Release
 published as immutable, and `https://specifications.musher.dev/` is deployed
 from the verified assets. [docs/publication.md](publication.md) describes every
-step, the ledger, the core gate, and recovery from a failed release.
+step, the ledger, and recovery from a failed release.
 
 Released versions are **immutable**. Tag deletion and update are blocked by the
 organization's `release-tags` ruleset, a published release's assets cannot

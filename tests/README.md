@@ -77,7 +77,7 @@ always reviewed.
 | `check:schema` | `contracts:check` | Every source module is valid JSON Schema 2020-12, `$id`s are unique and canonical, no `$ref` is remote, repository naming holds, and each `spec.md` title declares the major version the rest agree on |
 | `check:generated` | `contracts:check` | No build output is tracked: nothing under `dist/`, no `schemas/dist/`, no root `catalog.json` |
 | `check:examples` | `contracts:check` | Every example validates against its family's bundle |
-| `check:docs` | `contracts:check` | Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, each family version's `registry/` and each kind family's `dependencies.json` |
+| `check:docs` | `contracts:check` | Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, and each family version's `registry/` |
 | `check:compat` | `contracts:breaking` | No released version's accepted documents are rejected by the candidate schema, nor its rejected ones accepted unless declared |
 | `check:compat:registry` | `contracts:breaking` | No registry, protocol record or interface schema drops or narrows what its family version's newest release delivered, and no released prose or example file is gone |
 | `check:conformance` | `ci:test` | Every case produces its declared outcome, and every declared diagnostic code and requirement ID has a case or a written exclusion |
@@ -85,7 +85,6 @@ always reviewed.
 | `check:requirements:text` | `ci:test` | No requirement was reworded since someone last confirmed that its cases still pin it |
 | `check:standards` | `ci:test` | An independent JSON Schema toolchain accepts every module and bundle |
 | `check:parity` | `ci:test` | Ajv and Blaze agree on every structural verdict |
-| `check:editions` | `ci:test` | Every pending kind family release passes the core gate; also reports where core stands |
 | `check:test` | `ci:test` | The unit tests of `tools/` and `tests/` pass |
 | `check:published` | `check:published` | Every ledger entry matches git: a tagged entry its tag's tree and ledger, a pending entry `HEAD` and a fresh build |
 | `check:conventions` | `check:conventions` | The repository meets the pinned engineering-conventions release: a finding not waived in `.repo/conventions.toml` fails ([ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)) |

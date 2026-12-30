@@ -66,7 +66,7 @@ Every ID, the clause stating it, and the cases pinning it:
 | | URL |
 |---|---|
 | Major-version alias | `https://specifications.musher.dev/model/v2/model.schema.json` |
-| Exact release | `https://specifications.musher.dev/model/v2.<MINOR>.<PATCH>/model.schema.json` |
+| Exact release | `https://specifications.musher.dev/releases/v<X.Y.Z>/model/model.schema.json` |
 
 Which one to use, and how to bind it, is in
 [Using the schemas](../../../docs/using-schemas.md). The schema is authored in

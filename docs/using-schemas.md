@@ -1,6 +1,6 @@
 # Using the schemas
 
-Every [kind family](../specifications/README.md#kind-family) publishes one
+Every [family](../specifications/README.md#families) publishes one
 JSON Schema (draft 2020-12) bundle per major version, and one per exact release.
 This page is for anyone validating Musher documents: in an editor, in
 automation, or offline. Core publishes no document schema, for the reason
@@ -13,19 +13,23 @@ interface schemas, is in [Registries](#registries).
 | Name | URL | Serves | Changes? | Use for |
 |---|---|---|---|---|
 | Major-version alias | `https://specifications.musher.dev/<family>/v<MAJOR>/<family>.schema.json` | The newest release in the major, or a build of `main` before the major's first release | Yes, on every release | Editors and people |
-| Exact release | `https://specifications.musher.dev/<family>/v<MAJOR>.<MINOR>.<PATCH>/<family>.schema.json` | Exactly one release | Never | CI, automation, and audit |
+| Exact release | `https://specifications.musher.dev/releases/v<X.Y.Z>/<family>/<family>.schema.json` | Exactly one release | Never | CI, automation, and audit |
 
 Each bundle's `$id` is the URL it is served at. Each exact release URL has a
-`.sha256` file beside it, and `/<family>/versions.json` lists every release of a
-family.
+`.sha256` file beside it. `/<family>/versions.json` lists every release of a
+family, each with its full URL: read the URL there rather than build it.
+
+Core and every family are released together, as one
+[pack](publication.md#from-commit-to-release), so `v<X.Y.Z>` is the pack's version
+and is the same for all of them. It is not the family's `specVersion`.
 
 An [interface schema](#interface-urls) has the same two URLs, ending in its own
 name.
 
-Every kind family's v2 starts at `2.0.0`, so each released family has an exact
-release URL to pin, such as
-`https://specifications.musher.dev/component/v2.0.0/component.schema.json`.
-Whether a given version has been released is explained in
+Every family's v2 starts at `2.0.0`, and the releases made before the first pack
+are each at `/<family>/v<X.Y.Z>/<family>.schema.json`, such as
+`https://specifications.musher.dev/component/v2.0.0/component.schema.json`. They stay
+there for good. Whether a given version has been released is explained in
 [Draft or released](publication.md#draft-or-released).
 
 ## <a id="in-your-editor"></a>In your editor
@@ -94,8 +98,8 @@ extension. These are the same patterns the catalog below publishes:
 }
 ```
 
-The v2 alias serves the newest v2 release, so it moves only when a v2 release
-ships.
+The v2 alias serves the newest release in which the family is at v2, so it moves
+only when a release ships.
 
 A tool that reads SchemaStore-format catalogs can discover all of this from
 `https://specifications.musher.dev/catalog.json`, which binds each family's
@@ -140,7 +144,8 @@ it under `dist/`.
 
 Every release archive carries facts a consumer used to port from the prose by
 hand, as JSON ([ADR 0043](adr/0043-registries-are-released-data-interfaces.md)).
-Core, component, blueprint and listing carry them from 2.1.0, and every other
+A pack carries all of them, under `core/` and `families/<family>/`. Before the first
+pack, core, component, blueprint and listing carry them from 2.1.0, and every other
 family from its first release, except where the table names a later one:
 
 | File | In | Holds |
@@ -178,9 +183,10 @@ The site serves the interface schemas, at the URLs below. It does not serve
 | Name | URL | Serves |
 |---|---|---|
 | Its `$id` | `https://specifications.musher.dev/<family>/v<MAJOR>/<name>` | The newest release in the major that carries it |
-| Exact release | `https://specifications.musher.dev/<family>/v<MAJOR>.<MINOR>.<PATCH>/<name>` | Exactly one release, for good |
+| Exact release | `https://specifications.musher.dev/releases/v<X.Y.Z>/<family>/<name>` | Exactly one pack, for good. One from before the first pack is at `/<family>/v<X.Y.Z>/<name>` |
 
-`<name>` is the file's path under `interfaces/` without `.schema.json`, so
+`<family>` is `core` or a family. `<name>` is the file's path under `interfaces/`
+without `.schema.json`, so
 `interfaces/agent-context.schema.json` is at
 `https://specifications.musher.dev/agent/v2/agent-context`, and
 `interfaces/registry/terms.schema.json` is at

@@ -1,11 +1,3 @@
 {
-  "specifications/core": "2.19.0",
-  "specifications/families/component": "2.12.0",
-  "specifications/families/blueprint": "2.13.0",
-  "specifications/families/listing": "2.8.0",
-  "specifications/families/agent": "2.7.1",
-  "specifications/families/desk": "2.9.1",
-  "specifications/families/project": "2.5.0",
-  "specifications/families/computer-template": "2.3.0",
-  "specifications/families/model": "2.0.0"
+  "specifications": "0.0.0"
 }

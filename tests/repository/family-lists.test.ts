@@ -2,9 +2,8 @@
  * Every family is in each list of families that is kept by hand.
  *
  * Adding a family means adding it to every list below, and none of them fails
- * by itself when it is missed: a family release-please does not know is never
- * released, one the notice workflow does not know is never announced, and one a
- * page does not name is never found. A list that is generated, or that
+ * by itself when it is missed: an interface nobody declares is in no release
+ * record, and a family a page does not name is never found. A list that is generated, or that
  * something already fails on, is not here: the commit scopes, for one, refuse
  * the first commit that names a new family.
  */
@@ -13,11 +12,8 @@ import { readFileSync } from 'node:fs'
 import {
   discoverFamilies,
   type Family,
-  familyPaths,
   inRepo,
   OUTPUTS_DECLARATION_FILE,
-  RELEASE_PLEASE_CONFIG_FILE,
-  RELEASE_PLEASE_MANIFEST_FILE,
   REPO_ROOT,
   SPECIFICATIONS_ROOT,
 } from '../../tools/src/lib/layout.ts'
@@ -36,9 +32,6 @@ interface FamilyList {
 }
 
 const byName = (family: Family): string[] => [family.name]
-const byDirectory = (family: Family): string[] => [
-  familyPaths(family.name, family.major).manifestKey,
-]
 const bySchemaUrl = (family: Family): string[] => [family.bundleUrl]
 
 /** The first group of every match. */
@@ -63,35 +56,16 @@ const CODE_NAME = /`([a-z-]+)`/g
 
 const LISTS: readonly FamilyList[] = [
   {
-    file: RELEASE_PLEASE_CONFIG_FILE,
-    list: 'packages',
-    needs: byDirectory,
-    holds: (text) => Object.keys(JSON.parse(text).packages),
-  },
-  {
-    file: RELEASE_PLEASE_MANIFEST_FILE,
-    list: 'the versions',
-    needs: byDirectory,
-    holds: (text) => Object.keys(JSON.parse(text)),
-  },
-  {
-    file: '.github/workflows/notify-release.yml',
-    list: 'the release tag pattern',
-    needs: byName,
-    holds: (text) => part(text, /=~ \^\(([a-z|-]+)\)\/v/).split('|'),
-  },
-  {
     file: OUTPUTS_DECLARATION_FILE,
-    list: 'outputs and interfaces',
+    list: 'the interfaces',
     needs: ({ name, role }) => [
-      `${name}-release`,
       `${name}-registry`,
       `${name}-prose`,
       ...(role === 'kind' ? [`${name}-schema`] : []),
     ],
     holds: (text) => {
-      const declared = Bun.TOML.parse(text) as Record<'outputs' | 'interfaces', { id: string }[]>
-      return [...declared.outputs, ...declared.interfaces].map(({ id }) => id)
+      const declared = Bun.TOML.parse(text) as { interfaces: { id: string }[] }
+      return declared.interfaces.map(({ id }) => id)
     },
   },
   {
@@ -102,7 +76,7 @@ const LISTS: readonly FamilyList[] = [
   },
   {
     file: `${SPECIFICATIONS_ROOT}/README.md`,
-    list: 'the kind families',
+    list: 'the families named first',
     kindsOnly: true,
     needs: byName,
     holds: (text) => every(part(text, /^<a id="kind-family">(.*?)\n\n/ms), CODE_NAME),

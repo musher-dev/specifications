@@ -140,12 +140,6 @@ tasks:
       # Compares against BASE_REF; without it only parses the ledger.
       - bun run src/publication/ledger.ts check
 
-  check:editions:
-    desc: Report where core stands and gate every pending kind family release on it
-    dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
-    cmds:
-      - bun run src/publication/core-gate.ts
-
   check:compat:
     desc: Replay every released version's accepted documents against the candidate schema
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'

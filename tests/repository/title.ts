@@ -18,9 +18,11 @@
  * ${version}`. That title is accepted explicitly, prerelease versions included,
  * so the release pull request cannot fail on a rule tightened for people.
  *
- * One rule reads the files changed too. A family's `README.md` is in its
- * release-please package and in no release, so a pull request that changes
- * nothing else there must not have a type that releases it (docs/adr/0089 §2).
+ * One rule reads the files changed too. release-please releases a pack for a
+ * commit of a releasing type that changes any file under `specifications/`, and
+ * some of those files are in no release, a family's `README.md` above all. A pull
+ * request that changes only such files there must not have a type that releases
+ * a pack, because the pack would hold what the last one did (docs/adr/0091 §3).
  *
  * The title is read from `PR_TITLE`, which the job fills with the title it
  * reads from the API rather than the event payload, so a title Dependabot's
@@ -30,10 +32,10 @@
  * NON-NORMATIVE, like everything under tests/ and tools/.
  */
 import { git } from '../../tools/src/lib/git.ts'
-import { COMMIT_RULES_FILE, manifestFamily, REPO_ROOT } from '../../tools/src/lib/layout.ts'
+import { COMMIT_RULES_FILE, REPO_ROOT, SPECIFICATIONS_ROOT } from '../../tools/src/lib/layout.ts'
 import { readCommitRules } from '../../tools/src/policy/commits.ts'
 import { classifyCommit } from '../../tools/src/publication/core-gate.ts'
-import { readManifest } from '../../tools/src/publication/releases.ts'
+import { isReleasedFile } from '../../tools/src/publication/packs.ts'
 
 export interface Vocabulary {
   readonly types: readonly string[]
@@ -87,22 +89,17 @@ export function titleProblems(title: string, vocabulary: Vocabulary): string[] {
 }
 
 /**
- * The families a pull request would release for a change to their README and
- * nothing else. `packages` are release-please's package directories.
+ * The files under `specifications/` a pull request changes, where its title would
+ * release a pack for them and a pack carries none of them. Empty otherwise.
  */
-export function readmeOnlyReleases(
+export function unreleasedFiles(
   title: string,
   changed: readonly string[],
-  packages: readonly string[],
   types?: ReadonlySet<string>,
 ): string[] {
   if (classifyCommit(title, '', types) === 'non-releasable') return []
-  return packages.flatMap((dir) => {
-    const files = changed.filter((file) => file.startsWith(`${dir}/`))
-    const family = manifestFamily(dir)
-    if (family === null || files.length === 0) return []
-    return files.every((file) => file === `${dir}/README.md`) ? [family] : []
-  })
+  const files = changed.filter((file) => file.startsWith(`${SPECIFICATIONS_ROOT}/`))
+  return files.some((file) => isReleasedFile(file, REPO_ROOT)) ? [] : files
 }
 
 /** The files the pull request from `BASE_SHA` to `HEAD_SHA` changes; null where neither is given. */
@@ -123,14 +120,13 @@ function main(): void {
     process.exit(1)
   }
   const problems = titleProblems(title, readVocabulary())
-  const packages = Object.keys(readManifest(REPO_ROOT))
   const changed = changedFiles()
   if (changed === null) console.log('BASE_SHA is not set, so the files changed are not checked.')
-  for (const family of readmeOnlyReleases(title, changed ?? [], packages)) {
+  const unreleased = unreleasedFiles(title, changed ?? [])
+  if (unreleased.length > 0) {
     problems.push(
-      `this type releases ${family}, whose only change is its README.md, which no release ` +
-        'carries. Use a type that releases nothing, such as chore, or move the README to a ' +
-        'pull request of its own',
+      `this type releases a pack, and no release carries what changed: ${unreleased.join(', ')}. ` +
+        'Use a type that releases nothing, such as chore',
     )
   }
   if (problems.length === 0) {

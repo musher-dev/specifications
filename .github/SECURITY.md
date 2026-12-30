@@ -44,7 +44,8 @@ also carries `SHA256SUMS` over its other assets.
 
 The examples verify `component/v2.0.0`, whose assets are
 `component-v2.0.0.tar.gz`, `component.schema.json` and `SHA256SUMS`. Any other
-release is verified the same way under its own tag and asset names, except that
+release is verified the same way under its own tag and asset names: a pack is
+tagged `v<X.Y.Z>`, and its archive is `specifications-pack-v<X.Y.Z>.tar.gz`. Only
 a release published before ADR 0037 has no `SHA256SUMS` for the last step to
 check.
 
@@ -68,7 +69,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 A schema served from `specifications.musher.dev` can be verified without the
 release. Each exact-version URL has a `sha256sum`-format `.sha256` sidecar
 beside it, and [`published.json`](https://specifications.musher.dev/published.json)
-records each release's `bundleSha256`, the hash of those same bytes:
+records each family's `bundleSha256` in each release, the hash of those same bytes:
 
 ```sh
 curl -sO https://specifications.musher.dev/component/v2.0.0/component.schema.json
@@ -82,8 +83,8 @@ that `published.json` records, is a supply-chain report, not a bug: report it as
 
 ## Supported versions
 
-Security fixes are issued for the latest patch of every non-retired major
-version of each family. Retired majors receive no fixes; migrate.
+Security fixes are issued in the next pack, for the current major version of core
+and of each family. Retired majors receive no fixes; migrate.
 
 v2 is the current major of every family. v1 is retired
 ([ADR 0038](../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)): its

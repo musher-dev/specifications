@@ -1,21 +1,20 @@
 # Specifications
 
-Each directory in `families/` is one **family**: an independently versioned
-specification of one kind of Musher document. Core, the rules every kind shares,
-is versioned as a family too, and has [`core/`](core/spec.md) to itself.
-The platform API and Musher's internal data models are specified elsewhere.
+<a id="kind-family"></a>Each directory in `families/` is one **family**: the
+specification of one kind of Musher document. Today they are `component`,
+`blueprint`, `listing`, `agent`, `desk`, `project`, `computer-template` and `model`.
+Each publishes a JSON Schema bundle and example documents.
 
-<a id="kind-family"></a>A **kind family** is a family whose documents declare a
-`kind`: today `component`, `blueprint`, `listing`, `agent`, `desk`, `project`,
-`computer-template` and `model`. Each publishes a JSON Schema bundle and example documents. Core is
-the one family that is not a kind family, as
-[How the families relate](#how-the-families-relate) explains.
+**Core** is the rules every family applies, and has [`core/`](core/spec.md) to
+itself. It is not a family: no document declares it, as
+[How the families relate](#how-the-families-relate) explains. The platform API and
+Musher's internal data models are specified elsewhere.
 
 ## <a id="families"></a>Families
 
 | Family | `kind` | Requirement IDs | Describes | Front page | Rendered |
 |---|---|---|---|---|---|
-| [core](core/spec.md) | none: the base every family applies | [`CORE-*`](core/README.md#requirement-ids) | The rules every Musher document shares: the envelope, version compatibility, the [catalog item](core/spec.md#item-directory), the identifier and placeholder grammars, the YAML profile, validation phases, and shared diagnostics. | [README](core/README.md) | [core v2](https://specifications.musher.dev/reference/core/v2/spec/) |
+| [core](core/spec.md) | none: not a family, the base every family applies | [`CORE-*`](core/README.md#requirement-ids) | The rules every Musher document shares: the envelope, version compatibility, the [catalog item](core/spec.md#item-directory), the identifier and placeholder grammars, the YAML profile, validation phases, and shared diagnostics. | [README](core/README.md) | [core v2](https://specifications.musher.dev/reference/core/v2/spec/) |
 | [component](families/component/spec.md) | `COMPONENT` | [`COMP-*`](families/component/README.md#requirement-ids) | A reusable, versioned definition that a blueprint node deploys: a workload Musher runs, or an external node, plus the component contract it exposes. | [README](families/component/README.md) | [component v2](https://specifications.musher.dev/reference/component/v2/spec/) |
 | [blueprint](families/blueprint/spec.md) | `BLUEPRINT` | [`BP-*`](families/blueprint/README.md#requirement-ids) | A graph of nodes, each deploying a component, that deploys as one unit, and the deployment parameters it asks for. | [README](families/blueprint/README.md) | [blueprint v2](https://specifications.musher.dev/reference/blueprint/v2/spec/) |
 | [listing](families/listing/spec.md) | `LISTING` | [`LIST-*`](families/listing/README.md#requirement-ids) | The catalog entry for a blueprint or component item. | [README](families/listing/README.md) | [listing v2](https://specifications.musher.dev/reference/listing/v2/spec/) |
@@ -25,13 +24,15 @@ the one family that is not a kind family, as
 | [computer-template](families/computer-template/spec.md) | `COMPUTER_TEMPLATE` | [`COMPUTER-*`](families/computer-template/README.md#requirement-ids) | A computer template: the image or dev container that computers agents work on are built from, and the size they need. | [README](families/computer-template/README.md) | [computer-template v2](https://specifications.musher.dev/reference/computer-template/v2/spec/) |
 | [model](families/model/spec.md) | `MODEL` | [`MODEL-*`](families/model/README.md#requirement-ids) | An AI model: what it takes in and gives out, its limits, what it is good for, its terms, and how to run it when its weights are public. | [README](families/model/README.md) | [model v2](https://specifications.musher.dev/reference/model/v2/spec/) |
 
-Families version independently, and each release is a git tag of the form
-`<family>/v<MAJOR>.<MINOR>.<PATCH>`. A family's directory holds its current
+Core and every family are released together, as one
+[pack](../docs/publication.md#from-commit-to-release), tagged
+`v<MAJOR>.<MINOR>.<PATCH>`. Each family still has a major version of its own, the one
+its documents write in `specVersion`. A family's directory holds its current
 major version alone ([Anatomy of a family](#anatomy)). Each requirement ID prefix above links to
 the family's table of its full prefixes.
 
-v2 is the current major of every family. Core, component, blueprint and listing
-also had a v1, now a [retired major](../docs/publication.md#retired-majors), and
+v2 is the current major of core and of every family. Core, component, blueprint and
+listing also had a v1, now a [retired major](../docs/publication.md#retired-majors), and
 each of their `spec.md` files maps every renamed v1 field, value, code and
 requirement ID in its "Migration from v1" section. The agent, desk, project,
 computer-template and model families started at v2
@@ -43,12 +44,12 @@ computer-template and model families started at v2
 
 ## <a id="how-the-families-relate"></a>How the families relate
 
-Every kind family applies core. An arrow points from a family to another it
+Every family applies core. An arrow points from a family to another it
 also applies, and says what it takes.
 
 ```mermaid
 flowchart BT
-    subgraph kinds["Kind families"]
+    subgraph kinds["Families"]
         blueprint -->|"deploys its documents as nodes"| component
         project -->|"image name grammar, source root"| component
         agent -->|"variable names, protocols"| component
@@ -62,7 +63,7 @@ flowchart BT
 ```
 
 - **Core defines no kind.** No document declares it and none is validated
-  against it alone. Every other family fixes what core leaves to a family
+  against it alone. Each family fixes what core leaves to it
   ([core v2 §1.1](core/spec.md#family-fixes)). Core also owns the `${{ }}`
   placeholder grammar and the namespaces a family may permit
   ([core v2 §5.2](core/spec.md#placeholder-grammar)).
@@ -96,47 +97,42 @@ own §2, and that table, not this diagram, is authoritative.
 ## <a id="anatomy"></a>Anatomy of a family
 
 ```
-families/<family>/         one release-please package: one release train
+families/<family>/
   spec.md                  normative prose; its title declares the major version
-  schemas/                 authored JSON Schema modules (kind families only)
-  examples/                example documents, validated in CI (kind families only)
+  schemas/                 authored JSON Schema modules
+  examples/                example documents, validated in CI
   conformance/             the corpus, in the format conformance.md defines
   registry/                requirement IDs and diagnostic codes as JSON, and for core
                            its ordered lists and the term records; generated by task docs
   interfaces/              JSON Schemas of what is not a document (core, blueprint, agent and desk)
   protocols/               the connection protocol registry (component only)
-  dependencies.json        a hash of each specification it depends on (kind families only);
-                           generated by task docs, in no release
-  CHANGELOG.md             written by release-please, from the first release on
   README.md                the family's front page, in no release
 ```
 
 Core has the same shape in `core/`, without `schemas/` and `examples/`. The
 fixture format every corpus follows is [conformance.md](conformance.md), beside
-them.
+them. release-please writes the pack's changelog there too, from the first pack on.
 
 A family holds one major version at a time, and the next one replaces it in
 place. Earlier majors are at their tags and on the site
 ([ADR 0089](../docs/adr/0089-a-version-belongs-to-what-is-published.md)).
 
-Everything here belongs to the family's release, fixtures included, except
-`README.md` and `dependencies.json`. A releasable commit touching the directory
-enters that family's next release
-([Commit messages](../.github/CONTRIBUTING.md#commit-messages)). A change to a
-specification others depend on also changes their `dependencies.json`, so the
-same commit enters their next releases too
-([ADR 0082](../docs/adr/0082-the-families-that-changed-release-as-one-set.md)).
+Everything here is in the pack, fixtures included, except `README.md`. A releasable
+commit that changes any of it enters the next pack
+([Commit messages](../.github/CONTRIBUTING.md#commit-messages)). Which pack last
+changed a family's own files is its `changedIn` in the
+[ledger](../docs/publication.md#the-ledger).
 
 Build output is not in git. `task bundle` compiles `schemas/` into a
 self-contained bundle under `dist/`, and every check builds it in memory.
 
 ## <a id="what-is-normative"></a>What is normative
 
-Core's `spec.md` defines the behaviour every family shares. A kind family's
+Core's `spec.md` defines the behaviour every family shares. A family's
 `spec.md`, read together with the core specification it applies, defines that
 family's complete behaviour. Each has executable forms:
 
-- **The JSON Schema bundle** built from a kind family's `schemas/` is the
+- **The JSON Schema bundle** built from a family's `schemas/` is the
   executable form of that family's structural validity, and states core's
   envelope rules for that family's documents. Core publishes no document
   schema.
@@ -145,7 +141,7 @@ family's complete behaviour. Each has executable forms:
   second source: `task check:docs` fails when one disagrees with the prose
   ([ADR 0043](../docs/adr/0043-registries-are-released-data-interfaces.md)).
 - **The conformance corpus** is the executable form for observable outcomes. A
-  family release is covered by its own corpus together with the core corpus.
+  family is covered by its own corpus together with the core corpus.
 - **The fixture format**, [specifications/conformance.md](conformance.md),
   defines how every corpus is read: the case layout, what `metadata.json` and
   `diagnostics.json` declare, and the validation scopes an implementation claims. This
@@ -176,15 +172,11 @@ What within a single conformance case is normative is set out in
    families it declares as dependencies, so a blueprint implementation reads
    component too. The family version's `registry/diagnostics.json` lists that
    set, with each code's phases, severities and declaring family.
-2. **Run two corpora**: the family version's `conformance/`, and core's at the
-   core release the family release records
-   ([core v2 §9](core/spec.md#core-releases)). That core release is `requires.core` in
-   the release's [ledger](../docs/publication.md#the-ledger) entry in
-   `published.json`, repeated in `specification.json` inside its release archive
-   (`release.json` in an archive cut before
-   [ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)).
-   Before a family's first release there is no recorded core release: use core
-   as it stands on `main`. Core cases run through the parser
+2. **Run two corpora**: the family's `conformance/` and core's, both from the same
+   pack. For a release from before the first pack, take core's from the core release
+   it was built against: `requires.core` in its
+   [ledger](../docs/publication.md#the-ledger) entry, repeated in
+   `specification.json` inside its archive. Core cases run through the parser
    alone. Declare the [validation scope](#phases-and-scopes) you claim.
 3. **Trace what you cover.** [docs/traceability.md](../docs/traceability.md)
    maps every requirement ID to the clause stating it and the cases pinning it.

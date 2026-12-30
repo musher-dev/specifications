@@ -58,7 +58,7 @@ Every ID, the clause stating it, and the cases pinning it:
 | | URL |
 |---|---|
 | Major-version alias | `https://specifications.musher.dev/project/v2/project.schema.json` |
-| Exact release | `https://specifications.musher.dev/project/v2.<MINOR>.<PATCH>/project.schema.json` |
+| Exact release | `https://specifications.musher.dev/releases/v<X.Y.Z>/project/project.schema.json` |
 
 Which one to use, and how to bind it, is in
 [Using the schemas](../../../docs/using-schemas.md). The schema is authored in

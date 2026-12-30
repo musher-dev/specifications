@@ -7,10 +7,10 @@ the identifier grammars more than one family uses, the validation phases and
 scopes, the YAML profile, the shared diagnostic codes, and what a conformance
 claim covers.
 
-Core **defines no kind** and **ships no document schema**: each
-[kind family](../README.md#kind-family) applies it, as
+Core **defines no kind** and **ships no document schema**: every
+[family](../README.md#families) applies it, as
 [How the families relate](../README.md#how-the-families-relate) explains. Its
-own executable form is a parser-phase conformance corpus. From 2.1.0 a core
+own executable form is a parser-phase conformance corpus. From 2.1.0 a
 release also delivers data interfaces: [`registry/`](registry/), the
 requirement IDs, diagnostic codes, ordered lists and term records as JSON, and
 [`interfaces/`](interfaces/), the schemas of the validation result and
@@ -28,9 +28,9 @@ v1 is a retired major version: it is tagged and recorded, but is not
 on the main branch and receives no further release. v2 supersedes it, and
 [§1.4 Migration from v1](spec.md#migration) lists every name core v2 changed.
 
-Core has its own tag prefix, `core/v<MAJOR>.<MINOR>.<PATCH>`. Each family release
-records the core release it was built and tested against
-([§9](spec.md#core-releases)).
+Core is released in one pack with the families, tagged
+`v<MAJOR>.<MINOR>.<PATCH>`. Before the first pack it had releases of its own,
+tagged `core/v<MAJOR>.<MINOR>.<PATCH>`.
 
 ## Start here
 
@@ -51,7 +51,7 @@ above is where to begin, not what to implement.
 
 ## Builds on
 
-Nothing. Core is the base: every [kind family](../README.md#kind-family)
+Nothing. Core is the base: every [family](../README.md#families)
 applies core v2 and says so in its own §2.
 
 ## Requirement IDs

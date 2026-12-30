@@ -238,8 +238,9 @@ jobs:
       # committed cannot require a scope or a lowercase subject, so the same
       # task a developer runs checks those, against the same file. Once the
       # title and the lists are read, every check reports, whichever fails.
-      # It also reads the files changed: a type that releases a family cannot
-      # carry a change to that family's README alone (docs/adr/0089 §2).
+      # It also reads the files changed: a type that releases a pack cannot carry a
+      # change under specifications/ that no pack holds, such as a README's
+      # (docs/adr/0091 §3).
       - name: Check the title has a scope and a lowercase subject (Title / Conventional Commit)
         if: ${{ !cancelled() && steps.title.outcome == 'success' && steps.allowed.outcome == 'success' }}
         env:

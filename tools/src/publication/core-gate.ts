@@ -28,7 +28,8 @@
  * `BEGIN_COMMIT_OVERRIDE` is invisible to it; ADR 0023 §5 makes not using one on
  * core a review obligation.
  *
- * `bun core-gate.ts` is `task check:editions`.
+ * A pack holds core and every family in one commit, so none of this applies to
+ * one (docs/adr/0091 §9).
  *
  * NON-NORMATIVE, like everything under tools/.
  */
@@ -37,7 +38,6 @@ import { BindingsError, parseBindings } from '../lib/bindings.ts'
 import { isAncestor, type LogEntry, logRange, readBlobAtRef, tagExists } from '../lib/git.ts'
 import {
   CORE_FAMILY,
-  discoverFamilies,
   Failures,
   familyPaths,
   inRepo,
@@ -48,12 +48,10 @@ import {
   REPO_ROOT,
   releaseDirPaths,
 } from '../lib/layout.ts'
-import { assertDependencyContent } from './dependency-gate.ts'
 import { type Ledger, pendingAtHead, readLedger } from './ledger.ts'
 import {
   compareVersions,
   isCore,
-  packManifestVersion,
   parseReleaseTag,
   readManifest,
   releasedManifestVersion,
@@ -422,54 +420,3 @@ export function assertCoreGateTaggedContent(
     )
   }
 }
-
-function main(): void {
-  const failures = new Failures()
-  const warnings: string[] = []
-
-  const manifest = readManifest(REPO_ROOT)
-  if (packManifestVersion(manifest) !== null) {
-    console.log('Core and every family release in one pack, so there is nothing to gate.')
-    return
-  }
-
-  // Where core stands, so a reader of a kind family's release pull request can
-  // see what the gate is measuring against.
-  for (const { name, major } of discoverFamilies(REPO_ROOT)) {
-    if (name !== CORE_FAMILY) continue
-    const key = familyPaths(name, major).manifestKey
-    const version = releasedManifestVersion(manifest, key, major)
-    if (version === null) {
-      console.log(`  · ${key}: never released`)
-      continue
-    }
-    const coreTag = releaseTag(CORE_FAMILY, version)
-    if (!tagExists(REPO_ROOT, coreTag)) {
-      console.log(`  · ${key}: manifest reads ${version}; ${coreTag} is not present`)
-      continue
-    }
-    const commits = coreCommitsBetween(REPO_ROOT, coreTag, 'HEAD', { line: major })
-    const releasable = commits.filter((c) => c.class === 'releasable').length
-    console.log(
-      `  · ${key}: ${coreTag}, then ${releasable} releasable and ` +
-        `${commits.length - releasable} non-releasable commit(s)`,
-    )
-  }
-
-  const pending = pendingKindReleases(REPO_ROOT)
-  assertCoreGatePending(REPO_ROOT, failures, warnings, pending)
-  const ledger = readLedger(REPO_ROOT)
-  for (const entry of pending) {
-    const requires = ledger.releases[entry.tag]?.requires
-    if (requires !== undefined)
-      assertDependencyContent(REPO_ROOT, entry.tag, entry.path, requires, failures, warnings)
-  }
-  for (const warning of warnings) console.log(`  ! ${warning}`)
-  failures.report(
-    pending.length === 0
-      ? 'No kind family release is pending, so there is nothing to gate.'
-      : `The core gate passes for ${pending.length} pending release(s).`,
-  )
-}
-
-if (import.meta.main) main()

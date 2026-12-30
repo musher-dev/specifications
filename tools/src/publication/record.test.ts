@@ -6,20 +6,14 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  CORE_FAMILY,
-  familyPaths,
-  LEDGER_FILE,
-  RELEASE_WORKFLOW_FILE,
-  REPO_ROOT,
-} from '../lib/layout.ts'
+import { CORE_FAMILY, familyPaths, LEDGER_FILE } from '../lib/layout.ts'
 import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import { Pipeline } from '../testing/pipeline.ts'
 import { pipelineTemplate } from '../testing/template.ts'
 import { readLedger } from './ledger.ts'
-import { RecordError, record, WAITING_EXIT_CODE } from './record.ts'
+import { RecordError, record } from './record.ts'
 import { sha256 } from './releases.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
@@ -277,16 +271,6 @@ describe('record', () => {
       expect(error.message).toContain('releasable commit(s) since core/v1.0.0')
       expect(error.message).toContain('uncommitted changes')
       expect(error.waitsFor).toEqual([])
-    })
-
-    test('release.yml passes the exit code of a wait, and only that one', async () => {
-      const workflow = await Bun.file(join(REPO_ROOT, RELEASE_WORKFLOW_FILE)).text()
-      expect(workflow).toContain(
-        'GITHUB_ACTIONS=false task --exit-code release:record || status=$?',
-      )
-      expect(workflow).toContain(
-        `if [ "$status" -ne ${WAITING_EXIT_CODE} ]; then exit "$status"; fi`,
-      )
     })
   })
 })

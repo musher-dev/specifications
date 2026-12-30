@@ -1,13 +1,12 @@
 # Release tasks, each named `release:<task>` (docs/adr/0023).
 #
-# `release:record` runs on a release-please pull request branch and writes the
-# pending entries into published.json; `release:stage` runs in the release job,
+# `release:record` runs on the release-please pull request branch and writes the
+# pending pack into published.json; `release:stage` runs in the release job,
 # checked out at the tag, and writes the files the release attaches.
 #
 # published.json is append-only (docs/adr/0006). `record` inserts or updates
 # only entries whose tag does not exist yet; nothing here edits a tagged entry.
-# The gates live in check.Taskfile.yml: check:published, check:ledger,
-# check:editions.
+# The gates live in check.Taskfile.yml: check:published and check:ledger.
 version: '3'
 
 tasks:
@@ -22,18 +21,18 @@ tasks:
       - bun run src/publication/release-plan.ts '{{.RELEASES}}' '{{.PLAN}}'
 
   release:record:
-    desc: Record every pending release in published.json, enforcing the core gate
+    desc: Record the pending pack in published.json
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     cmds:
       - bun run src/publication/record.ts
 
   release:stage:
-    desc: Verify a tagged release and stage its assets into dist/release (TAG=<family>/vX.Y.Z, or a pack's vX.Y.Z)
+    desc: Verify a tagged release and stage its assets into dist/release (TAG=vX.Y.Z, or an older release's <family>/vX.Y.Z)
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     requires:
       vars: [TAG]
     cmds:
-      # Writes <family>.schema.json (kind families only) and
-      # <family>-v<X.Y.Z>.tar.gz, and prints their sha256 in sha256sum format. For
-      # a pack, every family's bundle, its one archive and their SHA256SUMS.
+      # Writes every family's bundle, the pack's one archive and their SHA256SUMS.
+      # For a release made before the first pack, <family>.schema.json (not for
+      # core) and <family>-v<X.Y.Z>.tar.gz. Prints each sha256 in sha256sum format.
       - bun run src/publication/stage.ts '{{.TAG}}' '{{.ROOT_DIR}}/dist/release'

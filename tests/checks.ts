@@ -114,7 +114,7 @@ export const CHECKS: readonly Check[] = [
     task: 'check:docs',
     group: 'contracts',
     proves:
-      "Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, each family version's `registry/` and each kind family's `dependencies.json`",
+      "Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, and each family version's `registry/`",
   },
   {
     task: 'check:compat',
@@ -154,12 +154,6 @@ export const CHECKS: readonly Check[] = [
     task: 'check:parity',
     group: 'test',
     proves: 'Ajv and Blaze agree on every structural verdict',
-  },
-  {
-    task: 'check:editions',
-    group: 'test',
-    proves:
-      'Every pending kind family release passes the core gate; also reports where core stands',
   },
   { task: 'check:test', group: 'test', proves: 'The unit tests of `tools/` and `tests/` pass' },
   {

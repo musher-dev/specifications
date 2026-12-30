@@ -133,11 +133,11 @@ describe('the command line', () => {
     expect(alias.status).toBe(0)
     expect(alias.stdout).toBe(buildBundle(family) as string)
 
-    const version = `${family.major.slice(1)}.4.2`
-    const pinned = run('--stdout', `${family.name}/${family.major}`, '--version', version)
-    expect(pinned.stdout).toBe(pinnedBundle(family, version) as string)
+    // A pack's version, which says nothing of the major the family is at.
+    const pinned = run('--stdout', `${family.name}/${family.major}`, '--version', '99.4.2')
+    expect(pinned.stdout).toBe(packedBundle(family, '99.4.2') as string)
 
-    expect(run('--stdout', `${family.name}/${family.major}`, '--version', '99.0.0').status).toBe(2)
+    expect(run('--stdout', `${family.name}/${family.major}`, '--version', '99.4').status).toBe(2)
   })
 })
 

@@ -2,16 +2,16 @@
 # and the interfaces those outputs deliver (EC-0030). `conventions check` reads
 # this file at this fixed path.
 #
-# Each family's release archive is a bundle that release.yml attaches to the
-# family's immutable GitHub Release (docs/adr/0023 §2). The site serves each
-# kind family's bundle and each interface schema at its `$id` URL, from the same
-# releases, and deploy.yml is what publishes it. It does not serve the data
-# interfaces, `registry/` and `protocols/`: a consumer reads them from the
-# archive (docs/using-schemas.md#registries). Each kind
-# family's schema is an interface, delivered by its family's bundle, which
-# carries the release record listing it (docs/adr/0037). Each family's
-# registries are a data interface its bundle delivers, and core's bundle also
-# delivers the schemas they are valid against (docs/adr/0043).
+# Core and every family are released together as one pack (docs/adr/0091), whose
+# archive is a bundle that release.yml attaches to the pack's immutable GitHub
+# Release. That one bundle delivers every interface below, and its release record
+# lists them. The site serves each family's schema and each interface schema at its
+# `$id` URL, from the same releases, and deploy.yml is what publishes it. It does
+# not serve the data interfaces, `registry/` and `protocols/`: a consumer reads
+# them from the archive (docs/using-schemas.md#registries).
+#
+# Each family's schema is an interface (docs/adr/0037), and so are core's and each
+# family's registries, with the schemas they are valid against (docs/adr/0043).
 #
 # `standards` names the external standards an interface's schema, spec.md or
 # tests already rely on (EC-0030). The data interfaces name none: what they
@@ -19,82 +19,10 @@
 schema_version = 2
 
 [[outputs]]
-id = "core-release"
+id = "pack"
 kind = "bundle"
-description = "The core specification's release archive: prose, parser-phase corpus, registries and interface schemas."
-source = "specifications/core/"
-publish_workflow = "release.yml"
-location = "https://github.com/musher-dev/specifications/releases"
-docs = "docs/publication.md#release-assets"
-
-[[outputs]]
-id = "component-release"
-kind = "bundle"
-description = "The component family's release archive: prose, schema, examples, corpus and registries."
-source = "specifications/families/component/"
-publish_workflow = "release.yml"
-location = "https://github.com/musher-dev/specifications/releases"
-docs = "docs/publication.md#release-assets"
-
-[[outputs]]
-id = "blueprint-release"
-kind = "bundle"
-description = "The blueprint family's release archive: prose, schema, examples, corpus and registries."
-source = "specifications/families/blueprint/"
-publish_workflow = "release.yml"
-location = "https://github.com/musher-dev/specifications/releases"
-docs = "docs/publication.md#release-assets"
-
-[[outputs]]
-id = "listing-release"
-kind = "bundle"
-description = "The listing family's release archive: prose, schema, examples, corpus and registries."
-source = "specifications/families/listing/"
-publish_workflow = "release.yml"
-location = "https://github.com/musher-dev/specifications/releases"
-docs = "docs/publication.md#release-assets"
-
-[[outputs]]
-id = "agent-release"
-kind = "bundle"
-description = "The agent family's release archive: prose, schema, agent-context, agent-briefing and computer interfaces, examples, corpus and registries."
-source = "specifications/families/agent/"
-publish_workflow = "release.yml"
-location = "https://github.com/musher-dev/specifications/releases"
-docs = "docs/publication.md#release-assets"
-
-[[outputs]]
-id = "desk-release"
-kind = "bundle"
-description = "The desk family's release archive: prose, schema, desk-work interface, examples, corpus and registries."
-source = "specifications/families/desk/"
-publish_workflow = "release.yml"
-location = "https://github.com/musher-dev/specifications/releases"
-docs = "docs/publication.md#release-assets"
-
-[[outputs]]
-id = "project-release"
-kind = "bundle"
-description = "The project family's release archive: prose, schema, examples, corpus and registries."
-source = "specifications/families/project/"
-publish_workflow = "release.yml"
-location = "https://github.com/musher-dev/specifications/releases"
-docs = "docs/publication.md#release-assets"
-
-[[outputs]]
-id = "computer-template-release"
-kind = "bundle"
-description = "The computer template family's release archive: prose, schema, examples, corpus and registries."
-source = "specifications/families/computer-template/"
-publish_workflow = "release.yml"
-location = "https://github.com/musher-dev/specifications/releases"
-docs = "docs/publication.md#release-assets"
-
-[[outputs]]
-id = "model-release"
-kind = "bundle"
-description = "The model family's release archive: prose, schema, examples, corpus and registries."
-source = "specifications/families/model/"
+description = "The specifications' release archive: the prose, conformance corpora and registries of core and every family, each family's schema and examples, and the interface schemas."
+source = "specifications/"
 publish_workflow = "release.yml"
 location = "https://github.com/musher-dev/specifications/releases"
 docs = "docs/publication.md#release-assets"
@@ -102,7 +30,7 @@ docs = "docs/publication.md#release-assets"
 [[outputs]]
 id = "site"
 kind = "site"
-description = "specifications.musher.dev: every kind family's released schema and every released interface schema at its $id URL, with every family's prose and the catalog."
+description = "specifications.musher.dev: every family's released schema and every released interface schema at its $id URL, with the prose of core and every family, and the catalog."
 source = "specifications/"
 publish_workflow = "deploy.yml"
 location = "https://specifications.musher.dev"
@@ -119,7 +47,7 @@ id = "component-schema"
 format = "json-schema"
 description = "The component document's JSON Schema, for validators and editors."
 definitions = ["specifications/families/component/schemas/"]
-delivered_by = "component-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -134,7 +62,7 @@ id = "blueprint-schema"
 format = "json-schema"
 description = "The blueprint document's JSON Schema, for validators and editors."
 definitions = ["specifications/families/blueprint/schemas/"]
-delivered_by = "blueprint-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -149,7 +77,7 @@ id = "listing-schema"
 format = "json-schema"
 description = "The listing document's JSON Schema, for validators and editors."
 definitions = ["specifications/families/listing/schemas/"]
-delivered_by = "listing-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -164,7 +92,7 @@ id = "agent-schema"
 format = "json-schema"
 description = "The agent document's JSON Schema, for validators and editors."
 definitions = ["specifications/families/agent/schemas/"]
-delivered_by = "agent-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -179,7 +107,7 @@ id = "desk-schema"
 format = "json-schema"
 description = "The desk document's JSON Schema, for validators and editors."
 definitions = ["specifications/families/desk/schemas/"]
-delivered_by = "desk-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -194,7 +122,7 @@ id = "project-schema"
 format = "json-schema"
 description = "The project config's JSON Schema, for validators and editors."
 definitions = ["specifications/families/project/schemas/"]
-delivered_by = "project-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -208,7 +136,7 @@ id = "computer-template-schema"
 format = "json-schema"
 description = "The computer template's JSON Schema, for validators and editors."
 definitions = ["specifications/families/computer-template/schemas/"]
-delivered_by = "computer-template-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -222,7 +150,7 @@ id = "model-schema"
 format = "json-schema"
 description = "The model document's JSON Schema, for validators and editors."
 definitions = ["specifications/families/model/schemas/"]
-delivered_by = "model-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#which-url"
@@ -238,7 +166,7 @@ id = "agent-context"
 format = "json-schema"
 description = "The JSON Schema of the agent context, the payload a host hands a harness when it runs an agent."
 definitions = ["specifications/families/agent/interfaces/agent-context.schema.json"]
-delivered_by = "agent-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "specifications/families/agent/spec.md#agent-context"
@@ -254,7 +182,7 @@ id = "agent-briefing"
 format = "json-schema"
 description = "The JSON Schema of the agent briefing, the payload that tells a running agent who it is and where it stands."
 definitions = ["specifications/families/agent/interfaces/agent-briefing.schema.json"]
-delivered_by = "agent-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "specifications/families/agent/spec.md#briefing"
@@ -269,7 +197,7 @@ id = "computer"
 format = "json-schema"
 description = "The JSON Schema of a computer an agent runs on, as its host observes it."
 definitions = ["specifications/families/agent/interfaces/computer.schema.json"]
-delivered_by = "agent-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "specifications/families/agent/spec.md#computer"
@@ -284,7 +212,7 @@ id = "desk-work"
 format = "json-schema"
 description = "The JSON Schema of a desk's worklist and its work items, for every program that keeps or shows one."
 definitions = ["specifications/families/desk/interfaces/desk-work.schema.json"]
-delivered_by = "desk-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "specifications/families/desk/spec.md#worklist"
@@ -302,7 +230,7 @@ id = "core-validation-result"
 format = "json-schema"
 description = "The JSON Schema of a validation result and its diagnostics, for every implementation that reports one."
 definitions = ["specifications/core/interfaces/validation-result.schema.json"]
-delivered_by = "core-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#registries"
@@ -320,7 +248,7 @@ id = "core-registry-schemas"
 format = "json-schema"
 description = "The JSON Schemas of the registries and the term records, for every consumer that reads them."
 definitions = ["specifications/core/interfaces/registry/"]
-delivered_by = "core-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#registries"
@@ -333,7 +261,7 @@ id = "core-registry"
 format = "data"
 description = "Core's requirement IDs, diagnostic codes, ordered lists and every term record, as JSON."
 definitions = ["specifications/core/registry/"]
-delivered_by = "core-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -344,7 +272,7 @@ id = "component-registry"
 format = "data"
 description = "The component family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/families/component/registry/"]
-delivered_by = "component-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -355,7 +283,7 @@ id = "blueprint-registry"
 format = "data"
 description = "The blueprint family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/families/blueprint/registry/"]
-delivered_by = "blueprint-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -366,7 +294,7 @@ id = "listing-registry"
 format = "data"
 description = "The listing family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/families/listing/registry/"]
-delivered_by = "listing-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -377,7 +305,7 @@ id = "agent-registry"
 format = "data"
 description = "The agent family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/families/agent/registry/"]
-delivered_by = "agent-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -388,7 +316,7 @@ id = "desk-registry"
 format = "data"
 description = "The desk family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/families/desk/registry/"]
-delivered_by = "desk-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -399,7 +327,7 @@ id = "project-registry"
 format = "data"
 description = "The project family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/families/project/registry/"]
-delivered_by = "project-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -410,7 +338,7 @@ id = "computer-template-registry"
 format = "data"
 description = "The computer template family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/families/computer-template/registry/"]
-delivered_by = "computer-template-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -421,7 +349,7 @@ id = "model-registry"
 format = "data"
 description = "The model family's requirement IDs and every diagnostic code its documents may report, as JSON."
 definitions = ["specifications/families/model/registry/"]
-delivered_by = "model-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -432,7 +360,7 @@ id = "component-protocols"
 format = "data"
 description = "The connection protocol registry: one JSON record per protocol, with its members, their types, presence, defaults, sensitivity and roles, and the protocol categories."
 definitions = ["specifications/families/component/protocols/"]
-delivered_by = "component-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/using-schemas.md#registries"
@@ -442,7 +370,7 @@ id = "blueprint-connection-evidence"
 format = "json-schema"
 description = "The JSON Schema of the connection evidence a resolver records for each connection selection."
 definitions = ["specifications/families/blueprint/interfaces/connection-evidence.schema.json"]
-delivered_by = "blueprint-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 generated = true
@@ -459,7 +387,7 @@ id = "core-prose"
 format = "document"
 description = "Core's specification text, as Markdown."
 definitions = ["specifications/core/spec.md"]
-delivered_by = "core-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"
@@ -469,7 +397,7 @@ id = "component-prose"
 format = "document"
 description = "The component family's specification text, as Markdown, with its examples."
 definitions = ["specifications/families/component/spec.md", "specifications/families/component/examples/"]
-delivered_by = "component-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"
@@ -479,7 +407,7 @@ id = "blueprint-prose"
 format = "document"
 description = "The blueprint family's specification text, as Markdown, with its examples."
 definitions = ["specifications/families/blueprint/spec.md", "specifications/families/blueprint/examples/"]
-delivered_by = "blueprint-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"
@@ -489,7 +417,7 @@ id = "listing-prose"
 format = "document"
 description = "The listing family's specification text, as Markdown, with its examples."
 definitions = ["specifications/families/listing/spec.md", "specifications/families/listing/examples/"]
-delivered_by = "listing-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"
@@ -499,7 +427,7 @@ id = "agent-prose"
 format = "document"
 description = "The agent family's specification text, as Markdown, with its examples."
 definitions = ["specifications/families/agent/spec.md", "specifications/families/agent/examples/"]
-delivered_by = "agent-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"
@@ -509,7 +437,7 @@ id = "desk-prose"
 format = "document"
 description = "The desk family's specification text, as Markdown, with its examples."
 definitions = ["specifications/families/desk/spec.md", "specifications/families/desk/examples/"]
-delivered_by = "desk-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"
@@ -519,7 +447,7 @@ id = "project-prose"
 format = "document"
 description = "The project family's specification text, as Markdown, with its examples."
 definitions = ["specifications/families/project/spec.md", "specifications/families/project/examples/"]
-delivered_by = "project-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"
@@ -529,7 +457,7 @@ id = "computer-template-prose"
 format = "document"
 description = "The computer template family's specification text, as Markdown, with its examples."
 definitions = ["specifications/families/computer-template/spec.md", "specifications/families/computer-template/examples/"]
-delivered_by = "computer-template-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"
@@ -539,7 +467,7 @@ id = "model-prose"
 format = "document"
 description = "The model family's specification text, as Markdown, with its examples."
 definitions = ["specifications/families/model/spec.md", "specifications/families/model/examples/"]
-delivered_by = "model-release"
+delivered_by = "pack"
 compatibility = "gated"
 audience = "public"
 docs = "docs/publication.md#release-assets"

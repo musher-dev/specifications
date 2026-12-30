@@ -12,7 +12,7 @@ import {
   SPECIFICATIONS_ROOT,
   VALIDATE_PULL_REQUEST_WORKFLOW_FILE,
 } from '../../tools/src/lib/layout.ts'
-import { readmeOnlyReleases, readVocabulary, titleProblems, type Vocabulary } from './title.ts'
+import { readVocabulary, titleProblems, unreleasedFiles, type Vocabulary } from './title.ts'
 
 const VOCABULARY: Vocabulary = {
   types: ['feat', 'fix', 'chore', 'docs', 'refactor'],
@@ -68,42 +68,43 @@ describe('readVocabulary', () => {
   })
 })
 
-describe('readmeOnlyReleases', () => {
-  const packages = [`${SPECIFICATIONS_ROOT}/core`, `${SPECIFICATIONS_ROOT}/component`]
+describe('unreleasedFiles', () => {
   const types = new Set(['feat', 'fix', 'docs'])
-  const released = (title: string, ...changed: string[]) =>
-    readmeOnlyReleases(title, changed, packages, types)
+  const within = (file: string) => `${SPECIFICATIONS_ROOT}/${file}`
+  const component = (file: string) => within(`families/component/${file}`)
+  const unreleased = (title: string, ...changed: string[]) => unreleasedFiles(title, changed, types)
 
-  test('names each family a releasing type would release for its README alone', () => {
-    expect(
-      released('docs(component): say more', `${SPECIFICATIONS_ROOT}/component/README.md`),
-    ).toEqual(['component'])
-    expect(
-      released(
-        'docs(repo): say more',
-        'README.md',
-        `${SPECIFICATIONS_ROOT}/README.md`,
-        `${SPECIFICATIONS_ROOT}/core/README.md`,
-        `${SPECIFICATIONS_ROOT}/component/README.md`,
-        `${SPECIFICATIONS_ROOT}/component/spec.md`,
-      ),
-    ).toEqual(['core'])
-    expect(released('chore(core)!: say more', `${SPECIFICATIONS_ROOT}/core/README.md`)).toEqual([
-      'core',
+  test('names what a releasing type would release a pack for, when no pack carries it', () => {
+    const readmes = [within('README.md'), within('core/README.md'), component('README.md')]
+    for (const readme of readmes)
+      expect(unreleased('docs(component): say more', 'README.md', readme)).toEqual([readme])
+    expect(unreleased('docs(repo): say more', ...readmes)).toEqual(readmes)
+    expect(unreleased('chore(core)!: say more', within('core/README.md'))).toEqual([
+      within('core/README.md'),
+    ])
+    expect(unreleased('fix(release): correct a note', within('CHANGELOG.md'))).toEqual([
+      within('CHANGELOG.md'),
     ])
   })
 
-  test('passes a type that releases nothing, and a change to anything else', () => {
-    expect(
-      released('chore(component): say more', `${SPECIFICATIONS_ROOT}/component/README.md`),
-    ).toEqual([])
-    expect(
-      released('docs(component): say more', `${SPECIFICATIONS_ROOT}/component/spec.md`),
-    ).toEqual([])
-    expect(
-      released('docs(component): say more', `${SPECIFICATIONS_ROOT}/component/examples/README.md`),
-    ).toEqual([])
-    expect(released('docs(repo): say more', `${SPECIFICATIONS_ROOT}/README.md`)).toEqual([])
+  test('passes a type that releases nothing, and one released file among the changes', () => {
+    expect(unreleased('chore(component): say more', component('README.md'))).toEqual([])
+    for (const file of [
+      component('spec.md'),
+      component('schemas/component.schema.json'),
+      component('examples/README.md'),
+      `${component('conformance')}/cases.json`,
+      component('registry/requirements.json'),
+      component('protocols/categories.json'),
+      within('core/interfaces/validation-result.schema.json'),
+      within('conformance.md'),
+    ]) {
+      expect(unreleased('docs(component): say more', within('README.md'), file)).toEqual([])
+    }
+  })
+
+  test('passes a change that is not under specifications/, which releases nothing', () => {
+    expect(unreleased('docs(repo): say more', 'README.md', 'docs/publication.md')).toEqual([])
   })
 })
 
