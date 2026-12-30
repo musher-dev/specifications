@@ -1,0 +1,10 @@
+{
+  "id": "structural-063-weights-at-a-branch",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#weights",
+  "requirements": [
+    "MODEL-WEIGHTS-002"
+  ],
+  "summary": "A branch is not a commit."
+}

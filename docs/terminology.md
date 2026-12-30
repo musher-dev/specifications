@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-305 record(s). A record marked *proposed* is an open item, not yet a decision.
+315 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -151,6 +151,7 @@ and the words to avoid are enforced in prose by the generated
 | [input](#component-input) | component | A named value a component consumes. |
 | [instance](#agent-instance) | agent | One running copy of an agent. |
 | [intake](#desk-intake) | desk | Where a kind of work comes in. |
+| [intended use](#model-intended-use) | model | Something a model is good for. |
 | [isolation](#agent-isolation) | agent | What separates a computer from the machine beneath. |
 | [item document](#core-item-document) | core | A document whose fixed file name marks an item root. |
 | [item name](#core-item-name) | core | The name every item document's slug equals. |
@@ -175,6 +176,13 @@ and the words to avoid are enforced in prose by the generated
 | [media path](#listing-media-path) | listing | A path to an image under media/. |
 | [member role](#component-member-role) | component | credential, secret, locator, parameter or derived. |
 | [metadata](#core-metadata) | core | Identity and description. |
+| [modality](#model-modality) | model | Text, image, audio, video or PDF. |
+| [model capability](#model-model-capability) | model | Calling tools, or reasoning first. |
+| [model document](#model-model-document) | model | model.yaml, what one AI model is. |
+| [model engine](#model-model-engine) | model | The program that serves a model's weights. |
+| [model ID](#model-model-id) | model | The name a request asks for a model by. |
+| [model limit](#model-model-limit) | model | The most tokens a model takes or returns. |
+| [model terms](#model-model-terms) | model | A model's licence, policy and pages. |
 | [mount](#blueprint-mount) | blueprint | An endpoint served under another's host and path. |
 | [Musher document](#core-musher-document) | core | A document of one family, in the shared envelope. |
 | [Musher YAML profile](#core-yaml-profile) | core | The restricted YAML 1.2.2 every document is written in. |
@@ -288,6 +296,7 @@ and the words to avoid are enforced in prose by the generated
 | [template source](#computer-template-template-source) | computer-template | An image or a devcontainer.json. |
 | [term record](#repository-term-record) | repository | One concept in one context, in docs/terminology.yaml. |
 | [time limit](#component-time-limit) | component | How long one run of a JOB may execute. |
+| [token](#model-token) | model | The unit a model reads and writes in. |
 | [trust policy](#component-trust-policy) | component | How the platform verifies an HTTPS endpoint's certificate. |
 | [upload source](#component-upload-source) | component | An uploaded archive, named by its digest. |
 | [URL-addressed](#component-url-addressed) | component | HTTP, HTTPS, WS, GRPC. |
@@ -311,6 +320,7 @@ and the words to avoid are enforced in prose by the generated
 | [visibility](#blueprint-visibility) | blueprint | PUBLIC or PRIVATE. |
 | [volume](#component-volume) | component | Named storage a workload mounts. |
 | [volume allocation](#blueprint-volume-allocation) | blueprint | The size and class a node gives a volume. |
+| [weights](#model-weights) | model | The files a model is loaded from. |
 | [what a family fixes](#core-family-parameter) | core | The choices core leaves to each family's §2. |
 | [what belongs in core](#core-membership-test) | core | The three conditions for a rule to live in core. |
 | [work item](#desk-work-item) | desk | One piece of work at a desk. |
@@ -483,6 +493,15 @@ desk document [desk.desk-document] (a kind of core.musher-document)
   - kind of work [desk.kind-of-work]
     - intake [desk.intake]
     - result [desk.result]
+
+model document [model.model-document] (a kind of core.item-document)
+  - intended use [model.intended-use]
+  - modality [model.modality]
+  - model capability [model.model-capability]
+  - model ID [model.model-id]
+  - model limit [model.model-limit]
+  - model terms [model.model-terms]
+  - weights [model.weights]
 
 Musher document [core.musher-document] (a kind of core.yaml-document)
   - envelope [core.envelope]
@@ -746,11 +765,12 @@ containment and media rules are measured.
 #### <a id="core-kind"></a>kind
 
 The envelope member naming which family's format a document is written in:
-COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT or COMPUTER_TEMPLATE.
+COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT, COMPUTER_TEMPLATE or MODEL.
 
 - **Part of:** [envelope](#core-envelope)
 - **Identifiers:** fields: `/kind`; values: `COMPONENT`, `BLUEPRINT`, `LISTING`,
-  `AGENT`, `DESK`, `PROJECT`, `COMPUTER_TEMPLATE`; codes: `ERR_WRONG_KIND`
+  `AGENT`, `DESK`, `PROJECT`, `COMPUTER_TEMPLATE`, `MODEL`; codes:
+  `ERR_WRONG_KIND`
 - **Not to be confused with:** A component's type, which says what the platform
   runs; ADR 0007 §1 reserves kind for the document format.
 - **Not to be confused with:** A listing's itemType, which says what shape of
@@ -761,7 +781,8 @@ COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT or COMPUTER_TEMPLATE.
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md), [ADR
   0073](adr/0073-a-project-is-a-document-family.md), [ADR
-  0085](adr/0085-a-computer-template-is-a-document-family.md)
+  0085](adr/0085-a-computer-template-is-a-document-family.md), [ADR
+  0090](adr/0090-a-model-is-a-document-family.md)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-logical-value"></a>logical value
@@ -4385,6 +4406,162 @@ devcontainer.json inside the item.
   v2 §5](../specifications/computer-template/spec.md#source), [ADR
   0085](adr/0085-a-computer-template-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: build.
+
+### Model: what one AI model is
+
+#### <a id="model-intended-use"></a>intended use
+
+Something an AI model is good for, stated so a person can choose between models,
+with what it should not be used for and what it gets wrong beside it.
+
+- **Part of:** [model document](#model-model-document)
+- **Identifiers:** fields: `intendedUses`, `outOfScopeUses`, `limitations`;
+  requirement prefixes: `MODEL-USE`
+- **Source:** [model v2 §8](../specifications/model/spec.md#uses), [ADR
+  0090](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: model.
+
+#### <a id="model-modality"></a>modality
+
+A form of content an AI model takes in or gives out: text, an image, audio,
+video, or a PDF file.
+
+- **Part of:** [model document](#model-model-document)
+- **Identifiers:** fields: `inputModalities`, `outputModalities`; values:
+  `TEXT`, `IMAGE`, `AUDIO`, `VIDEO`, `PDF`; requirement prefixes:
+  `MODEL-MODALITY`; defs: `ModelInputModality`, `ModelOutputModality`
+- **Not to be confused with:** A component's inputs and outputs, which are named
+  values.
+- **Source:** [model v2 §6](../specifications/model/spec.md#modalities), [ADR
+  0090](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: model.
+
+#### <a id="model-model-capability"></a>model capability
+
+Something an AI model can do beyond answering, wherever it runs: calling tools,
+or reasoning in separate output.
+
+- **Part of:** [model document](#model-model-document)
+- **Identifiers:** fields: `capabilities`; values: `TOOL_CALLS`, `REASONING`;
+  codes: `ERR_MODEL_CAPABILITY_MISSING`; requirement prefixes: `MODEL-CAP`;
+  defs: `ModelCapability`
+- **Not to be confused with:** A connection capability, which is what one
+  endpoint offers.
+- **Not to be confused with:** A Linux capability in a component's security
+  settings.
+- **Source:** [model v2 §6.1](../specifications/model/spec.md#capabilities),
+  [ADR 0090](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: model.
+
+#### <a id="model-model-document"></a>model document
+
+The authored item document, model.yaml, that says what one AI model is, what it
+can do and on what terms, and how to run it when its files are public.
+
+- **Kind of:** [item document](#core-item-document)
+- **Identifiers:** fields: `author`, `releaseDate`, `summary`, `name`, `type`,
+  `knowledgeCutoff`, `parameterCount`, `dimensions`; values: `MODEL`,
+  `LANGUAGE`, `EMBEDDING`; requirement prefixes: `MODEL-TEXT`, `MODEL-DATE`,
+  `MODEL-TYPE`, `MODEL-SEC`; defs: `ModelSpec`, `ModelMetadata`
+- **Example:** The model document for Qwen3 4B gives its context, its licence
+  and the two engines that have served it.
+- **Not to be confused with:** The maker's own model card, which a model
+  document links to and does not repeat.
+- **Not to be confused with:** A connection's model member, which is the name a
+  client sends.
+- **Not to be confused with:** A blueprint parameter, which has nothing to do
+  with a model's parameters.
+- **Source:** [model v2 §1](../specifications/model/spec.md#scope), [model v2
+  §1.1](../specifications/model/spec.md#terms), [ADR
+  0090](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: document, model.
+
+#### <a id="model-model-engine"></a>model engine
+
+The program that loads weights and answers requests to them, such as vLLM or
+SGLang.
+
+- **loads:** [weights](#model-weights)
+- **Identifiers:** fields: `engines`, `vllm`, `sglang`,
+  `minAcceleratorMemoryGiB`, `toolCallParser`, `reasoningParser`; requirement
+  prefixes: `MODEL-ENGINE`; defs: `ModelEngine`, `ModelEngines`
+- **Not to be confused with:** An agent's engine in a briefing, which is the
+  software an agent runs on.
+- **Not to be confused with:** A provider, which is a company that serves
+  models.
+- **Source:** [model v2 §1.1](../specifications/model/spec.md#terms), [model v2
+  §11](../specifications/model/spec.md#engines), [ADR 0090
+  §7](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: model, compute.
+
+#### <a id="model-model-id"></a>model ID
+
+The name a request gives to say which AI model it wants, as author and model
+joined by a slash.
+
+- **Part of:** [model document](#model-model-document)
+- **Identifiers:** fields: `modelID`; requirement prefixes: `MODEL-ID`
+- **Example:** anthropic/claude-haiku-5-5
+- **Not to be confused with:** The slug, which names the document's place in a
+  repository.
+- **Not to be confused with:** A provider's own name for a model, which the
+  platform maps the ID to.
+- **Source:** [model v2 §1.1](../specifications/model/spec.md#terms), [model v2
+  §3](../specifications/model/spec.md#identity), [ADR
+  0090](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: model, identity.
+
+#### <a id="model-model-limit"></a>model limit
+
+The most tokens an AI model accepts or returns, as its maker states it, whatever
+one deployment serves.
+
+- **Part of:** [model document](#model-model-document)
+- **Identifiers:** fields: `limits`, `contextTokens`, `inputTokens`,
+  `outputTokens`; codes: `ERR_MODEL_LIMIT_EXCEEDED`; requirement prefixes:
+  `MODEL-LIMIT`; defs: `ModelLimits`
+- **Not to be confused with:** A model engine's contextTokens, which is what was
+  served on one accelerator.
+- **Source:** [model v2 §7](../specifications/model/spec.md#limits), [ADR 0090
+  §6](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: model.
+
+#### <a id="model-model-terms"></a>model terms
+
+The licence or the usage policy an AI model comes with, and the pages its maker
+keeps about it.
+
+- **Part of:** [model document](#model-model-document)
+- **Identifiers:** fields: `license`, `licenseURL`, `usagePolicyURL`,
+  `modelCardURL`, `documentationURL`; requirement prefixes: `MODEL-URL`,
+  `MODEL-LICENSE`
+- **Source:** [model v2 §9](../specifications/model/spec.md#terms-of-use), [ADR
+  0090](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: model, licence.
+
+#### <a id="model-token"></a>token
+
+The unit an AI model reads and writes text in, about four characters of English.
+
+- **Not to be confused with:** A bearer token, which is a credential.
+- **Source:** [model v2 §1.1](../specifications/model/spec.md#terms)
+- **Status:** approved, provisional. Tags: model.
+
+#### <a id="model-weights"></a>weights
+
+The files an AI model is loaded from, pinned to one commit of the repository
+that holds them.
+
+- **Part of:** [model document](#model-model-document)
+- **Identifiers:** fields: `weights`, `huggingFace`, `repository`, `commit`,
+  `precision`, `downloadGB`; requirement prefixes: `MODEL-WEIGHTS`; defs:
+  `ModelWeights`, `ModelHuggingFaceRepository`
+- **Not to be confused with:** A container image, which holds the engine and not
+  the model.
+- **Source:** [model v2 §1.1](../specifications/model/spec.md#terms), [model v2
+  §10](../specifications/model/spec.md#weights), [ADR
+  0090](adr/0090-a-model-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: model.
 
 ### Catalog: where items are published
 

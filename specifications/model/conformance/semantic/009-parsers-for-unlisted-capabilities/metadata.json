@@ -1,0 +1,11 @@
+{
+  "id": "semantic-009-parsers-for-unlisted-capabilities",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-004"
+  ],
+  "summary": "A parser for a capability the model does not list is rejected.",
+  "document": "acme-one/model.yaml"
+}

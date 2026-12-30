@@ -1,0 +1,11 @@
+{
+  "id": "semantic-004-halves-above-the-context",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "model#limits",
+  "requirements": [
+    "MODEL-LIMIT-002"
+  ],
+  "summary": "Neither half can be larger than the context.",
+  "document": "acme-one/model.yaml"
+}

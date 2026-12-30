@@ -1,0 +1,10 @@
+{
+  "id": "structural-046-empty-lists-of-uses",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#uses",
+  "requirements": [
+    "MODEL-USE-001"
+  ],
+  "summary": "A list with nothing in it is rejected."
+}

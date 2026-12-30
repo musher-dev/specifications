@@ -1,0 +1,10 @@
+{
+  "id": "structural-065-precision-with-a-space",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#weights",
+  "requirements": [
+    "MODEL-WEIGHTS-003"
+  ],
+  "summary": "A precision is one word."
+}

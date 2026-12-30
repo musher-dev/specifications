@@ -1,0 +1,10 @@
+{
+  "id": "structural-057-own-license-with-its-text",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "model#terms-of-use",
+  "requirements": [
+    "MODEL-LICENSE-003"
+  ],
+  "summary": "A maker's own licence with a link to its text is accepted."
+}

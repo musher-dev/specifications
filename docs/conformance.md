@@ -586,7 +586,7 @@ that reads two keys is decided as soon as either refuses.
 
 | Key | Shape | Read by |
 |---|---|---|
-| `licenseList` | `{licenses: [...], exceptions: [...]}`: the SPDX License List release the platform pins, deprecated identifiers included | listing `LIST-LICENSE-002` |
+| `licenseList` | `{licenses: [...], exceptions: [...]}`: the SPDX License List release the platform pins, deprecated identifiers included | listing `LIST-LICENSE-002`, model `MODEL-LICENSE-004` |
 | `catalogListings` | The slugs of the listings the catalog holds | listing `LIST-ALT-002` |
 | `platform.privilegedPorts` | `true` when the platform's runtime binds a port below 1024, `false` when it cannot | component `COMP-EP-019` |
 | `platform.capabilities` | The capabilities, from component §5.10's allowlist, the platform's runtime grants when a workload adds one | component `COMP-SECURITY-002` |

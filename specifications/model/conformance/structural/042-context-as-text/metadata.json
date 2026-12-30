@@ -1,0 +1,10 @@
+{
+  "id": "structural-042-context-as-text",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#limits",
+  "requirements": [
+    "MODEL-LIMIT-001"
+  ],
+  "summary": "A limit is a number and not an abbreviation."
+}

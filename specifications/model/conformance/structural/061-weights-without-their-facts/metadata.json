@@ -1,0 +1,10 @@
+{
+  "id": "structural-061-weights-without-their-facts",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#weights",
+  "requirements": [
+    "MODEL-WEIGHTS-001"
+  ],
+  "summary": "Weights say where they are, their precision and their size."
+}

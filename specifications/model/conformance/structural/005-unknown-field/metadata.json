@@ -1,0 +1,10 @@
+{
+  "id": "structural-005-unknown-field",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#true-everywhere",
+  "requirements": [
+    "CORE-ENV-005"
+  ],
+  "summary": "A price has no field here."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-069-engine-without-its-figures",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-001"
+  ],
+  "summary": "An engine says what it served and on how much memory."
+}

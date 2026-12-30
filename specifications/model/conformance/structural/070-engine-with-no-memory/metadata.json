@@ -1,0 +1,10 @@
+{
+  "id": "structural-070-engine-with-no-memory",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-001"
+  ],
+  "summary": "Accelerator memory is at least 1 GiB."
+}

@@ -59,6 +59,7 @@ const CONTEXT_TITLES: { readonly [context in Context]: string } = {
   desk: 'Desk: an area of work agents staff',
   project: 'Project: a directory marked for Musher',
   'computer-template': 'Computer template: what computers are built from',
+  model: 'Model: what one AI model is',
   catalog: 'Catalog: where items are published',
   repository: 'Repository: how the specifications are made',
 }
@@ -122,7 +123,7 @@ function cell(text: string): string {
 /** A source entry as a link where it resolves, and as text where it does not. */
 function sourceLink(source: string, repoRoot: string): string {
   const spec =
-    /^(core|component|blueprint|listing|agent|desk|project|computer-template) (v[0-9]+) §([0-9]+(?:\.[0-9]+)*)$/.exec(
+    /^(core|component|blueprint|listing|agent|desk|project|computer-template|model) (v[0-9]+) §([0-9]+(?:\.[0-9]+)*)$/.exec(
       source,
     )
   if (spec !== null) {

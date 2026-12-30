@@ -1,0 +1,10 @@
+{
+  "id": "structural-040-missing-limits",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#limits",
+  "requirements": [
+    "MODEL-LIMIT-001"
+  ],
+  "summary": "A document without limits is rejected."
+}

@@ -28,7 +28,7 @@ import {
   type Severity,
   type ValidationScope,
 } from './document.ts'
-import { listingObligations } from './listing.ts'
+import { licenseObligations, listingObligations } from './listing.ts'
 import { deploymentFacts } from './selections.ts'
 import {
   componentObligations,
@@ -406,6 +406,12 @@ export function validateDocument(
         const listing = listingObligations(parsed.value, context)
         diagnostics.push(...listing.diagnostics)
         report.deferred.push(...listing.deferred)
+      }
+      // Model §9: the licence of the weights, held to the same SPDX release.
+      if (family.name === 'model') {
+        const license = licenseObligations(parsed.value, context.licenseList, 'MODEL-LICENSE-004')
+        diagnostics.push(...license.diagnostics)
+        report.deferred.push(...license.deferred)
       }
     }
     // Blueprint BP-PARAM-016: a deployment-scope validation treats its caller as

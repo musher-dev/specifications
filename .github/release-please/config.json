@@ -59,6 +59,12 @@
       "initial-version": "2.0.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
+    },
+    "specifications/model": {
+      "component": "model",
+      "initial-version": "2.0.0",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true
     }
   },
   "changelog-sections": [

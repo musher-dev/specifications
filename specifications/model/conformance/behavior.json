@@ -1,0 +1,138 @@
+[
+  {
+    "id": "publication-rejects-an-unknown-licence",
+    "suite": "resolution",
+    "operation": "validate",
+    "requirements": [
+      "MODEL-LICENSE-004"
+    ],
+    "input": {
+      "specVersion": "v2",
+      "kind": "MODEL",
+      "metadata": {
+        "slug": "acme-one"
+      },
+      "spec": {
+        "modelID": "acme/one",
+        "name": "Acme One",
+        "author": "Acme",
+        "summary": "A model for tests.",
+        "type": "LANGUAGE",
+        "releaseDate": "2026-10-07",
+        "inputModalities": [
+          "TEXT"
+        ],
+        "outputModalities": [
+          "TEXT"
+        ],
+        "capabilities": [],
+        "limits": {
+          "contextTokens": 262144
+        },
+        "intendedUses": [
+          "Chat"
+        ],
+        "modelCardURL": "https://acme.example/one",
+        "license": "MTI",
+        "weights": [
+          {
+            "huggingFace": {
+              "repository": "acme/one",
+              "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "precision": "BF16",
+            "downloadGB": 8
+          }
+        ]
+      }
+    },
+    "context": {
+      "validationScope": "publication",
+      "licenseList": {
+        "licenses": [
+          "Apache-2.0",
+          "MIT"
+        ],
+        "exceptions": [
+          "LLVM-exception"
+        ]
+      }
+    },
+    "expect": {
+      "/status": "INVALID",
+      "/phase": "admission"
+    },
+    "diagnostics": [
+      {
+        "code": "ERR_UNKNOWN_LICENSE",
+        "path": "/spec/license",
+        "phase": "admission"
+      }
+    ]
+  },
+  {
+    "id": "publication-admits-pinned-licences",
+    "suite": "resolution",
+    "operation": "validate",
+    "requirements": [
+      "MODEL-LICENSE-004"
+    ],
+    "input": {
+      "specVersion": "v2",
+      "kind": "MODEL",
+      "metadata": {
+        "slug": "acme-one"
+      },
+      "spec": {
+        "modelID": "acme/one",
+        "name": "Acme One",
+        "author": "Acme",
+        "summary": "A model for tests.",
+        "type": "LANGUAGE",
+        "releaseDate": "2026-10-07",
+        "inputModalities": [
+          "TEXT"
+        ],
+        "outputModalities": [
+          "TEXT"
+        ],
+        "capabilities": [],
+        "limits": {
+          "contextTokens": 262144
+        },
+        "intendedUses": [
+          "Chat"
+        ],
+        "modelCardURL": "https://acme.example/one",
+        "license": "(mit OR Apache-2.0) AND LicenseRef-Acme",
+        "weights": [
+          {
+            "huggingFace": {
+              "repository": "acme/one",
+              "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "precision": "BF16",
+            "downloadGB": 8
+          }
+        ],
+        "licenseURL": "https://acme.example/licence"
+      }
+    },
+    "context": {
+      "validationScope": "publication",
+      "licenseList": {
+        "licenses": [
+          "Apache-2.0",
+          "MIT"
+        ],
+        "exceptions": [
+          "LLVM-exception"
+        ]
+      }
+    },
+    "expect": {
+      "/status": "INCOMPLETE",
+      "/diagnostics": []
+    }
+  }
+]

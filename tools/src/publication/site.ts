@@ -1071,6 +1071,7 @@ const FAMILY_PURPOSE: Readonly<Record<string, string>> = {
   desk: 'Describe a desk: an area of work agents staff, its charter, work and access.',
   project: 'Mark a directory as a Musher project, and name it.',
   'computer-template': 'Say what a computer an agent works on is built from.',
+  model: 'Describe an AI model: what it can do, its limits, its terms and how to run it.',
   core: 'Shared rules for document authors and specification implementers.',
 }
 
@@ -1186,6 +1187,7 @@ function familyOrder(family: string): number {
     'desk',
     'project',
     'computer-template',
+    'model',
     'core',
   ]
   const index = order.indexOf(family)

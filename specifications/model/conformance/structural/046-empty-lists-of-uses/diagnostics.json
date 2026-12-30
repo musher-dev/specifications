@@ -1,0 +1,14 @@
+[
+  {
+    "code": "ERR_INVALID_VALUE",
+    "path": "/spec/intendedUses"
+  },
+  {
+    "code": "ERR_INVALID_VALUE",
+    "path": "/spec/outOfScopeUses"
+  },
+  {
+    "code": "ERR_INVALID_VALUE",
+    "path": "/spec/limitations"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "id": "semantic-003-halves-equal-to-the-context",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "model#limits",
+  "requirements": [
+    "MODEL-LIMIT-002"
+  ],
+  "summary": "Either half may be as large as the context.",
+  "document": "acme-one/model.yaml"
+}

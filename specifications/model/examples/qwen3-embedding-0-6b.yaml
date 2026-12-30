@@ -1,0 +1,29 @@
+# An embedding model. Its weights are public, and no engine is listed because none
+# has been tested with them.
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: qwen3-embedding-0-6b
+spec:
+  modelID: qwen/qwen3-embedding-0.6b
+  name: Qwen3 Embedding 0.6B
+  author: Qwen
+  summary: A small open model that turns text into vectors, for search in many languages.
+  type: EMBEDDING
+  releaseDate: 2025-06-05
+  parameterCount: 595776512
+  inputModalities: [TEXT]
+  dimensions: 1024
+  limits:
+    inputTokens: 32768
+  intendedUses:
+    - Finding the passages that answer a question
+    - Grouping similar text
+  modelCardURL: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
+  license: Apache-2.0
+  weights:
+    - huggingFace:
+        repository: Qwen/Qwen3-Embedding-0.6B
+        commit: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+      precision: BF16
+      downloadGB: 1.19

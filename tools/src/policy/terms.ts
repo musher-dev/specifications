@@ -66,6 +66,7 @@ export const CONTEXTS = [
   'desk',
   'project',
   'computer-template',
+  'model',
   'catalog',
   'deployment',
   'repository',
@@ -746,7 +747,7 @@ export function checkDefinedTerms(
 }
 
 const SPEC_SOURCE =
-  /^(core|component|blueprint|listing|agent|desk|project|computer-template) (v[0-9]+) §([0-9]+(?:\.[0-9]+)*)$/
+  /^(core|component|blueprint|listing|agent|desk|project|computer-template|model) (v[0-9]+) §([0-9]+(?:\.[0-9]+)*)$/
 const ADR_SOURCE = /^ADR ([0-9]{4})(?: §[0-9]+)?$/
 
 /** One message per `source` entry that does not resolve. */

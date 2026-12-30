@@ -1,0 +1,10 @@
+{
+  "id": "structural-032-missing-input-modalities",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "Every model says what it takes in."
+}

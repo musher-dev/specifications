@@ -164,7 +164,7 @@ Types: `feat`, `fix`, `perf`, `docs`, `chore`, `refactor`, `test`, `ci`,
 `build`, `style`, `revert`.
 
 Scopes: `core`, `component`, `blueprint`, `listing`, `agent`, `desk`, `project`,
-`computer-template`, `conformance`, `tools`, `ci`, `docs`, `repo`, `release`,
+`computer-template`, `model`, `conformance`, `tools`, `ci`, `docs`, `repo`, `release`,
 `deps`, `deps-dev`.
 
 Use the family's own scope, such as `component`, for a change under
@@ -185,7 +185,7 @@ disagrees with it.
 
 ### How a commit reaches a release
 
-[release-please](https://github.com/googleapis/release-please) keeps eight
+[release-please](https://github.com/googleapis/release-please) keeps nine
 packages, one per family, each a directory `specifications/<family>`. A package
 holds the major version its `spec.md` declares, v2 today, and a
 [retired major](../docs/publication.md#retired-majors) has none. release-please

@@ -1,0 +1,10 @@
+{
+  "id": "structural-035-input-modality-twice",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#modalities",
+  "requirements": [
+    "MODEL-MODALITY-001"
+  ],
+  "summary": "A modality is listed once."
+}

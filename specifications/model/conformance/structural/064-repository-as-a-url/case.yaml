@@ -1,0 +1,28 @@
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: acme-one
+spec:
+  modelID: acme/one
+  name: Acme One
+  author: Acme
+  summary: A model for tests.
+  type: LANGUAGE
+  releaseDate: 2026-10-07
+  inputModalities:
+    - TEXT
+  outputModalities:
+    - TEXT
+  capabilities: []
+  limits:
+    contextTokens: 262144
+  intendedUses:
+    - Chat
+  modelCardURL: https://acme.example/one
+  license: Apache-2.0
+  weights:
+    - huggingFace:
+        repository: https://huggingface.co/acme/one
+        commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      precision: BF16
+      downloadGB: 8

@@ -1,0 +1,10 @@
+{
+  "id": "structural-045-missing-intended-uses",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#uses",
+  "requirements": [
+    "MODEL-USE-001"
+  ],
+  "summary": "A document says what the model is good for."
+}

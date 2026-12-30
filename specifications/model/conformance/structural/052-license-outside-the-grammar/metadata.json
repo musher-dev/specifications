@@ -1,0 +1,10 @@
+{
+  "id": "structural-052-license-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#terms-of-use",
+  "requirements": [
+    "MODEL-LICENSE-001"
+  ],
+  "summary": "A licence is an SPDX expression and not its title."
+}

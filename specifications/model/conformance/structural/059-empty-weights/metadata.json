@@ -1,0 +1,10 @@
+{
+  "id": "structural-059-empty-weights",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#weights",
+  "requirements": [
+    "MODEL-WEIGHTS-001"
+  ],
+  "summary": "A model without public weights leaves the field out."
+}

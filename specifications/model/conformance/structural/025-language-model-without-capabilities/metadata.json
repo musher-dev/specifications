@@ -1,0 +1,10 @@
+{
+  "id": "structural-025-language-model-without-capabilities",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "A language model says what it can do, even when that is nothing more than answer."
+}

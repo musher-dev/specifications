@@ -1,0 +1,10 @@
+{
+  "id": "structural-056-own-license-without-its-text",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#terms-of-use",
+  "requirements": [
+    "MODEL-LICENSE-003"
+  ],
+  "summary": "A maker's own licence is linked to."
+}

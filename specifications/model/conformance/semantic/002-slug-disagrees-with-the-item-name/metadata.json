@@ -1,0 +1,11 @@
+{
+  "id": "semantic-002-slug-disagrees-with-the-item-name",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "model#identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "A slug that is not the item name is rejected.",
+  "document": "other-one/model.yaml"
+}

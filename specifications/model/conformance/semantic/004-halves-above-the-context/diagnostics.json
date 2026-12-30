@@ -1,0 +1,10 @@
+[
+  {
+    "code": "ERR_MODEL_LIMIT_EXCEEDED",
+    "path": "/spec/limits/inputTokens"
+  },
+  {
+    "code": "ERR_MODEL_LIMIT_EXCEEDED",
+    "path": "/spec/limits/outputTokens"
+  }
+]

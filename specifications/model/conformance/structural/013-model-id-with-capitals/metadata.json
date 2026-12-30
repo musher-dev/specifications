@@ -1,0 +1,10 @@
+{
+  "id": "structural-013-model-id-with-capitals",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#identity",
+  "requirements": [
+    "MODEL-ID-002"
+  ],
+  "summary": "A model ID is lowercase."
+}

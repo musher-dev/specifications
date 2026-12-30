@@ -1,0 +1,10 @@
+{
+  "id": "structural-033-no-input-modality",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#modalities",
+  "requirements": [
+    "MODEL-MODALITY-001"
+  ],
+  "summary": "A model takes in something."
+}

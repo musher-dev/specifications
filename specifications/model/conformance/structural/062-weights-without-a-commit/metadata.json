@@ -1,0 +1,10 @@
+{
+  "id": "structural-062-weights-without-a-commit",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#weights",
+  "requirements": [
+    "MODEL-WEIGHTS-002"
+  ],
+  "summary": "A repository without a commit is rejected."
+}

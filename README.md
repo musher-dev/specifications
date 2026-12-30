@@ -14,8 +14,8 @@ gets no more releases.
 ## Produces
 
 Each document format is a **family** with its own releases. `<family>` below is
-`component`, `blueprint`, `listing`, `agent`, `desk`, `project` or
-`computer-template`, or `core`, the rules they all share
+`component`, `blueprint`, `listing`, `agent`, `desk`, `project`,
+`computer-template` or `model`, or `core`, the rules they all share
 ([what each one describes](specifications/README.md#families)). `core` has no
 schema: it has only a release archive and a rendered specification.
 

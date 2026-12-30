@@ -1,0 +1,11 @@
+{
+  "id": "semantic-005-engine-serves-the-whole-context",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-003"
+  ],
+  "summary": "An engine may serve all of the context.",
+  "document": "acme-one/model.yaml"
+}

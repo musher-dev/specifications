@@ -1,0 +1,10 @@
+{
+  "id": "structural-007-missing-slug",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#identity",
+  "requirements": [
+    "MODEL-ID-001"
+  ],
+  "summary": "A document without a slug is rejected."
+}

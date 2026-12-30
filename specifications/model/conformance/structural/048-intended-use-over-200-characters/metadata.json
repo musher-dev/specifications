@@ -1,0 +1,10 @@
+{
+  "id": "structural-048-intended-use-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#uses",
+  "requirements": [
+    "MODEL-USE-001"
+  ],
+  "summary": "An entry is at most 200 characters."
+}

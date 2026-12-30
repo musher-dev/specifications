@@ -1,0 +1,10 @@
+{
+  "id": "structural-003-every-field",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "A language model that uses every field it may have is accepted."
+}

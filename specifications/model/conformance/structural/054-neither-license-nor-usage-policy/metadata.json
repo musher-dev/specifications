@@ -1,0 +1,10 @@
+{
+  "id": "structural-054-neither-license-nor-usage-policy",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#terms-of-use",
+  "requirements": [
+    "MODEL-LICENSE-002"
+  ],
+  "summary": "A document names the terms the model comes with."
+}

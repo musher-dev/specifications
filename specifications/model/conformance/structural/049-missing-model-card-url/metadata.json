@@ -1,0 +1,10 @@
+{
+  "id": "structural-049-missing-model-card-url",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#terms-of-use",
+  "requirements": [
+    "MODEL-URL-001"
+  ],
+  "summary": "A document links to the maker's own account of the model."
+}

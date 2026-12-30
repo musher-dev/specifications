@@ -1,0 +1,10 @@
+{
+  "id": "structural-072-engine-arguments",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "CORE-ENV-005"
+  ],
+  "summary": "An engine takes no list of arguments."
+}

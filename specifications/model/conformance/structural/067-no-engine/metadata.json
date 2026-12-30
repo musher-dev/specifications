@@ -1,0 +1,10 @@
+{
+  "id": "structural-067-no-engine",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-001"
+  ],
+  "summary": "Weights no engine has served leave the field out."
+}

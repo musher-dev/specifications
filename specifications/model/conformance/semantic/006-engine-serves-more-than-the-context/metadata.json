@@ -1,0 +1,11 @@
+{
+  "id": "semantic-006-engine-serves-more-than-the-context",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-003"
+  ],
+  "summary": "An engine cannot serve more than the model accepts.",
+  "document": "acme-one/model.yaml"
+}

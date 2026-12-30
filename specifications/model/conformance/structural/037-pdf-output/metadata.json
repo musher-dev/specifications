@@ -1,0 +1,10 @@
+{
+  "id": "structural-037-pdf-output",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#modalities",
+  "requirements": [
+    "MODEL-MODALITY-002"
+  ],
+  "summary": "A model takes in a PDF and does not give one out."
+}

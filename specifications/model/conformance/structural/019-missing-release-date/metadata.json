@@ -1,0 +1,10 @@
+{
+  "id": "structural-019-missing-release-date",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#details",
+  "requirements": [
+    "MODEL-DATE-001"
+  ],
+  "summary": "A document without a release date is rejected."
+}

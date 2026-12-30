@@ -1,0 +1,11 @@
+{
+  "id": "semantic-007-embedding-engine-above-the-input-limit",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-003"
+  ],
+  "summary": "For an embedding model the limit is its input.",
+  "document": "acme-one/model.yaml"
+}
