@@ -361,6 +361,146 @@ export const UNPINNED: ReadonlyMap<string, string> = new Map([
       'trustedProxyCIDRs is a runtime obligation of the prober; no document phase or ' +
       'behavioural operation observes a request',
   ],
+  [
+    'CORE-PLACEHOLDER-004',
+    "What a validator's message quotes is not compared: a case declares codes and locations, " +
+      'and the text of a message is not normative (docs/conformance.md)',
+  ],
+  [
+    'CORE-PHASE-002',
+    'That no phase before admission opens a connection is the absence of an act; a case ' +
+      'declares diagnostics and a behavioural operation its observation, and neither watches ' +
+      'the network',
+  ],
+  [
+    'CORE-FORMAT-001',
+    'No schema of this repository uses the `format` keyword, so no document has a value that ' +
+      'one would decide',
+  ],
+  [
+    'CORE-DIAG-002',
+    'What a message or an artifact label holds is not compared: a case declares codes and ' +
+      'locations, and the text of a message is not normative (docs/conformance.md)',
+  ],
+  [
+    'CORE-SEC-001',
+    'What host type a parser would build from a tag is a choice inside the parser; a document ' +
+      'that carries a tag is already refused, which CORE-YAML-009 pins, so no case reaches it',
+  ],
+  [
+    'CORE-SEC-002',
+    'How an implementation comes by its schemas, and that it verifies one it fetches, happens ' +
+      'before any document is read; no document phase or behavioural operation observes it',
+  ],
+  [
+    'COMP-EP-023',
+    'That a health path answers a probe, and that a workload does not take one for a viewer, ' +
+      "bind the workload's own server; no document phase or behavioural operation observes a " +
+      'request',
+  ],
+  [
+    'COMP-VAL-008',
+    'How long an implementation lets a match run is a bound inside it; the pattern profile ' +
+      'keeps every accepted pattern fast (COMP-VAL-007), so no document shows the bound',
+  ],
+  [
+    'BP-CONNECTION-006',
+    'Keeping credential plaintext and hashes out of artifacts, forms, responses, previews and ' +
+      'diagnostics is an obligation on every surface of the platform; a behavioural operation ' +
+      "observes a resolution's public inspection alone",
+  ],
+  [
+    'BP-EXPORT-009',
+    "What a diagnostic's message says of an unavailable export is not compared: a case " +
+      'declares codes and locations. That the three outcomes share one code is pinned by ' +
+      'BP-EXPORT-005',
+  ],
+  [
+    'LIST-PRES-001',
+    "That nothing in a listing reaches a deployment is a platform's obligation; resolution " +
+      'reads no listing, and no document phase or behavioural operation observes a workload',
+  ],
+  [
+    'LIST-AGENT-002',
+    'What a consumer concludes from `category`, `tags` or components is its own behaviour; ' +
+      'the document is valid either way, and no behavioural operation classifies an item',
+  ],
+  [
+    'LIST-MEDIA-009',
+    'That no phase decodes or transcodes a media file is the absence of an act; a case ' +
+      'declares diagnostics, and no operation observes how the bytes were read',
+  ],
+  [
+    'LIST-SEC-001',
+    'Escaping `license` and `tags` on a page, and what a page claims about a licence, are ' +
+      'what a storefront shows; the rendering operation takes a Markdown field and renders no ' +
+      'other',
+  ],
+  [
+    'AGENT-CONTEXT-001',
+    'What a host hands a harness is built by the host from more than the document; no ' +
+      'validation phase or behavioural operation builds an agent context. The shape it has, ' +
+      'which holds no member for any of these, is in agent-context.schema.json',
+  ],
+  [
+    'AGENT-BRIEF-001',
+    'Which facts a host knows, and what it writes in a member, are facts of the host; no ' +
+      'validation phase or behavioural operation builds a briefing. That a briefing needs only ' +
+      'the agent context, so a fact can be left out, is held by ' +
+      'tests/specifications/briefing.test.ts',
+  ],
+  [
+    'AGENT-BRIEF-002',
+    'Which of two placements a harness acts on shows only in what it does; no validation ' +
+      'phase or behavioural operation observes a harness',
+  ],
+  [
+    'AGENT-SEC-001',
+    'That a platform does not take a requested grant for an issued one is an obligation of ' +
+      'its authorization; no document phase or behavioural operation observes an access ' +
+      'decision',
+  ],
+  [
+    'DESK-SEC-001',
+    'That a platform does not take an access requirement for a grant is an obligation of its ' +
+      'authorization; no document phase or behavioural operation observes an access decision',
+  ],
+  [
+    'DESK-ITEM-015',
+    'That a program fetches no link to judge a worklist is the absence of an act; the ' +
+      'worklist operation observes the judgement and not the network. The grammar of a link is ' +
+      'pinned by DESK-ITEM-001',
+  ],
+  [
+    'DESK-ITEM-016',
+    "How a program marks an item's text for an agent is text to a model, which no validation " +
+      'phase or behavioural operation observes',
+  ],
+  [
+    'DESK-ITEM-017',
+    'That a name in a worklist opens nothing is an obligation of whatever grants access; the ' +
+      'worklist operation decides what applies to a list and observes no grant',
+  ],
+  [
+    'DESK-LIST-017',
+    'How a program takes a refusal it does not know is behaviour on the receiving side; the ' +
+      "worklist operation gives refusals, from this version's set alone, and receives none",
+  ],
+  [
+    'DESK-LIST-018',
+    'Authenticating the agent that sends happens before a send is read; the worklist ' +
+      'operation applies actions to one list and has no send and no authenticated agent',
+  ],
+  [
+    'PROJ-BUILD-001',
+    'What a tool takes as the source root shows only in the image it builds; no document ' +
+      'phase or behavioural operation runs a build',
+  ],
+  [
+    'PROJ-SEC-001',
+    'What a tool does on finding a config, and whether it asks first, is behaviour of the ' +
+      'tool; no document phase or behavioural operation observes it',
+  ],
 ])
 
 /** An exemption that ends: the issue that closes the gap, and the last day it holds. */

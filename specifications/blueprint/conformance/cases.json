@@ -1373,6 +1373,16 @@
       "path": "structural/510-binding-property-without-a-parameter"
     },
     {
+      "id": "structural-511-missing-revision",
+      "phase": "structural",
+      "path": "structural/511-missing-revision"
+    },
+    {
+      "id": "structural-512-revision-zero",
+      "phase": "structural",
+      "path": "structural/512-revision-zero"
+    },
+    {
       "id": "semantic-525-entry-map-beside-a-closed-object",
       "phase": "semantic",
       "path": "semantic/525-entry-map-beside-a-closed-object"

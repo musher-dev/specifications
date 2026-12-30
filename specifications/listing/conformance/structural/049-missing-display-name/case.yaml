@@ -1,0 +1,9 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: postgres
+spec:
+  itemType: COMPONENT
+  summary: The open-source relational database
+  category: DATABASES
+  lifecycleStage: STABLE

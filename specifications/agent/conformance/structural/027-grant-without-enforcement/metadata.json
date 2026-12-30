@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "agent#access",
+  "requirements": [
+    "AGENT-ACCESS-002"
+  ],
   "summary": "A grant says who enforces it."
 }

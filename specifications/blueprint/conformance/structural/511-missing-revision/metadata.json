@@ -1,0 +1,10 @@
+{
+  "id": "structural-511-missing-revision",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "blueprint#identity",
+  "requirements": [
+    "BP-ID-006"
+  ],
+  "summary": "A blueprint without a revision is rejected: no default is supplied."
+}

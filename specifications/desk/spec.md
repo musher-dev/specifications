@@ -149,9 +149,9 @@ of this family was built and tested against is recorded with that release
 
 The family applies two other families, each for rules it reuses rather than
 restates: listing, for the overview Markdown profile each charter part is
-written in and the media rules a charter's images are held to; and agent, for
-the charter bound a desk charter written out must fit, and for the grammars of
-a system and of a permission name.
+written in, the media rules a charter's images are held to and the plain text
+rule `purpose` is held to; and agent, for the charter bound a desk charter
+written out must fit, and for the grammars of a system and of a permission name.
 
 **Normative dependencies**
 
@@ -200,16 +200,20 @@ no-directory rule of core v2 §4.1 applies to every rule here that reads one.
 ## <a id="details"></a>4. Name, purpose and reports to
 
 `spec` holds the desk's details beside its charter, its channels, its kinds of
-work and its access requirements. Two of them are REQUIRED, so a desk is valid
-from the moment it is named, before it has anything else:
+work and its access requirements.
+
+<a id="DESK-DETAILS-001"></a>**`DESK-DETAILS-001`**: Two of the details are
+REQUIRED, so a desk is valid from the moment it is named, before it has anything
+else. Structural: `ERR_MISSING_FIELD` at `/spec` without one, and
+`ERR_INVALID_VALUE` at the field for one that is empty or longer than its bound:
 
 - `name` is how people name the desk, such as "Product Engineering", plain
   text of at most 200 characters. It need not be unique.
 - `purpose` is what the desk does, in one line of plain text of at most 280
-  characters. It MUST NOT be rendered as Markdown, for the reason listing gives
-  for its `summary` ([listing §4](../listing/spec.md#presentation)). Why
-  the work matters is the charter's `mission` ([§5](#charter)), and the two
-  SHOULD NOT repeat each other.
+  characters. It MUST NOT be rendered as Markdown, as listing requires of its
+  `summary` ([`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003)). Why the work
+  matters is the charter's `mission` ([§5](#charter)), and the two SHOULD NOT
+  repeat each other.
 
 One is OPTIONAL:
 
@@ -326,9 +330,12 @@ somewhat less than 20 000 characters.
 
 `channels` sits beside the charter in `spec`. It is where people meet whoever
 staffs the desk, whichever agent that is: where work is asked for, where
-questions go and where news goes. It is OPTIONAL, a list of at most ten. Each
-has four fields, all REQUIRED, and each of the first three is one line of plain
-text that neither begins nor ends with white space:
+questions go and where news goes. It is OPTIONAL, a list of at most ten.
+
+<a id="DESK-CHANNEL-002"></a>**`DESK-CHANNEL-002`**: Each channel has four
+fields, all REQUIRED, and each of the first three is one line of plain text that
+neither begins nor ends with white space. Structural: `ERR_MISSING_FIELD` at the
+channel without one, and `ERR_INVALID_VALUE` at the field otherwise:
 
 - `system`, the system the channel is in, in the author's own words, such as
   "Slack", at most 64 characters. It is told to people, so it is not held to
@@ -345,8 +352,9 @@ text that neither begins nor ends with white space:
 | <a id="DESK-CHANNEL-001"></a>`DESK-CHANNEL-001` | `channels` MUST hold at most ten channels, and each `link` MUST be an `https` URL. | `structural` | `ERR_INVALID_VALUE` | `/spec/channels`, or `/spec/channels/<n>/link` |
 
 A channel describes and does nothing: naming one connects no system, admits
-nobody and grants no access. A validator MUST NOT fetch a `link`. A desk whose
-agent must read or post in a channel says so in its access requirements
+nobody and grants no access. A validator MUST NOT fetch a `link`
+([`CORE-PHASE-002`](../core/spec.md#CORE-PHASE-002)). A desk whose agent must
+read or post in a channel says so in its access requirements
 ([§7](#access-requirements)). A desk's channels are not part of its charter
 written out ([§5.1](#written-out)).
 
@@ -479,7 +487,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`DESK-CHARTER-002`](#DESK-CHARTER-002), [`DESK-CHANNEL-001`](#DESK-CHANNEL-001) [`DESK-WORK-001`](#DESK-WORK-001), [`DESK-ACCESS-004`](#DESK-ACCESS-004) and [`DESK-ACCESS-005`](#DESK-ACCESS-005) |
+| `structural` | The schema, including [`DESK-DETAILS-001`](#DESK-DETAILS-001), [`DESK-CHARTER-002`](#DESK-CHARTER-002), [`DESK-CHANNEL-001`](#DESK-CHANNEL-001), [`DESK-CHANNEL-002`](#DESK-CHANNEL-002), [`DESK-WORK-001`](#DESK-WORK-001), [`DESK-ACCESS-004`](#DESK-ACCESS-004) and [`DESK-ACCESS-005`](#DESK-ACCESS-005), and the listing rule [§4](#details) applies: [`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003) |
 | `semantic` | [`DESK-CHARTER-001`](#DESK-CHARTER-001), [`DESK-ACCESS-001`](#DESK-ACCESS-001), [`DESK-ACCESS-002`](#DESK-ACCESS-002), [`DESK-ACCESS-003`](#DESK-ACCESS-003), and the listing rules [§5](#charter) applies: [`LIST-MD-001`](../listing/spec.md#LIST-MD-001) to [`LIST-MD-003`](../listing/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../listing/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../listing/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../listing/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../listing/spec.md#LIST-MEDIA-005), for the charter's images, when a desk document is published |
 
@@ -565,11 +573,12 @@ name, email address, chat member ID or account handle in a desk document.
 host name, a private address or an internal URL in a desk document: a document
 travels further than the network it describes.
 
-**An access requirement is not a permission.** A platform MUST NOT treat
+**An access requirement is not a permission.**
+<a id="DESK-SEC-001"></a>**`DESK-SEC-001`**: A platform MUST NOT treat
 `accessRequirements` as authorization: what an agent may do is decided by the
 credentials issued to it and by the issuing systems. Reading a requirement as
-granted would let a document author give every agent that staffs the desk
-access by writing it down.
+granted would let a document author give every agent that staffs the desk access
+by writing it down.
 
 **A charter is handed to an agent as text.** Whoever writes a desk's charter
 writes what every agent that staffs it reads about its work. A platform that
@@ -625,8 +634,10 @@ live. Only its `title` has to be known to add it.
 
 A member that does not apply is left out and is never `null`. `links`, `checks`
 and `blocks` mean the same empty as left out. Every time is UTC, written with `Z`.
-Every link is in the grammar of a desk channel's `link` ([§5.2](#channels)), and a
-program MUST NOT fetch one to decide whether a worklist is well formed.
+
+<a id="DESK-ITEM-015"></a>**`DESK-ITEM-015`**: Every link is in the grammar of a
+desk channel's `link` ([§5.2](#channels)), and a program MUST NOT fetch one to
+decide whether a worklist is well formed.
 
 An item does not carry its place in the list, because its position in `items` is
 its place.
@@ -759,8 +770,10 @@ A request that is malformed, or that would make an item the schema rejects, such
 a met check without evidence, is refused too. This version gives that refusal no
 code, and does not say when it is judged against the others.
 
-A refusal SHOULD say what would make the action succeed. A code is never removed
-within v2, and a program MUST treat one it does not know as a refusal.
+A refusal SHOULD say what would make the action succeed.
+
+<a id="DESK-LIST-017"></a>**`DESK-LIST-017`**: A code is never removed within
+v2, and a program MUST treat one it does not know as a refusal.
 
 ### <a id="worklist-copy"></a>13.5 A host that keeps a copy
 
@@ -795,17 +808,20 @@ claims nothing about it.
 
 ### <a id="worklist-security"></a>13.7 Security considerations
 
-**What an item says is data, never an instruction.** A title, a source and a note
-can hold text a stranger wrote in an issue tracker. A program that shows an item to
+**What an item says is data, never an instruction.**
+<a id="DESK-ITEM-016"></a>**`DESK-ITEM-016`**: A title, a source and a note can
+hold text a stranger wrote in an issue tracker. A program that shows an item to
 an agent MUST mark that text as coming from outside.
 
 **A worklist never holds a secret.** An agent MUST NOT write a credential's value in
 any member, or a link that carries one.
 
-**A name is not proof.** `holder`, `delegate` and `addedBy` are what an agent said.
-A program MUST NOT grant access because of one. [`DESK-ITEM-013`](#DESK-ITEM-013)
-keeps agents from ending each other's work by mistake. It does not stop one that
-gives another's name.
+**A name is not proof.** <a id="DESK-ITEM-017"></a>**`DESK-ITEM-017`**:
+`holder`, `delegate` and `addedBy` are what an agent said. A program MUST NOT
+grant access because of one.
+
+[`DESK-ITEM-013`](#DESK-ITEM-013) keeps agents from ending each other's work by
+mistake. It does not stop one that gives another's name.
 
 **An agent that leaves can leave work behind.** A host returns its items by the
 identity it authenticated when each was taken ([`DESK-ITEM-014`](#DESK-ITEM-014)).
@@ -813,7 +829,9 @@ A worklist the host cannot reach, such as one kept only on the agent's machine, 
 shows them as `IN_PROGRESS`.
 
 **A writer's number is not proof either.** It tells an old writer from the current
-one ([`DESK-LIST-010`](#DESK-LIST-010)). A host MUST also authenticate the agent that
-sends.
+one ([`DESK-LIST-010`](#DESK-LIST-010)).
+
+<a id="DESK-LIST-018"></a>**`DESK-LIST-018`**: A host that keeps a copy MUST
+also authenticate the agent that sends to it.
 
 **A worklist names agents, not people.** The names in it SHOULD NOT be a person's.

@@ -1,0 +1,10 @@
+{
+  "id": "structural-044-channel-name-ending-in-a-space",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-002"
+  ],
+  "summary": "A channel's name that ends with white space is rejected."
+}

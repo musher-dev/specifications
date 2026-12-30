@@ -1,0 +1,24 @@
+# `spec.colour` is an unknown field, which the structural phase rejects. The
+# default does not satisfy its own schema, which only the semantic phase would
+# report, and that phase is never reached.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: Synthetic conformance fixture component.
+spec:
+  type: WORKER
+  workload:
+    source:
+      image: example/worker:1
+  colour: blue
+  contract:
+    inputs:
+      replicas:
+        description: Synthetic fixture value
+        schema:
+          type: number
+        target:
+          envVar: REPLICAS
+        default: banana
+    outputs: {}

@@ -48,6 +48,8 @@
   ],
   "ignoreRegExpList": [
     "/\\b[0-9a-f]{7,64}\\b/",
+    // A requirement ID, such as LIST-PRES-001: an identifier, not words.
+    "/\\b[A-Z]+-[A-Z]+-\\d{3}\\b/",
     "/`[^`]*`/",
     "/```[\\s\\S]*?```/",
     "/\\]\\([^)]*\\)/",

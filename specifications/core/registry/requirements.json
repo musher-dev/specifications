@@ -38,6 +38,16 @@
       "section": "envelope"
     },
     {
+      "id": "CORE-COMPAT-001",
+      "anchor": "CORE-COMPAT-001",
+      "section": "compatibility"
+    },
+    {
+      "id": "CORE-ITEM-003",
+      "anchor": "CORE-ITEM-003",
+      "section": "item-directory"
+    },
+    {
       "id": "CORE-ITEM-002",
       "anchor": "CORE-ITEM-002",
       "section": "item-directory"
@@ -61,6 +71,21 @@
       "id": "CORE-PLACEHOLDER-003",
       "anchor": "CORE-PLACEHOLDER-003",
       "section": "reference-grammar"
+    },
+    {
+      "id": "CORE-PLACEHOLDER-004",
+      "anchor": "CORE-PLACEHOLDER-004",
+      "section": "reference-grammar"
+    },
+    {
+      "id": "CORE-PHASE-001",
+      "anchor": "CORE-PHASE-001",
+      "section": "validation-layers"
+    },
+    {
+      "id": "CORE-PHASE-002",
+      "anchor": "CORE-PHASE-002",
+      "section": "validation-layers"
     },
     {
       "id": "CORE-ADMISSION-001",
@@ -136,6 +161,46 @@
       "id": "CORE-YAML-012",
       "anchor": "CORE-YAML-012",
       "section": "yaml-profile"
+    },
+    {
+      "id": "CORE-YAML-015",
+      "anchor": "CORE-YAML-015",
+      "section": "yaml-profile"
+    },
+    {
+      "id": "CORE-YAML-016",
+      "anchor": "CORE-YAML-016",
+      "section": "yaml-profile"
+    },
+    {
+      "id": "CORE-FORMAT-001",
+      "anchor": "CORE-FORMAT-001",
+      "section": "format-policy"
+    },
+    {
+      "id": "CORE-STAGE-001",
+      "anchor": "CORE-STAGE-001",
+      "section": "resolution-stages"
+    },
+    {
+      "id": "CORE-DIAG-001",
+      "anchor": "CORE-DIAG-001",
+      "section": "diagnostics"
+    },
+    {
+      "id": "CORE-DIAG-002",
+      "anchor": "CORE-DIAG-002",
+      "section": "diagnostics"
+    },
+    {
+      "id": "CORE-SEC-001",
+      "anchor": "CORE-SEC-001",
+      "section": "security"
+    },
+    {
+      "id": "CORE-SEC-002",
+      "anchor": "CORE-SEC-002",
+      "section": "security"
     }
   ]
 }

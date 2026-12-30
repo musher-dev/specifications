@@ -1,0 +1,10 @@
+{
+  "id": "structural-043-name-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#details",
+  "requirements": [
+    "DESK-DETAILS-001"
+  ],
+  "summary": "A name of 201 characters is rejected."
+}

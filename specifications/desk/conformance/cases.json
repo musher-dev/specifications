@@ -213,6 +213,21 @@
       "path": "structural/041-level-in-words-over-280-characters"
     },
     {
+      "id": "structural-042-missing-name",
+      "phase": "structural",
+      "path": "structural/042-missing-name"
+    },
+    {
+      "id": "structural-043-name-over-200-characters",
+      "phase": "structural",
+      "path": "structural/043-name-over-200-characters"
+    },
+    {
+      "id": "structural-044-channel-name-ending-in-a-space",
+      "phase": "structural",
+      "path": "structural/044-channel-name-ending-in-a-space"
+    },
+    {
       "id": "semantic-001-full-desk",
       "phase": "semantic",
       "path": "semantic/001-full-desk"

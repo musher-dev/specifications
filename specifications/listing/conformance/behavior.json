@@ -3,7 +3,9 @@
     "id": "rendering-escapes-code",
     "suite": "rendering",
     "operation": "render",
-    "requirements": [],
+    "requirements": [
+      "LIST-MD-004"
+    ],
     "input": {
       "markdown": "`<script>alert(1)</script>`"
     },
@@ -16,7 +18,7 @@
     "suite": "rendering",
     "operation": "render",
     "requirements": [
-      "LIST-MEDIA-003"
+      "LIST-MEDIA-007"
     ],
     "input": {
       "markdown": "![Overview](media/mobile/overview.png)",
@@ -33,7 +35,8 @@
     "suite": "rendering",
     "operation": "render",
     "requirements": [
-      "LIST-MD-001"
+      "LIST-MD-001",
+      "LIST-MD-004"
     ],
     "input": {
       "markdown": "<script>alert(1)</script>"
@@ -61,7 +64,8 @@
     "suite": "rendering",
     "operation": "render",
     "requirements": [
-      "LIST-MD-002"
+      "LIST-MD-002",
+      "LIST-MD-004"
     ],
     "input": {
       "markdown": "[Link](ftp://example.com/file)"
@@ -75,7 +79,8 @@
     "suite": "rendering",
     "operation": "render",
     "requirements": [
-      "LIST-MD-002"
+      "LIST-MD-002",
+      "LIST-MD-004"
     ],
     "input": {
       "markdown": "[Link](guide.md)"
@@ -89,7 +94,8 @@
     "suite": "rendering",
     "operation": "render",
     "requirements": [
-      "LIST-MD-002"
+      "LIST-MD-002",
+      "LIST-MD-004"
     ],
     "input": {
       "markdown": "[Link](//example.com/path)"
@@ -103,7 +109,8 @@
     "suite": "rendering",
     "operation": "render",
     "requirements": [
-      "LIST-MD-002"
+      "LIST-MD-002",
+      "LIST-MD-004"
     ],
     "input": {
       "markdown": "[Link](javascript:alert(1))"
@@ -117,7 +124,7 @@
     "suite": "rendering",
     "operation": "render",
     "requirements": [
-      "LIST-MEDIA-003"
+      "LIST-MEDIA-008"
     ],
     "input": {
       "markdown": "![Image](media/missing.png)"

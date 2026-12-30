@@ -3,5 +3,9 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "desk#details",
+  "requirements": [
+    "DESK-DETAILS-001",
+    "LIST-PRES-003"
+  ],
   "summary": "A purpose longer than one line of 280 characters is rejected."
 }

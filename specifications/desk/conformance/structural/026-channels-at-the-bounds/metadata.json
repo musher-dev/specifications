@@ -4,7 +4,8 @@
   "expected": "pass",
   "clause": "desk#channels",
   "requirements": [
-    "DESK-CHANNEL-001"
+    "DESK-CHANNEL-001",
+    "DESK-CHANNEL-002"
   ],
   "summary": "Ten channels are accepted, one of them with each field at its longest."
 }

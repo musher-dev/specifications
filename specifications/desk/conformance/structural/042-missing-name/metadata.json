@@ -1,0 +1,10 @@
+{
+  "id": "structural-042-missing-name",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#details",
+  "requirements": [
+    "DESK-DETAILS-001"
+  ],
+  "summary": "A desk without a name is rejected."
+}

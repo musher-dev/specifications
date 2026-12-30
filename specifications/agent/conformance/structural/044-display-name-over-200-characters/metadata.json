@@ -1,0 +1,10 @@
+{
+  "id": "structural-044-display-name-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-002"
+  ],
+  "summary": "A displayName of 201 characters is rejected."
+}

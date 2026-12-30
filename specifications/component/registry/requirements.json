@@ -13,6 +13,11 @@
       "section": "metadata"
     },
     {
+      "id": "COMP-ID-002",
+      "anchor": "COMP-ID-002",
+      "section": "metadata"
+    },
+    {
       "id": "COMP-ID-001",
       "anchor": "COMP-ID-001",
       "section": "metadata"
@@ -158,6 +163,11 @@
       "section": "endpoints"
     },
     {
+      "id": "COMP-EP-022",
+      "anchor": "COMP-EP-022",
+      "section": "endpoints"
+    },
+    {
       "id": "COMP-EP-012",
       "anchor": "COMP-EP-012",
       "section": "endpoints"
@@ -270,6 +280,11 @@
     {
       "id": "COMP-EP-017",
       "anchor": "COMP-EP-017",
+      "section": "health"
+    },
+    {
+      "id": "COMP-EP-023",
+      "anchor": "COMP-EP-023",
       "section": "health"
     },
     {
@@ -555,6 +570,11 @@
     {
       "id": "COMP-VAL-007",
       "anchor": "COMP-VAL-007",
+      "section": "value-schema"
+    },
+    {
+      "id": "COMP-VAL-008",
+      "anchor": "COMP-VAL-008",
       "section": "value-schema"
     },
     {

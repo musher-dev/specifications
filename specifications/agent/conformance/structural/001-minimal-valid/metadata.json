@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "pass",
   "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-002"
+  ],
   "summary": "An identity-only document, with a display name and a title and nothing else, validates."
 }

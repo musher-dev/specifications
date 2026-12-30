@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "pass",
   "clause": "blueprint#component-reference",
+  "requirements": [
+    "BP-REF-006"
+  ],
   "summary": "A catalog component reference is a UUID carrying the revision it pins."
 }

@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-002"
+  ],
   "summary": "What a channel is for is at most 280 characters."
 }

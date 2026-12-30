@@ -1,0 +1,11 @@
+{
+  "id": "parser-018-size-measured-before-parsing",
+  "phase": "parser",
+  "expected": "fail",
+  "clause": "core#yaml-profile",
+  "requirements": [
+    "CORE-YAML-010",
+    "CORE-YAML-015"
+  ],
+  "summary": "A document over the size bound that is also malformed near its start is rejected for its size, which is measured before parsing."
+}

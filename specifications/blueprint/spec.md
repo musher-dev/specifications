@@ -234,12 +234,15 @@ The description is for the people who deploy and operate the blueprint. It is
 not catalog copy: that is the sibling listing's `summary`, and neither is
 derived from the other.
 
-**`revision` counts publications of the catalog item.** It is an integer, 1 or
-greater, REQUIRED and never defaulted. Like a component's
-([component §4](../component/spec.md#metadata)) it names a position in one
-lineage and nothing more: nothing is derivable from the distance between 2 and
-7, and nothing is promised about how one revision of an item behaves against
-another. It orders, and that is the whole of its job.
+**`revision` counts publications of the catalog item.**
+<a id="BP-ID-006"></a>**`BP-ID-006`**: It is an integer, 1 or greater, REQUIRED
+and never defaulted. Structural: `ERR_MISSING_FIELD` at `/metadata` without one,
+and `ERR_INVALID_VALUE` at `/metadata/revision` for one below 1.
+
+Like a component's ([component §4](../component/spec.md#metadata)) the revision
+names a position in one lineage and nothing more: nothing is derivable from the
+distance between 2 and 7, and nothing is promised about how one revision of an
+item behaves against another. It orders, and that is the whole of its job.
 
 **It is the item's only revision.** A blueprint is the one item document that
 carries one: [listing §3](../listing/spec.md#identity) says why the
@@ -325,8 +328,11 @@ item-local reference, for the same reason.
 Nodes live in `spec.nodes`, keyed by a name in the
 [DNS-label grammar](../core/spec.md#dns-label-grammar). Each node requires
 `componentRef`, and a node whose component runs also requires `compute`
-([§4.3](#node-compute)). `nodes` itself is REQUIRED, and structurally it MAY be
-empty.
+([§4.3](#node-compute)).
+
+<a id="BP-GRAPH-002"></a>**`BP-GRAPH-002`**: `nodes` itself is REQUIRED, and
+structurally it MAY be empty. Structural: `ERR_MISSING_FIELD` at `/spec` without
+it.
 
 <a id="BP-GRAPH-001"></a>**`BP-GRAPH-001`**: A published blueprint MUST declare
 at least one node. Admission: an empty `nodes` at publication is
@@ -373,6 +379,11 @@ nodes:
   hexadecimal as `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`, and the node requires a
   positive integer `revision`. An uppercase UUID is no reference:
   `ERR_INVALID_VALUE` at `componentRef`, structural.
+
+<a id="BP-REF-006"></a>**`BP-REF-006`**: A node MUST NOT carry `revision` beside
+an item-local reference, and MUST carry it beside a catalog reference.
+Structural: `ERR_INVALID_VALUE` at the node's `revision`, and
+`ERR_MISSING_FIELD` at the node, respectively.
 
 Which published components a catalog reference can name is platform policy,
 not a rule of this document: the platform resolves one against the deploying
@@ -1762,7 +1773,9 @@ the record pins, must resolve the blueprint without unpersisted selections.
 Exact specification dependency manifests must name all declared dependencies
 and agree on shared releases; missing dependencies fail, and so do extra
 unrelated families, which the record's schema already rejects by admitting only
-`core`, `component` and `blueprint`. Schema validity alone is insufficient. The same accepted record MUST
+`core`, `component` and `blueprint`. Schema validity alone is insufficient.
+
+<a id="BP-RESOLVE-002"></a>**`BP-RESOLVE-002`**: The same accepted record MUST
 identify the same effective values, not identical behaviour from external
 services.
 
@@ -1971,10 +1984,14 @@ merging with a managed selection is forbidden. It arrives through acquisition,
 never as a submitted parameter value ([`BP-PARAM-013`](#BP-PARAM-013)). Managed
 credentials are scoped to the deployment, the connection parameter and the
 service permitted, never an organization's unrestricted provider key.
-Credential plaintext and its hashes MUST NOT appear in published artifacts,
-forms, public responses, previews or diagnostics. Deployment interfaces disclose
-the selected connection and its cost owner. Existing organization policy may
-authorize automated selection without repeated prompts.
+
+<a id="BP-CONNECTION-006"></a>**`BP-CONNECTION-006`**: Credential plaintext and
+its hashes MUST NOT appear in published artifacts, forms, public responses,
+previews or diagnostics. Platform obligation; no document breaks it.
+
+Deployment interfaces disclose the selected connection and its cost owner.
+Existing organization policy may authorize automated selection without repeated
+prompts.
 
 Gateway base paths, upstream providers, default models, offerings, plans,
 versions, regions, quotas, spending limits, current authorization and durable
@@ -2093,14 +2110,15 @@ and that is legitimate only for an [optional parameter](#terms): one with a
 optional, which a form deployment leaves absent.
 
 Fields are ordered by ascending `ui.order`, unspecified orders last, then by
-parameter name in UTF-8 order. For a parameter bound to more than one input, help
-text is the description of the first receiver by node name then input name;
+parameter name in UTF-8 order. For a parameter bound to more than one input,
+help text is the description of the first receiver by node name then input name;
 this ordering does not affect validation. A form validates a value against the
 intersection of its receivers' schemas ([`BP-PARAM-002`](#BP-PARAM-002)), and
 chooses its control from it: an `enum` any receiver declares offers the members
 every receiver accepts, in the order of the first receiver that declares one.
 Clients validate logical values; server admission MUST validate them
-independently as well. Labels and descriptions do not override value schemas.
+independently as well, as [`BP-PARAM-008`](#BP-PARAM-008) requires. Labels and
+descriptions do not override value schemas.
 
 <a id="options"></a>**Options.** A form can offer a submitted parameter's
 likely values without closing the value schema of the inputs it binds.
@@ -2324,11 +2342,13 @@ update that changes the parameter's `from` acquires afresh. Resolution, in the
 | No live export has the name in the organization, the export has been withdrawn, or no grant admits the deployment | `ERR_EXPORT_UNAVAILABLE` |
 | Malformed evidence: a grant answering another deployment, parameter or `from`, or facts that are not a hostname and a port | `ERR_INVALID_RESOLUTION_CONTEXT` |
 
-The three unavailable outcomes share one code so that an import enumerates
-nothing: a diagnostic MUST NOT say which of them held, and MUST NOT name the
-exporting deployment, its endpoint or its address. A deployer learns of another
-deployment's exports only through the platform API, under their own
-permissions. An acquired import supplies the three facts of
+<a id="BP-EXPORT-009"></a>**`BP-EXPORT-009`**: The three unavailable outcomes
+share one code so that an import enumerates nothing: a diagnostic MUST NOT say
+which of them held, and MUST NOT name the exporting deployment, its endpoint or
+its address. Platform obligation; no document breaks it.
+
+A deployer learns of another deployment's exports only through the platform API,
+under their own permissions. An acquired import supplies the three facts of
 [`BP-EXPORT-004`](#BP-EXPORT-004) to the bindings that name them, in the
 `values` stage.
 

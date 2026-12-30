@@ -186,13 +186,16 @@ build recipe is complete, but nothing says what it is built from: component
 defines a source root for a `git` and for an `upload` source only
 ([component §5.1](../component/spec.md#source)).
 
-In a project, the project directory supplies it. A tool that builds a component
-document of the item whose workload carries a `build` and no `source` MUST take
-the project directory as the source root. `build.context` is relative to it, so
-`context: .` is the whole project directory and `context: services/api` is
-`services/api` inside it. Everything component says of a source root and of a
-build context then applies, including that the build reads nothing outside
-`context` ([`COMP-BUILD-005`](../component/spec.md#COMP-BUILD-005)).
+<a id="PROJ-BUILD-001"></a>**`PROJ-BUILD-001`**: In a project, the project
+directory supplies the source root. A tool that builds a component document of
+the item whose workload carries a `build` and no `source` MUST take the project
+directory as the source root.
+
+`build.context` is relative to it, so `context: .` is the whole project
+directory and `context: services/api` is `services/api` inside it. Everything
+component says of a source root and of a build context then applies, including
+that the build reads nothing outside `context`
+([`COMP-BUILD-005`](../component/spec.md#COMP-BUILD-005)).
 
 A component document that carries a `source` is built or run from that source,
 whether or not it sits in a project. What a tool does with the image it built
@@ -236,8 +239,8 @@ declare the validation scope it claims, as
 [core v2 §8](../core/spec.md#conformance) requires. A skipped case is
 never a passed one.
 
-[§5](#building) states what a tool that builds does. No document can break it,
-so no case pins it.
+[`PROJ-BUILD-001`](#PROJ-BUILD-001) states what a tool that builds does. No
+document can break it, so no case pins it.
 
 ## <a id="known-debt"></a><a id="not-supported"></a>8. Not supported in v2
 
@@ -264,7 +267,9 @@ document and MUST NOT echo the value in a diagnostic
 ([core v2 §11](../core/spec.md#security)).
 
 **A config never grants trust.** It says what a directory is, and nothing about
-who wrote it or whether its contents are safe. A tool MUST NOT take the presence
+who wrote it or whether its contents are safe.
+
+<a id="PROJ-SEC-001"></a>**`PROJ-SEC-001`**: A tool MUST NOT take the presence
 of a config, or anything in it, as permission to run, build, push or deploy what
 the directory holds. A directory a person has only downloaded can carry one.
 

@@ -4,7 +4,8 @@
   "expected": "fail",
   "clause": "blueprint#recipients",
   "requirements": [
-    "BP-PARAM-003"
+    "BP-PARAM-003",
+    "CORE-DIAG-001"
   ],
   "summary": "A required input that no binding supplies and that declares no default is rejected.",
   "document": "acme-wiki/blueprint.yaml"

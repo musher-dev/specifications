@@ -1,0 +1,10 @@
+{
+  "id": "structural-051-summary-over-280-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "listing#presentation",
+  "requirements": [
+    "LIST-PRES-003"
+  ],
+  "summary": "A summary of 281 characters is rejected."
+}

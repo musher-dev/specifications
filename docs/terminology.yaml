@@ -43,6 +43,7 @@ terms:
       - { relation: belongs-to, term: core.family }
       - { relation: carries, term: core.envelope }
     example: "A component, a blueprint and a listing are each a Musher document."
+    identifiers: { requirement_prefixes: [CORE-SEC] }
     aliases:
       - { text: specification document, status: banned, scope: [prose], suggest: Musher document, note: "A document is written to a specification; it is not one." }
     source: [core v2 §1.3, core v2 §2, ADR 0038]
@@ -231,6 +232,7 @@ terms:
     shortDefinition: v<N>; validation never narrows inside it.
     associated:
       - { relation: contains, term: repository.release }
+    identifiers: { requirement_prefixes: [CORE-COMPAT] }
     verbs: [a document declares a major version, a breaking change needs a new major version]
     example: "v2 is the major version every family moved to in one release set."
     aliases:
@@ -494,6 +496,7 @@ terms:
       fields: [phase]
       values: [parser, structural, semantic, admission, resolution]
       defs: [ValidationPhase]
+      requirement_prefixes: [CORE-PHASE]
     aliases:
       - { text: validation layer, status: banned, scope: [prose], suggest: validation phase }
       - { text: validation layers, status: banned, scope: [prose], suggest: validation phases }
@@ -524,6 +527,7 @@ terms:
       Schema 2020-12 bundle.
     shortDefinition: Checks the document against its family's schema.
     kind_of: [core.validation-phase]
+    identifiers: { requirement_prefixes: [CORE-FORMAT] }
     source: [core v2 §6]
     stability: stable
     status: approved
@@ -661,6 +665,7 @@ terms:
       codes: [ERR_UNKNOWN_FIELD]
       fields: [diagnostics, path, artifact, related, message]
       defs: [Diagnostic, DocumentPointer, RelatedLocation]
+      requirement_prefixes: [CORE-DIAG]
     verbs: [a diagnostic anchors at a path, an implementation reports a diagnostic]
     source: [core v2 §1.3, core v2 §7]
     stability: stable
@@ -3392,6 +3397,7 @@ terms:
       fields: [stage]
       values: [sources, parameters, allocation, connections, values, build, environment, record]
       defs: [ResolutionStage]
+      requirement_prefixes: [CORE-STAGE]
     confusables: ["A validation phase; stage means only a resolution step, and is written 'resolution stage' where the context does not say so."]
     source: [core v2 §1.3, core v2 §6.4, core v2 §7, blueprint v2 §5.2, ADR 0038]
     stability: stable
@@ -3669,7 +3675,7 @@ terms:
     shortDefinition: How a catalog item is presented.
     kind_of: [core.musher-document]
     part_of: [catalog.catalog-item]
-    identifiers: { defs: [ListingSpec, ListingMetadata], requirement_prefixes: [LIST-ITEM, LIST-PRES] }
+    identifiers: { defs: [ListingSpec, ListingMetadata], requirement_prefixes: [LIST-ITEM, LIST-PRES, LIST-SEC] }
     source: [listing v2 §1]
     stability: stable
     status: approved
@@ -4245,7 +4251,7 @@ terms:
       not fulfil, while what the organization issued is platform state.
     shortDefinition: One request for access, never access granted.
     part_of: [agent.agent-document]
-    identifiers: { fields: [resource, actions, privileges, via, enforcedBy, approval], values: [ISSUER, WRAPPER, STANDING, ASK_FIRST], defs: [AgentAccess, AgentPermission], requirement_prefixes: [AGENT-ACCESS], codes: [ERR_UNKNOWN_CREDENTIAL] }
+    identifiers: { fields: [resource, actions, privileges, via, enforcedBy, approval], values: [ISSUER, WRAPPER, STANDING, ASK_FIRST], defs: [AgentAccess, AgentPermission], requirement_prefixes: [AGENT-ACCESS, AGENT-SEC], codes: [ERR_UNKNOWN_CREDENTIAL] }
     confusables:
       - "Granted access, what the organization actually issued, and effective access, what the issuing system enforces: both platform state, never in a document."
     source: [agent v2 §1.1, agent v2 §6, ADR 0065, ADR 0068]
@@ -4385,7 +4391,7 @@ terms:
       agent document alone: its slug, profile, charter, placement, and the
       names of its channels and surfaces.
     shortDefinition: What a harness is handed about who it is.
-    identifiers: { fields: [slug] }
+    identifiers: { fields: [slug], requirement_prefixes: [AGENT-CONTEXT] }
     source: [agent v2 §1.1, agent v2 §10, ADR 0065]
     stability: provisional
     status: approved
@@ -4403,7 +4409,7 @@ terms:
       - { relation: carries, term: agent.agent-context }
       - { relation: carries, term: agent.computer }
       - { relation: carries, term: agent.grounding }
-    identifiers: { fields: [agent, assignment, engine, desk, organization, sponsor], defs: [BriefingAgent, BriefingAssignment, BriefingDesk, BriefingEngine] }
+    identifiers: { fields: [agent, assignment, engine, desk, organization, sponsor], defs: [BriefingAgent, BriefingAssignment, BriefingDesk, BriefingEngine], requirement_prefixes: [AGENT-BRIEF] }
     confusables:
       - "An agent context, which holds only what the agent document says."
       - "A prompt or an instruction, which is behaviour and the harness's to hold."
@@ -4499,7 +4505,7 @@ terms:
     kind_of: [core.musher-document]
     associated:
       - { relation: describes, term: desk.desk }
-    identifiers: { fields: [name, purpose, reportsTo, charter, channels, kindsOfWork, accessRequirements] }
+    identifiers: { fields: [name, purpose, reportsTo, charter, channels, kindsOfWork, accessRequirements], requirement_prefixes: [DESK-DETAILS] }
     confusables:
       - "The desk's record on the platform's API, which holds its id, phase, sponsor, readiness and who confirmed its access requirements."
     source: [desk v2 §1, desk v2 §3, ADR 0072]
@@ -4631,7 +4637,7 @@ terms:
       first; a demand of the work, whoever does it.
     shortDefinition: What any agent that staffs a desk must reach.
     part_of: [desk.desk-document]
-    identifiers: { fields: [accessRequirements, needs, ceiling, asksFirst, reason], defs: [AccessRequirement, DeskPermission], requirement_prefixes: [DESK-ACCESS], codes: [ERR_DUPLICATE_ACCESS_REQUIREMENT, ERR_ASKS_FIRST_NOT_NEEDED, ERR_NEEDS_EXCEED_CEILING] }
+    identifiers: { fields: [accessRequirements, needs, ceiling, asksFirst, reason], defs: [AccessRequirement, DeskPermission], requirement_prefixes: [DESK-ACCESS, DESK-SEC], codes: [ERR_DUPLICATE_ACCESS_REQUIREMENT, ERR_ASKS_FIRST_NOT_NEEDED, ERR_NEEDS_EXCEED_CEILING] }
     confusables:
       - "An agent's grant, one agent's request for access."
       - "Granted access, or whether an agent meets the requirement: both platform state."
@@ -4843,7 +4849,7 @@ terms:
     kind_of: [core.item-document]
     associated:
       - { relation: marks, term: project.project }
-    identifiers: { requirement_prefixes: [PROJ-ID, PROJ-LOC], codes: [ERR_PROJECT_LOCATION] }
+    identifiers: { requirement_prefixes: [PROJ-ID, PROJ-LOC, PROJ-SEC], codes: [ERR_PROJECT_LOCATION] }
     confusables:
       - "A tool's own settings, which belong to a person or a machine and are never committed here."
     source: [project v2 §1, project v2 §1.1, project v2 §3, ADR 0073]
@@ -4860,6 +4866,7 @@ terms:
       that carries a build recipe and no source.
     shortDefinition: The directory holding .musher/.
     part_of: [project.project]
+    identifiers: { requirement_prefixes: [PROJ-BUILD] }
     confusables: ["The item root, which is .musher/ itself."]
     source: [project v2 §1.1, project v2 §3, project v2 §5, ADR 0073]
     stability: provisional

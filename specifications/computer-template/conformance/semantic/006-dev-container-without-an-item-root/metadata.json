@@ -5,7 +5,8 @@
   "clause": "computer-template#dev-container",
   "requirements": [
     "COMPUTER-DEV-002",
-    "COMPUTER-DEV-003"
+    "COMPUTER-DEV-003",
+    "CORE-ITEM-003"
   ],
   "summary": "A template handed over without a directory leaves its dev container undecided."
 }

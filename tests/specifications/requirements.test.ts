@@ -8,7 +8,7 @@ import { checkCoverage } from './requirements.ts'
 const HEAD = '## <a id="envelope"></a>2. Envelope\n\n<a id="CORE-ENV-001"></a>It MUST a.\n\n'
 const check = (body: string, exemptions = '{}') =>
   checkCoverage([{ key: 'core/v2', path: 'spec.md', markdown: HEAD + body }], exemptions)
-const entry = (sentence: string, fields = 'class: missing-id, reason: a gap') =>
+const entry = (sentence: string, fields = 'class: author-obligation, reason: untold') =>
   `{ sentence: "${sentence}", ${fields} }`
 
 describe('checkCoverage', () => {
@@ -27,7 +27,7 @@ describe('checkCoverage', () => {
   test('passes a rule that is listed with a reason, and counts it by class', () => {
     const { problems, exempt } = check('It MUST b.\n', `core/v2: [${entry('It MUST b.')}]`)
     expect(problems).toEqual([])
-    expect(exempt['missing-id']).toBe(1)
+    expect(exempt['author-obligation']).toBe(1)
   })
 
   test('fails when a listed sentence is reworded: a new rule, and a stale entry', () => {
@@ -50,21 +50,21 @@ describe('checkCoverage', () => {
     expect(problems).toHaveLength(1)
   })
 
-  test('holds a restated rule to an ID or a section that exists', () => {
+  test('holds a restated rule to an ID that exists', () => {
     const restated = (target: string) =>
       check(
         'It MUST b.\n',
         `core/v2: [${entry('It MUST b.', `class: restated, reason: same, restates: ["${target}"]`)}]`,
       ).problems
     expect(restated('CORE-ENV-001')).toEqual([])
-    expect(restated('core/v2#envelope')).toEqual([])
     expect(restated('CORE-ENV-404')).toHaveLength(1)
+    expect(restated('core/v2#envelope')).toHaveLength(1)
   })
 
   test('refuses an entry with no reason, an unknown class, or no target to restate', () => {
     for (const fields of [
-      'class: missing-id',
-      'class: later, reason: a gap',
+      'class: author-obligation',
+      'class: missing-id, reason: a gap',
       'class: restated, reason: same',
     ])
       expect(check('', `core/v2: [${entry('It MUST b.', fields)}]`).problems).toHaveLength(1)

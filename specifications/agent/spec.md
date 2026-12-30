@@ -154,10 +154,10 @@ of this family was built and tested against is recorded with that release
 ([core v2 §9](../core/spec.md#core-releases)).
 
 The family applies two other families, each for rules it reuses rather than
-restates: listing, for the overview Markdown profile `charter` is written in
-and the media path rules `avatar` is held to, and component, for the
-environment-variable grammar of a credential slot's name and the connection
-protocol registry a model part names.
+restates: listing, for the overview Markdown profile `charter` is written in,
+the plain text rule `description` is held to and the media path rules `avatar`
+is held to, and component, for the environment-variable grammar of a credential
+slot's name and the connection protocol registry a model part names.
 
 **Normative dependencies**
 
@@ -203,10 +203,15 @@ no-directory rule of core v2 §4.1 applies to every rule here that reads one.
 
 ## <a id="profile"></a>4. Profile
 
-`profile` says who the agent is. It is REQUIRED, and so is one of its fields:
-`displayName`, the agent's name as people address it, plain text of at most 200
-characters. An agent document holding only this is valid: an agent is its
-identity before it is anything else.
+<a id="AGENT-PROFILE-002"></a>**`AGENT-PROFILE-002`**: `profile` says who the
+agent is. It is REQUIRED, and so is one of its fields: `displayName`, the
+agent's name as people address it, plain text of at most 200 characters.
+Structural: `ERR_MISSING_FIELD` at `/spec` or `/spec/profile` without one, and
+`ERR_INVALID_VALUE` at `/spec/profile/displayName` for a name that is empty or
+longer.
+
+An agent document holding only this is valid: an agent is its identity before it
+is anything else.
 
 The other fields are OPTIONAL:
 
@@ -214,8 +219,8 @@ The other fields are OPTIONAL:
   characters. An agent that works for one person need not have a job title.
   Release 2.0.0 required it.
 - `description` is plain text, at most 280 characters, and MUST NOT be rendered
-  as Markdown, for the reason listing gives for its `summary`
-  ([listing §4](../listing/spec.md#presentation)).
+  as Markdown, as listing requires of its `summary`
+  ([`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003)).
 - `avatar` is a media path naming the agent's profile image.
 - `locale` is the language and region the agent works in.
 - `timezone` is the time zone the agent keeps.
@@ -234,17 +239,18 @@ Whether a tag or a zone exists is the reader's concern, and a reader that
 cannot use one falls back to its own default rather than rejecting the agent.
 
 **The avatar is held to listing's icon rules.** `avatar` is a media path in the
-grammar of [listing §5](../listing/spec.md#media), resolved inside the
-item root ([§3.1](#item-directory)), and every rule listing §5 states for an
-icon applies to it, reported at `/spec/profile/avatar`:
+grammar of [listing §5](../listing/spec.md#media), resolved inside the item root
+([§3.1](#item-directory)), and every rule listing §5 states for an icon applies
+to it, reported at `/spec/profile/avatar`:
+[`LIST-MEDIA-006`](../listing/spec.md#LIST-MEDIA-006) (the grammar),
 [`LIST-MEDIA-001`](../listing/spec.md#LIST-MEDIA-001) (the file exists),
-[`LIST-MEDIA-002`](../listing/spec.md#LIST-MEDIA-002) (it lies inside the
-item root), [`LIST-MEDIA-004`](../listing/spec.md#LIST-MEDIA-004) (at most
-1 MiB) and, at `admission`,
-[`LIST-MEDIA-005`](../listing/spec.md#LIST-MEDIA-005) (square, at least
-256 pixels per side). A profile image is shown where an icon is, at the sizes
-an icon is, and a second set of bounds would be a second answer to the same
-question. A path outside the grammar is `ERR_INVALID_VALUE`, structural.
+[`LIST-MEDIA-002`](../listing/spec.md#LIST-MEDIA-002) (it lies inside the item
+root), [`LIST-MEDIA-004`](../listing/spec.md#LIST-MEDIA-004) (at most 1 MiB)
+and, at `admission`, [`LIST-MEDIA-005`](../listing/spec.md#LIST-MEDIA-005)
+(square, at least 256 pixels per side). A profile image is shown where an icon
+is, at the sizes an icon is, and a second set of bounds would be a second answer
+to the same question. A path outside the grammar is `ERR_INVALID_VALUE`,
+structural.
 
 ### <a id="charter"></a>4.1 Charter
 
@@ -422,11 +428,11 @@ authorization detail. `system` plays the part of its `type`, `resource` of its
 - `enforcedBy` is `ISSUER` when the system that issues the credential enforces
   the grant through the credential's own scope, and `WRAPPER` when a tool
   between the agent and that system refuses what the grant does not allow.
-  REQUIRED: a reviewer reading a grant needs to know whether a credential
-  could do more than the grant says.
+  REQUIRED ([`AGENT-ACCESS-002`](#AGENT-ACCESS-002)): a reviewer reading a
+  grant needs to know whether a credential could do more than the grant says.
 - `approval` is `STANDING` when the agent may use the grant on its own, and
   `ASK_FIRST` when it asks a person who may instruct it before each use.
-  REQUIRED.
+  REQUIRED ([`AGENT-ACCESS-002`](#AGENT-ACCESS-002)).
 
 An action or a privilege is letters, digits and `.`, `_`, `:`, `/`, `*` and
 `-`, beginning with a letter, a digit or `*`, at most 128 characters. Each
@@ -439,6 +445,7 @@ permissions, so it names them.
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
 | <a id="AGENT-ACCESS-001"></a>`AGENT-ACCESS-001` | A grant's `via` MUST be a key of `spec.credentials`. | `semantic` | `ERR_UNKNOWN_CREDENTIAL` | `/spec/access/<n>/via` |
+| <a id="AGENT-ACCESS-002"></a>`AGENT-ACCESS-002` | A grant MUST carry `enforcedBy` and `approval`. | `structural` | `ERR_MISSING_FIELD` | `/spec/access/<n>` |
 
 ### <a id="credentials"></a>6.1 Credential slots
 
@@ -682,11 +689,14 @@ A host builds it from an agent document:
 | `channels` | Each key of `spec.channels`, with its `type` and `direction` |
 | `surfaces` | Each key of `spec.surfaces`, with its `type` |
 
-A host MUST NOT add a credential's value, a grant, a sponsor or any other
-platform state to it. A harness reads who the agent is from the agent context;
-what the agent can reach comes from the credentials its environment holds.
-Any harness that reads this payload can run any agent document, which is what
-makes the document a deployable unit rather than one product's configuration.
+<a id="AGENT-CONTEXT-001"></a>**`AGENT-CONTEXT-001`**: A host MUST NOT add a
+credential's value, a grant, a sponsor or any other platform state to the agent
+context.
+
+A harness reads who the agent is from the agent context; what the agent can
+reach comes from the credentials its environment holds. Any harness that reads
+this payload can run any agent document, which is what makes the document a
+deployable unit rather than one product's configuration.
 
 `profile.title` is optional in the agent context as it is in the document.
 Release 2.0.0 required it in both, so a harness written against that release
@@ -721,12 +731,16 @@ to another desk or another computer tomorrow?* If so, it is the agent's own.
 | `computer` | The machine the harness runs on ([§10.2](#computer)) | The host |
 | `engine` | The harness and the model in use | The host |
 
-A host MUST leave out a fact it does not know, and MUST NOT put a credential's
-value or a grant in a briefing. A briefing informs and permits nothing: what the
-agent can do comes from the credentials its environment holds.
+<a id="AGENT-BRIEF-001"></a>**`AGENT-BRIEF-001`**: A host MUST leave out a fact
+it does not know, and MUST NOT put a credential's value or a grant in a
+briefing.
 
-`agent` carries the document's `placement`. Where `assignment.desk` states the
-same fact, a harness MUST use the desk's.
+A briefing informs and permits nothing: what the agent can do comes from the
+credentials its environment holds.
+
+<a id="AGENT-BRIEF-002"></a>**`AGENT-BRIEF-002`**: `agent` carries the
+document's `placement`. Where `assignment.desk` states the same fact, a harness
+MUST use the desk's.
 
 Charters do not work that way. `agent.charter` is the agent's own and
 `assignment.desk.charter` is its desk's, and one never replaces the other. A
@@ -790,7 +804,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-ACTS-001`](#AGENT-ACTS-001), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-PART-003`](#AGENT-PART-003), [`AGENT-RUN-001`](#AGENT-RUN-001) and [`AGENT-ALLOW-001`](#AGENT-ALLOW-001) |
+| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-PROFILE-002`](#AGENT-PROFILE-002), [`AGENT-ACCESS-002`](#AGENT-ACCESS-002), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-ACTS-001`](#AGENT-ACTS-001), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-PART-003`](#AGENT-PART-003), [`AGENT-RUN-001`](#AGENT-RUN-001), [`AGENT-ALLOW-001`](#AGENT-ALLOW-001), and the listing rules [§4](#profile) applies: [`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003) and [`LIST-MEDIA-006`](../listing/spec.md#LIST-MEDIA-006) |
 | `semantic` | [`AGENT-PLACE-001`](#AGENT-PLACE-001), [`AGENT-PLACE-002`](#AGENT-PLACE-002), [`AGENT-ACCOUNT-001`](#AGENT-ACCOUNT-001), [`AGENT-ACCESS-001`](#AGENT-ACCESS-001), and the listing rules [§4](#profile) and [§4.1](#charter) apply: [`LIST-MD-001`](../listing/spec.md#LIST-MD-001) to [`LIST-MD-003`](../listing/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../listing/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../listing/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../listing/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../listing/spec.md#LIST-MEDIA-005), for the avatar and the charter's images, when an agent document is published |
 
@@ -859,10 +873,11 @@ media ([listing §10](../listing/spec.md#security)) apply to `charter` and
 value, or any other secret, in any field of an agent document. A document is
 reviewed in pull requests, copied between repositories and shown in the
 console, and a secret written in one is disclosed to every reader of each.
+
 [`AGENT-CRED-002`](#AGENT-CRED-002) closes the structural route; the plain-text
 fields remain the author's responsibility, and an implementation that finds a
 recognisable credential in one SHOULD refuse the document and MUST NOT echo the
-value in a diagnostic ([core v2 §11](../core/spec.md#security)).
+value in a diagnostic ([`CORE-DIAG-002`](../core/spec.md#CORE-DIAG-002)).
 
 **A document never identifies a person.** An author MUST NOT write a person's
 name, email address, chat member ID or account handle in an agent document. A
@@ -881,10 +896,11 @@ address use each `STANDING` grant, so an author SHOULD NOT admit `ANYONE` to an
 agent holding a `STANDING` grant on anything beyond the channel itself, and a
 platform MAY refuse such a document.
 
-**A grant is a request, not a permission.** A platform MUST NOT treat `access`
-as authorization: what an agent may do is decided by the credentials issued to
-it and by the issuing systems. Reading a grant as granted would let a document
-author give an agent access by writing it down.
+**A grant is a request, not a permission.**
+<a id="AGENT-SEC-001"></a>**`AGENT-SEC-001`**: A platform MUST NOT treat
+`access` as authorization: what an agent may do is decided by the credentials
+issued to it and by the issuing systems. Reading a grant as granted would let a
+document author give an agent access by writing it down.
 
 **The agent context carries no secret.** A host builds it from the document
 alone ([§10](#agent-context)), so a harness that logs or forwards it discloses

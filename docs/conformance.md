@@ -126,8 +126,10 @@ An ID is `<FAMILY>-<SECTION>-<NNN>`, is declared beside the rule it names, and
 is stable: renaming a heading moves the anchor a `clause` points at, and leaves
 the ID alone.
 
-**An ID names an observable obligation.** Document acceptance, normalization,
-resolution, safe rendering and credential persistence can all carry IDs.
+**An ID names an observable obligation**, whoever it binds: a document, an
+implementation, a host, a workload or a platform. Document acceptance,
+normalization, resolution, safe rendering and credential persistence can all
+carry IDs.
 Every declared ID must be pinned by a case or have a reviewed explanation in
 [`exemptions.ts`](../tools/src/conformance/exemptions.ts). A missing fixture
 shape is a reason to extend the corpus, not to leave an implementation

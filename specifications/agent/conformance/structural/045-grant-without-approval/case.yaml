@@ -1,0 +1,12 @@
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: scout
+spec:
+  profile:
+    displayName: Scout
+  access:
+    - system: github
+      resource: musher-dev/*
+      actions: [contents:read]
+      enforcedBy: ISSUER

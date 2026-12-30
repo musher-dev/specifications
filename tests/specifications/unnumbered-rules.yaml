@@ -10,13 +10,12 @@
 #
 # - conformance-clause: about a claim to conform, the corpus, a family
 #   specification or a release, so no document and no validator output breaks it
-# - restated: another rule already says it. `restates` names that rule's ID, or
-#   the section when the rule itself has no ID
+# - restated: another rule already says it. `restates` names that rule's ID
 # - author-obligation: binds whoever writes the text, and no validator can tell
-# - missing-id: a genuine gap. It binds a document, an implementation or a
-#   workload, and should have an ID, with a case or a written exclusion
-#   (docs/conformance.md, "Requirement IDs"). Adding one changes a released
-#   spec.md, so it goes in that family's next release
+#
+# There is no class for a gap. A rule that binds a document, an implementation,
+# a platform or a workload takes an ID, with a case or a written reason in
+# tools/src/conformance/exemptions.ts (docs/conformance.md, "Requirement IDs").
 
 core/v2:
   - sentence: >-
@@ -49,13 +48,6 @@ core/v2:
       Binds a release of this repository and the platform policy around it.
 
   - sentence: >-
-      A validator MUST evaluate the document against the newest `2.x.y` schema release
-      it holds.
-    class: missing-id
-    reason: >-
-      Binds a validator, and a document using a later release's field shows it.
-
-  - sentence: >-
       Within a major version, validation MUST NOT become stricter.
     class: conformance-clause
     reason: >-
@@ -86,35 +78,6 @@ core/v2:
     restates: [CORE-ENV-005]
 
   - sentence: >-
-      Every rule measured against an item root needs one, so an implementation handed a
-      document rather than a directory MUST NOT report any of them.
-    class: missing-id
-    reason: >-
-      Binds a validator, and a case with no item root shows it.
-
-  - sentence: >-
-      An implementation reporting any of the three rules above MUST reproduce the
-      placeholder as written and MUST NOT include a value it resolved or attempted to
-      resolve, on the terms §11 sets for resolved configuration values.
-    class: missing-id
-    reason: >-
-      Binds a validator's message. The section says behavioural cases exercise it.
-
-  - sentence: >-
-      An implementation MUST apply them in order and MUST NOT report a later-phase
-      diagnostic before the earlier phases pass.
-    class: missing-id
-    reason: >-
-      Binds a validator, and the phase a case declares shows it.
-
-  - sentence: >-
-      An evaluator MUST NOT access the network in the `parser`, `structural`, or
-      `semantic` phases.
-    class: missing-id
-    reason: >-
-      Binds a validator. An ID no case can pin takes a written exclusion.
-
-  - sentence: >-
       A value whose intended type is not the resolved one MUST be quoted.
     class: author-obligation
     reason: >-
@@ -127,49 +90,6 @@ core/v2:
     reason: >-
       Introduces the table whose rows each declare a bound.
     restates: [CORE-YAML-010, CORE-YAML-011, CORE-YAML-012]
-
-  - sentence: >-
-      Document size MUST be measured before parsing: a limit a parser can apply only
-      after building the tree is not a limit on the work it does.
-    class: missing-id
-    reason: >-
-      Binds a parser. An ID no case can pin takes a written exclusion.
-
-  - sentence: >-
-      Two documents differing only in these are the same document, and an implementation
-      MUST NOT derive meaning from any of them.
-    class: missing-id
-    reason: >-
-      Binds a validator, and two spellings of one document show it.
-
-  - sentence: >-
-      A validator MUST NOT reject a document because a value fails a `format` keyword,
-      and MUST NOT accept one it would otherwise reject because a value satisfies one.
-    class: missing-id
-    reason: >-
-      Binds a validator. No released schema uses the keyword, so its ID would take an
-      exclusion.
-
-  - sentence: >-
-      A diagnostic reported in the `resolution` phase MUST name its stage.
-    class: missing-id
-    reason: >-
-      Binds a resolver, and resolution cases already declare a stage.
-
-  - sentence: >-
-      A missing component input anchors at `componentRef`; an implementation MUST NOT
-      invent blueprint output fields or absent binding fields as diagnostic locations.
-    class: missing-id
-    reason: >-
-      Binds a validator, and the path a case declares shows it.
-
-  - sentence: >-
-      Human-readable messages and related artifact labels MUST NOT expose sensitive
-      values.
-    class: missing-id
-    reason: >-
-      Binds a validator's message. One ID could state it with the same rule in section
-      11.
 
   - sentence: >-
       A family specification's diagnostics table adds codes to them, and MUST NOT
@@ -227,20 +147,6 @@ core/v2:
     restates: [CORE-YAML-010, CORE-YAML-011, CORE-YAML-012]
 
   - sentence: >-
-      An implementation MUST NOT resolve YAML tags to host language types.
-    class: missing-id
-    reason: >-
-      Binds a parser beyond CORE-YAML-009, which only refuses the tag in a document.
-
-  - sentence: >-
-      An implementation MUST NOT include resolved configuration values in a diagnostic
-      message.
-    class: missing-id
-    reason: >-
-      Binds a validator's message. One ID could state it with the same rule in section
-      7.
-
-  - sentence: >-
       An implementation MUST decide containment on the **resolved** location rather than
       on the string: a path is an escape if what it resolves to lies outside the item
       root, whether it got there by `../`, by an absolute path, or by a symbolic link
@@ -268,15 +174,6 @@ core/v2:
       Each rule on a path inside an item refuses a target outside it.
     restates: [BP-REF-005, LIST-MEDIA-002]
 
-  - sentence: >-
-      An implementation SHOULD vendor the schema at an exact version rather than
-      fetching it, and MUST verify what it fetches if it does: the `.sha256` beside each
-      pinned URL and `published.json` are there for that.
-    class: missing-id
-    reason: >-
-      Binds an implementation that fetches a schema. No case can pin it, so its ID would
-      take an exclusion.
-
 agent/v2:
   - sentence: >-
       A document MUST NOT carry any of them, and the schema defines no field that could:
@@ -286,42 +183,11 @@ agent/v2:
     restates: [CORE-ENV-005]
 
   - sentence: >-
-      It is REQUIRED, and so is one of its fields: `displayName`, the agent's name as
-      people address it, plain text of at most 200 characters.
-    class: missing-id
-    reason: >-
-      A document can break it. `structural/006-missing-profile` cites no ID.
-
-  - sentence: >-
-      - `description` is plain text, at most 280 characters, and MUST NOT be rendered as
-      Markdown, for the reason listing gives for its `summary` (listing §4).
-    class: missing-id
-    reason: >-
-      Binds a consumer. Component and blueprint give the same rule an ID.
-
-  - sentence: >-
       It names a role and MUST NOT name a person: the person in a role changes, and a
       public document carries no person's identity.
     class: author-obligation
     reason: >-
       No validator can tell a role from a person's name.
-
-  - sentence: >-
-      - `enforcedBy` is `ISSUER` when the system that issues the credential enforces the
-      grant through the credential's own scope, and `WRAPPER` when a tool between the
-      agent and that system refuses what the grant does not allow. REQUIRED: a reviewer
-      reading a grant needs to know whether a credential could do more than the grant
-      says.
-    class: missing-id
-    reason: >-
-      A document can break it. `structural/027-grant-without-enforcement` cites no ID.
-
-  - sentence: >-
-      - `approval` is `STANDING` when the agent may use the grant on its own, and
-      `ASK_FIRST` when it asks a person who may instruct it before each use. REQUIRED.
-    class: missing-id
-    reason: >-
-      A document can break it.
 
   - sentence: >-
       It MUST NOT carry an internal host name or address.
@@ -330,30 +196,17 @@ agent/v2:
       No validator can tell an internal host name in plain text.
 
   - sentence: >-
-      A host MUST NOT add a credential's value, a grant, a sponsor or any other platform
-      state to it.
-    class: missing-id
-    reason: >-
-      Binds a host, and a case on the agent context could show it.
-
-  - sentence: >-
-      A host MUST leave out a fact it does not know, and MUST NOT put a credential's
-      value or a grant in a briefing.
-    class: missing-id
-    reason: >-
-      Binds a host, and a case on the briefing could show it.
-
-  - sentence: >-
-      Where `assignment.desk` states the same fact, a harness MUST use the desk's.
-    class: missing-id
-    reason: >-
-      Binds a harness. An ID no case can pin takes a written exclusion.
-
-  - sentence: >-
       It MUST declare the validation scope it claims, as core v2 §8 requires.
     class: conformance-clause
     reason: >-
       Says what a claim to conform declares.
+
+  - sentence: >-
+      An author MUST NOT write a credential's value, or any other secret, in any field
+      of an agent document.
+    class: author-obligation
+    reason: >-
+      No validator can tell a secret in plain text.
 
   - sentence: >-
       An author MUST NOT write a person's name, email address, chat member ID or account
@@ -361,13 +214,6 @@ agent/v2:
     class: author-obligation
     reason: >-
       No validator can tell that text identifies a person.
-
-  - sentence: >-
-      A platform MUST NOT treat `access` as authorization: what an agent may do is
-      decided by the credentials issued to it and by the issuing systems.
-    class: missing-id
-    reason: >-
-      Binds a platform. An ID no case can pin takes a written exclusion.
 
 blueprint/v2:
   - sentence: >-
@@ -377,18 +223,6 @@ blueprint/v2:
     reason: >-
       The sentence itself says they are unknown properties like any other.
     restates: [CORE-ENV-005]
-
-  - sentence: >-
-      It is an integer, 1 or greater, REQUIRED and never defaulted.
-    class: missing-id
-    reason: >-
-      A document can break it.
-
-  - sentence: >-
-      `nodes` itself is REQUIRED, and structurally it MAY be empty.
-    class: missing-id
-    reason: >-
-      A document can break it. `structural/014-missing-component-graph` cites no ID.
 
   - sentence: >-
       Coverage by matching names is rejected: an input is supplied only by its own
@@ -406,14 +240,6 @@ blueprint/v2:
       The rule below the table requires the member.
     restates: [BP-NODE-006]
 
-  - sentence: >-
-      The same accepted record MUST identify the same effective values, not identical
-      behaviour from external services.
-    class: missing-id
-    reason: >-
-      Binds a platform that replays a record. The section on the record has no ID at
-      all.
-
 component/v2:
   - sentence: >-
       An offline validator MUST NOT report `ERR_DESCRIPTION_REQUIRED`, and an editor may
@@ -422,19 +248,6 @@ component/v2:
     reason: >-
       The rule is an admission rule, which an offline validator does not reach.
     restates: [COMP-DESC-003]
-
-  - sentence: >-
-      It is REQUIRED and never defaulted.
-    class: missing-id
-    reason: >-
-      A document can break it.
-
-  - sentence: >-
-      The node's `revision` MUST NOT be present.
-    class: missing-id
-    reason: >-
-      A blueprint can break it. Blueprint states the same rule, with no ID either, in
-      its section 4.1.
 
   - sentence: >-
       A client validating a file it has just written cannot see the lineage and MUST NOT
@@ -452,40 +265,6 @@ component/v2:
       reach.
     restates: [COMP-TYPE-006, COMP-SRC-004, COMP-TYPE-002, COMP-TYPE-007, COMP-EXT-003, COMP-DESC-004]
 
-  - sentence: >-
-      The allocation context supplies the public URL scheme and routing address; a
-      validator MUST NOT invent them.
-    class: missing-id
-    reason: >-
-      Binds a resolver, and a resolution without an allocation shows it.
-
-  - sentence: >-
-      Without one, the certificate MUST be valid for the host the platform connects to,
-      which this specification does not fix.
-    class: missing-id
-    reason: >-
-      Binds the platform. COMP-EP-007 says which roots to trust, but not which name
-      without `serverName`.
-
-  - sentence: >-
-      A health path MUST answer such a request.
-    class: missing-id
-    reason: >-
-      Binds a workload, as COMP-SEC-001 does with a written exclusion.
-
-  - sentence: >-
-      A workload MUST NOT read a probe as a signed-in viewer: the platform removes
-      inbound identity headers from what it forwards, and a probe sets none.
-    class: missing-id
-    reason: >-
-      Binds a workload, as COMP-SEC-001 does with a written exclusion.
-
-  - sentence: >-
-      Implementations MUST bound execution.
-    class: missing-id
-    reason: >-
-      Binds an implementation. An ID no case can pin takes a written exclusion.
-
 desk/v2:
   - sentence: >-
       A document MUST NOT carry any of them, and the schema defines no field that could:
@@ -493,20 +272,6 @@ desk/v2:
     reason: >-
       The schema defines no such field, so one is an unknown field.
     restates: [CORE-ENV-005]
-
-  - sentence: >-
-      Two of them are REQUIRED, so a desk is valid from the moment it is named, before
-      it has anything else:
-    class: missing-id
-    reason: >-
-      A document can break it. `structural/005-missing-purpose` cites no ID.
-
-  - sentence: >-
-      It MUST NOT be rendered as Markdown, for the reason listing gives for its
-      `summary` (listing §4).
-    class: missing-id
-    reason: >-
-      Binds a consumer. Component and blueprint give the same rule an ID.
 
   - sentence: >-
       It names a role and MUST NOT name a person, as an agent's `placement.reportsTo`
@@ -522,19 +287,6 @@ desk/v2:
     reason: >-
       Introduces the table that declares the bound.
     restates: [DESK-CHARTER-001]
-
-  - sentence: >-
-      Each has four fields, all REQUIRED, and each of the first three is one line of
-      plain text that neither begins nor ends with white space:
-    class: missing-id
-    reason: >-
-      A document can break it. DESK-CHANNEL-001 covers the count and the link alone.
-
-  - sentence: >-
-      A validator MUST NOT fetch a `link`.
-    class: missing-id
-    reason: >-
-      Binds a validator. An ID no case can pin takes a written exclusion.
 
   - sentence: >-
       It MUST declare the validation scope it claims, as core v2 §8 requires.
@@ -554,8 +306,8 @@ desk/v2:
       document and MUST NOT echo the value in a diagnostic (core v2 §11).
     class: restated
     reason: >-
-      Core states what a diagnostic may not hold, with no ID yet.
-    restates: ["core/v2#security"]
+      Core states what a diagnostic may not hold.
+    restates: [CORE-DIAG-002]
 
   - sentence: >-
       An incoming webhook's address and an invitation that carries a token are secrets,
@@ -572,36 +324,6 @@ desk/v2:
       No validator can tell that text identifies a person.
 
   - sentence: >-
-      A platform MUST NOT treat `accessRequirements` as authorization: what an agent may
-      do is decided by the credentials issued to it and by the issuing systems.
-    class: missing-id
-    reason: >-
-      Binds a platform. An ID no case can pin takes a written exclusion.
-
-  - sentence: >-
-      Every link is in the grammar of a desk channel's `link` (§5.2), and a program MUST
-      NOT fetch one to decide whether a worklist is well formed.
-    class: missing-id
-    reason: >-
-      Binds a program that reads a worklist. An ID no case can pin takes a written
-      exclusion.
-
-  - sentence: >-
-      A code is never removed within v2, and a program MUST treat one it does not know
-      as a refusal.
-    class: missing-id
-    reason: >-
-      Binds a program that reads a refusal, and a worklist case could show it.
-
-  - sentence: >-
-      A program that shows an item to an agent MUST mark that text as coming from
-      outside.
-    class: missing-id
-    reason: >-
-      Binds a program that shows an item. An ID no case can pin takes a written
-      exclusion.
-
-  - sentence: >-
       An agent MUST NOT write a credential's value in any member, or a link that carries
       one.
     class: author-obligation
@@ -610,35 +332,14 @@ desk/v2:
 
 listing/v2:
   - sentence: >-
-      It MUST NOT influence how the workload runs: a listing is never an input to
-      deployment.
-    class: missing-id
-    reason: >-
-      Binds a platform. An ID no case can pin takes a written exclusion.
-
-  - sentence: >-
       A listing handed over without a directory has no item root, so an implementation
       in that position MUST NOT report `ERR_ITEM_TYPE_MISMATCH`, `ERR_COMPONENT_COUNT`,
       `ERR_MEDIA_NOT_FOUND`, `ERR_PATH_ESCAPE`, `ERR_MEDIA_TOO_LARGE` or
       `ERR_MEDIA_DIMENSIONS`: each of them reads a root it has not been given.
     class: restated
     reason: >-
-      Core states the no-directory rule, with no ID yet, and this names the codes it
-      reaches.
-    restates: ["core/v2#item-directory"]
-
-  - sentence: >-
-      It is REQUIRED and at most 200 characters.
-    class: missing-id
-    reason: >-
-      A document can break it.
-
-  - sentence: >-
-      `summary` is plain text, at most 280 characters, and MUST NOT be rendered as
-      Markdown.
-    class: missing-id
-    reason: >-
-      Binds a consumer. Component and blueprint give the same rule an ID.
+      Core states the no-directory rule, and this names the codes it reaches.
+    restates: [CORE-ITEM-003]
 
   - sentence: >-
       An implementation MAY canonicalise a scheme to lowercase before storing it; it
@@ -657,98 +358,10 @@ listing/v2:
     restates: [CORE-ENV-005]
 
   - sentence: >-
-      A consumer rendering `overview`, `gettingStarted` or a FAQ answer MUST NOT emit an
-      HTML element, an attribute, or a URL that this profile forbids, whether or not it
-      validated the document first.
-    class: missing-id
-    reason: >-
-      Binds a consumer. The `rendering` cases show it, and cite the author's rules for
-      want of its own.
-
-  - sentence: >-
-      It makes no claim, and a consumer MUST NOT infer one from `category`, `tags` or
-      the item's components.
-    class: missing-id
-    reason: >-
-      Binds a consumer. An ID no case can pin takes a written exclusion.
-
-  - sentence: >-
-      A `question` is plain text of at most 200 characters, held to the rule §4 states
-      for `summary`: it MUST NOT be rendered as Markdown.
-    class: missing-id
-    reason: >-
-      Binds a consumer. One ID could state it for every plain text field.
-
-  - sentence: >-
-      A media path MUST satisfy all of the following, and is rejected in the
-      `structural` phase with `ERR_INVALID_VALUE` when it does not:
-    class: missing-id
-    reason: >-
-      A document can break it. One ID could state the media path grammar, whose cases
-      cite none.
-
-  - sentence: >-
-      - it MUST be relative: a leading `/` is not accepted;
-    class: missing-id
-    reason: >-
-      Part of the media path grammar, one gap with the sentence that introduces it.
-
-  - sentence: >-
-      - its first segment MUST be exactly `media`;
-    class: missing-id
-    reason: >-
-      Part of the media path grammar, one gap with the sentence that introduces it.
-
-  - sentence: >-
-      - every segment after that MUST begin with a letter or a digit, which is how `.`
-      and `..` are excluded as segments without a negative lookahead;
-    class: missing-id
-    reason: >-
-      Part of the media path grammar, one gap with the sentence that introduces it.
-
-  - sentence: >-
-      - every later character of a segment MUST be a letter, a digit, `.`, `_`, or `-`,
-      which is how a space, a backslash and a control character are excluded;
-    class: missing-id
-    reason: >-
-      Part of the media path grammar, one gap with the sentence that introduces it.
-
-  - sentence: >-
-      - it MUST end in `.png`, `.jpg`, `.jpeg`, or `.webp`, in any case;
-    class: missing-id
-    reason: >-
-      Part of the media path grammar, one gap with the sentence that introduces it.
-
-  - sentence: >-
-      **A consumer that rewrites `icon`, `ogImage` or `screenshots[].file` to a location
-      it serves MUST rewrite every other media path field the same way, and MUST resolve
-      an overview image destination through the same mapping.**
-    class: missing-id
-    reason: >-
-      Binds a consumer. The text says no case could pin it, but the `rendering` suite
-      does pin what a consumer emits.
-
-  - sentence: >-
-      A consumer that cannot resolve an overview image MUST NOT emit a remote URL in its
-      place.
-    class: missing-id
-    reason: >-
-      Binds a consumer, and a `rendering` case shows it under LIST-MEDIA-003, which is
-      another rule.
-
-  - sentence: >-
       It MUST declare the validation scope it claims, as core v2 §8 requires.
     class: conformance-clause
     reason: >-
       Says what a claim to conform declares.
-
-  - sentence: >-
-      The storefront MUST escape both on render and MUST NOT treat `license` as an
-      assertion about licensing: a well-formed expression naming a real licence is still
-      an author's claim about software this repository has never seen.
-    class: missing-id
-    reason: >-
-      Binds a storefront, and a `rendering` case could show the escaping.
 
 project/v2:
   - sentence: >-
@@ -791,12 +404,5 @@ project/v2:
       document and MUST NOT echo the value in a diagnostic (core v2 §11).
     class: restated
     reason: >-
-      Core states what a diagnostic may not hold, with no ID yet.
-    restates: ["core/v2#security"]
-
-  - sentence: >-
-      A tool MUST NOT take the presence of a config, or anything in it, as permission to
-      run, build, push or deploy what the directory holds.
-    class: missing-id
-    reason: >-
-      Binds a tool. An ID no case can pin takes a written exclusion.
+      Core states what a diagnostic may not hold.
+    restates: [CORE-DIAG-002]

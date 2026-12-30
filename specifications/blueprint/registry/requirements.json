@@ -13,14 +13,29 @@
       "section": "identity"
     },
     {
+      "id": "BP-ID-006",
+      "anchor": "BP-ID-006",
+      "section": "identity"
+    },
+    {
       "id": "BP-ID-003",
       "anchor": "BP-ID-003",
       "section": "identity"
     },
     {
+      "id": "BP-GRAPH-002",
+      "anchor": "BP-GRAPH-002",
+      "section": "node-graph"
+    },
+    {
       "id": "BP-GRAPH-001",
       "anchor": "BP-GRAPH-001",
       "section": "node-graph"
+    },
+    {
+      "id": "BP-REF-006",
+      "anchor": "BP-REF-006",
+      "section": "component-reference"
     },
     {
       "id": "BP-REF-002",
@@ -373,6 +388,11 @@
       "section": "value-sources"
     },
     {
+      "id": "BP-RESOLVE-002",
+      "anchor": "BP-RESOLVE-002",
+      "section": "value-sources"
+    },
+    {
       "id": "BP-CONNECTION-001",
       "anchor": "BP-CONNECTION-001",
       "section": "connections"
@@ -385,6 +405,11 @@
     {
       "id": "BP-CONNECTION-003",
       "anchor": "BP-CONNECTION-003",
+      "section": "connections"
+    },
+    {
+      "id": "BP-CONNECTION-006",
+      "anchor": "BP-CONNECTION-006",
       "section": "connections"
     },
     {
@@ -465,6 +490,11 @@
     {
       "id": "BP-EXPORT-005",
       "anchor": "BP-EXPORT-005",
+      "section": "exports"
+    },
+    {
+      "id": "BP-EXPORT-009",
+      "anchor": "BP-EXPORT-009",
       "section": "exports"
     },
     {
