@@ -3,8 +3,7 @@
  * ledger pins, and a verified cache spares the network.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { FixtureRepo } from '../testing/fixture.ts'
 import type { Pipeline } from '../testing/pipeline.ts'
@@ -19,7 +18,6 @@ import {
 } from './fetch.ts'
 import { readLedger } from './ledger.ts'
 import { parseReleaseTag, type Release } from './releases.ts'
-import { stageRelease } from './stage.ts'
 
 const TAG = 'component/v1.0.0'
 const RELEASE = parseReleaseTag(TAG) as Release
@@ -49,7 +47,7 @@ async function failures(p: Pipeline, options = {}): Promise<string[]> {
 }
 
 describe('fetchReleases', () => {
-  test('verifies every tagged release and caches the kind family bundle', async () => {
+  test('verifies every tagged release and caches the family bundle', async () => {
     const { p, sha } = await released()
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir)
     expect(result).toEqual({
@@ -107,13 +105,7 @@ describe('fetchReleases', () => {
     const { fx, p } = await released()
     // A GitHub where core was published and component never was.
     const source = new FakeReleaseSource()
-    const out = mkdtempSync(join(tmpdir(), 'musher-fetch-test-'))
-    try {
-      stageRelease(fx.root, 'core/v1.0.0', out, { baseLedgerRef: 'main' })
-      source.publishDir('core/v1.0.0', out)
-    } finally {
-      rmSync(out, { recursive: true, force: true })
-    }
+    source.publish('core/v1.0.0', { 'core-v1.0.0.tar.gz': 'archive' })
     expect((await fetchReleases(fx.root, source, p.cacheDir)).failures).toEqual([
       expect.stringContaining(
         'component/v1.0.0: tagged and recorded, but its GitHub release is not published',
@@ -210,13 +202,7 @@ describe('the draft window (ALLOW_PENDING_RELEASES)', () => {
   test('a release GitHub does not return at all is pending under the flag', async () => {
     const { fx, p } = await released()
     const source = new FakeReleaseSource()
-    const out = mkdtempSync(join(tmpdir(), 'musher-fetch-test-'))
-    try {
-      stageRelease(fx.root, 'core/v1.0.0', out, { baseLedgerRef: 'main' })
-      source.publishDir('core/v1.0.0', out)
-    } finally {
-      rmSync(out, { recursive: true, force: true })
-    }
+    source.publish('core/v1.0.0', { 'core-v1.0.0.tar.gz': 'archive' })
     const result = await fetchReleases(fx.root, source, p.cacheDir, { allowPending: true })
     expect(result).toMatchObject({ failures: [], pending: [TAG], verified: ['core/v1.0.0'] })
   })

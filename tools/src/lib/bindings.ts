@@ -1,5 +1,5 @@
 /**
- * Read what a kind family fixes of what core leaves to it, and the
+ * Read what a family fixes of what core leaves to it, and the
  * specifications it depends on, out of its own §2.
  *
  * Core v2 §1.1 leaves a family four things to decide (its `kind` constant, the
@@ -11,7 +11,7 @@
  * a family's diagnostic registry through its dependencies.
  *
  * A spec with neither table yields `null`, as core's own does: it fixes nothing
- * for itself, and every kind family's §2 carries both. A spec with one table
+ * for itself, and every family's §2 carries both. A spec with one table
  * and not the other, or a table whose rows do not have the template's shape,
  * throws: a binding that fails to parse must not read as "unbound".
  *

@@ -1,5 +1,5 @@
 /**
- * The envelope a kind family's root schema must express, and the schema core
+ * The envelope a family's root schema must express, and the schema core
  * must not ship.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
@@ -7,7 +7,6 @@ import { readFileSync } from 'node:fs'
 import { parseBindings } from '../lib/bindings.ts'
 import {
   CORE_FAMILY,
-  discoverFamilies,
   discoverKinds,
   Failures,
   familyPaths,
@@ -16,7 +15,7 @@ import {
   rootModulePath,
 } from '../lib/layout.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
-import { checkEnvelope, checkMajor, lintFamilies } from './lint.ts'
+import { checkEnvelope, lintFamilies } from './lint.ts'
 
 let repo: FixtureRepo | null = null
 
@@ -125,7 +124,7 @@ describe('checkEnvelope', () => {
     expect(envelopeProblems(doc)[0]).toContain('kind must be a string const')
   })
 
-  test("every real kind family's root schema is the envelope", () => {
+  test("every real family's root schema is the envelope", () => {
     const kinds = discoverKinds()
     expect(kinds.length).toBeGreaterThan(0)
     for (const family of kinds) {
@@ -231,30 +230,5 @@ describe('lintFamilies', () => {
     const { failures, messages } = collecting()
     expect(lintFamilies(fx.root, failures).moduleCount).toBe(1)
     expect(messages.some((m) => m.includes('"additionalProperties": false at the root'))).toBe(true)
-  })
-})
-
-describe('checkMajor', () => {
-  function problems(version: string | undefined): string[] {
-    const fx = new FixtureRepo()
-    repo = fx
-    fx.writeCoreSkeleton('v2')
-    const [core] = discoverFamilies(fx.root)
-    if (core === undefined) throw new Error('fixture has no core family')
-    const { failures, messages } = collecting()
-    const key = familyPaths(CORE_FAMILY, 'v2').manifestKey
-    checkMajor(core, version === undefined ? {} : { [key]: version }, failures)
-    return messages
-  }
-
-  test('passes a recorded version of the declared major, or of the one before it', () => {
-    for (const version of [undefined, '0.0.0', '1.4.0', '2.0.0', '2.17.1']) {
-      expect(problems(version)).toEqual([])
-      repo?.cleanup()
-    }
-  })
-
-  test('fails a recorded version of a major the title does not declare yet', () => {
-    expect(problems('3.0.0').join('\n')).toContain('release-please records 3.0.0')
   })
 })

@@ -1,26 +1,56 @@
 /**
  * The release pipeline, run locally against a `FixtureRepo`.
  *
- * Each step is the one CI runs: sources committed, `record` on the release
- * branch, the ledger committed, a tag at that commit, `stageRelease` at the
- * tag, the staged files published as an immutable release, and `fetchReleases`
- * verifying them into the cache the site reads. A test that needs a released
- * version goes through all of it, so no test can pass against a shortcut the
- * pipeline does not take.
+ * A pack goes through each step CI runs: sources committed, `record` on the
+ * release branch, the ledger committed, a tag at that commit, `stageRelease` at
+ * the tag, the staged files published as an immutable release, and
+ * `fetchReleases` verifying them into the cache the site reads.
+ *
+ * A release of one family is history, which no tool here makes any more. What
+ * those releases left, an entry, a tag and published assets, is written directly
+ * (`releaseKind`, `releaseCore`), for the tools that read, serve and verify them.
  */
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { CORE_FAMILY, familyPaths, type Json, LEDGER_FILE } from '../lib/layout.ts'
+import { dirname, join } from 'node:path'
+import { parseBindings } from '../lib/bindings.ts'
+import { readTreeAtRef } from '../lib/git.ts'
+import { CORE_FAMILY, type Json, LEDGER_FILE } from '../lib/layout.ts'
 import { fetchReleases } from '../publication/fetch.ts'
-import { readLedger, serializeLedger } from '../publication/ledger.ts'
+import { type LedgerEntry, readLedger, serializeLedger } from '../publication/ledger.ts'
 import { record } from '../publication/record.ts'
-import { parseReleaseTag } from '../publication/releases.ts'
-import { stageRelease } from '../publication/stage.ts'
-import { FixtureRepo, PRESENT_LAYOUT } from './fixture.ts'
+import {
+  assetNames,
+  compareVersions,
+  discoverReleases,
+  isCore,
+  parseReleaseTag,
+  pinnedUrl,
+  type Release,
+  sha256,
+} from '../publication/releases.ts'
+import { deterministicArchive, stageRelease } from '../publication/stage.ts'
+import { buildBundle } from '../schema/bundle.ts'
+import { gitReader } from '../schema/sources.ts'
+import { FixtureRepo } from './fixture.ts'
 import { FakeReleaseSource } from './release-source.ts'
 
-const CORE = familyPaths(CORE_FAMILY, 'v1')
+function releaseOf(tag: string): Release {
+  const release = parseReleaseTag(tag)
+  if (release === null) throw new Error(`${tag} is not the tag of one family's release`)
+  return release
+}
+
+/** The bundle a family's own release publishes, from what `ref` holds. */
+export function releasedBundle(fx: FixtureRepo, tag: string, ref = 'HEAD'): string {
+  const release = releaseOf(tag)
+  const bundle = buildBundle(
+    { name: release.family, major: release.major, repoRoot: fx.root },
+    { reader: gitReader(fx.root, ref), id: pinnedUrl(release) },
+  )
+  if (bundle === null) throw new Error(`${tag}: no schema modules at ${ref}`)
+  return bundle
+}
 
 /** A fixture repository's release pipeline: its fake GitHub and its asset cache. */
 export class Pipeline {
@@ -56,45 +86,14 @@ export class Pipeline {
     return new Pipeline(new FixtureRepo(this.fx), this)
   }
 
-  /** Record, commit the ledger, and tag: the release pull request and its merge. */
+  /** Record the pack the manifest names, commit the ledger, and tag: its pull request and merge. */
   recordAndTag(tag: string): void {
     record(this.fx.root)
-    if (this.nested) this.nestRecorded(tag)
     this.fx.commit(`chore(release): release ${tag}`)
     this.fx.tag(tag)
-    if (!this.nested) return
-    this.fx.layOut(PRESENT_LAYOUT)
-    this.fx.commit('refactor(repo): move each family from under its major version')
   }
 
-  /**
-   * Whether to tag each release as every one before docs/adr/0089 §2 was: with its
-   * family under `v<N>/`, and an entry that records it there.
-   */
-  nested = false
-
-  private nestRecorded(tag: string): void {
-    this.fx.layOut('major')
-    this.fx.commit(`refactor(repo): lay ${tag} out as its day did`)
-    const ledger = readLedger(this.fx.root)
-    const entry = ledger.releases[tag]
-    const { family, major } = parseReleaseTag(tag) ?? {}
-    if (entry === undefined || family === undefined || major === undefined)
-      throw new Error(`${tag} was not recorded`)
-    const path = this.fx.paths(family, major).dir
-    this.fx.writeFile(
-      LEDGER_FILE,
-      serializeLedger({
-        ...ledger,
-        releases: {
-          ...ledger.releases,
-          [tag]: { ...entry, path, tree: this.fx.treeId('HEAD', path) },
-        },
-      }),
-    )
-  }
-
-  /** Stage a tagged release and publish the staged files as an immutable release. */
+  /** Stage a tagged pack and publish the staged files as an immutable release. */
   publish(tag: string): string {
     const out = mkdtempSync(join(tmpdir(), 'musher-staged-'))
     try {
@@ -106,21 +105,100 @@ export class Pipeline {
     return tag
   }
 
-  /** Release core: prose and corpus, recorded, tagged, published. */
+  /**
+   * Whether to tag each family's release as every one before docs/adr/0089 §2
+   * was: with its family under `v<N>/`, and an entry that records it there.
+   */
+  nested = false
+
+  /** Tag what is committed as one family's release, with its entry in the tagged commit. */
+  tagFamily(tag: string): void {
+    const { fx } = this
+    if (this.nested) {
+      fx.layOut('major')
+      fx.commit(`refactor(repo): lay ${tag} out as its day did`)
+    }
+    const { family, major } = releaseOf(tag)
+    const { dir, spec } = fx.paths(family, major)
+    const entry: LedgerEntry = {
+      path: dir,
+      tree: fx.treeId('HEAD', dir),
+      ...(isCore(family)
+        ? { bundleSha256: null }
+        : { bundleSha256: sha256(releasedBundle(fx, tag)), requires: this.requires(spec) }),
+    }
+    const ledger = readLedger(fx.root)
+    const releases = { ...ledger.releases, [tag]: entry }
+    fx.writeFile(LEDGER_FILE, serializeLedger({ ...ledger, releases }))
+    fx.commit(`chore(release): release ${tag}`)
+    fx.tag(tag)
+    if (!this.nested) return
+    fx.layOut('families')
+    fx.commit('refactor(repo): move each family from under its major version')
+  }
+
+  /** The newest release of each specification that a `spec.md` applies, at the major it cites. */
+  private requires(spec: string): NonNullable<LedgerEntry['requires']> {
+    const applied = parseBindings(readFileSync(join(this.fx.root, spec), 'utf8'))?.dependencies
+    const released = discoverReleases(this.fx.root)
+    const versions = Object.fromEntries(
+      (applied ?? []).map(({ family, line }) => {
+        const [newest] = released
+          .filter((release) => release.family === family && release.major === line)
+          .map(({ version }) => version)
+          .sort((a, b) => compareVersions(b, a))
+        if (newest === undefined) throw new Error(`${spec} applies ${family} ${line}: no release`)
+        return [family, newest]
+      }),
+    )
+    const { core } = versions
+    if (core === undefined) throw new Error(`${spec} applies no core`)
+    return { ...versions, core }
+  }
+
+  /**
+   * Publish a family's tagged release: its bundle, and an archive of its own
+   * directory with each specification it requires in a directory beside it.
+   */
+  publishFamily(tag: string): string {
+    const { releases } = readLedger(this.fx.root)
+    const release = releaseOf(tag)
+    const { bundle, archive } = assetNames(release)
+    const root = `${release.family}-${release.major}`
+    const staging = mkdtempSync(join(tmpdir(), 'musher-staged-'))
+    const extract = (from: string, to: string) => {
+      const path = releases[from]?.path ?? ''
+      for (const [file, bytes] of readTreeAtRef(this.fx.root, from, path)) {
+        const member = join(staging, to, file.slice(path.length + 1))
+        mkdirSync(dirname(member), { recursive: true })
+        writeFileSync(member, bytes)
+      }
+    }
+    try {
+      extract(tag, root)
+      for (const [family, version] of Object.entries(releases[tag]?.requires ?? {}))
+        extract(`${family}/v${version}`, join(root, family))
+      this.source.publish(tag, {
+        ...(isCore(release.family) ? {} : { [bundle]: releasedBundle(this.fx, tag, tag) }),
+        [archive]: deterministicArchive(staging, root),
+      })
+    } finally {
+      rmSync(staging, { recursive: true, force: true })
+    }
+    return tag
+  }
+
+  /** A release of core alone: prose and corpus, tagged and published. */
   releaseCore(version: string, prose?: string): string {
     const tag = `${CORE_FAMILY}/v${version}`
     if (prose !== undefined) this.fx.writeSpec(CORE_FAMILY, 'v1', prose)
     this.fx.writeCoreSkeleton('v1')
-    this.fx.setManifestVersion(CORE.manifestKey, version)
     this.fx.commit(`feat(core): core ${version}`)
-    this.recordAndTag(tag)
-    return this.publish(tag)
+    this.tagFamily(tag)
+    return this.publishFamily(tag)
   }
 
-  /**
-   * Release a kind family version. Releases core 1.0.0 first when no core has
-   * been released, because the core gate requires it.
-   */
+  /** A release of one family. Core 1.0.0 is released first when no core has been. */
   releaseKind(
     family: string,
     major: string,
@@ -129,7 +207,7 @@ export class Pipeline {
     options: {
       readonly prose?: string
       readonly skeleton?: boolean
-      /** False to stop at the tag, before anything is staged or published. */
+      /** False to stop at the tag, before anything is published. */
       readonly publish?: boolean
     } = {},
   ): string {
@@ -137,17 +215,16 @@ export class Pipeline {
     const paths = this.fx.paths(family, major)
     if (options.skeleton !== false) this.fx.writeFamilySkeleton(family, major)
     if (options.prose !== undefined || !this.fx.hasBindings(paths.spec)) {
-      // Keep prose a test already wrote; add the §2 the core gate reads.
+      // Keep prose a test already wrote; add the §2 that says what it applies.
       const absolute = join(this.fx.root, paths.spec)
       const existing = existsSync(absolute) ? readFileSync(absolute, 'utf8') : undefined
       this.fx.writeSpec(family, major, this.fx.kindSpec(family, options.prose ?? existing))
     }
     this.fx.writeSources(family, major, doc)
-    this.fx.setManifestVersion(paths.dir, version)
     this.fx.commit(`feat(${family}): ${family} ${version}`)
     const tag = `${family}/v${version}`
-    this.recordAndTag(tag)
-    return options.publish === false ? tag : this.publish(tag)
+    this.tagFamily(tag)
+    return options.publish === false ? tag : this.publishFamily(tag)
   }
 
   /** Verify every published release into the cache, failing the test on any refusal. */

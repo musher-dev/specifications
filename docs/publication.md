@@ -62,9 +62,8 @@ The numbers are the steps below, which give what each one checks.
    auto-merge off first, and on again after step 2. Only the App may write
    `release-please--*` branches, so nobody else could bring it up to date. The
    rebuild drops the branch's ledger commit, and step 2 records the entry again on
-   the new tree. The `release-hold` label keeps auto-merge off, so a person merges
-   that release. It stops no merge by hand. release-please puts it on each release
-   pull request it opens while `extra-label` in the same file names it.
+   the new tree. To merge a release by hand, put the `release-hold` label on its
+   pull request, which keeps auto-merge off.
 2. **Ledger entry.** Until its version is recorded, the release pull request is
    red: `task check:published` fails on a manifest version, other than `0.0.0`,
    that is neither tagged nor in `published.json`. The same `release.yml`
@@ -81,9 +80,9 @@ The numbers are the steps below, which give what each one checks.
    checks pass on the tree step 2 recorded. release-please tags the merge commit,
    and creates a **draft** GitHub Release for it. The tag is forced at merge because
    a draft would otherwise get its tag only when published. release-please reads the
-   version from the merged pull request's title, and the notes from its body, between
-   the two `---` lines. Never edit either by hand: a title with no version, or a body
-   it cannot parse, tags nothing.
+   version from the merged pull request's title, and the draft's notes from its body,
+   between the first `---` line and the last. Never edit either by hand: a title with
+   no version, or a body it cannot parse, tags nothing. Step 6 replaces those notes.
 4. **Plan.** `task release:plan` lists every tag the ledger records that has no
    published release, whichever run tagged it.
 5. **Stage.** The `artifacts` job refuses to continue unless immutable
@@ -102,7 +101,9 @@ The numbers are the steps below, which give what each one checks.
      `bundleSha256`;
    - stages the assets into `dist/release/`.
 6. **Attest and upload.** Every staged file gets a SLSA provenance attestation
-   and is uploaded to the draft, `SHA256SUMS` last.
+   and is uploaded to the draft, `SHA256SUMS` last. The pack's section of
+   `specifications/CHANGELOG.md` at the tag becomes the draft's notes, so nothing a
+   bot appended to the pull request is published with them.
 7. **Publish immutable.** The `publish` job publishes nothing unless the draft holds
    the files a pack ships, with the digests its `SHA256SUMS` names. It marks a pack as
    the latest release, and never a family's older one. It then reads the release
@@ -110,8 +111,8 @@ The numbers are the steps below, which give what each one checks.
    neither the tag nor the assets can change. The run's summary says how long after
    the merge the pack was out.
 8. **Deploy.** The last job of `release.yml` calls `deploy.yml`, which runs, in
-   order, `task check:published`, `task site:fetch`, `task site:build`,
-   `task site:deploy` and `task site:verify-live`. It runs on every push, after
+   order, `task check:published`, `task site:build`, which runs `task site:fetch`
+   first, `task site:deploy` and `task site:verify-live`. It runs on every push, after
    any pack that push released, when the run was not cancelled and the `plan`,
    `artifacts` and `publish` jobs each succeeded or were skipped. A failed `release-please`
    job does not block it: nothing partial exists when release-please fails, so
@@ -130,14 +131,6 @@ major of every family, in the same pack.
 
 **A new family is in the first pack after it merges**, and needs no configuration of
 its own in release-please. Its first `feat` commit makes that pack a minor one.
-
-`specifications` reads `0.0.0` in `.github/release-please/manifest.json` until the
-first pack, and every tool reads that value as "never released". release-please then
-proposes `initial-version` from `.github/release-please/config.json`, whatever bump
-the commits imply, with the notes of every commit since `bootstrap-sha`. From the
-second pack on it bumps from the version in the manifest, and reads neither.
-The conventions require `bump-minor-pre-major` and `bump-patch-for-minor-pre-major`
-beside a `0.0.0` (REL-08). They never change the bump of a released major.
 
 ### <a id="release-assets"></a>Release assets
 
@@ -382,8 +375,8 @@ Each release from before the first pack is in `releases`, which gets no new entr
 | `changedIn` | In a pack: the version of the last pack that changed a released file in this directory. In the first pack it is that pack for all of them. It does not follow what the family applies, so a reader who asks whether a family means the same as before takes the newest `changedIn` among the family and what it applies ([ADR 0091 §3](adr/0091-the-specifications-release-as-one-pack.md)). |
 | `requires` | In `releases`: the exact versions of the families that release was built against. Core has none. |
 
-The first pack makes the file version 3. Until then it is version 2 and has no
-`packs`.
+The file is version 3 from the first pack on. At the tags before it the file is
+version 2 and has no `packs`.
 
 **The ledger is append-only.** An entry is *pending* until its tag exists, and
 *tagged* after that. `task release:record` inserts or updates the pending pack
@@ -409,7 +402,8 @@ The checks that read the ledger:
   - A pack's version must be above every version before it, and its major must rise
     exactly when that of a specification in it does.
   - An entry in `releases` is held to its tag's tree and to the tag's own
-    `published.json`, and what it `requires` must be its tag's ancestor.
+    `published.json`, and what it `requires` must be its tag's ancestor. One with no
+    tag fails, because no family's release is pending any more.
   - A manifest version other than `0.0.0` that is neither tagged nor recorded
     fails.
   - A tag with no entry fails.
@@ -431,17 +425,18 @@ The checks that read the ledger:
 A tagged release is never rebuilt by newer tooling. Its tree is checked in git,
 and its bytes are checked on GitHub.
 
-## The dependency gate
+<a id="the-dependency-gate"></a>
+
+## What pins the specifications to each other
 
 A pack waits for no other release. Core and every family are in one commit, so the
 pack is what pins them to each other
 ([ADR 0091 §9](adr/0091-the-specifications-release-as-one-pack.md)).
 
-Before the first pack, each family was released by itself. A dependency gate and a
-core gate then held a family's release until what it applies was released, and its
-entry records the exact versions in `requires`. Two uses of them remain:
-`task check:published` holds that record to git, and `task release:stage` applies the
-gates of an older tag, on that tag's own tooling, when a recovery stages it again.
+Before the first pack, each family was released by itself, and its entry records the
+exact versions it was built against in `requires`. `task check:published` holds that
+record to git. The gates that decided those releases are in the tooling of their own
+tags, which a recovery uses to stage one again.
 
 <a id="core-release-alignment"></a>**One pack holds one core.** Two families of the
 same pack always apply the same core. Before the first pack, a consumer that held two

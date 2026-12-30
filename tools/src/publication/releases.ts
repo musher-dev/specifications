@@ -49,30 +49,11 @@ export function readManifest(repoRoot: string): { readonly [dir: string]: string
 export const UNRELEASED_VERSION = '0.0.0'
 
 /**
- * The version the manifest says one family major has released, or null when
- * that major has never released: its key is absent, reads `0.0.0`, or reads a
- * version of another major. The last is a package moved to a new major
- * directory before its first release there, whose manifest still carries the
- * previous major's version (docs/publication.md#retired-majors); a release of
- * one major never satisfies a dependency on another.
+ * The version of the pack release-please last released or is about to, and
+ * `UNRELEASED_VERSION` where no pack was ever proposed.
  */
-export function releasedManifestVersion(
-  manifest: { readonly [dir: string]: string },
-  key: string,
-  major: string,
-): string | null {
-  const version = manifest[key]
-  if (version === undefined || version === UNRELEASED_VERSION) return null
-  return `v${version.split('.')[0]}` === major ? version : null
-}
-
-/**
- * The version of the pack the manifest names, or null while it names a version
- * for each specification instead. The key says which of the two a repository
- * releases, and nothing else does. `0.0.0` is a pack that has never released.
- */
-export function packManifestVersion(manifest: { readonly [dir: string]: string }): string | null {
-  return manifest[SPECIFICATIONS_ROOT] ?? null
+export function manifestVersion(repoRoot: string): string {
+  return readManifest(repoRoot)[SPECIFICATIONS_ROOT] ?? UNRELEASED_VERSION
 }
 
 /** The tag of one family's release: `<family>/v<MAJOR>.<MINOR>.<PATCH>` and nothing else. */

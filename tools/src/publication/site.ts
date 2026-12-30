@@ -95,7 +95,7 @@ import {
   sha256,
   stampId,
 } from './releases.ts'
-import { unrecordedVersions } from './verify.ts'
+import { unrecordedVersion } from './verify.ts'
 
 export interface SiteOptions {
   readonly repoRoot: string
@@ -710,7 +710,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
   }
 
   for (const family of discoverFamilies(repoRoot)) {
-    const workingDir = familyPaths(family.name, family.major, repoRoot).dir
+    const workingDir = familyPaths(family.name, family.major).dir
     if (!hasPart(family.name, family.major, 'schema')) {
       if (newestProseByMajor.has(`${family.name}/${family.major}`)) continue
       writeProseLine(family.name, family.major, 'main', 'working tree', workingDir)
@@ -964,9 +964,9 @@ export function assembleSite(options: SiteOptions): SiteResult {
   write(join(siteDir, HEADERS_FILE), renderHeaders(rules))
   console.log(`  ✓ /${HEADERS_FILE} (${rules.length} rule(s))`)
 
-  for (const notice of unrecordedVersions(repoRoot)) {
-    console.log(`  · ${notice}`)
-  }
+  const unrecorded = unrecordedVersion(repoRoot)
+  if (unrecorded !== null)
+    console.log(`  · the pack ${unrecorded} is proposed, and neither tagged nor recorded`)
 
   return {
     pinned,

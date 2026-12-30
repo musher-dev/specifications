@@ -9,14 +9,8 @@
   "force-tag-creation": true,
   "pull-request-title-pattern": "chore(release): release${component} ${version}",
   "signoff": "musher-release[bot] <330958847+musher-release[bot]@users.noreply.github.com>",
-  "extra-label": "release-hold",
-  "bootstrap-sha": "ad3c8fd3d7368fc8027a51d5de1c9daddea2c19e",
   "packages": {
-    "specifications": {
-      "initial-version": "2.20.0",
-      "bump-minor-pre-major": true,
-      "bump-patch-for-minor-pre-major": true
-    }
+    "specifications": {}
   },
   "changelog-sections": [
     { "type": "feat", "section": "Additions" },

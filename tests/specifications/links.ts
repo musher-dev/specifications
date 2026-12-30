@@ -28,7 +28,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import {
   CLAUDE_WORKTREES_DIR,
-  conformanceFormatFile,
+  CONFORMANCE_FORMAT_FILE,
   discoverFamilies,
   Failures,
   familyPaths,
@@ -138,9 +138,9 @@ export function checkReleasedFiles(repoRoot: string, failures: Failures): number
     report(file, staged)
   }
 
-  reportProse(conformanceFormatFile(repoRoot), 'HEAD')
+  reportProse(CONFORMANCE_FORMAT_FILE, 'HEAD')
   for (const { name, major } of discoverFamilies(repoRoot)) {
-    const paths = familyPaths(name, major, repoRoot)
+    const paths = familyPaths(name, major)
     reportProse(paths.spec, 'HEAD')
     const data = [
       paths.schemas,

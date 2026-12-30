@@ -11,8 +11,7 @@ import {
   REPO_ROOT,
   SPECIFICATIONS_ROOT,
 } from '../lib/layout.ts'
-import { readLedger } from './ledger.ts'
-import { compareVersions, packManifestVersion, parseReleaseTag, readManifest } from './releases.ts'
+import { manifestVersion, readManifest } from './releases.ts'
 
 const { packages, ...config } = JSON.parse(
   readFileSync(join(REPO_ROOT, RELEASE_PLEASE_CONFIG_FILE), 'utf8'),
@@ -23,9 +22,7 @@ describe(RELEASE_PLEASE_CONFIG_FILE, () => {
   test('releases what is under specifications/ as one package, and nothing else', () => {
     expect(Object.keys(packages)).toEqual([SPECIFICATIONS_ROOT])
     expect(Object.keys(readManifest(REPO_ROOT))).toEqual([SPECIFICATIONS_ROOT])
-    expect(packManifestVersion(readManifest(REPO_ROOT)), RELEASE_PLEASE_MANIFEST_FILE).toMatch(
-      /^\d+\.\d+\.\d+$/,
-    )
+    expect(manifestVersion(REPO_ROOT), RELEASE_PLEASE_MANIFEST_FILE).toMatch(/^\d+\.\d+\.\d+$/)
   })
 
   // With either name, release-please puts it in the name of the branch, and then
@@ -44,21 +41,6 @@ describe(RELEASE_PLEASE_CONFIG_FILE, () => {
     expect(config['separate-pull-requests']).toBe(true)
     expect(config).not.toHaveProperty('group-pull-request-title-pattern')
     expect(config['pull-request-title-pattern']).toMatch(/^chore\(release\): .* \$\{version\}$/)
-  })
-
-  // Consumers compare release numbers, so the first pack is above every version a
-  // family was released at (docs/adr/0091 §1).
-  test('starts at the next minor version above every release of one family', () => {
-    const newest = Object.keys(readLedger(REPO_ROOT).releases)
-      .map((tag) => parseReleaseTag(tag)?.version ?? '')
-      .reduce((a, b) => (compareVersions(a, b) > 0 ? a : b))
-    const [major, minor] = newest.split('.').map(Number) as [number, number]
-    expect(pack['initial-version']).toBe(`${major}.${minor + 1}.0`)
-  })
-
-  // Without it the first pack's notes would list every commit there has been.
-  test('says where the notes of the first pack begin, by a full commit id', () => {
-    expect(config['bootstrap-sha']).toMatch(/^[0-9a-f]{40}$/)
   })
 
   // Without it, release-please rebuilds an open release pull request only when

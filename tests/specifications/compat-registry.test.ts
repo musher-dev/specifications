@@ -333,9 +333,8 @@ describe('compareRegistries', () => {
   function release(fx: FixtureRepo, version: string): void {
     const p = new Pipeline(fx)
     fx.writeCoreSkeleton('v2')
-    fx.setManifestVersion(CORE2.manifestKey, version)
     fx.commit(`feat(core): core ${version}`)
-    p.recordAndTag(`${CORE_FAMILY}/v${version}`)
+    p.tagFamily(`${CORE_FAMILY}/v${version}`)
   }
 
   test('a release before the registries has nothing to compare', () => {

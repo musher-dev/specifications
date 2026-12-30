@@ -48,8 +48,8 @@ export function siteFixtures() {
   }
 
   /**
-   * Release a version the way the pipeline does (record, tag, stage, publish)
-   * and verify every published release into the cache the site reads.
+   * Release a version, and verify every published release into the cache the
+   * site reads.
    */
   async function release(
     _fx: FixtureRepo,

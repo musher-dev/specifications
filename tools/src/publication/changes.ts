@@ -580,7 +580,7 @@ function reportAbsentAtBase(
 /**
  * A family with no schema (core) has only prose to compare: its diagnostics
  * and its requirement IDs. It is headed as affecting every family, because
- * every kind family applies core in full, so a change here is a change to each
+ * every family applies core in full, so a change here is a change to each
  * of them even though no bundle moves.
  */
 function reportProseOnly(
@@ -602,7 +602,7 @@ function reportProseOnly(
   const lines = [
     heading,
     '',
-    '_Core ships no schema. Every kind family applies it in full, so each change below ' +
+    '_Core ships no schema. Every family applies it in full, so each change below ' +
       'reaches every document of every family._',
     '',
   ]

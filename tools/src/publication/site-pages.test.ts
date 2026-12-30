@@ -221,7 +221,6 @@ describe('the pages of the site', () => {
   test('a family index says plainly that an untagged family has released nothing', () => {
     const fx = fixture()
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
-    fx.setManifest({ [COMPONENT.manifestKey]: '0.0.0' })
     fx.commit('feat(component): initial')
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
@@ -235,7 +234,6 @@ describe('the pages of the site', () => {
   test('a not-found page is published', async () => {
     const fx = fixture()
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
-    fx.setManifest({ [COMPONENT.manifestKey]: '0.0.0' })
     fx.commit('feat(component): initial')
 
     assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
@@ -322,7 +320,7 @@ describe('the pages of the site', () => {
     )
     expect(readSite(fx, 'core', 'index.html')).toContain('Nothing has been released')
     expect(servedPaths(site)).not.toContain('/reference/core/v1/index.html')
-    // A kind family citing core stays on this origin.
+    // A family citing core stays on this origin.
     expect(readSite(fx, 'reference', 'component', 'v1', 'spec', 'index.html')).toContain(
       'href="/reference/core/v1/spec/#envelope"',
     )

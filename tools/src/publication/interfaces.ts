@@ -3,7 +3,7 @@
  * family's `interfaces/`, of what is not an authored document (docs/adr/0043).
  *
  * Each is served at its `$id` and at the exact version, from the archive of the
- * family's own release. A kind family's archive also carries the interfaces of
+ * family's own release. A family's archive also carries the interfaces of
  * each family it depends on, which are that family's to serve, so only the ones
  * at the archive's own root are read here. A pack's archive holds each
  * specification's once, in that specification's directory.

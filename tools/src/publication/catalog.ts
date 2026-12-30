@@ -85,7 +85,7 @@ const TITLE: Record<string, string> = {
   model: 'Musher Model Document',
 }
 
-/** Kind family name to the majors the ledger records a release of. */
+/** Family name to the majors the ledger records a release of. */
 function releasedMajors(repoRoot: string): Map<string, Set<number>> {
   const out = new Map<string, Set<number>>()
   const path = inRepo(repoRoot, LEDGER_FILE)
@@ -150,7 +150,7 @@ export function buildCatalog(
   const schemas: Json[] = []
   const released = releasedMajors(repoRoot)
   const authored = new Map<string, Set<number>>()
-  // Kind families only: core has no schema for an editor to bind, and no file
+  // Families only: core has no schema for an editor to bind, and no file
   // is a core document; every document is of some kind.
   for (const family of discoverKinds(repoRoot)) {
     const majors = authored.get(family.name) ?? new Set<number>()

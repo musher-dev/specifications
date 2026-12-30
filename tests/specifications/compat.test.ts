@@ -376,7 +376,7 @@ describe('the specifications of a pack', () => {
   const MAJORS = { core: 'v2', component: 'v2', listing: 'v2' }
   const CASE = 'structural-001-shared'
 
-  /** Write a specification at `major`. A kind family accepts `kind` alone, and carries one case. */
+  /** Write a specification at `major`. A family accepts `kind` alone, and carries one case. */
   function write(fx: FixtureRepo, name: string, major: string): void {
     if (name === 'core') {
       fx.writeCoreSkeleton(major)

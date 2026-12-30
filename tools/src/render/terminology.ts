@@ -128,7 +128,7 @@ function sourceLink(source: string, repoRoot: string): string {
     )
   if (spec !== null) {
     const [, name = '', major = '', number = ''] = spec
-    const path = familyPaths(name, major, repoRoot).spec
+    const path = familyPaths(name, major).spec
     const markdown = workingSpec(repoRoot, name, major)
     if (markdown === null) return source
     const anchor = readOutline(markdown).byNumber.get(number)

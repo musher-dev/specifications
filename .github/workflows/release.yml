@@ -646,6 +646,31 @@ jobs:
             echo "Noted: ${note}"
           fi
 
+      # release-please takes a draft's notes from the pull request's body, up to the
+      # last `---` line in it, so whatever a bot appends to that body ends them. The
+      # changelog holds the same notes and nobody else writes it: at a pack's tag,
+      # its first section is that pack's. A release from before the first pack has
+      # no changelog there and keeps its own notes. tag_name as above.
+      - name: Restore the notes from the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.tag }}
+          RELEASE_ID: ${{ matrix.release_id }}
+        run: |
+          set -euo pipefail
+          changelog=specifications/CHANGELOG.md
+          api="repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}"
+          if [ ! -f "$changelog" ] || [ "$(gh api "$api" --jq .draft)" != 'true' ]; then
+            echo "${TAG} keeps its notes"
+            exit 0
+          fi
+          notes="$(awk '/^## /{section++} section == 1' "$changelog")"
+          if [ -z "$notes" ]; then
+            echo "::warning::${changelog} has no section at ${TAG}, so the draft keeps its notes"
+            exit 0
+          fi
+          gh api -X PATCH "$api" -f tag_name="$TAG" -f body="$notes" >/dev/null
+
       # By release id, because the tags endpoint cannot see a draft. While the
       # release is a draft its assets are still ours to correct: an asset whose
       # digest already matches is left alone, one that differs is replaced, and

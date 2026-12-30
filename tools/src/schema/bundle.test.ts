@@ -9,15 +9,8 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { discoverKinds, familyPaths, REPO_ROOT } from '../lib/layout.ts'
-import { aliasUrl, stampId } from '../publication/releases.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
-import {
-  buildBundle,
-  ensureBundleFile,
-  familyBundle,
-  packedBundle,
-  pinnedBundle,
-} from './bundle.ts'
+import { buildBundle, ensureBundleFile, familyBundle, packedBundle } from './bundle.ts'
 import { fsReader, gitReader } from './sources.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
@@ -84,18 +77,18 @@ describe('buildBundle', () => {
   })
 })
 
-describe('pinnedBundle', () => {
-  test('differs from the alias in $id and nothing else', () => {
+describe('packedBundle', () => {
+  test('is named by the pack, whatever major the family is at, and differs in nothing else', () => {
     const { family } = sources()
     const alias = JSON.parse(buildBundle(family) as string)
-    const pinned = JSON.parse(pinnedBundle(family, '1.2.0') as string)
+    const pinned = JSON.parse(packedBundle(family, '3.0.0') as string)
     expect(pinned.$id).toBe(
-      'https://specifications.musher.dev/component/v1.2.0/component.schema.json',
+      'https://specifications.musher.dev/releases/v3.0.0/component/component.schema.json',
     )
     expect({ ...pinned, $id: alias.$id }).toEqual(alias)
     // Same key order too: only the one line differs.
     const aliasLines = (buildBundle(family) as string).split('\n')
-    const pinnedLines = (pinnedBundle(family, '1.2.0') as string).split('\n')
+    const pinnedLines = (packedBundle(family, '3.0.0') as string).split('\n')
     expect(pinnedLines.filter((line, i) => line !== aliasLines[i])).toHaveLength(1)
   })
 })
@@ -124,7 +117,7 @@ describe('familyBundle and ensureBundleFile', () => {
 describe('the command line', () => {
   test('--stdout prints the same bytes the library builds, pinned with --version', () => {
     const [family] = discoverKinds()
-    if (family === undefined) throw new Error('no kind family in this repository')
+    if (family === undefined) throw new Error('no family in this repository')
     const cli = join(REPO_ROOT, 'tools', 'src', 'schema', 'bundle.ts')
     const run = (...args: string[]) =>
       spawnSync(process.execPath, [cli, ...args], { cwd: REPO_ROOT, encoding: 'utf8' })
@@ -138,17 +131,6 @@ describe('the command line', () => {
     expect(pinned.stdout).toBe(packedBundle(family, '99.4.2') as string)
 
     expect(run('--stdout', `${family.name}/${family.major}`, '--version', '99.4').status).toBe(2)
-  })
-})
-
-describe('packedBundle', () => {
-  test('is named by the pack, whatever major the family is at', () => {
-    const { family } = sources()
-    const packed = packedBundle(family, '3.0.0') as string
-    expect(JSON.parse(packed).$id).toBe(
-      'https://specifications.musher.dev/releases/v3.0.0/component/component.schema.json',
-    )
-    expect(stampId(packed, aliasUrl('component', 'v1'))).toBe(buildBundle(family) as string)
   })
 })
 

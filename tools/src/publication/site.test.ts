@@ -11,8 +11,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { canonicalJson, familyPaths, LayoutError } from '../lib/layout.ts'
-import { pinnedBundle } from '../schema/bundle.ts'
-import { gitReader } from '../schema/sources.ts'
+import { releasedBundle } from '../testing/pipeline.ts'
 import { readSite, servedPaths, siteFixtures, thrown } from '../testing/site.ts'
 import { cachedBundlePath, fetchReleases } from './fetch.ts'
 import { LEDGER_FILE, type LedgerEntry, readLedger, serializeLedger } from './ledger.ts'
@@ -64,16 +63,7 @@ describe('assembleSite', () => {
       skeleton: false,
       publish: false,
     })
-    // release:stage now refuses a release without examples, so publish the
-    // bytes by hand: a release cut by older tooling, which the site must
-    // still refuse to render without them.
-    const bundle = pinnedBundle({ name: 'component', major: 'v1', repoRoot: fx.root }, '1.0.0', {
-      reader: gitReader(fx.root, tag),
-    })
-    p().source.publish(tag, {
-      'component.schema.json': bundle as string,
-      'component-v1.0.0.tar.gz': 'archive',
-    })
+    p().publishFamily(tag)
     await p().fetch()
 
     const error = thrown(() => assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') }))
@@ -83,7 +73,7 @@ describe('assembleSite', () => {
   })
 
   test('a ledger path whose tag carries no spec.md fails loudly rather than rendering no prose', async () => {
-    // A release cannot be recorded without prose (the core gate reads its §2),
+    // A release was never recorded without prose, whose §2 said what it applied,
     // so the only way to reach this is a ledger path the tag does not carry.
     const fx = await released()
     const ledger = readLedger(fx.root)
@@ -206,7 +196,6 @@ describe('assembleSite', () => {
   test('the alias serves the working tree while a major has no tags', () => {
     const fx = fixture()
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', { description: 'pre-tag' }))
-    fx.setManifest({ [COMPONENT.manifestKey]: '0.0.0' })
     fx.commit('feat(component): initial')
 
     const result = assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })
@@ -334,9 +323,7 @@ describe('assembleSite', () => {
     )
     fx.writeFile(`${legacy}/examples/legacy.yaml`, 'kind: COMPONENT # legacy\n')
     fx.commit('feat(component): the legacy layout')
-    const pinned = pinnedBundle({ name: 'component', major: 'v1', repoRoot: fx.root }, '1.0.0', {
-      reader: gitReader(fx.root, 'HEAD'),
-    }) as string
+    const pinned = releasedBundle(fx, 'component/v1.0.0')
     fx.writeFile(
       LEDGER_FILE,
       serializeLedger({
@@ -354,8 +341,7 @@ describe('assembleSite', () => {
     )
     fx.commit('chore(release): release component 1.0.0')
     fx.tag('component/v1.0.0')
-    // This tooling would not stage a release at a path it does not build from,
-    // so seed the cache with the verified bytes the release would have carried.
+    // Seed the cache with the verified bytes the release would have carried.
     const cached = cachedBundlePath(p().cacheDir, parseReleaseTag('component/v1.0.0') as Release)
     mkdirSync(dirname(cached), { recursive: true })
     writeFileSync(cached, pinned)

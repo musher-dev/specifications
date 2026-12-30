@@ -63,7 +63,7 @@ const CORE_SPEC = [
   ]),
 ].join('\n')
 
-/** A kind family's spec, with §2 written as the docs/adr/0022 template writes it. */
+/** A family's spec, with §2 written as the docs/adr/0022 template writes it. */
 function kindSpec(options: {
   name: string
   dependencies?: readonly string[]
@@ -133,7 +133,7 @@ function registryOf(context: Context, name: string): Map<string, string> {
 }
 
 describe('diagnostic registries', () => {
-  test("a kind family reaches its own table, core's, and each declared dependency's", () => {
+  test("a family reaches its own table, core's, and each declared dependency's", () => {
     const fx = fixture()
     writeCore(fx)
     writeKind(fx, { name: 'alpha' })
@@ -168,7 +168,7 @@ describe('diagnostic registries', () => {
     ])
   })
 
-  test('a kind family re-declaring a core code fails', () => {
+  test('a family re-declaring a core code fails', () => {
     const fx = fixture()
     writeCore(fx)
     writeKind(fx, {
@@ -187,7 +187,7 @@ describe('diagnostic registries', () => {
     )
   })
 
-  test('a kind family that does not list core fails', () => {
+  test('a family that does not list core fails', () => {
     const fx = fixture()
     writeCore(fx)
     writeKind(fx, { name: 'alpha' })
@@ -200,7 +200,7 @@ describe('diagnostic registries', () => {
     expect(registryOf(context, 'beta').has('ERR_DUPLICATE_KEY')).toBe(false)
   })
 
-  test('a kind family whose §2 declares no dependencies at all fails', () => {
+  test('a family whose §2 declares no dependencies at all fails', () => {
     const fx = fixture()
     writeCore(fx)
     writeKind(fx, { name: 'alpha', bindings: false })
@@ -455,8 +455,8 @@ describe('checkClauseConsistency', () => {
   }
 
   function specOf(loaded: Context, name: string): string {
-    const { major, repoRoot } = family(loaded, name)
-    return familyPaths(name, major, repoRoot).spec
+    const { major } = family(loaded, name)
+    return familyPaths(name, major).spec
   }
 
   function check(

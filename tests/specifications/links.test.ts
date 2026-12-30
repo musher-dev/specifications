@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test'
 import {
-  conformanceFormatFile,
+  CONFORMANCE_FORMAT_FILE,
   Failures,
   familyPaths,
   REPO_ROOT,
@@ -9,7 +9,7 @@ import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
 import { checkReleasedFiles } from './links.ts'
 
 const CORE = familyPaths('core', 'v1')
-const FORMAT = conformanceFormatFile()
+const FORMAT = CONFORMANCE_FORMAT_FILE
 let repo: FixtureRepo | null = null
 afterEach(() => {
   repo?.cleanup()

@@ -7,7 +7,7 @@ import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  conformanceFormatFile,
+  CONFORMANCE_FORMAT_FILE,
   discoverFamilies,
   PROSE_CONFIG_FILE,
   REPO_ROOT,
@@ -46,7 +46,7 @@ describe('vale.ini', () => {
   }
 
   test('styles the fixture format', () => {
-    expect(setting(CONFIG, conformanceFormatFile(), 'BasedOnStyles')).toContain(
+    expect(setting(CONFIG, CONFORMANCE_FORMAT_FILE, 'BasedOnStyles')).toContain(
       'MusherSpecifications',
     )
   })

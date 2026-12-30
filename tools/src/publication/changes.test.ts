@@ -1,6 +1,6 @@
 /**
  * Core has no bundle to diff, so its review report is prose only, and says
- * that it reaches every family. A kind family's report tells a rule that moved
+ * that it reaches every family. A family's report tells a rule that moved
  * into core from one that was removed, and a tooling change from a source one.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
@@ -91,7 +91,7 @@ function component(fx: FixtureRepo): Family {
   return found
 }
 
-describe('reportFamily for a kind family', () => {
+describe('reportFamily for a family', () => {
   function base(): FixtureRepo {
     const fx = new FixtureRepo()
     repo = fx
@@ -248,7 +248,7 @@ describe('reportFamily across a change of layout', () => {
 })
 
 describe('reportFamily for a major the base does not carry', () => {
-  test('a new major of a family is breaking by definition, for core and a kind family', () => {
+  test('a new major is breaking by definition, for core and a family', () => {
     const fx = new FixtureRepo()
     repo = fx
     fx.writeCoreSkeleton('v1')

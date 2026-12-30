@@ -25,7 +25,6 @@ import {
   sourceModules,
   walkObjects,
 } from '../lib/layout.ts'
-import { readManifest, UNRELEASED_VERSION } from '../publication/releases.ts'
 
 const DEFS_NAME = /^[A-Z][A-Za-z0-9]*$/
 const MODULE_NAME = /^[a-z][a-z0-9-]*\.schema\.json$/
@@ -35,7 +34,7 @@ const SEEDED_AFFIX = /^Seed|Request$/
  * Lint every family's authored modules into `failures`.
  *
  * A family with no authored schema is skipped without a word: core has none by
- * design, and a kind family that has not authored one yet has nothing to lint.
+ * design, and a family that has not authored one yet has nothing to lint.
  * Core carrying a `schemas/` at all is the one failure such a family can raise.
  */
 export function lintFamilies(
@@ -44,11 +43,9 @@ export function lintFamilies(
 ): { moduleCount: number; familyCount: number } {
   const families = discoverFamilies(repoRoot)
   const seenIds = new Map<string, string>()
-  const manifest = readManifest(repoRoot)
   let moduleCount = 0
 
   for (const family of families) {
-    checkMajor(family, manifest, failures)
     moduleCount += lintInterfaces(family, seenIds, failures)
     if (family.role === 'core') {
       checkCoreHasNoSchema(family, failures)
@@ -66,7 +63,7 @@ export function lintFamilies(
     if (!hasRoot) {
       failures.add(
         `${family.name}/${family.major}: no entry-point module; expected ` +
-          `${familyPaths(family.name, family.major, family.repoRoot).src}/${family.name}.schema.json`,
+          `${familyPaths(family.name, family.major).src}/${family.name}.schema.json`,
       )
     }
 
@@ -136,42 +133,12 @@ export function lintFamilies(
 }
 
 /**
- * The version release-please records agrees with the major version the title of
- * `spec.md` declares (docs/adr/0089 §2). `checkId` and `checkEnvelope` hold each
- * `$id` and the accepted `specVersion` to it, and `discoverFamilies` refuses a
- * title that declares none.
- *
- * A recorded version may be of an earlier major, which is a new major waiting for
- * its first release. One of a later major is a breaking change released from
- * prose that still declares the old one.
- *
- * A manifest that names a pack records no version of a family, so there is
- * nothing to compare: `assertFollows` holds a pack's version to every major in it.
- */
-export function checkMajor(
-  family: Family,
-  manifest: { readonly [dir: string]: string },
-  failures: Failures,
-): void {
-  const paths = familyPaths(family.name, family.major, family.repoRoot)
-  const version = manifest[paths.manifestKey]
-  if (version === undefined || version === UNRELEASED_VERSION) return
-  if (Number(version.split('.')[0]) > Number(family.major.slice(1))) {
-    failures.add(
-      `${paths.manifestKey}: release-please records ${version}, and ${paths.spec} declares ` +
-        `${family.major}. A breaking change to a specification begins a new major version, ` +
-        'which its title declares first.',
-    )
-  }
-}
-
-/**
  * Core ships no document schema (docs/adr/0022), so it carries no `schemas/`.
  *
  * A core document schema would either enumerate every `kind`, gating each new
  * family on a core release, or leave the envelope open, which the closed-object
- * rule forbids and which would duplicate every family bundle. Each kind
- * family's root expresses the envelope instead, and `checkEnvelope` holds them
+ * rule forbids and which would duplicate every family bundle. Each
+ *family's root expresses the envelope instead, and `checkEnvelope` holds them
  * to it. What core does publish as JSON Schema describes what is not a
  * document, such as its registries, and lives in `interfaces/`, which
  * `lintInterfaces` checks (docs/adr/0043).
@@ -179,9 +146,9 @@ export function checkMajor(
 export function checkCoreHasNoSchema(family: Family, failures: Failures): void {
   if (!existsSync(family.schemasDir)) return
   failures.add(
-    `${familyPaths(family.name, family.major, family.repoRoot).schemas}: core ships no document schema, ADR 0022. ` +
-      "The envelope is expressed by each kind family's root schema, and core's interface " +
-      `schemas belong in ${familyPaths(family.name, family.major, family.repoRoot).interfaces}/.`,
+    `${familyPaths(family.name, family.major).schemas}: core ships no document schema, ADR 0022. ` +
+      "The envelope is expressed by each family's root schema, and core's interface " +
+      `schemas belong in ${familyPaths(family.name, family.major).interfaces}/.`,
   )
 }
 
@@ -198,7 +165,7 @@ export function lintInterfaces(
   failures: Failures,
 ): number {
   const files = interfaceSchemaFiles(family)
-  const { interfaces } = familyPaths(family.name, family.major, family.repoRoot)
+  const { interfaces } = familyPaths(family.name, family.major)
   for (const path of files) {
     const rel = relativeToRepo(path)
     if (!MODULE_NAME.test(path.split('/').pop() ?? '')) {
@@ -232,7 +199,7 @@ export function lintInterfaces(
 const ENVELOPE_PROPERTIES = ['specVersion', 'kind', 'metadata', 'spec'] as const
 
 /**
- * A kind family's root schema is the envelope core v2 §2 defines, and nothing
+ * A family's root schema is the envelope core v2 §2 defines, and nothing
  * more: exactly `specVersion`, `kind`, `metadata` and `spec`, all required, the
  * object closed, `specVersion` admitting the family's own major and no other,
  * and `kind` a constant.
@@ -243,7 +210,7 @@ const ENVELOPE_PROPERTIES = ['specVersion', 'kind', 'metadata', 'spec'] as const
  * so this check describes the envelope rather than re-deciding that choice.
  *
  * `kind.const` must equal the `kind` the family's §2 binds. A spec with no
- * bindings tables yet skips only that comparison; every kind family in the
+ * bindings tables yet skips only that comparison; every family in the
  * working tree binds its parameters, so the comparison runs for each.
  */
 export function checkEnvelope(
