@@ -62,9 +62,8 @@ The numbers are the steps below, which give what each one checks.
    auto-merge off first, and on again after step 2. Only the App may write
    `release-please--*` branches, so nobody else could bring it up to date. The
    rebuild drops the branch's ledger commit, and step 2 records the entry again on
-   the new tree. The `release-hold` label keeps auto-merge off, so a person merges
-   that release. It stops no merge by hand. release-please puts it on each release
-   pull request it opens while `extra-label` in the same file names it.
+   the new tree. To merge a release by hand, put the `release-hold` label on its
+   pull request, which keeps auto-merge off.
 2. **Ledger entry.** Until its version is recorded, the release pull request is
    red: `task check:published` fails on a manifest version, other than `0.0.0`,
    that is neither tagged nor in `published.json`. The same `release.yml`
@@ -81,9 +80,9 @@ The numbers are the steps below, which give what each one checks.
    checks pass on the tree step 2 recorded. release-please tags the merge commit,
    and creates a **draft** GitHub Release for it. The tag is forced at merge because
    a draft would otherwise get its tag only when published. release-please reads the
-   version from the merged pull request's title, and the notes from its body, between
-   the two `---` lines. Never edit either by hand: a title with no version, or a body
-   it cannot parse, tags nothing.
+   version from the merged pull request's title, and the draft's notes from its body,
+   between the first `---` line and the last. Never edit either by hand: a title with
+   no version, or a body it cannot parse, tags nothing. Step 6 replaces those notes.
 4. **Plan.** `task release:plan` lists every tag the ledger records that has no
    published release, whichever run tagged it.
 5. **Stage.** The `artifacts` job refuses to continue unless immutable
@@ -102,7 +101,9 @@ The numbers are the steps below, which give what each one checks.
      `bundleSha256`;
    - stages the assets into `dist/release/`.
 6. **Attest and upload.** Every staged file gets a SLSA provenance attestation
-   and is uploaded to the draft, `SHA256SUMS` last.
+   and is uploaded to the draft, `SHA256SUMS` last. The pack's section of
+   `specifications/CHANGELOG.md` at the tag becomes the draft's notes, so nothing a
+   bot appended to the pull request is published with them.
 7. **Publish immutable.** The `publish` job publishes nothing unless the draft holds
    the files a pack ships, with the digests its `SHA256SUMS` names. It marks a pack as
    the latest release, and never a family's older one. It then reads the release
@@ -130,14 +131,6 @@ major of every family, in the same pack.
 
 **A new family is in the first pack after it merges**, and needs no configuration of
 its own in release-please. Its first `feat` commit makes that pack a minor one.
-
-`specifications` reads `0.0.0` in `.github/release-please/manifest.json` until the
-first pack, and every tool reads that value as "never released". release-please then
-proposes `initial-version` from `.github/release-please/config.json`, whatever bump
-the commits imply, with the notes of every commit since `bootstrap-sha`. From the
-second pack on it bumps from the version in the manifest, and reads neither.
-The conventions require `bump-minor-pre-major` and `bump-patch-for-minor-pre-major`
-beside a `0.0.0` (REL-08). They never change the bump of a released major.
 
 ### <a id="release-assets"></a>Release assets
 
