@@ -18,9 +18,11 @@ import {
   readPendingReleases,
 } from './fetch.ts'
 import { readLedger } from './ledger.ts'
+import { parseReleaseTag, type Release } from './releases.ts'
 import { stageRelease } from './stage.ts'
 
 const TAG = 'component/v1.0.0'
+const RELEASE = parseReleaseTag(TAG) as Release
 const BUNDLE = 'component.schema.json'
 const ARCHIVE = 'component-v1.0.0.tar.gz'
 
@@ -57,7 +59,7 @@ describe('fetchReleases', () => {
       pending: [],
       warnings: [],
     })
-    expect(readCachedBundle(p.cacheDir, TAG, sha)).not.toBeNull()
+    expect(readCachedBundle(p.cacheDir, RELEASE, sha)).not.toBeNull()
   })
 
   test('rejects a draft', async () => {
@@ -84,7 +86,7 @@ describe('fetchReleases', () => {
     const { p } = await released()
     p.source.setBytes(TAG, BUNDLE, '{"tampered":true}\n')
     expect(await failures(p)).toEqual([expect.stringContaining('downloaded with sha256')])
-    expect(existsSync(cachedBundlePath(p.cacheDir, TAG))).toBe(false)
+    expect(existsSync(cachedBundlePath(p.cacheDir, RELEASE))).toBe(false)
   })
 
   test('rejects a missing bundle or archive, and an archive without a digest', async () => {
@@ -149,27 +151,27 @@ describe('fetchReleases', () => {
 
   test('a cache that no longer matches the ledger is a miss, and is fetched again', async () => {
     const { p, sha } = await released()
-    const path = cachedBundlePath(p.cacheDir, TAG)
+    const path = cachedBundlePath(p.cacheDir, RELEASE)
     mkdirSync(dirname(path), { recursive: true })
     writeFileSync(path, '{"stale":true}\n')
-    expect(readCachedBundle(p.cacheDir, TAG, sha)).toBeNull()
+    expect(readCachedBundle(p.cacheDir, RELEASE, sha)).toBeNull()
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir)
     expect(result.verified).toContain(TAG)
-    expect(readCachedBundle(p.cacheDir, TAG, sha)).not.toBeNull()
+    expect(readCachedBundle(p.cacheDir, RELEASE, sha)).not.toBeNull()
   })
 
   test('--verify-only goes to GitHub even with a warm cache, and writes nothing', async () => {
     const { p } = await released()
     const result = await fetchReleases(p.fx.root, p.source, p.cacheDir, { verifyOnly: true })
     expect(result.verified).toContain(TAG)
-    expect(existsSync(cachedBundlePath(p.cacheDir, TAG))).toBe(false)
+    expect(existsSync(cachedBundlePath(p.cacheDir, RELEASE))).toBe(false)
 
     await p.fetch()
-    const before = readFileSync(cachedBundlePath(p.cacheDir, TAG))
+    const before = readFileSync(cachedBundlePath(p.cacheDir, RELEASE))
     p.source.calls.length = 0
     await fetchReleases(p.fx.root, p.source, p.cacheDir, { verifyOnly: true })
     expect(p.source.calls).toContain(`release ${TAG}`)
-    expect(readFileSync(cachedBundlePath(p.cacheDir, TAG)).equals(before)).toBe(true)
+    expect(readFileSync(cachedBundlePath(p.cacheDir, RELEASE)).equals(before)).toBe(true)
   })
 
   test('a cache hit is served only while its release is still published and immutable', async () => {

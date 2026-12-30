@@ -13,7 +13,10 @@ import {
   packTag,
   parsePackTag,
   parseReleaseTag,
+  pinnedInterfaceUrl,
+  pinnedPath,
   pinnedUrl,
+  type Release,
   stampId,
 } from './releases.ts'
 
@@ -61,7 +64,7 @@ describe('compareVersions', () => {
 
 describe('naming', () => {
   test('asset names and URLs follow the family and version', () => {
-    const release = { family: 'listing', version: '1.4.0' }
+    const release = { tag: 'listing/v1.4.0', family: 'listing', version: '1.4.0' }
     expect(assetNames(release)).toEqual({
       bundle: 'listing.schema.json',
       archive: 'listing-v1.4.0.tar.gz',
@@ -72,8 +75,27 @@ describe('naming', () => {
     expect(aliasUrl('listing', 'v1')).toBe(
       'https://specifications.musher.dev/listing/v1/listing.schema.json',
     )
+    expect(pinnedPath(release)).toBe('listing/v1.4.0')
     expect(isCore('core')).toBe(true)
     expect(isCore('component')).toBe(false)
+  })
+})
+
+describe('naming, for a pack', () => {
+  const release = { tag: 'v3.1.0', family: 'listing', version: '3.1.0' }
+
+  test('a bundle is an asset of its own beside one archive', () => {
+    expect(assetNames(release)).toEqual({
+      bundle: 'listing.schema.json',
+      archive: 'specifications-pack-v3.1.0.tar.gz',
+    })
+  })
+
+  test('its version comes after the word releases', () => {
+    const at = 'https://specifications.musher.dev/releases/v3.1.0/listing'
+    expect(pinnedPath(release)).toBe('releases/v3.1.0/listing')
+    expect(pinnedUrl(release)).toBe(`${at}/listing.schema.json`)
+    expect(pinnedInterfaceUrl(release, 'registry/terms.schema.json')).toBe(`${at}/registry/terms`)
   })
 })
 
@@ -88,8 +110,8 @@ describe('stampId', () => {
 
     expect(pinned).not.toBe(alias)
     expect(stampId(pinned, aliasUrl('component', 'v1'))).toBe(alias)
-    expect(stampId(Buffer.from(alias), pinnedUrl({ family: 'component', version: '1.0.0' }))).toBe(
-      pinned,
-    )
+    expect(
+      stampId(Buffer.from(alias), pinnedUrl(parseReleaseTag('component/v1.0.0') as Release)),
+    ).toBe(pinned)
   })
 })

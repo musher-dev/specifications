@@ -10,6 +10,10 @@
  * name its `$id` gives it: `/agent/v2/agent-context` and
  * `/agent/v2.5.0/agent-context`. The registries are not served (docs/adr/0043 §9).
  *
+ * A pack's own bytes are at `/releases/v<X.Y.Z>/<name>/` instead, in the same two
+ * shapes, and an alias serves the newest release of either kind in which its
+ * family is at that major (docs/adr/0091 §7).
+ *
  * **Pinned paths are served from verified immutable release assets, never
  * from the working tree and never rebuilt.** Releases are enumerated from
  * `published.json`, and each pinned bundle is read only from what
@@ -44,6 +48,7 @@ import {
   familyPaths,
   hasPart,
   inRepo,
+  interfaceName,
   interfaceUrl,
   isExampleFile,
   type Json,
@@ -70,13 +75,26 @@ import {
 import { type InterfaceSchema, releasedInterfaces } from './interfaces.ts'
 import {
   LEDGER_FILE,
+  type LedgerEntry,
+  packsOf,
   type RecordedRelease,
   readLedger,
   serializeLedger,
   taggedEntries,
 } from './ledger.ts'
 import { blobUrl, RESERVED_PATH, repoTarget, specPagePath, staysAsWritten } from './prose-links.ts'
-import { aliasUrl, discoverReleases, pinnedUrl, sha256, stampId } from './releases.ts'
+import {
+  aliasUrl,
+  discoverReleases,
+  isPacked,
+  parsePackTag,
+  pinnedPath,
+  pinnedUrl,
+  RELEASES_PATH,
+  type Release,
+  sha256,
+  stampId,
+} from './releases.ts'
 import { unrecordedVersions } from './verify.ts'
 
 export interface SiteOptions {
@@ -187,6 +205,10 @@ interface ReferenceTarget {
   readonly major: string
   /** `v1` for the moving alias, `v1.2.0` for an exact release. */
   readonly version: string
+  /** How a page names the version: a pack's says nothing about the family's major. */
+  readonly label: string
+  /** Where the version is served, and its pages below `/reference/`: `component/v1`. */
+  readonly path: string
   /** Null for a schema-less family. */
   readonly bundle: string | null
   readonly spec: string | null
@@ -207,6 +229,8 @@ interface ExampleDoc {
 interface PublishedVersion {
   readonly version: string
   readonly tag: string
+  /** The family's own major, recorded for a pack, whose version does not say it. */
+  readonly major?: string
   readonly url: string
   readonly sha256: string
 }
@@ -227,6 +251,8 @@ interface ProseLine {
 interface ProseRelease {
   readonly version: string
   readonly tag: string
+  /** As in `PublishedVersion`. */
+  readonly major?: string
 }
 
 /** An interface schema at its `$id`, and the newest release that published it. */
@@ -259,6 +285,11 @@ export function matchesSource(source: string, path: string): boolean {
   const head = source.slice(0, splat)
   const tail = source.slice(splat + 1)
   return path.length >= head.length + tail.length && path.startsWith(head) && path.endsWith(tail)
+}
+
+/** The one immutable rule a release's own address falls under. */
+function pinnedSource(release: Release): string {
+  return isPacked(release) ? `/${RELEASES_PATH}/*` : `/${release.family}/${release.major}.*`
 }
 
 function headerName(header: string): string {
@@ -344,20 +375,22 @@ export function assembleSite(options: SiteOptions): SiteResult {
     )
   }
 
-  // `/reference/` is the generated reference's namespace, and `discoverFamilies`
-  // accepts any lowercase-kebab directory name. A family called `reference`
-  // would publish into it and its pinned `/reference/v1.0.0/*` immutable rule
-  // would collide with the namespace on Cache-Control. Refuse by name, so the
-  // failure says what is wrong rather than reporting an overlapping splat.
+  // `/reference/` is the generated reference's namespace, `/releases/` is the
+  // packs' in it and at the root, and `discoverFamilies` accepts any
+  // lowercase-kebab directory name. A family called `reference` would publish
+  // into it and its pinned `/reference/v1.0.0/*` immutable rule would collide
+  // with the namespace on Cache-Control. Refuse by name, so the failure says
+  // what is wrong rather than reporting an overlapping splat.
   for (const name of [
     ...discoverFamilies(repoRoot).map((family) => family.name),
     ...Object.keys(ledger.releases).map((tag) => tag.split('/')[0] as string),
+    ...Object.values(packsOf(ledger)).flatMap((pack) => Object.keys(pack)),
   ]) {
-    if (name === RESERVED_PATH) {
+    if (name === RESERVED_PATH || name === RELEASES_PATH) {
+      const owner = name === RESERVED_PATH ? 'the generated reference already owns' : 'packs own'
       throw new Error(
-        `A family named ${RESERVED_PATH} would publish under /${RESERVED_PATH}/, which the ` +
-          'generated reference already owns. A family cannot be named after a reserved ' +
-          'top-level path. See docs/adr/0017.',
+        `A family named ${name} would publish under /${name}/, which ${owner}. A family cannot ` +
+          'be named after a reserved top-level path. See docs/adr/0017 and docs/adr/0091.',
       )
     }
   }
@@ -468,11 +501,18 @@ export function assembleSite(options: SiteOptions): SiteResult {
 
   for (const recorded of releases) {
     const { release, entry } = recorded
+    const dir = pinnedPath(release)
+    const label = isPacked(release)
+      ? `${release.major} (release ${release.version})`
+      : `v${release.version}`
+    const major = isPacked(release) ? { major: release.major } : {}
     if (entry.bundleSha256 === null) {
       references.push({
         family: release.family,
         major: release.major,
         version: `v${release.version}`,
+        label,
+        path: dir,
         bundle: null,
         spec: specAt(release.family, release.major, release.tag, entry.path),
         examples: [],
@@ -484,16 +524,15 @@ export function assembleSite(options: SiteOptions): SiteResult {
       newestProseByMajor.set(`${release.family}/${release.major}`, recorded)
       proseReleasesByFamily.set(release.family, [
         ...(proseReleasesByFamily.get(release.family) ?? []),
-        { version: release.version, tag: release.tag },
+        { version: release.version, tag: release.tag, ...major },
       ])
-      console.log(`  ✓ /${RESERVED_PATH}/${release.family}/v${release.version}/spec/ (prose only)`)
+      console.log(`  ✓ ${specPagePath(dir)} (prose only)`)
       continue
     }
 
-    const pinnedBytes = readCachedBundle(cacheDir, release.tag, entry.bundleSha256)
+    const pinnedBytes = readCachedBundle(cacheDir, release, entry.bundleSha256)
     if (pinnedBytes === null) throw unverified(release.tag)
     const fileName = `${release.family}.schema.json`
-    const dir = `${release.family}/v${release.version}`
 
     emit(`${dir}/${fileName}`, pinnedBytes)
     // Computed from the verified bytes, not copied from the ledger.
@@ -502,7 +541,8 @@ export function assembleSite(options: SiteOptions): SiteResult {
     // rule. `v2.*` holds every exact version of the major and its sidecar, and
     // never the alias: `/<family>/v2/` has a slash where the pattern has a dot.
     // An unreleased version matches too, but Pages serves every 404 `no-store`.
-    pinnedSources.add(`/${release.family}/${release.major}.*`)
+    // Nothing but packs is under `/releases/`, so one rule holds them all.
+    pinnedSources.add(pinnedSource(release))
     console.log(`  ✓ /${dir}/${fileName} (immutable)`)
     pinned += 1
 
@@ -510,6 +550,8 @@ export function assembleSite(options: SiteOptions): SiteResult {
       family: release.family,
       major: release.major,
       version: `v${release.version}`,
+      label,
+      path: dir,
       // The verified bytes this path serves; prose and examples at the tag.
       bundle: pinnedBytes.toString('utf8'),
       spec: specAt(release.family, release.major, release.tag, entry.path),
@@ -527,6 +569,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
       {
         version: release.version,
         tag: release.tag,
+        ...major,
         url: pinnedUrl(release),
         sha256: entry.bundleSha256,
       },
@@ -537,33 +580,39 @@ export function assembleSite(options: SiteOptions): SiteResult {
   // Interface schemas, each from its own family's archive. An `$id` serves the
   // newest release that published it, so it resolves for as long as any does.
   // ---------------------------------------------------------------------------
-  const interfacesByTag = new Map<string, readonly InterfaceSchema[]>()
+  /** By `pinnedPath`: the specifications of a pack share its tag. */
+  const interfacesByPath = new Map<string, readonly InterfaceSchema[]>()
   const interfaceAliases = new Map<string, InterfaceAlias>()
   /** Content-Type rules: an address with no extension has no type of its own. */
   const typeRules = new Map<string, HeaderRule>()
 
   for (const recorded of releases) {
-    const { tag, family, major, version } = recorded.release
+    const { release } = recorded
+    const { tag, family, major } = release
     const schemas = releasedInterfaces(repoRoot, recorded)
     if (schemas.length === 0) continue
-    interfacesByTag.set(tag, schemas)
-    pinnedSources.add(`/${family}/${major}.*`)
+    interfacesByPath.set(pinnedPath(release), schemas)
+    pinnedSources.add(pinnedSource(release))
     for (const schema of schemas) {
-      const bytes = readCachedInterface(cacheDir, tag, schema)
+      const bytes = readCachedInterface(cacheDir, release, schema)
       if (bytes === null) throw unverified(tag)
       const path = servedPath(schema.url)
       emit(path, bytes)
       emit(`${path}.sha256`, checksumFile(sha256(bytes), basename(path)))
       interfaceAliases.set(schema.id, { family, major, tag, schema, bytes })
+      if (!isPacked(release)) continue
+      // One rule for the name in every pack, as the alias has one below.
+      const source = `/${RELEASES_PATH}/*/${family}/${interfaceName(schema.file)}`
+      typeRules.set(source, { source, headers: [SCHEMA_TYPE] })
     }
-    console.log(`  ✓ /${family}/v${version}/ (${schemas.length} interface schema(s), immutable)`)
+    console.log(`  ✓ /${pinnedPath(release)}/ (${schemas.length} interface schema(s), immutable)`)
   }
 
   for (const [id, { family, major, tag, schema, bytes }] of interfaceAliases) {
     const path = servedPath(id)
     emit(path, bytes)
     cacheRules.push({ source: `/${path}`, headers: [REVALIDATE] })
-    // One rule for the `$id` and for every exact release of it. It stops at the
+    // One rule for the `$id` and for each release the family made by itself. It stops at the
     // name, so a checksum beside it keeps the type of a checksum.
     const source = `/${servedPath(interfaceUrl(family, `${major}*`, schema.file))}`
     typeRules.set(source, { source, headers: [SCHEMA_TYPE] })
@@ -577,6 +626,9 @@ export function assembleSite(options: SiteOptions): SiteResult {
   // tracking `main` automatically the moment a family is tagged.
   // ---------------------------------------------------------------------------
   const aliases: Alias[] = []
+
+  const requiresAt = (family: string, ref: string): LedgerEntry['requires'] =>
+    releases.find(({ release }) => release.tag === ref && release.family === family)?.entry.requires
 
   const writeAlias = (
     family: string,
@@ -594,7 +646,9 @@ export function assembleSite(options: SiteOptions): SiteResult {
       family,
       major,
       version: major,
-      requires: releases.find(({ release }) => release.tag === ref)?.entry.requires,
+      label: major,
+      path: `${family}/${major}`,
+      requires: requiresAt(family, ref),
       bundle: contents,
       spec: specAt(family, major, ref, dir),
       examples: examplesAt(family, major, ref, dir),
@@ -637,7 +691,9 @@ export function assembleSite(options: SiteOptions): SiteResult {
       family,
       major,
       version: major,
-      requires: releases.find(({ release }) => release.tag === ref)?.entry.requires,
+      label: major,
+      path: `${family}/${major}`,
+      requires: requiresAt(family, ref),
       bundle: null,
       spec,
       examples: [],
@@ -676,16 +732,17 @@ export function assembleSite(options: SiteOptions): SiteResult {
   // ---------------------------------------------------------------------------
   const inventoried = new Set<string>()
   for (const [family, versions] of [...versionsByFamily, ...proseReleasesByFamily]) {
+    const interfacesOf = ({ tag, version }: ProseRelease) =>
+      interfacesByPath.get(pinnedPath({ tag, family, version }))
     // Core has something to inventory only once a release carries an interface schema.
-    if (!versionsByFamily.has(family) && !versions.some(({ tag }) => interfacesByTag.has(tag)))
-      continue
+    if (!versionsByFamily.has(family) && !versions.some(interfacesOf)) continue
     emit(
       `${family}/versions.json`,
       canonicalJson({
         family,
         latest: versions.at(-1)?.version ?? null,
         versions: versions.map((version) => {
-          const interfaces = interfacesByTag.get(version.tag)
+          const interfaces = interfacesOf(version)
           if (interfaces === undefined) return { ...version }
           return {
             ...version,
@@ -786,8 +843,8 @@ export function assembleSite(options: SiteOptions): SiteResult {
     `${a.family}/${a.version}`.localeCompare(`${b.family}/${b.version}`),
   )
   for (const target of rendered) {
-    const base = `${RESERVED_PATH}/${target.family}/${target.version}`
-    const prosePath = target.spec === null ? null : `/${base}/spec/`
+    const base = `${RESERVED_PATH}/${target.path}`
+    const prosePath = target.spec === null ? null : specPagePath(target.path)
     const context: ProseContext | null =
       target.spec === null
         ? null
@@ -803,16 +860,16 @@ export function assembleSite(options: SiteOptions): SiteResult {
       emit(
         `${base}/spec/index.html`,
         page(
-          `${target.family} ${target.version} specification`,
+          `${target.family} ${target.label} specification`,
           [
             `<p class="muted">${link(`/${RESERVED_PATH}/`, 'Reference')} / ${escapeHtml(target.family)} ` +
-              `/ ${escapeHtml(target.version)}</p>`,
+              `/ ${escapeHtml(target.label)}</p>`,
             renderProse(target.spec, context, `${target.family}/${target.major}/spec.md`),
             `<footer>${link(proseUrl(target.dir, target.ref), 'Source')}</footer>`,
           ].join('\n'),
           {
             path: `/${base}/spec/`,
-            description: specDescription(target.family, target.version),
+            description: specDescription(target.family, target.label),
           },
         ),
       )
@@ -824,10 +881,10 @@ export function assembleSite(options: SiteOptions): SiteResult {
       emit(
         `${base}/spec/index.html`,
         page(
-          `${target.family} ${target.version} specification`,
+          `${target.family} ${target.label} specification`,
           [
             `<p class="muted">${link(`/${base}/`, 'Reference')} / ${escapeHtml(target.family)} ` +
-              `/ ${escapeHtml(target.version)}</p>`,
+              `/ ${escapeHtml(target.label)}</p>`,
             renderProse(target.spec, context, `${target.family}/${target.major}/spec.md`),
             `<footer>${link(`/${base}/`, 'Field reference')} · ` +
               `${link(schemaPath, 'JSON Schema')} · ` +
@@ -835,7 +892,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
           ].join('\n'),
           {
             path: `/${base}/spec/`,
-            description: specDescription(target.family, target.version),
+            description: specDescription(target.family, target.label),
           },
         ),
       )
@@ -846,11 +903,11 @@ export function assembleSite(options: SiteOptions): SiteResult {
       emit(`${base}/examples/index.html`, renderExamples(target, base, schemaPath))
     }
 
-    const model = buildReference(JSON.parse(target.bundle) as Json, target.family, target.version)
+    const model = buildReference(JSON.parse(target.bundle) as Json, target.family, target.label)
     emit(
       `${base}/index.html`,
       page(
-        `${model.title} (${target.version})`,
+        `${model.title} (${target.label})`,
         renderReference(model, {
           schemaPath,
           prosePath,
@@ -861,7 +918,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
         {
           path: `/${base}/`,
           description:
-            `A field-by-field reference for the ${target.family} ${target.version} JSON Schema, ` +
+            `A field-by-field reference for the ${target.family} ${target.label} JSON Schema, ` +
             'generated from the bundle it describes.',
         },
       ),
@@ -929,8 +986,9 @@ export function assembleSite(options: SiteOptions): SiteResult {
  * Rewrite a relative link out of `spec.md` into one this origin can serve.
  *
  * Three shapes, and a fourth that fails the build. Another family's prose
- * becomes a link into its own rendered page at the same version, so a reader
- * following a cross-family citation stays on the site. Everything else inside
+ * becomes a link into its own rendered page at the version this release was
+ * built against, which is the same pack's in a pack, so a reader following a
+ * cross-family citation stays on the site. Everything else inside
  * the repository becomes a blob URL at the ref being described, so it resolves
  * to what this page describes rather than to `main`. A target that matches
  * neither throws: `check:links` exists because a citation that still looks like
@@ -950,18 +1008,20 @@ function linkResolver(
 
     if (link.family !== null) {
       const { family } = link
-      const pinned = target.requires?.[family]
+      const required = target.requires?.[family]
+      // A pack holds more than a family requires, each at the pack's own version.
+      const pinned = required ?? parsePackTag(target.ref)
       const peer =
-        pinned !== undefined
+        pinned !== null
           ? rendered.find((r) => r.family === family && r.version === `v${pinned}`)
           : target.ref === 'main'
             ? rendered.find((r) => r.family === family && r.version === workingMajors.get(family))
             : rendered.find((r) => r.family === family && r.ref === target.ref)
-      if (pinned !== undefined && peer?.spec == null)
+      if (required !== undefined && peer?.spec == null)
         throw new Error(
-          `${target.ref}: missing reference for pinned dependency ${family}/v${pinned}`,
+          `${target.ref}: missing reference for pinned dependency ${family}/v${required}`,
         )
-      if (peer !== undefined) return `${specPagePath(family, peer.version)}${link.suffix}`
+      if (peer !== undefined) return `${specPagePath(peer.path)}${link.suffix}`
     }
 
     return blobUrl(target.ref, link)
@@ -984,10 +1044,10 @@ function renderExamples(target: ReferenceTarget, base: string, schemaPath: strin
   )
 
   return page(
-    `${target.family} ${target.version} examples`,
+    `${target.family} ${target.label} examples`,
     [
       `<p class="muted">${link(`/${base}/`, 'Reference')} / ${escapeHtml(target.family)} ` +
-        `/ ${escapeHtml(target.version)}</p>`,
+        `/ ${escapeHtml(target.label)}</p>`,
       `<h1>${escapeHtml(target.family)} examples</h1>`,
       '<p class="lead">Every example below is validated against the schema on this page ' +
         'in CI, so an example that does not validate fails the build rather than shipping.</p>',
@@ -1002,7 +1062,7 @@ function renderExamples(target: ReferenceTarget, base: string, schemaPath: strin
     {
       path: `/${base}/examples/`,
       description:
-        `Example ${target.family} ${target.version} documents, each validated against ` +
+        `Example ${target.family} ${target.label} documents, each validated against ` +
         'its JSON Schema in CI.',
     },
   )
@@ -1014,15 +1074,13 @@ function renderReferenceIndex(rendered: readonly ReferenceTarget[]): string {
     .map((target) => {
       // A prose-only target has no field reference page to name it; its row
       // points at the specification instead.
-      const home =
-        target.schemaPath === null
-          ? `/${RESERVED_PATH}/${target.family}/${target.version}/spec/`
-          : `/${RESERVED_PATH}/${target.family}/${target.version}/`
+      const base = `/${RESERVED_PATH}/${target.path}/`
+      const home = target.schemaPath === null ? specPagePath(target.path) : base
       return (
         `<tr><td>${link(home, target.family)}</td>` +
-        `<td><code>${escapeHtml(target.version)}</code></td>` +
-        `<td>${target.spec === null ? '<span class="muted">—</span>' : link(`/${RESERVED_PATH}/${target.family}/${target.version}/spec/`, 'specification')}</td>` +
-        `<td>${target.examples.length === 0 ? '<span class="muted">—</span>' : link(`/${RESERVED_PATH}/${target.family}/${target.version}/examples/`, `${target.examples.length}`)}</td>` +
+        `<td><code>${escapeHtml(target.label)}</code></td>` +
+        `<td>${target.spec === null ? '<span class="muted">—</span>' : link(specPagePath(target.path), 'specification')}</td>` +
+        `<td>${target.examples.length === 0 ? '<span class="muted">—</span>' : link(`${base}examples/`, `${target.examples.length}`)}</td>` +
         `<td>${target.schemaPath === null ? '<span class="muted">—</span>' : link(target.schemaPath, 'schema')}</td></tr>`
       )
     })
@@ -1454,7 +1512,7 @@ function renderProseFamilyIndex(
     .map((release) =>
       [
         '<tr>',
-        `<td>${link(`/${RESERVED_PATH}/${family}/v${release.version}/spec/`, release.version)}</td>`,
+        `<td>${link(specPagePath(pinnedPath({ ...release, family })), release.version)}</td>`,
         `<td><code>${escapeHtml(release.tag)}</code></td>`,
         '</tr>',
       ].join(''),

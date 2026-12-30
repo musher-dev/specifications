@@ -9,8 +9,15 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { discoverKinds, familyPaths, REPO_ROOT } from '../lib/layout.ts'
+import { aliasUrl, stampId } from '../publication/releases.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
-import { buildBundle, ensureBundleFile, familyBundle, pinnedBundle } from './bundle.ts'
+import {
+  buildBundle,
+  ensureBundleFile,
+  familyBundle,
+  packedBundle,
+  pinnedBundle,
+} from './bundle.ts'
 import { fsReader, gitReader } from './sources.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
@@ -131,6 +138,17 @@ describe('the command line', () => {
     expect(pinned.stdout).toBe(pinnedBundle(family, version) as string)
 
     expect(run('--stdout', `${family.name}/${family.major}`, '--version', '99.0.0').status).toBe(2)
+  })
+})
+
+describe('packedBundle', () => {
+  test('is named by the pack, whatever major the family is at', () => {
+    const { family } = sources()
+    const packed = packedBundle(family, '3.0.0') as string
+    expect(JSON.parse(packed).$id).toBe(
+      'https://specifications.musher.dev/releases/v3.0.0/component/component.schema.json',
+    )
+    expect(stampId(packed, aliasUrl('component', 'v1'))).toBe(buildBundle(family) as string)
   })
 })
 

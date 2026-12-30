@@ -8,6 +8,7 @@ import type { FetchLike } from '../publication/github.ts'
 import { assembleSite } from '../publication/site.ts'
 import type { FixtureRepo } from '../testing/fixture.ts'
 import { declareInterfaces, releaseAgentWith, releaseCoreWith } from '../testing/interfaces.ts'
+import { releaseAgentMajorInPack, releaseBeforePacks, releaseFirstPack } from '../testing/pack.ts'
 import { pipelineTemplate } from '../testing/template.ts'
 import { verifyLive } from './verify-live.ts'
 
@@ -90,6 +91,79 @@ describe('verifyLive', () => {
       true,
     )
     expect(result.failures.every((f) => f.includes('HTTP 404'))).toBe(true)
+  })
+})
+
+describe('verifyLive, for packs', () => {
+  const packTemplate = pipelineTemplate(async (p) => {
+    releaseBeforePacks(p)
+    releaseFirstPack(p)
+    releaseAgentMajorInPack(p)
+    await p.fetch()
+    assembleSite({ repoRoot: p.fx.root, siteDir: join(p.fx.root, 'site') })
+  })
+
+  async function deployedPacks() {
+    const fx = (await packTemplate()).fx
+    repo = fx
+    return { fx, site: join(fx.root, 'site') }
+  }
+
+  test('a faithful deploy answers at every address, old and new, in the order of the ledger', async () => {
+    const { fx, site } = await deployedPacks()
+    const serve = origin(site)
+    let inFlight = 0
+    let most = 0
+    const result = await verifyLive(fx.root, {
+      origin: ORIGIN,
+      delayMs: 0,
+      fetch: async (url, init) => {
+        inFlight += 1
+        most = Math.max(most, inFlight)
+        // The later a URL is asked for, the sooner it answers.
+        await Bun.sleep(20 - inFlight)
+        inFlight -= 1
+        return serve(url, init)
+      },
+    })
+    expect(result.failures).toEqual([])
+    expect(most).toBe(16)
+    const paths = result.checked.map((url) => new URL(url).pathname)
+    expect(paths.filter((path) => !path.endsWith('.sha256'))).toEqual([
+      '/agent/v2.1.0/agent.schema.json',
+      '/releases/v2.20.0/agent/agent.schema.json',
+      '/releases/v3.0.0/agent/agent.schema.json',
+      '/component/v2.1.0/component.schema.json',
+      '/releases/v2.20.0/component/component.schema.json',
+      '/releases/v3.0.0/component/component.schema.json',
+      '/agent/v2/agent.schema.json',
+      '/agent/v3/agent.schema.json',
+      '/component/v2/component.schema.json',
+      '/agent/v2.1.0/agent-context',
+      '/releases/v2.20.0/agent/agent-context',
+      '/releases/v3.0.0/agent/agent-context',
+      '/core/v2.1.0/registry/terms',
+      '/releases/v2.20.0/core/registry/terms',
+      '/releases/v3.0.0/core/registry/terms',
+      '/agent/v2/agent-context',
+      '/agent/v3/agent-context',
+      '/core/v2/registry/terms',
+    ])
+    expect(paths.filter((path) => path.endsWith('.sha256'))).toHaveLength(12)
+  })
+
+  test('every address that fails is reported', async () => {
+    const { fx, site } = await deployedPacks()
+    rmSync(join(site, 'releases'), { recursive: true })
+    const result = await verifyLive(fx.root, {
+      origin: ORIGIN,
+      fetch: origin(site),
+      attempts: 1,
+      delayMs: 0,
+    })
+    // Two packs, each with two bundles and two interface schemas, and their checksums.
+    expect(result.failures).toHaveLength(2 * 4 * 2)
+    expect(result.failures.every((failure) => failure.includes(`${ORIGIN}/releases/v`))).toBe(true)
   })
 })
 

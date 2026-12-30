@@ -119,7 +119,7 @@ const ENTRY_KEYS = new Set(['path', 'tree', 'bundleSha256', 'requires'])
 const PACKED_KEYS = new Set(['path', 'tree', 'bundleSha256', 'major', 'changedIn', 'applies'])
 
 /** The packs a ledger records: none before version 3. */
-function packsOf(ledger: Ledger): Packs {
+export function packsOf(ledger: Ledger): Packs {
   return ledger.version === 3 ? ledger.packs : {}
 }
 

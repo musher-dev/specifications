@@ -5,7 +5,8 @@
  * Each is served at its `$id` and at the exact version, from the archive of the
  * family's own release. A kind family's archive also carries the interfaces of
  * each family it depends on, which are that family's to serve, so only the ones
- * at the archive's own root are read here.
+ * at the archive's own root are read here. A pack's archive holds each
+ * specification's once, in that specification's directory.
  *
  * What a release published is read from the tree the ledger records for it. The
  * ledger holds no hash of an archive, so that tree is what an archive's members
@@ -27,11 +28,12 @@ import {
   isObject,
   type Json,
   LEDGER_FILE,
+  packArchiveDir,
   releaseDirPaths,
   requireTreeAtRef,
 } from '../lib/layout.ts'
 import type { RecordedRelease } from './ledger.ts'
-import { type Release, sha256 } from './releases.ts'
+import { isPacked, pinnedInterfaceUrl, type Release, sha256 } from './releases.ts'
 
 /** One interface schema, as one release published it. */
 export interface InterfaceSchema {
@@ -89,7 +91,7 @@ export function releasedInterfaces(
     return {
       file,
       id,
-      url: interfaceUrl(family, `v${version}`, file),
+      url: pinnedInterfaceUrl(release, file),
       title: typeof doc.title === 'string' ? doc.title : file,
       description: typeof doc.description === 'string' ? doc.description : '',
       sha256: sha256(bytes),
@@ -99,15 +101,18 @@ export function releasedInterfaces(
 }
 
 /**
- * The interface schemas in a release's archive, keyed by `file`. Throws unless
+ * A specification's interface schemas in its release's archive, keyed by `file`. Throws unless
  * they are the `published` ones and no others, byte for byte.
  */
 export function archivedInterfaces(
   archive: Buffer,
-  release: Pick<Release, 'family' | 'major'>,
+  release: Pick<Release, 'tag' | 'family' | 'major'>,
   published: readonly InterfaceSchema[],
 ): Map<string, Buffer> {
-  const members = releaseDirPaths(`${release.family}-${release.major}`).interfaces
+  const root = isPacked(release)
+    ? packArchiveDir(release.family)
+    : `${release.family}-${release.major}`
+  const members = releaseDirPaths(root).interfaces
   const scratch = mkdtempSync(join(tmpdir(), 'musher-archive-'))
   try {
     const tar = spawnSync('tar', ['-xzf', '-', '-C', scratch, members], { input: archive })
@@ -115,11 +120,11 @@ export function archivedInterfaces(
     if (tar.status !== 0) {
       throw new Error(`cannot read ${members}/ in its archive: ${tar.stderr.toString().trim()}`)
     }
-    const root = join(scratch, members)
+    const dir = join(scratch, members)
     const found = new Map(
-      filesUnder(root)
+      filesUnder(dir)
         .filter(isSchema)
-        .map((path) => [relative(root, path), readFileSync(path)] as const),
+        .map((path) => [relative(dir, path), readFileSync(path)] as const),
     )
     for (const file of new Set([...published.map((schema) => schema.file), ...found.keys()])) {
       const inTree = published.find((schema) => schema.file === file)?.sha256 ?? '<absent>'

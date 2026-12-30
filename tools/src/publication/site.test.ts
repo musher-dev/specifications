@@ -16,7 +16,7 @@ import { gitReader } from '../schema/sources.ts'
 import { readSite, servedPaths, siteFixtures, thrown } from '../testing/site.ts'
 import { cachedBundlePath, fetchReleases } from './fetch.ts'
 import { LEDGER_FILE, type LedgerEntry, readLedger, serializeLedger } from './ledger.ts'
-import { aliasUrl, sha256, stampId } from './releases.ts'
+import { aliasUrl, parseReleaseTag, type Release, sha256, stampId } from './releases.ts'
 import { assembleSite } from './site.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
@@ -296,7 +296,10 @@ describe('assembleSite', () => {
 
   test('a cached bundle that no longer hashes to the ledger is a miss', async () => {
     const fx = await released()
-    writeFileSync(cachedBundlePath(p().cacheDir, 'component/v1.0.0'), '{"tampered":true}\n')
+    writeFileSync(
+      cachedBundlePath(p().cacheDir, parseReleaseTag('component/v1.0.0') as Release),
+      '{"tampered":true}\n',
+    )
     expect(() => assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })).toThrow(
       /task site:fetch/,
     )
@@ -353,7 +356,7 @@ describe('assembleSite', () => {
     fx.tag('component/v1.0.0')
     // This tooling would not stage a release at a path it does not build from,
     // so seed the cache with the verified bytes the release would have carried.
-    const cached = cachedBundlePath(p().cacheDir, 'component/v1.0.0')
+    const cached = cachedBundlePath(p().cacheDir, parseReleaseTag('component/v1.0.0') as Release)
     mkdirSync(dirname(cached), { recursive: true })
     writeFileSync(cached, pinned)
 

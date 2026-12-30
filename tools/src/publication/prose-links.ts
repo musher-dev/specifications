@@ -12,6 +12,7 @@
  */
 import { REPO_URL, specFamily } from '../lib/layout.ts'
 import { siteUrl } from '../render/html.ts'
+import { parsePackTag, pinnedPath, releaseTag } from './releases.ts'
 
 /**
  * The site's top-level path for the rendered specifications and references, and
@@ -58,9 +59,12 @@ export function repoTarget(file: string, href: string): RepoTarget {
   }
 }
 
-/** The site's path for one rendered specification. `version` is `v2` or `v2.1.0`. */
-export function specPagePath(family: string, version: string): string {
-  return `/${RESERVED_PATH}/${family}/${version}/spec/`
+/**
+ * The site's path for one rendered specification. `path` is where the version it
+ * describes is served: `component/v2`, or the `pinnedPath` of a release.
+ */
+export function specPagePath(path: string): string {
+  return `/${RESERVED_PATH}/${path}/spec/`
 }
 
 /** A file or directory of this repository on GitHub, at one ref. */
@@ -73,7 +77,10 @@ export interface LinkSource {
   /** Repo-relative path of the file the text was read from. */
   readonly file: string
   readonly tag: string
-  /** Exact versions by family: the release's own, and each one it requires. */
+  /**
+   * Exact versions by family: the release's own, and each one it requires. For a
+   * pack, its own version for each specification in it.
+   */
   readonly versions: Readonly<Record<string, string>>
 }
 
@@ -95,18 +102,17 @@ export function linkTargets(text: string): string[] {
  * The text as an archive carries it: every relative link a full URL.
  *
  * A specification the release was built against becomes the site's page for that
- * version. Any other file is on GitHub, at the release's tag.
+ * version, and one in the same pack the page of that pack. Any other file is on GitHub, at the release's tag.
  */
 export function releasedText(text: string, source: LinkSource): string {
   return text.replace(CODE_OR_TARGET, (whole, _indent, _fence, _ticks, href?: string) => {
     if (href === undefined || staysAsWritten(href)) return whole
     const target = repoTarget(source.file, href)
     const version = target.family === null ? undefined : source.versions[target.family]
-    const url =
-      target.family !== null && version !== undefined
-        ? `${siteUrl(specPagePath(target.family, `v${version}`))}${target.suffix}`
-        : blobUrl(source.tag, target)
-    return `](${url}`
+    if (target.family === null || version === undefined) return `](${blobUrl(source.tag, target)}`
+    const { family } = target
+    const tag = parsePackTag(source.tag) === null ? releaseTag(family, version) : source.tag
+    return `](${siteUrl(specPagePath(pinnedPath({ tag, family, version })))}${target.suffix}`
   })
 }
 

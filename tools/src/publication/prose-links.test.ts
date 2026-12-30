@@ -36,6 +36,14 @@ describe('releasedText', () => {
     )
   })
 
+  test('links a specification of the same pack to that pack’s page', () => {
+    const packed = { ...source, tag: 'v3.0.0', versions: { core: '3.0.0', component: '3.0.0' } }
+    expect(releasedText('[core](../core/spec.md#envelope) [ADR](a.md)', packed)).toBe(
+      `[core](${SITE}/reference/releases/v3.0.0/core/spec/#envelope) ` +
+        `[ADR](${BLOB}/v3.0.0/${COMPONENT.dir}/a.md)`,
+    )
+  })
+
   test('links a specification the release does not require to GitHub at the tag', () => {
     expect(released('[blueprint](../blueprint/spec.md#nodes)')).toBe(
       `[blueprint](${BLOB}/component/v2.1.0/${familyPaths('blueprint', 'v2').spec}#nodes)`,

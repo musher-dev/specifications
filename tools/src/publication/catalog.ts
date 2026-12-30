@@ -23,7 +23,6 @@
 import { existsSync } from 'node:fs'
 import {
   bundleUrl,
-  CORE_FAMILY,
   discoverKinds,
   inRepo,
   isObject,
@@ -32,6 +31,7 @@ import {
   REPO_ROOT,
   readJson,
 } from '../lib/layout.ts'
+import { isCore, parseReleaseTag } from './releases.ts'
 
 /**
  * Glob patterns an editor uses to bind a family's schema to a file.
@@ -85,21 +85,25 @@ const TITLE: Record<string, string> = {
   model: 'Musher Model Document',
 }
 
-const RELEASE_TAG = /^([a-z][a-z0-9-]*)\/v(\d+)\.\d+\.\d+$/
-
 /** Kind family name to the majors the ledger records a release of. */
 function releasedMajors(repoRoot: string): Map<string, Set<number>> {
   const out = new Map<string, Set<number>>()
   const path = inRepo(repoRoot, LEDGER_FILE)
   if (!existsSync(path)) return out
   const ledger = readJson(path)
-  const releases = isObject(ledger) && isObject(ledger.releases) ? ledger.releases : {}
-  for (const tag of Object.keys(releases)) {
-    const match = RELEASE_TAG.exec(tag)
-    if (match?.[1] === undefined || match[1] === CORE_FAMILY) continue
-    const majors = out.get(match[1]) ?? new Set<number>()
-    majors.add(Number(match[2]))
-    out.set(match[1], majors)
+  if (!isObject(ledger)) return out
+  const add = (family: string, major: string): void => {
+    if (isCore(family)) return
+    out.set(family, (out.get(family) ?? new Set<number>()).add(Number(major.slice(1))))
+  }
+  for (const tag of Object.keys(isObject(ledger.releases) ? ledger.releases : {})) {
+    const release = parseReleaseTag(tag)
+    if (release !== null) add(release.family, release.major)
+  }
+  // A pack says the major of each family in it, which its own version does not.
+  for (const pack of Object.values(isObject(ledger.packs) ? ledger.packs : {})) {
+    for (const [family, held] of Object.entries(isObject(pack) ? pack : {}))
+      if (isObject(held) && typeof held.major === 'string') add(family, held.major)
   }
   return out
 }

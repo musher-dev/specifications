@@ -17,10 +17,12 @@ import {
   CORE_FAMILY,
   canonicalJson,
   inRepo,
+  interfaceName,
   isObject,
   type Json,
   RELEASE_PLEASE_MANIFEST_FILE,
   readJson,
+  SCHEMA_ORIGIN,
 } from '../lib/layout.ts'
 
 /**
@@ -117,6 +119,11 @@ export function packTag(version: string): string {
   return `v${version}`
 }
 
+/** Whether a tag published a specification in a pack rather than on its own. */
+export function isPacked(release: Pick<Release, 'tag'>): boolean {
+  return parsePackTag(release.tag) !== null
+}
+
 /** Whether a family is the schema-less base family (docs/adr/0022). */
 export function isCore(family: string): boolean {
   return family === CORE_FAMILY
@@ -155,9 +162,30 @@ export function discoverReleases(repoRoot: string): Release[] {
   return releases.sort(compareReleases)
 }
 
+/** The site's top-level path for packs, and so one a family may not be named after. */
+export const RELEASES_PATH = 'releases'
+
+/** What the address and the assets of a release are named from. */
+export type ReleaseName = Pick<Release, 'tag' | 'family' | 'version'>
+
+/**
+ * The path one release of a specification has on the site for good, with no slash
+ * at either end. A pack's version comes after a word that says it is a release,
+ * because `/agent/v3.1.0/` would read as a version of agent (docs/adr/0091 §7).
+ */
+export function pinnedPath(release: ReleaseName): string {
+  const { family, version } = release
+  return isPacked(release) ? `${RELEASES_PATH}/v${version}/${family}` : `${family}/v${version}`
+}
+
 /** The URL a release's bundle is served from, and its own canonical `$id`. */
-export function pinnedUrl(release: Pick<Release, 'family' | 'version'>): string {
-  return bundleUrl(release.family, `v${release.version}`)
+export function pinnedUrl(release: ReleaseName): string {
+  return `${SCHEMA_ORIGIN}/${pinnedPath(release)}/${assetNames(release).bundle}`
+}
+
+/** The URL a release's own copy of an interface schema is served from. */
+export function pinnedInterfaceUrl(release: ReleaseName, file: string): string {
+  return `${SCHEMA_ORIGIN}/${pinnedPath(release)}/${interfaceName(file)}`
 }
 
 /** The moving major-version alias URL. */
@@ -165,14 +193,17 @@ export function aliasUrl(family: string, major: string): string {
   return bundleUrl(family, major)
 }
 
-/** The asset names a release carries, by convention rather than by record. */
-export function assetNames(release: Pick<Release, 'family' | 'version'>): {
+/**
+ * The asset names a release carries, by convention rather than by record. A pack
+ * has a bundle for each family, and one archive (docs/adr/0091 §6).
+ */
+export function assetNames(release: ReleaseName): {
   readonly bundle: string
   readonly archive: string
 } {
   return {
     bundle: `${release.family}.schema.json`,
-    archive: `${release.family}-v${release.version}.tar.gz`,
+    archive: `${isPacked(release) ? 'specifications-pack' : release.family}-v${release.version}.tar.gz`,
   }
 }
 
