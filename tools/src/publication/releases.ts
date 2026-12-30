@@ -1,10 +1,11 @@
 /**
  * What a release is called, where it is served, and the identity it carries.
  *
- * A release is a tag, `<family>/v<MAJOR>.<MINOR>.<PATCH>`, and nothing else is.
- * Its bytes are the immutable GitHub release asset attached to that tag, which
- * `published.json` pins by hash (docs/adr/0023); this module holds only the
- * naming both sides agree on.
+ * A release is a tag, and nothing else is: `<family>/v<MAJOR>.<MINOR>.<PATCH>` for
+ * one family, or `v<MAJOR>.<MINOR>.<PATCH>` for a pack of every specification
+ * (docs/adr/0091 §1). Its bytes are the immutable GitHub release asset attached
+ * to that tag, which `published.json` pins by hash (docs/adr/0023); this module
+ * holds only the naming both sides agree on.
  *
  * NON-NORMATIVE, like everything under tools/.
  */
@@ -62,17 +63,21 @@ export function releasedManifestVersion(
   return `v${version.split('.')[0]}` === major ? version : null
 }
 
-/** Release tags are `<family>/v<MAJOR>.<MINOR>.<PATCH>` and nothing else. */
+/** The tag of one family's release: `<family>/v<MAJOR>.<MINOR>.<PATCH>` and nothing else. */
 const RELEASE_TAG = /^(?<family>[a-z][a-z0-9-]*)\/v(?<version>\d+\.\d+\.\d+)$/
+/** The tag of a pack: `v<MAJOR>.<MINOR>.<PATCH>` and nothing else. */
+const PACK_TAG = /^v(?<version>\d+\.\d+\.\d+)$/
 const VERSION = /^\d+\.\d+\.\d+$/
 
+/** One specification as one tag published it. */
 export interface Release {
-  /** The tag verbatim, e.g. `component/v2.0.0`. */
+  /** The tag verbatim, e.g. `component/v2.0.0`, or `v2.20.0` for a pack. */
   readonly tag: string
+  /** `core`, or a family. */
   readonly family: string
-  /** Major version the release belongs to, e.g. `v2`. */
+  /** The specification's own major, e.g. `v2`. The version of a pack does not say it. */
   readonly major: string
-  /** Exact version without the `v`, e.g. `1.2.0`. */
+  /** Exact version without the `v`, e.g. `1.2.0`: the pack's, for one. */
   readonly version: string
 }
 
@@ -85,7 +90,10 @@ export function isVersion(value: string): boolean {
   return VERSION.test(value)
 }
 
-/** Parse a tag into a release, or null when it is not one of ours. */
+/**
+ * Parse a family's tag into its release, or null when it is not one. A pack's tag
+ * is not: what it holds, and at which majors, only the ledger says.
+ */
 export function parseReleaseTag(tag: string): Release | null {
   const match = RELEASE_TAG.exec(tag)
   const family = match?.groups?.family
@@ -97,6 +105,16 @@ export function parseReleaseTag(tag: string): Release | null {
 /** The tag a family version is released under. */
 export function releaseTag(family: string, version: string): string {
   return `${family}/v${version}`
+}
+
+/** The version a pack's tag names, or null when it is not one. */
+export function parsePackTag(tag: string): string | null {
+  return PACK_TAG.exec(tag)?.groups?.version ?? null
+}
+
+/** The tag a pack is released under. */
+export function packTag(version: string): string {
+  return `v${version}`
 }
 
 /** Whether a family is the schema-less base family (docs/adr/0022). */
@@ -121,7 +139,7 @@ export function compareReleases(a: Release, b: Release): number {
 }
 
 /**
- * Every release tag in the repository, oldest first within each family.
+ * Every family's release tag in the repository, oldest first within each family.
  *
  * Deliberately not routed through `discoverFamilies()`. A family retired from
  * the working tree still has tags, and a tag with no ledger entry is a failure

@@ -10,6 +10,8 @@ import {
   assetNames,
   compareVersions,
   isCore,
+  packTag,
+  parsePackTag,
   parseReleaseTag,
   pinnedUrl,
   stampId,
@@ -32,6 +34,16 @@ describe('parseReleaseTag', () => {
     })
     for (const tag of ['component/1.2.3', 'v1.2.3', 'component/v1.2', 'Component/v1.0.0']) {
       expect(parseReleaseTag(tag)).toBeNull()
+    }
+  })
+})
+
+describe('parsePackTag', () => {
+  test('reads v<X.Y.Z> and nothing else', () => {
+    expect(parsePackTag('v2.20.0')).toBe('2.20.0')
+    expect(packTag('2.20.0')).toBe('v2.20.0')
+    for (const tag of ['2.20.0', 'v2.20', 'v2.20.0-rc.1', 'component/v2.20.0', 'pack/v2.20.0']) {
+      expect(parsePackTag(tag)).toBeNull()
     }
   })
 })
