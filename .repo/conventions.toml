@@ -5,8 +5,8 @@
 # a family a later release adds is enforced too, and the upgrade that brings it
 # fixes or waives what it reports.
 #
-# Every waiver says why, links a public issue that tracks its removal, and
-# expires within 180 days; an expired waiver's findings come back.
+# There is no waiver today. One says why, links a public issue that tracks its
+# removal, and expires within 180 days; its findings then come back.
 schema_version = 1
 
 # The conventions profile for a specification repository. Its identity (name,
@@ -25,27 +25,9 @@ product = ""
 [layout.root_exceptions]
 tests = "The checks over every specification, and the one list of them: they judge specifications/, docs/ and tools/ alike, and this repository has no product directory to hold them."
 
-# Decision records here state status, date and relations in a header list that
-# `check:adr` checks and the index is built from.
-[[waivers]]
-requirement = "DEC-02"
-paths = ["docs/adr/*.md"]
-reason = "The records keep their status, date and relations in a header list, which check:adr checks in place of frontmatter."
-tracking = "https://github.com/musher-dev/specifications/issues/425"
-expires = "2027-06-20"
-
-# An accepted record is not edited. A record numbered 0088 or later is held to
-# both rules.
-[[waivers]]
-requirement = "DEC-06"
-paths = ["docs/adr/00[0-7][0-9]-*.md", "docs/adr/008[0-7]-*.md"]
-reason = "Records 0001 to 0087 were accepted before the rule applied here, and an accepted record is immutable."
-tracking = "https://github.com/musher-dev/specifications/issues/425"
-expires = "2027-06-20"
-
-[[waivers]]
-requirement = "DEC-05"
-paths = ["docs/adr/0052-workload-security-settings-from-an-allowlist.md"]
-reason = "Accepted before the rule applied here, and an accepted record is immutable."
-tracking = "https://github.com/musher-dev/specifications/issues/425"
-expires = "2027-06-20"
+# An accepted record is never edited (docs/adr/README.md). Records before 0088
+# were accepted without the sections the conventions now ask for, and every
+# record keeps its status, date and relations in a header list.
+[decisions]
+sections_since = "0088"
+metadata_checked_by = "task check:adr"
