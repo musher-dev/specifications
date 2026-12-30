@@ -164,9 +164,7 @@ jobs:
           find site -type f | sort
 
       # Every check here builds the bundles in memory from their schemas; none is
-      # committed (docs/adr/0023). The suite includes check:editions: a kind
-      # family release records the core release it was built against, and
-      # waits for core's releasable changes (docs/adr/0023 §5).
+      # committed (docs/adr/0023).
       # contracts:check and contracts:breaking are the interface gates the
       # conventions name (IFACE-12): check:schema, check:generated,
       # check:examples, check:docs, check:compat and check:compat:registry,

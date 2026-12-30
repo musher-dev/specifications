@@ -13,19 +13,23 @@ gets no more releases.
 
 ## Produces
 
-Each document format is a **family** with its own releases. `<family>` below is
+Each document format is a **family**. `<family>` below is
 `component`, `blueprint`, `listing`, `agent`, `desk`, `project`,
-`computer-template` or `model`, or `core`, the rules they all share
-([what each one describes](specifications/README.md#families)). `core` has no
-schema: it has only a release archive and a rendered specification.
+`computer-template` or `model`
+([what each one describes](specifications/README.md#families)). All of them are
+released together with `core`, the rules they share, as one
+[pack](docs/publication.md#from-commit-to-release), `vX.Y.Z`. `core` has no schema.
 
 | Output | Where | Use it to | Produced by |
 |---|---|---|---|
 | [Newest schema in a major](docs/using-schemas.md#which-url) | `https://specifications.musher.dev/<family>/v2/<family>.schema.json` | Check documents in an editor. It changes with each release | [`deploy.yml`](.github/workflows/deploy.yml) |
-| [Exact schema](docs/using-schemas.md#pinning) | `https://specifications.musher.dev/<family>/vX.Y.Z/<family>.schema.json`, with a `.sha256` beside it | Check documents in automation. It never changes | [`deploy.yml`](.github/workflows/deploy.yml) |
-| [Release archive](docs/publication.md#release-assets) | `<family>-vX.Y.Z.tar.gz` and `SHA256SUMS`, on the [GitHub release](https://github.com/musher-dev/specifications/releases) `<family>/vX.Y.Z` | Build a parser or validator, or work offline. It holds the specification, schema, examples, conformance cases and registries, and those of every family it depends on | [`release.yml`](.github/workflows/release.yml) |
-| [Rendered specification](https://specifications.musher.dev/reference/) | `https://specifications.musher.dev/reference/<family>/v2/spec/`, or `vX.Y.Z` in place of `v2` | Read the rules in a browser | [`deploy.yml`](.github/workflows/deploy.yml) |
+| [Exact schema](docs/using-schemas.md#pinning) | `https://specifications.musher.dev/releases/vX.Y.Z/<family>/<family>.schema.json`, with a `.sha256` beside it | Check documents in automation. It never changes | [`deploy.yml`](.github/workflows/deploy.yml) |
+| [Release archive](docs/publication.md#release-assets) | `specifications-pack-vX.Y.Z.tar.gz` and `SHA256SUMS`, on the [GitHub release](https://github.com/musher-dev/specifications/releases) `vX.Y.Z` | Build a parser or validator, or work offline. It holds the specification, schema, examples, conformance cases and registries of every family, and core's | [`release.yml`](.github/workflows/release.yml) |
+| [Rendered specification](https://specifications.musher.dev/reference/) | `https://specifications.musher.dev/reference/<family>/v2/spec/`, or `/reference/releases/vX.Y.Z/<family>/spec/` for one pack | Read the rules in a browser | [`deploy.yml`](.github/workflows/deploy.yml) |
 | [Indexes](docs/publication.md#what-the-site-serves) | `https://specifications.musher.dev/catalog.json`<br>`https://specifications.musher.dev/<family>/versions.json`<br>`https://specifications.musher.dev/published.json` | Find the schema for a file name, one family's releases, or every release | [`deploy.yml`](.github/workflows/deploy.yml) |
+
+Releases made before the first pack keep their own tags, `<family>/vX.Y.Z`, and
+their addresses ([Publication](docs/publication.md#family-tags)).
 
 Every push to `main` runs `release.yml`, which publishes any release that is due
 and then calls `deploy.yml` to update the site

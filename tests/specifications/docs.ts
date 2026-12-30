@@ -7,10 +7,9 @@
  * generated but committed, because they are read in the repository browser
  * where nothing builds (ADR 0021 §5). Each family version's `registry/`
  * projections are generated and committed too, because a release carries them
- * (ADR 0043), and each kind family's `dependencies.json`, because a commit that
- * moves a dependency must move it (ADR 0082). A committed copy is only worth reading if
- * it is current, so this regenerates each in memory and compares them with the
- * working tree. It writes nothing: `task docs` is the fix.
+ * (ADR 0043). A committed copy is only worth reading if it is current, so this
+ * regenerates each in memory and compares them with the working tree. It writes
+ * nothing: `task docs` is the fix.
  *
  * NON-NORMATIVE, like everything under tests/ and tools/.
  */
@@ -23,7 +22,6 @@ import {
   TRACEABILITY_FILE,
 } from '../../tools/src/lib/layout.ts'
 import { buildAdrIndex } from '../../tools/src/render/adr-index.ts'
-import { dependencyOutputs } from '../../tools/src/render/dependencies.ts'
 import { protocolOutputs } from '../../tools/src/render/protocols.ts'
 import { registryOutputs } from '../../tools/src/render/registry.ts'
 import { terminologyOutputs } from '../../tools/src/render/terminology.ts'
@@ -38,8 +36,6 @@ function generatedDocs(repoRoot: string): [string, () => string][] {
     [ADR_INDEX_FILE, () => buildAdrIndex(repoRoot)],
     ...terminologyOutputs(repoRoot),
     ...registryOutputs(repoRoot),
-    // Last: each hashes the files the ones above write.
-    ...dependencyOutputs(repoRoot),
   ]
 }
 
@@ -70,7 +66,7 @@ function main(): void {
   const failures = new Failures()
   for (const problem of staleDocs()) failures.add(problem)
   failures.report(
-    `${TRACEABILITY_FILE}, ${ADR_INDEX_FILE}, the terminology outputs, the registries and each dependencies.json are current.`,
+    `${TRACEABILITY_FILE}, ${ADR_INDEX_FILE}, the terminology outputs and the registries are current.`,
   )
 }
 

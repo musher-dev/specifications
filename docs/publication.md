@@ -1,21 +1,29 @@
 # Publication
 
-How a change on `main` becomes a released, immutable family version served at
+How a change on `main` becomes a released, immutable pack served at
 `https://specifications.musher.dev`. [Draft or released](#draft-or-released)
 and [Release assets](#release-assets) are for anyone reading or consuming a
 version. The rest describes the pipeline as it runs, for maintainers. The policy
 it implements lives in
 [Governance → Release process](governance.md#release-process), and the
 reasoning behind it lives in
-[ADR 0006](adr/0006-publication-from-tags.md) and
-[ADR 0023](adr/0023-published-bytes-are-immutable-release-assets.md).
+[ADR 0006](adr/0006-publication-from-tags.md),
+[ADR 0023](adr/0023-published-bytes-are-immutable-release-assets.md) and
+[ADR 0091](adr/0091-the-specifications-release-as-one-pack.md).
 
 ## From commit to release
 
-Each `specifications/families/<family>/` directory on `main` is a release-please
-package, and so is `specifications/core/`. It holds one major version, the one the title of its
-`spec.md` declares. The families that changed release together as one
-**set**, and each is tagged `<family>/v<MAJOR>.<MINOR>.<PATCH>`.
+Core and every family are released together, as one **pack**. A pack has one
+version, one tag, `v<MAJOR>.<MINOR>.<PATCH>`, one GitHub Release, one archive and
+one changelog. `specifications/` is the one release-please package. Each directory
+in it holds one major version, the one the title of its `spec.md` declares.
+
+<a id="family-tags"></a>**The family tags have ended.** Before the first pack, each
+family and core had releases of its own, tagged `<family>/v<X.Y.Z>`. Those releases
+and their addresses stay as they are, and no such tag is created again. A tool that
+looks for the newest `<family>/v*` tag finds the last one ever made, so it has to
+look for `v<X.Y.Z>`. The changelogs of those releases are the notes on their GitHub
+Releases, and the `CHANGELOG.md` beside each `spec.md` at their tags.
 
 ```mermaid
 sequenceDiagram
@@ -25,69 +33,62 @@ sequenceDiagram
     participant G as GitHub Releases
     participant S as The site
     M->>W: push
-    W->>P: 1. open or rebuild, one for the set
-    W->>P: 2. record the ledger entries
+    W->>P: 1. open or rebuild
+    W->>P: 2. record the ledger entry
     P->>M: 3. squash-merge on green
     M->>W: push
-    W->>G: 3. tag each family, create drafts
+    W->>G: 3. tag the pack, create a draft
     W->>W: 4. plan every unpublished tag
-    par each family
-        W->>G: 5 and 6. stage, attest, upload
-    end
-    W->>G: 7. publish immutable, dependencies first
+    W->>G: 5 and 6. stage, attest, upload
+    W->>G: 7. publish immutable
     W->>S: 8. deploy from the verified assets
 ```
 
 The numbers are the steps below, which give what each one checks.
 
 1. **Release pull request.** Every push to `main` runs `release.yml`.
-   release-please authenticates as the release GitHub App and opens or updates
-   one pull request, which releases every package that has releasable commits
-   ([ADR 0082](adr/0082-the-families-that-changed-release-as-one-set.md),
-   [CONTRIBUTING → Commit messages](../.github/CONTRIBUTING.md#commit-messages)).
-   It titles it `chore(release): release specifications from main` and signs it off
-   as the App. The App token matters here, because a push made with `GITHUB_TOKEN`
-   triggers no workflow, and a release pull request would then never report its
-   required checks.
+   release-please authenticates as the release GitHub App and, once a releasable
+   commit has changed a file under `specifications/`, opens or updates one pull
+   request
+   ([CONTRIBUTING → Commit messages](../.github/CONTRIBUTING.md#commit-messages)).
+   It titles it `chore(release): release <X.Y.Z>` and signs it off as the App.
+   The App token matters here, because a push made with `GITHUB_TOKEN` triggers no
+   workflow, and a release pull request would then never report its required checks.
    Every run also rebuilds that pull request while it is open, as one commit on
    the new `main`, even when its notes are unchanged (`always-update` in
    `.github/release-please/config.json`). Any push to `main` leaves it behind, and
-   no ruleset stops a branch that is behind from merging: a release merged that
-   way would carry a ledger entry for an older tree. So the run turns its
+   no ruleset stops a branch that is behind from merging: a pack merged that way
+   would carry a ledger entry for an older tree. So the run turns its
    auto-merge off first, and on again after step 2. Only the App may write
    `release-please--*` branches, so nobody else could bring it up to date. The
-   rebuild drops the branch's ledger commit, and step 2 records the entries again
-   on the new tree. The `release-hold` label holds the whole set.
-2. **Ledger entries.** Until its versions are recorded, the release pull request is
+   rebuild drops the branch's ledger commit, and step 2 records the entry again on
+   the new tree. The `release-hold` label keeps auto-merge off, so a person merges
+   that release. It stops no merge by hand. release-please puts it on each release
+   pull request it opens while `extra-label` in the same file names it.
+2. **Ledger entry.** Until its version is recorded, the release pull request is
    red: `task check:published` fails on a manifest version, other than `0.0.0`,
    that is neither tagged nor in `published.json`. The same `release.yml`
    run, in its `ledger` job after release-please, runs `task release:record`
    on the release branch
    ([ADR 0071](adr/0071-the-ledger-entry-is-recorded-by-the-release-workflow.md)).
-   For each manifest version that
-   has no tag yet, it inserts or updates the pending entry in `published.json`,
-   applying the [dependency gate](#the-dependency-gate). It then commits and pushes as the
-   App, with git hooks disabled (`-c core.hooksPath=/dev/null` and
+   It inserts or updates the pending pack in `published.json`, then commits and
+   pushes as the App, with git hooks disabled (`-c core.hooksPath=/dev/null` and
    `--no-verify`), so no hook runs while the App token is in scope. That push
    re-runs the required checks, and `task check:published` re-derives the entry
-   and fails if it is stale. A release the dependency gate holds, because a
-   family it needs is not in the set, is not a failure: the job records
-   nothing, passes, and says in a notice which families it waits for. The
-   release pull request stays red until then. If the job failed, dispatch
-   `release.yml` from `main`: it records the open release branch again.
+   and fails if it is stale. If the job failed, dispatch `release.yml` from `main`:
+   it records the open release branch again.
 3. **Tag and draft.** The release pull request squash-merges, once its required
-   checks pass on the tree step 2 recorded. release-please tags the merge commit
-   once for each family in the set, and creates a **draft** GitHub Release for
-   each. The tag is forced at merge because a draft would otherwise get its tag
-   only when published. release-please reads the versions from the merged pull
-   request's body, between its two `---` lines, so never rewrite that body by
-   hand: a body it cannot parse tags nothing.
+   checks pass on the tree step 2 recorded. release-please tags the merge commit,
+   and creates a **draft** GitHub Release for it. The tag is forced at merge because
+   a draft would otherwise get its tag only when published. release-please reads the
+   version from the merged pull request's title, and the notes from its body, between
+   the two `---` lines. Never edit either by hand: a title with no version, or a body
+   it cannot parse, tags nothing.
 4. **Plan.** `task release:plan` lists every tag the ledger records that has no
-   published release, whichever run tagged it, each after what it requires.
-5. **Stage.** Each release has an `artifacts` job of its own, side by side. It
-   refuses to continue unless immutable releases
-   are enabled on the repository. It checks out the tag and applies the **tag
-   guard**: on a push, the tag's commit must be an ancestor of the pushed commit
+   published release, whichever run tagged it.
+5. **Stage.** The `artifacts` job refuses to continue unless immutable
+   releases are enabled on the repository. It checks out the tag and applies the
+   **tag guard**: on a push, the tag's commit must be an ancestor of the pushed commit
    (`GITHUB_SHA`), because a later push may pick up the release an earlier merge
    tagged; on a dispatch, it must be an ancestor of `origin/main`. Either way the
    tag must be on the default branch. The job installs the Bun version named in
@@ -95,24 +96,23 @@ The numbers are the steps below, which give what each one checks.
    `task release:stage TAG=<tag>` on the tag's own tooling, which:
    - requires the tag's ledger entry to equal the entry in the default branch's
      ledger, read at `origin/main`, or at `BASE_LEDGER_REF` when that is set;
-   - requires `<tag>:<path>` to hash to the recorded `tree`;
-   - requires `examples/` at the tag for a kind family;
-   - runs the tagged core gate;
-   - rebuilds the pinned bundle and requires its SHA-256 to equal `bundleSha256`;
+   - reads core and every family again at the tag, and requires each one's tree,
+     major, `applies` and `changedIn` to be the recorded ones;
+   - rebuilds each family's pinned bundle and requires its SHA-256 to equal
+     `bundleSha256`;
    - stages the assets into `dist/release/`.
 6. **Attest and upload.** Every staged file gets a SLSA provenance attestation
    and is uploaded to the draft, `SHA256SUMS` last.
-7. **Publish immutable.** The `publish` job takes the releases tagged at one
-   commit together. It publishes none of them unless every draft holds the files
-   its family ships with the digests its `SHA256SUMS` names. It marks none as
-   latest, since every family shares the repository. It then reads each release
-   back and requires `immutable: true` and the assets the draft held. From here on, neither
-   the tag nor the assets can change. The run's summary says how long after the
-   merge the set was out.
+7. **Publish immutable.** The `publish` job publishes nothing unless the draft holds
+   the files a pack ships, with the digests its `SHA256SUMS` names. It marks a pack as
+   the latest release, and never a family's older one. It then reads the release
+   back and requires `immutable: true` and the assets the draft held. From here on,
+   neither the tag nor the assets can change. The run's summary says how long after
+   the merge the pack was out.
 8. **Deploy.** The last job of `release.yml` calls `deploy.yml`, which runs, in
    order, `task check:published`, `task site:fetch`, `task site:build`,
    `task site:deploy` and `task site:verify-live`. It runs on every push, after
-   any release that push cut, when the run was not cancelled and the `plan`,
+   any pack that push released, when the run was not cancelled and the `plan`,
    `artifacts` and `publish` jobs each succeeded or were skipped. A failed `release-please`
    job does not block it: nothing partial exists when release-please fails, so
    `main` still deploys, and the failure is reported red on its own job. Both
@@ -120,102 +120,78 @@ The numbers are the steps below, which give what each one checks.
    than `refs/heads/main`.
 
 <a id="a-new-major"></a>**A new major follows the version before it.** It replaces
-the current major in the family's directory, so its manifest key keeps the last
-`2.x` version. The commit that changes the title of `spec.md` to `version 3` is
-marked breaking, with `!` or a `BREAKING CHANGE:` footer, and release-please then
-proposes `3.0.0`. Recording and `task check:published` refuse a version of
-another major than the one the title declares, so a commit without the mark
-cannot release version 3's prose as `2.x`. Do not reset the key to `0.0.0`:
-release-please would then find no last release and read the family's whole
-history, old `Release-As:` footers included.
+the current major in the family's directory. The commit that changes the title of
+`spec.md` to `version 3` is marked breaking, with `!` or a `BREAKING CHANGE:` footer,
+and release-please then proposes a new major of the pack. The two rise together, and
+recording and `task check:published` refuse one without the other. They need not be
+the same number: a pack `3.0.0` may hold agent v3 beside component v2, and nothing
+may read a family's major from a pack's version. A new major of core comes with a new
+major of every family, in the same pack.
 
-**A new family starts at `0.0.0`**, the value every tool reads as "never
-released", and its package in `.github/release-please/config.json` carries
-`initial-version`. release-please proposes exactly that version first, whatever
-bump the commit types imply (only a `Release-As:` footer overrides it). Opening
-the release pull request still takes one releasable commit under the package's
-directory. After the first release the manifest carries the released version, and
-release-please bumps from it as usual. Each package also sets
-`bump-minor-pre-major` and `bump-patch-for-minor-pre-major`, which the
-engineering conventions require below `1.0.0` (REL-08); they never change the
-bump of a released major.
+**A new family is in the first pack after it merges**, and needs no configuration of
+its own in release-please. Its first `feat` commit makes that pack a minor one.
+
+`specifications` reads `0.0.0` in `.github/release-please/manifest.json` until the
+first pack, and every tool reads that value as "never released". release-please then
+proposes `initial-version` from `.github/release-please/config.json`, whatever bump
+the commits imply, with the notes of every commit since `bootstrap-sha`. From the
+second pack on it bumps from the version in the manifest, and reads neither.
+The conventions require `bump-minor-pre-major` and `bump-patch-for-minor-pre-major`
+beside a `0.0.0` (REL-08). They never change the bump of a released major.
 
 ### <a id="release-assets"></a>Release assets
 
 | Release | Assets |
 |---|---|
-| Every [kind family](../specifications/README.md#kind-family) | `<family>.schema.json`, `<family>-v<X.Y.Z>.tar.gz`, `SHA256SUMS` |
-| Core | `core-v<X.Y.Z>.tar.gz`, `SHA256SUMS` |
+| A pack, `v<X.Y.Z>` | `specifications-pack-v<X.Y.Z>.tar.gz`, one `<family>.schema.json` for each [family](../specifications/README.md#families), `SHA256SUMS` |
+| A family before the first pack, `<family>/v<X.Y.Z>` | `<family>.schema.json`, `<family>-v<X.Y.Z>.tar.gz`, `SHA256SUMS` |
+| Core before the first pack, `core/v<X.Y.Z>` | `core-v<X.Y.Z>.tar.gz`, `SHA256SUMS` |
 
 `<family>.schema.json` is the pinned bundle, carrying the exact-version `$id`.
 It holds the same bytes the site serves at the pinned URL. `SHA256SUMS` lists
 the other assets in `sha256sum` format, and one provenance attestation covers
-every file it lists. Releases published before
-[ADR 0037](adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)
-carry no `SHA256SUMS`, and each of their assets has its own attestation.
+every file it lists.
 
-Every archive unpacks into one top-level directory, `<family>-v<MAJOR>/`, such
-as `component-v2/`. A kind family archive's directory holds:
+A pack's archive holds this at its root:
 
-- the bundle, `spec.md`, `examples/` and `conformance/`;
-- from 2.1.0, `registry/`, with the family's requirement IDs and every
-  diagnostic code its documents may report, and `protocols/` for component or
-  `interfaces/` for blueprint, agent and, from 2.3.0, desk
-  ([ADR 0043](adr/0043-registries-are-released-data-interfaces.md));
-- each transitive dependency under its family name (`core/`, `component/`),
-  with specification, conformance corpus and fixture format, and examples,
-  registries, interfaces and protocols where present, all read from that
-  dependency's exact tag;
-- each schema dependency's bundle, taken from its verified published asset,
-  never rebuilt with the consuming release's tooling;
-- `LICENSE` and `NOTICE`;
-- `specification.json`, which names the tag, the commit and exact direct
-  dependencies and the complete dependency closure, including tags, commits,
-  tree identities and bundle digests;
-- `release.json`, the
+```
+release.json          the conventions' release record
+specification.json    what is in the pack, and what changed
+conformance.md        the fixture format every corpus follows
+core/                 spec.md, conformance/, registry/, interfaces/
+families/<family>/    spec.md, <family>.schema.json, examples/, conformance/, registry/,
+                      and interfaces/ or protocols/ where it has them
+LICENSE, NOTICE
+```
+
+Nothing is in it twice: what a family applies is beside it.
+
+- `specification.json` names the tag and the commit, and holds the pack's
+  [ledger entry](#the-ledger).
+- `release.json` is the
   [engineering conventions' release record](https://github.com/musher-dev/engineering-conventions/blob/v0.9.3/engineering-conventions/definitions/conventions/interfaces/publishing-interfaces.md#the-release-record):
-  the repository, the bundle output (`<family>-release`), the version, tag and
-  commit, and each interface the bundle delivers with the SHA-256 of each of
-  its files: the family's schema interface (`<family>-schema`) as the bundle,
-  and from 2.1.0 its registry (`<family>-registry`) as one entry per file,
-  with component's protocol records (`component-protocols`) and blueprint's
-  connection-evidence schema (`blueprint-connection-evidence`), agent's context,
-  briefing and computer (`agent-context`, `agent-briefing`, `computer`) and desk's worklist (`desk-work`) beside it. From
-  the first release after
-  [ADR 0076](adr/0076-a-familys-prose-is-a-released-interface.md), its prose
-  (`<family>-prose`) lists `spec.md` and each example. A
-  repository that vendors the archive keeps it unchanged, and checks its copy
-  against it offline.
+  the repository, the output, `pack`, the version, tag and commit, and each interface
+  the pack delivers with the SHA-256 of each of its files. `.repo/outputs.toml`
+  declares them: a family's schema, prose and registry (`<family>-schema`,
+  `<family>-prose`, `<family>-registry`), core's prose and registries, component's
+  protocol records and each interface schema. A repository that vendors files from
+  the archive keeps this record unchanged, and checks its copy against it offline.
 
-An archive names no path under `specifications/`. Staging makes each relative link
-in `spec.md` and in the fixture format a full URL: the site's page for a
-specification, at the version the release was built against, and otherwise the
-file on GitHub at the release's tag
-([ADR 0089](adr/0089-a-version-belongs-to-what-is-published.md) §1). Releases
-before that decision carry their links as this repository writes them, and their
-cases cite a clause by path.
+Staging makes each relative link in a `spec.md` and in the fixture format a full URL:
+the site's page for a specification, in the same pack, and otherwise the file on
+GitHub at the pack's tag
+([ADR 0089](adr/0089-a-version-belongs-to-what-is-published.md) §1). Archives are
+deterministic: fixed tar ordering, owner and mtime, and `gzip -n`.
 
-An archive cut before
-[ADR 0037](adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)
-has no conventions record, and carries `specification.json`'s content as
-`release.json`.
-
-A core archive's directory holds `spec.md`, `conformance/`, `LICENSE`, `NOTICE`
-and `specification.json`, naming the tag and commit. From 2.1.0 it also holds
-`registry/` (requirement IDs, diagnostic codes, the ordered lists of
-`vocabulary.json` and every term record as `terms.json`), `interfaces/` (the
-validation result schema and, under `interfaces/registry/`, the registries'
-schemas) and `release.json`, listing core's interfaces: `core-validation-result`,
-`core-registry-schemas` and `core-registry`, and `core-prose` from the first
-release after ADR 0076. A core archive before 2.1.0
-delivers no interface and carries no conventions record. In both archives,
-`conformance/` carries the fixture format,
-[specifications/conformance.md](../specifications/conformance.md), as
-`conformance/README.md` beside the corpus.
-Before staging, `task site:fetch` verifies dependency bundles into the cache.
-The release workflow permits the current tagged draft during that fetch; staging
-still refuses any missing or corrupt dependency bundle. Archives are deterministic:
-fixed tar ordering, owner and mtime, and `gzip -n`.
+An archive from before the first pack unpacks into one directory,
+`<family>-v<MAJOR>/`, and carries a copy of each specification the family applies,
+taken from that specification's own release. The oldest ones differ in three ways:
+those from before
+[ADR 0037](adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md) have no
+`SHA256SUMS`, one attestation for each asset, and `specification.json`'s content as
+`release.json`; those from before 2.1.0 have no `registry/`
+([ADR 0043](adr/0043-registries-are-released-data-interfaces.md)); and those from
+before ADR 0089 carry their links as this repository wrote them.
 
 How to check an asset's digest and provenance is in
 [SECURITY.md → Verifying a release](../.github/SECURITY.md#verifying-a-release).
@@ -226,34 +202,39 @@ artifact, and writes the bundle diff against the base commit to the job summary.
 
 ## <a id="draft-or-released"></a>Draft or released
 
-A family version is **released** when all three of these hold:
+A pack is **released** when all three of these hold:
 
-- the tag `<family>/vX.Y.Z` exists;
+- the tag `v<X.Y.Z>` exists;
 - `published.json` has an entry for it;
 - a published, immutable GitHub Release for that tag carries assets that match
   the entry.
 
-Anything else is a draft. `spec.md` on `main` is the draft of its major's next
-version, and it may change until that version is tagged.
+The same holds for a release from before the first pack, under its own tag,
+`<family>/v<X.Y.Z>`. Anything else is a draft. `spec.md` on `main` is the draft of
+the next pack, and it may change until that pack is tagged.
 
-To see what is released, read `published.json` or run
-`git tag -l '<family>/*'`. The site's index pages say the same, per family.
+To see what is released, read `published.json` or the site's index pages, which
+list every release of each family. `changedIn` in a pack's entry says which pack last
+changed a family's own files.
 
 To read the prose of a released version rather than the draft, use any of:
 
-- the rendered page, `https://specifications.musher.dev/reference/<family>/v<X.Y.Z>/spec/`,
-  built from the tag;
+- the rendered page,
+  `https://specifications.musher.dev/reference/releases/v<X.Y.Z>/<name>/spec/`, where
+  `<name>` is `core` or a family;
 - `spec.md` inside the release archive;
-- git: `git show <family>/v<X.Y.Z>:<path>/spec.md`, where `<path>` is the
-  ledger entry's `path`. A family's directory has moved twice, so an older
-  release's path is `specifications/<family>` or `specifications/<family>/v<MAJOR>`
-  ([ADR 0089 §2](adr/0089-a-version-belongs-to-what-is-published.md),
-  [ADR 0091 §5](adr/0091-the-specifications-release-as-one-pack.md)). It
-  holds for a retired major too.
+- git: `git show v<X.Y.Z>:<path>/spec.md`, where `<path>` is the one the ledger
+  gives.
+
+For a release from before the first pack, the page is
+`/reference/<name>/v<X.Y.Z>/spec/` and the tag is `<name>/v<X.Y.Z>`. Take its
+`<path>` from the ledger too, because a family's directory has moved twice
+([ADR 0089 §2](adr/0089-a-version-belongs-to-what-is-published.md),
+[ADR 0091 §5](adr/0091-the-specifications-release-as-one-pack.md)).
 
 The alias `/<family>/v<N>/<family>.schema.json` serves the newest release of
-that major, with its `$id` restamped to the alias URL. Before a major's first
-tag, the alias is built from `main`, so it moves with every push.
+that major, a pack or older, with its `$id` restamped to the alias URL. Before a
+major's first release, the alias is built from `main`, so it moves with every push.
 
 ## <a id="retired-majors"></a>Retired majors
 
@@ -271,13 +252,13 @@ adding one needs an accepted ADR.
   v1 release. Its reference pages are built from its tags. Nothing builds a
   retired major from `main`.
 - **It is history, not a candidate.** `task check:compat` does not replay it
-  against the working tree. `task check:published`, `task check:editions` and
+  against the working tree. `task check:published` and
   `task site:fetch` verify each of its releases from its tag, under the ledger's
   `path`, exactly as they verify any tagged entry. A tagged major that is neither
   declared in the working tree nor listed as retired fails `task check:compat`,
   rather than being skipped.
 - **It takes no further release.** The new major takes its place in the family's
-  directory and release-please package. Correcting it would need it back on
+  directory. Correcting it would need it back on
   `main`, which is a decision for a new ADR.
 
 `catalog.json` names every major an editor may bind, retired ones included,
@@ -291,13 +272,13 @@ Cloudflare Pages project behind `specifications.musher.dev`.
 
 | Path | Source |
 |---|---|
-| `/<family>/v<X.Y.Z>/<family>.schema.json` | The verified release asset, byte for byte |
-| `/<family>/v<X.Y.Z>/<family>.schema.json.sha256` | `sha256sum`-format sidecar, computed from the verified bytes |
-| `/<family>/v<N>/<family>.schema.json` | Newest release, `$id` restamped; the working tree before the first tag |
-| `/<family>/v<X.Y.Z>/<name>` | An interface schema, from that release's archive, byte for byte |
-| `/<family>/v<X.Y.Z>/<name>.sha256` | `sha256sum`-format sidecar, computed from the verified bytes |
-| `/<family>/v<N>/<name>` | The same schema from the newest release that carries it, byte for byte. This is its `$id` |
-| `/<family>/versions.json` | Every released version of the family, with its interface schemas |
+| `/releases/v<X.Y.Z>/<family>/<family>.schema.json` | One pack's schema for the family: the verified release asset, byte for byte |
+| `/releases/v<X.Y.Z>/<name>/<file>` | An interface schema of `<name>`, core or a family, from that pack's archive, byte for byte |
+| `/<family>/v<X.Y.Z>/<family>.schema.json`, `/<name>/v<X.Y.Z>/<file>` | The same two, for each release from before the first pack |
+| Each exact address above, with `.sha256` after it | `sha256sum`-format sidecar, computed from the verified bytes |
+| `/<family>/v<N>/<family>.schema.json` | The newest release in which the family is at major `N`, `$id` restamped; the working tree before there is one |
+| `/<name>/v<N>/<file>` | An interface schema from the newest release that carries it, byte for byte. This is its `$id` |
+| `/<family>/versions.json` | Every release of the family, or of core, each with its full address, and its interface schemas |
 | `/catalog.json` | Editor discovery catalog, naming each family's alias URL and each interface schema's `$id` |
 | `/published.json` | The ledger |
 | `/index.html`, `/<family>/index.html`, `/404.html` | Generated index pages |
@@ -309,10 +290,10 @@ Cloudflare Pages project behind `specifications.musher.dev`.
 Pinned bytes come only from what `task site:fetch` verified into
 `.cache/releases/`, and a missing entry fails the build. The ledger has no hash of
 an archive, so an interface schema is verified against the archive's digest on
-GitHub and against the `tree` the ledger records. A kind family's archive also
-carries its dependencies' interface schemas. The site ignores those copies and
-serves each schema from its own family's release. Releases are listed
-from the ledger, not from the working tree, so a family version removed from
+GitHub and against the `tree` the ledger records. An archive from before the first
+pack also carries copies of the interface schemas of what its family applies. The site
+ignores those copies, and serves each schema from its own family's release. Releases
+are listed from the ledger, not from the working tree, so a family version removed from
 `main` keeps serving what it published. A released version's reference page is
 built from its verified bundle, with prose and examples read at its tag under
 the ledger's `path`.
@@ -343,9 +324,9 @@ so a path's cache policy cannot drift from the path itself.
 | Path | Header |
 |---|---|
 | Every path | `Access-Control-Allow-Origin: *`, `X-Content-Type-Options: nosniff` |
-| `*.schema.json`, and `/<family>/v<N>*/<name>` for each interface schema | `Content-Type: application/schema+json; charset=utf-8` |
+| `*.schema.json`, and `/<name>/v<N>*/<file>` and `/releases/*/<name>/<file>` for each interface schema | `Content-Type: application/schema+json; charset=utf-8` |
 | `*.sha256` | `Content-Type: text/plain; charset=utf-8` |
-| `/<family>/v<N>.*`, which is every exact version of a major | `Cache-Control: public, max-age=31536000, immutable` |
+| `/releases/*`, which is every pack, and `/<family>/v<N>.*`, every earlier release of a major | `Cache-Control: public, max-age=31536000, immutable` |
 | Alias bundles, interface schemas at their `$id`, `versions.json`, `catalog.json`, `published.json` | `Cache-Control: public, max-age=300, must-revalidate` |
 | Index pages, `/reference/`, `sitemap.xml`, `robots.txt`, `llms.txt` | No rule. Pages serves `Cache-Control: public, max-age=0, must-revalidate` |
 
@@ -360,19 +341,32 @@ The reasoning is in [ADR 0012 §2](adr/0012-cloudflare-pages-publication.md) and
 
 ## The ledger
 
-`published.json` at the repository root records every version ever released.
+`published.json` at the repository root records every version ever released. A pack
+is in `packs`, and says for core and for each family what is in it and what changed.
+Each release from before the first pack is in `releases`, which gets no new entry.
 
 ```json
 {
-  "version": 2,
+  "version": 3,
+  "packs": {
+    "v<X.Y.Z>": {
+      "component": {
+        "applies": { "core": "v2" },
+        "bundleSha256": "<sha256 of the bytes served at the pinned URL>",
+        "changedIn": "<X.Y.Z>",
+        "major": "v2",
+        "path": "specifications/families/component",
+        "tree": "<git tree id of path at the tagged commit>"
+      }
+    }
+  },
   "releases": {
     "component/v1.0.0": {
-      "bundleSha256": "<sha256 of the bytes served at the pinned URL>",
+      "bundleSha256": "<sha256>",
       "path": "specifications/component",
       "requires": { "core": "1.0.0" },
-      "tree": "<git tree id of path at the tagged commit>"
-    },
-    "core/v1.0.0": { "bundleSha256": null, "path": "specifications/core", "tree": "<git tree id>" }
+      "tree": "<git tree id>"
+    }
   }
 }
 ```
@@ -380,14 +374,20 @@ The reasoning is in [ADR 0012 §2](adr/0012-cloudflare-pages-publication.md) and
 | Field | Meaning |
 |---|---|
 | key | The release tag. Keys are sorted, and the file is canonical JSON. |
-| `path` | The family's directory at that release. A release is read through this field, which is how it survives a later layout change. |
+| `path` | The directory at that release. A release is read through this field, which is how it survives a later layout change. |
 | `tree` | Git's tree id for `path` at the tagged commit. It covers prose, sources, examples and corpus in one value. |
-| `bundleSha256` | SHA-256 of the pinned bundle, which is also the release asset. `null` exactly when the family publishes no schema, which today means core. |
-| `requires` | Exact versions of the families this release was built against. Required on a kind family entry, and forbidden on core's. Each key comes from the family's normative dependencies table, and each value is the exact manifest version selected when recording. Blueprint records both core and component. The archive's `specification.json` repeats these direct pins and describes the transitive closure. |
+| `bundleSha256` | SHA-256 of the pinned bundle, which is also the release asset. `null` for core, which has no document schema. |
+| `major` | In a pack: the major the title of `spec.md` declares. |
+| `applies` | In a pack: the specifications this one applies, each with its major, from the table in its §2. No exact version is pinned, because all of them are in the one pack. |
+| `changedIn` | In a pack: the version of the last pack that changed a released file in this directory. In the first pack it is that pack for all of them. It does not follow what the family applies, so a reader who asks whether a family means the same as before takes the newest `changedIn` among the family and what it applies ([ADR 0091 §3](adr/0091-the-specifications-release-as-one-pack.md)). |
+| `requires` | In `releases`: the exact versions of the families that release was built against. Core has none. |
+
+The first pack makes the file version 3. Until then it is version 2 and has no
+`packs`.
 
 **The ledger is append-only.** An entry is *pending* until its tag exists, and
-*tagged* after that. `task release:record` inserts or updates pending entries
-on a release pull request. Nobody edits the file by hand, which is a convention
+*tagged* after that. `task release:record` inserts or updates the pending pack
+on the release pull request. Nobody edits the file by hand, which is a convention
 rather than a check. `task check:ledger` compares the file against the pull
 request's base commit and fails if any entry the base holds was edited or
 removed, pending entries included.
@@ -396,20 +396,20 @@ A pending entry reaches `main` when its release pull request merges, and from
 then on it is as fixed as a tagged one. release-please tags that merge commit in
 the same run, so the entry normally becomes tagged at once. If no tag is
 created, the entry stays pending on `main`: `task check:published` keeps
-rebuilding it against `HEAD`, and fails once a later commit changes its `path`.
+rebuilding it against `HEAD`, and fails once a later commit changes a directory it
+names.
 
 The checks that read the ledger:
 
 - **`task check:published`** runs offline, against git.
-  - A tagged entry is verified by three things only: `<tag>:<path>` must equal
-    `tree`, the tag's own `published.json` must hold the same entry, and every
-    dependency tag must be an ancestor of its consumer, with consistent
-    transitive pins. Nothing
-    else is re-run against tagged history. Commit classification ran while the
-    entry was pending, and `task release:stage` ran it again on the tag's own
-    tooling, so newer tooling never re-judges it.
-  - A pending entry is rebuilt, must match `HEAD` and a fresh pinned build, and
-    must pass the pending dependency gate.
+  - A tagged pack is read again from its tag: each specification's path, tree and
+    major, what it applies, and `changedIn` against the pack before. The tag's own
+    `published.json` must hold the same entry.
+  - A pending pack is read from `HEAD` in the same way, and its bundles are rebuilt.
+  - A pack's version must be above every version before it, and its major must rise
+    exactly when that of a specification in it does.
+  - An entry in `releases` is held to its tag's tree and to the tag's own
+    `published.json`, and what it `requires` must be its tag's ancestor.
   - A manifest version other than `0.0.0` that is neither tagged nor recorded
     fails.
   - A tag with no entry fails.
@@ -433,95 +433,27 @@ and its bytes are checked on GitHub.
 
 ## The dependency gate
 
-The normative dependencies table in each family's §2 is the only place
-dependencies are declared. Recording selects exact versions from those declared
-major versions. Each dependency must either have a tag and an immutable ledger
-entry matching its own tagged tree, or be pending in the same ledger with the
-tree `HEAD` holds, which is how a set releases together. Missing dependencies, undeclared pins, wrong
-major versions, cycles, and conflicting transitive releases fail. In particular,
-blueprint's core pin must agree with its selected component release's core pin.
+A pack waits for no other release. Core and every family are in one commit, so the
+pack is what pins them to each other
+([ADR 0091 §9](adr/0091-the-specifications-release-as-one-pack.md)).
 
-A dependency's major has released only when its manifest key reads a version
-of that major. A key that reads `0.0.0`, or a version of another major, has
-never released, and recording fails with "releases first".
+Before the first pack, each family was released by itself. A dependency gate and a
+core gate then held a family's release until what it applies was released, and its
+entry records the exact versions in `requires`. Two uses of them remain:
+`task check:published` holds that record to git, and `task release:stage` applies the
+gates of an older tag, on that tag's own tooling, when a recovery stages it again.
 
-A dependency with unreleased normative changes must release first, or in the same
-set. Pending
-checks and tag-owned staging classify changes; historical verification checks
-pins and ancestry without reclassifying history. Archives carry the full
-closure, so publishing component 1.1.0 cannot change blueprint 1.0.0's component
-1.0.0 schema, specification or corpus.
-
-The families are recorded and published in this order: core, then component,
-then blueprint, listing, project and computer-template, then agent and model,
-then desk.
-
-<a id="core-release-alignment"></a>**Every core release re-releases every
-dependent family in the same release set**, so no two families sit on different
-core releases. `dependencies.json` in each kind family is what makes that
-happen: it holds a hash of every specification the family depends on, so a commit
-that changes core changes a file in each family built on it, and release-please
-releases them together. `task docs` writes it, and `task check:docs` fails when
-it is stale
-([CONTRIBUTING → How a commit reaches a release](../.github/CONTRIBUTING.md#how-a-commit-reaches-a-release)).
-
-### Core-specific checks
-
-A kind family release records the core release it was built and tested against
-([core v2 §9](../specifications/core/spec.md#core-releases)). The gate keeps that
-record true. The pending gate runs in `task release:record`,
-`task check:published` and `task check:editions`. The tagged gate runs in
-`task release:stage`, on the tag's own tooling.
-
-**A releasable core commit** touches `specifications/core`, other than its
-`README.md` alone, and either:
-
-- has a type that release-please's changelog shows: `feat`, `fix` or `docs`, per
-  `.github/release-please/config.json`;
-- is breaking: `!` after the type or scope, or a `BREAKING CHANGE:` or
-  `BREAKING-CHANGE:` footer;
-- or carries a `Release-As:` footer.
-
-A footer counts only in the commit message's trailer block, its last paragraph.
-The same words elsewhere in the body do not count. Merge commits are ignored, and
-so is a releasable commit that does not touch core.
-
-A **pending** kind family entry fails when any of these hold:
-
-- the family's `spec.md` is missing, or its §2 "Normative dependencies" table
-  cites no core major;
-- core's manifest version for that major is `0.0.0`, or a version of another
-  major, meaning that core major has never been released;
-- `requires.core` belongs to a different core major than the one §2 cites;
-- `requires.core` is ahead of core's manifest version;
-- the tag `core/v<requires.core>` does not exist;
-- `git log core/v<requires.core>..HEAD -- specifications/core`, leaving out its
-  `README.md`, contains a releasable commit.
-
-A **tagged** kind family entry, staged by `task release:stage`, fails unless all
-of these hold:
-
-- `core/v<requires.core>` is an ancestor of the family tag;
-- no releasable core commit lies between the two;
-- the major version of `requires.core` matches the core major the family's
-  `spec.md` cites at the tag.
-
-**Warnings, not failures.** A non-releasable core commit since the recorded
-core release (`chore`, `refactor`, `test` and the like) warns. So does a
-`requires.core` that trails core's manifest version. release-please opens no core
-release for a hidden type, so blocking on one would hold every family until
-someone manufactured a releasable core commit.
-
-**No commit override on core.** The gate reads commits from `git log`, so it
-cannot see a `BEGIN_COMMIT_OVERRIDE` block. The rule that follows from that is in
-[CONTRIBUTING → Squash merges and overrides](../.github/CONTRIBUTING.md#squash-merges-and-overrides).
+<a id="core-release-alignment"></a>**One pack holds one core.** Two families of the
+same pack always apply the same core. Before the first pack, a consumer that held two
+families had to check that they were built against the same core release, which
+`requires.core` names.
 
 ## When a release is wrong
 
 A release is never overwritten. Its tag cannot be moved or deleted, its assets
 cannot change, and its ledger entry cannot be edited. Correct it forward: fix the
 defect on `main` with a `fix` commit whose subject names it, and release the
-patch through the normal flow. The family's changelog then says what was wrong
+patch through the normal flow. The pack's changelog then says what was wrong
 and which version corrects it.
 
 Nothing marks the flawed version itself, and there is no `withdrawn` state, so
@@ -546,20 +478,19 @@ published, and does only what is undone:
 
 - recreates a missing draft;
 - replaces any draft asset whose bytes differ;
-- with `-f tag=component/v2.0.0`, verifies that release again when it is already
-  published, without changing it.
+- with `-f tag=<tag>`, verifies that release again when it is already published,
+  without changing it.
 
 It checks out the tag and uses the tag's tooling and Bun version, so a dispatch
 from a newer `main` still builds what the tag describes. The tag guard requires
 the tag to be an ancestor of `origin/main`. Re-running it is safe.
 
 If a release pull request merges and nothing is tagged, release-please could not
-read the versions from its body, and the next run opens a pull request for the
-versions after them. Restore the body to release-please's form: for each family,
-a `<details><summary><family>: X.Y.Z</summary>` block holding the notes from its
-merged `CHANGELOG.md`. Then re-run that
-push's release workflow with `gh run rerun <run-id>`, and close the pull request
-it opened by mistake.
+read the version from its title, or the notes from its body, and says so in its log.
+Restore both to release-please's form: the title `chore(release): release <X.Y.Z>`,
+and a body with the notes from the merged `specifications/CHANGELOG.md` between two
+`---` lines. Then re-run that push's release workflow with `gh run rerun <run-id>`.
+If a later run opened a pull request for the version after it, close that one.
 
 If a release pull request merges and no workflow runs at all for its merge
 commit, GitHub dropped the push event, and there is no run to re-run. A
@@ -567,14 +498,14 @@ dispatch cannot help either, because it only finishes a tag that exists. The
 merged pull request still carries the `autorelease: pending` label, and
 release-please tags every such pull request at its own merge commit on the next
 push to `main`. Merge any ready pull request, and that push's run tags and
-publishes the missed set.
+publishes the missed pack.
 
 ## Prerequisites before the first tag
 
 These live outside the repository. Each was in place for the first releases on
 2026-09-18, except the redirect in step 7, which came later. They matter again
 only if the pipeline moves to another repository or host. Each must be in place
-before any family, starting with core, is tagged:
+before anything is tagged:
 
 1. **Enable immutable releases** on the repository. The release job refuses to
    run without them, because enabling them later protects no release already
@@ -587,8 +518,8 @@ before any family, starting with core, is tagged:
    with
    `gh api repos/musher-dev/specifications --jq '{squash_merge_commit_title, squash_merge_commit_message}'`.
    - `squash_merge_commit_title` must be `PR_TITLE`. `task check:title`
-     validates the pull request title, and release-please and the core gate read
-     the merged subject, so the two must be the same string. Under the default,
+     validates the pull request title, and release-please reads the merged subject,
+     so the two must be the same string. Under the default,
      a single-commit pull request lands that commit's subject instead.
    - `squash_merge_commit_message` must be `COMMIT_MESSAGES`. The squash body
      is then the branch's own commit messages, the text the `commit-msg` hook
@@ -626,6 +557,6 @@ before any family, starting with core, is tagged:
    `301` to the same path on `specifications.musher.dev`. No published `$id`
    names the old host, so nothing here depends on the redirect lasting.
 8. **Confirm the organization's `release-tags` ruleset** covers
-   `refs/tags/core/**`. It is desired state in musher-dev/.github-private.
-9. **Rehearse** the whole flow in a scratch repository, then release core
-   before any kind family.
+   `refs/tags/v*`, and the older `refs/tags/<family>/**`. It is desired state in
+   musher-dev/.github-private.
+9. **Rehearse** the whole flow in a scratch repository.

@@ -11,7 +11,7 @@ This repository holds several specifications. Three words say how they fit:
   schema, its examples and its tests.
 - A **kind** is what a document writes to say which family it follows, such as
   `kind: BLUEPRINT`.
-- **Core** is the rules every family shares.
+- **Core** is the rules every family shares. It is not a family.
 
 An organization that uses paper forms has the same three things:
 
@@ -26,9 +26,8 @@ So you never choose both. Every family has exactly one kind, and the kind is how
 get from a document to its family. You talk about the kind when you hold a document,
 and about the family when you hold the rules.
 
-Core has no kind, because nobody writes a "core" document. Some pages still call it
-"the family with no kind"; [ADR 0091](../adr/0091-the-specifications-release-as-one-pack.md)
-§4 ends that.
+Core has no kind, because nobody writes a "core" document. Core and the families are
+published together, as one [pack](versions.md#what-a-release-is).
 
 ```mermaid
 flowchart LR

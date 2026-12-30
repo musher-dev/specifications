@@ -6,19 +6,18 @@ name: Release
 #
 #   release_please  turns auto-merge off on the open release pull request, then
 #                   opens it or rebuilds it on the new main (always-update). It
-#                   holds every family that changed (docs/adr/0082). Once it
-#                   merged, forces each family's tag at the merge commit and
-#                   creates a DRAFT release for each.
+#                   releases core and every family as one pack (docs/adr/0091).
+#                   Once it merged, forces the pack's tag at the merge commit and
+#                   creates a DRAFT release for it.
 #   ledger_plan     lists the release pull requests that are open.
-#   ledger          records the set's pending releases in published.json, on
-#                   its release-please branch, before the tags exist.
+#   ledger          records the pending pack in published.json, on its
+#                   release-please branch, before the tag exists.
 #   auto_merge      turns auto-merge on again.
-#   plan            every tag with no published release, in dependency order.
+#   plan            every tag with no published release.
 #   artifacts       for each, stages the assets and their SHA256SUMS, attests
 #                   them and uploads them to the draft.
-#   publish         publishes each set, in order and only when every draft in it
-#                   is complete, as the release App, and proves GitHub made each
-#                   release immutable.
+#   publish         publishes each when its draft is complete, as the release App,
+#                   and proves GitHub made it immutable.
 #   deploy          deploy.yml, last, unless a release in this run failed.
 #
 # A run that fails between the tag and the publication leaves tags with no
@@ -33,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to verify again, e.g. component/v2.0.0; every unfinished release is finished anyway
+        description: Release tag to verify again, vX.Y.Z, or <family>/vX.Y.Z for one made before the first pack; every unfinished release is finished anyway
         required: false
         type: string
 
@@ -52,10 +51,9 @@ concurrency:
 # before it can read it.
 jobs:
   # ---------------------------------------------------------------------------
-  # release-please opens (and on merge, tags) one release PR for every family that
-  # changed (docs/adr/0082). Tags land
-  # as <family>/v<MAJOR>.<MINOR>.<PATCH>, and a pack's as v<MAJOR>.<MINOR>.<PATCH>
-  # (docs/adr/0091); see .github/release-please/config.json.
+  # release-please opens (and on merge, tags) one release PR for the pack: core
+  # and every family (docs/adr/0091). Its tag is v<MAJOR>.<MINOR>.<PATCH>; see
+  # .github/release-please/config.json.
   #
   # It authenticates as the release GitHub App, not with GITHUB_TOKEN. A push
   # made with GITHUB_TOKEN triggers no workflow, so a release pull request
@@ -163,8 +161,8 @@ jobs:
           echo "Released: ${releases}"
 
   # ---------------------------------------------------------------------------
-  # Record the set's pending releases in published.json, on its release-please
-  # branch, before the tags exist.
+  # Record the pending pack in published.json, on its release-please branch,
+  # before the tag exists.
   #
   # The placement is the whole design. The organization's rulesets
   # (musher-dev/.github-private) allow only squash merges, and do not require an
@@ -250,25 +248,13 @@ jobs:
         with:
           install-args: aqua:oven-sh/bun node aqua:go-task/task
 
-      # Inserts or updates the entry for every untagged manifest version, so a
+      # Inserts or updates the entry for an untagged manifest version, so a
       # branch brought up to date with main gets fresh `tree` and `bundleSha256`
       # values rather than keeping stale ones.
       #
-      # 75 is WAITING_EXIT_CODE in tools/src/publication/record.ts: every
-      # refusal is a wait for a family that is not in the set, which is the
-      # dependency gate working. The step then passes, with the notice the task
-      # printed, and the release pull request stays red until a commit brings
-      # that family into the set. Any other failure is a failure.
-      #
-      # GITHUB_ACTIONS=false for the task alone: Task otherwise adds an error
-      # annotation for every non-zero exit, a wait included. The runner still
-      # adds its own when this step fails.
+      # A pack waits for no other release, so any failure here is a failure.
       - name: Record the pending release
-        run: |
-          set -euo pipefail
-          status=0
-          GITHUB_ACTIONS=false task --exit-code release:record || status=$?
-          if [ "$status" -ne 75 ]; then exit "$status"; fi
+        run: task release:record
 
       - name: Check for a changed ledger
         id: ledger
@@ -436,8 +422,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # For each release: build its assets with the tag's own tooling and attach them
-  # to its draft. Side by side: a release built on another in the same set builds
-  # that one's bundle itself (docs/adr/0082 §3). Nothing is published here.
+  # to its draft. Nothing is published here.
   #
   # Data artifacts only: no binaries, no generated language bindings. See
   # docs/governance.md → Binary policy.
@@ -557,17 +542,16 @@ jobs:
           restore-keys: releases-
 
       # contracts:bundle (release:stage) refuses unless the tag's ledger entry
-      # equals main's, its tree equals `<tag>:<path>`, the core gate holds at the
-      # tag, and a fresh pinned build hashes to the recorded bundleSha256. The
-      # plan names the assets, and every release ships SHA256SUMS over them
-      # (REL-18, docs/adr/0037).
-      # The current set is still in draft. A dependency outside it is published
-      # already, and is fetched and hash-verified before it goes in the archive.
+      # equals main's, every tree it names is the tag's, and a fresh pinned build
+      # hashes to each recorded bundleSha256. The plan names the assets, and every
+      # release ships SHA256SUMS over them (REL-18, docs/adr/0037).
       #
-      # The fetch reads main's ledger, not the tag's: when a later family has
-      # published since this tag was cut, the tag's ledger does not name it, and
-      # the fetch refuses a release outside the record. The tag's own ledger is
-      # put back before anything is packaged.
+      # The archive of a release made before the first pack holds the published
+      # bundles of what that family applies, so they are fetched and hash-verified
+      # first. The fetch reads main's ledger, not the tag's: when a later release
+      # has been published since this tag was cut, the tag's ledger does not name
+      # it, and the fetch refuses a release outside the record. The tag's own
+      # ledger is put back before anything is packaged.
       - name: Fetch dependency artifacts
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -619,12 +603,12 @@ jobs:
         with:
           subject-checksums: dist/release/SHA256SUMS
 
-      # A kind family names every exact dependency it was built against, read from the
-      # specification.json inside the archive just staged (release.json in an
-      # archive cut before docs/adr/0037), which is at the root of a pack's archive
-      # and in the one directory of any other. Core and a pack require no other
-      # release, and their record says so by naming none. The body is edited only
-      # while the release is a draft, and only once.
+      # A pack requires no other release, and its record says so by naming none; nor
+      # did core. A family's release made before the first pack names every exact
+      # dependency it was built against, read from the specification.json inside the
+      # archive just staged (release.json in an archive cut before docs/adr/0037),
+      # which is at the root of a pack's archive and in the one directory of any
+      # other. The body is edited only while the release is a draft, and only once.
       - name: Record the specification dependencies
         env:
           GH_TOKEN: ${{ github.token }}
@@ -729,13 +713,13 @@ jobs:
           fi
 
   # ---------------------------------------------------------------------------
-  # Publish, a set at a time: the releases tagged at one commit. A set is published
-  # only when every draft in it is complete, so a reader never finds a family
-  # whose dependency is missing, and a set one failure holds back does not hold
-  # back another. Within a set, a dependency is published first.
+  # Publish, a commit's tags at a time. A pack is the only release at its commit.
+  # The families released before the first pack were often tagged several at one,
+  # and those are published only when every draft among them is complete, a
+  # dependency first. One failure holds back nothing tagged at another commit.
   #
-  # It runs when an artifacts job failed, because the other set may be whole, and
-  # then fails itself for the set that is not.
+  # It runs when an artifacts job failed, because another commit's releases may be
+  # whole, and then fails itself for the ones that are not.
   # ---------------------------------------------------------------------------
   publish:
     name: Publish
@@ -757,8 +741,8 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
 
-      # Not marked latest: every family shares one repository, and whichever
-      # released last is not the one a reader wants. Then each release is read
+      # A pack is marked latest: it is the whole of what this repository publishes.
+      # A family's release made before the first pack never is. Then each is read
       # back: publication is only done when GitHub reports it immutable and it
       # holds the assets that were staged, under the same digests.
       - name: Publish each complete set and verify immutability
@@ -822,7 +806,9 @@ jobs:
               if [ "$(gh api "${releases}/${id}" --jq .draft)" = 'true' ]; then
                 # tag_name on every edit: GitHub moves a draft edited without it to
                 # an untagged-<hash> tag, and publishing then creates that tag.
-                gh api -X PATCH "${releases}/${id}" -f tag_name="$tag" -F draft=false -f make_latest=false >/dev/null
+                latest=false
+                if [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then latest=true; fi
+                gh api -X PATCH "${releases}/${id}" -f tag_name="$tag" -F draft=false -f make_latest="$latest" >/dev/null
                 echo "Published ${tag}"
               fi
               release="$(gh api "${releases}/${id}")"

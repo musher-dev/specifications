@@ -110,7 +110,7 @@ See [specifications/conformance.md](../specifications/conformance.md#case-trees)
 
 A case lives inside the family it tests, at
 `specifications/families/<family>/conformance/`. A commit that adds or corrects a
-case therefore enters that family's release, like a change to its prose or
+case therefore enters the next release, like a change to its prose or
 schema (see [Commit messages](#commit-messages)).
 
 Adding a diagnostic code or a requirement ID to a `spec.md` obliges you to add a
@@ -169,11 +169,12 @@ Scopes: `core`, `component`, `blueprint`, `listing`, `agent`, `desk`, `project`,
 
 Use the family's own scope, such as `component`, for a change under
 `specifications/families/<family>/`, conformance cases included, and `core` for one
-under `specifications/core/`. `conformance` is for `specifications/conformance.md`,
-the fixture format, alone.
+under `specifications/core/`. The changelog has one list for all of them, and the
+scope is what tells its reader which specification a line is about. `conformance` is
+for `specifications/conformance.md`, the fixture format, alone.
 
 `release` is release-please's: it titles its release pull request
-`chore(release): release specifications from main`.
+`chore(release): release <X.Y.Z>`.
 
 `deps` and `deps-dev` are Dependabot's: a dependency update arrives as
 `build(deps):`, `build(deps-dev):`, or `ci(deps):`. See
@@ -186,43 +187,38 @@ disagrees with it.
 
 ### How a commit reaches a release
 
-[release-please](https://github.com/googleapis/release-please) keeps nine
-packages: `specifications/core` and one directory for each family,
-`specifications/families/<family>`. A package holds the major version its `spec.md` declares, v2 today, and a
-[retired major](../docs/publication.md#retired-majors) has none. release-please
-assigns a commit to a package by the **paths the commit changes**, not by its
-scope. The scope only labels the area for a reader.
-A family's conformance corpus sits inside its package, so a case change releases
-the family just as a prose or schema change does. Its `README.md` sits there too
-and is in no release, so a change to that file alone takes a type that releases
-nothing, such as `chore`. `task check:title` fails otherwise.
+Core and every family are released together, as one pack
+([Publication → From commit to release](../docs/publication.md#from-commit-to-release)).
+[release-please](https://github.com/googleapis/release-please) goes by the **paths a
+commit changes**, not by its scope: a commit of a type below that says Yes, with any
+file under `specifications/`, releases a pack.
 
-Pick the type by what the change does to a package:
+Pick the type by what the change does to what is released:
 
-| Change under `specifications/core/` or `specifications/families/<family>/` | Type | Releases |
+| Change under `specifications/` | Type | Releases |
 |---|---|---|
-| Adds a field, a rule, or a case pinning a new rule | `feat` | Yes |
-| Corrects a rule, a schema, or a case that was wrong | `fix` | Yes |
-| Changes prose without changing a rule | `docs` | Yes |
-| Changes nothing a release asserts, such as the family's `README.md` | `refactor`, `chore`, `test`, `ci`, `build`, `style`, `perf` | No |
+| Adds a field, a rule, a family, or a case pinning a new rule | `feat` | Yes, a minor version |
+| Corrects a rule, a schema, or a case that was wrong | `fix` | Yes, a patch |
+| Changes prose without changing a rule | `docs` | Yes, a patch |
+| Changes nothing a release holds, such as a `README.md` | `refactor`, `chore`, `test`, `ci`, `build`, `style`, `perf` | No |
 | Reverts an earlier commit | `revert` | No |
+
+**A change that no pack holds must not release one.** A pack holds each
+specification's prose, schema, examples, corpus, registries, interfaces and
+protocols, and the fixture format. It does not hold the `README.md` that introduces
+`specifications/`, core or a family. When a pull request changes only such files
+there, give it a type that releases nothing, such as `chore`. `task check:title`
+fails otherwise.
 
 `revert` releases nothing, because `.github/release-please/config.json` gives it
 no changelog section. To undo a rule that has been released, use `fix`.
 
-Every family a commit touches enters the next release, and one pull request
-releases them all ([Publication → From commit to release](../docs/publication.md#from-commit-to-release)).
-A change to a family also changes `dependencies.json` in each family built on it,
-once you run `task docs`, so they release with it and need no commit of their own.
-They take the commit's type too: a `feat` in core is a minor release of each. A breaking change carries
-`!` or a `BREAKING CHANGE:` footer, whatever its type, and a `Release-As: X.Y.Z`
-footer makes any commit releasable. A footer counts only in the squash commit's
-trailer block. `main` builds the squash message from the branch's commit
-messages, so put a footer at the end of the branch's last commit.
-
-Use the `core` scope for a change to `specifications/core/`. A releasable
-commit there holds every kind family's release until core has released it. See
-[docs/publication.md → The dependency gate](../docs/publication.md#the-dependency-gate).
+A breaking change carries `!` or a `BREAKING CHANGE:` footer, whatever its type, and
+gives the pack a new major version, so it comes only with a new major of a
+specification ([Publication](../docs/publication.md#a-new-major)). A
+`Release-As: X.Y.Z` footer makes any commit releasable. A footer counts only in the
+squash commit's trailer block. `main` builds the squash message from the branch's
+commit messages, so put a footer at the end of the branch's last commit.
 
 ### Squash merges and overrides
 
@@ -239,13 +235,9 @@ refactor(tools): read the layout from one module
 END_COMMIT_OVERRIDE
 ```
 
-**A pull request touching `specifications/core/` must not use an override.**
-This is the one statement of that rule; other pages point here. The core gate
-classifies core commits from `git log`, which holds the squash commit and not
-the pull request body. An override there would let release-please and the gate
-disagree about whether core has a releasable change. Split the pull request, or
-give it a title whose type is right for the core change. This is a review
-obligation, and no check enforces it.
+release-please gives every line of the override the paths of the whole pull request.
+So a `feat` or `fix` line for `tools/` beside a change under `specifications/` is in
+the pack's changelog and in its version: use the type the pack should have.
 
 ## Sign your work
 

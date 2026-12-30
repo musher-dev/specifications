@@ -20,7 +20,7 @@ tool, as the Script column of the tables below shows.
 
 - **`lib/`**: shared helpers. `layout.ts` spells every repository path, `git.ts`
   reads refs, `outline.ts` indexes a `spec.md`'s sections and requirement IDs,
-  `bindings.ts` reads what a kind family's §2 fixes and the specifications it
+  `bindings.ts` reads what a family's §2 fixes and the specifications it
   depends on, `references.ts` parses the `${{ }}` placeholder grammar, and
   `protocols.ts` reads and checks component's connection protocol registry.
 - **`schema/`**: the bundler (`bundle.ts`, `sources.ts`) and the schema policy
@@ -37,8 +37,7 @@ tool, as the Script column of the tables below shows.
 - **`render/`**: generated pages and documents: the connection protocol
   registry's projections (`protocols.ts`), the traceability matrix, the
   ADR index, the glossary and its Vale styles (`terminology.ts`), each family
-  version's registries (`registry.ts`), each kind family's dependency hashes
-  (`dependencies.ts`), the prose and
+  version's registries (`registry.ts`), the prose and
   field reference, the page chrome they share (`html.ts`), and the post-deploy
   live check.
 - **`policy/`**: the rules other code reads as well as a check: the commit
@@ -96,14 +95,14 @@ the command line) and environment variables shown.
 | Task | What it does | Script | Takes |
 |---|---|---|---|
 | `bundle` | Builds every bundle and the catalog into `dist/`, then runs `docs` | `src/schema/bundle.ts` | — |
-| `docs` | Regenerates the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, every family version's `registry/`, and every kind family's `dependencies.json` | `src/render/protocols.ts`, `src/render/traceability.ts`, `src/render/adr-index.ts`, `src/render/terminology.ts`, `src/render/registry.ts`, `src/render/dependencies.ts` | — |
+| `docs` | Regenerates the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, and every family version's `registry/` | `src/render/protocols.ts`, `src/render/traceability.ts`, `src/render/adr-index.ts`, `src/render/terminology.ts`, `src/render/registry.ts` | — |
 | `requirements:accept` | Records that a requirement's text was read against its cases ([When a rule changes](../tests/README.md#requirements)) | [`tests/specifications/requirement-fingerprints.ts`](../tests/specifications/requirement-fingerprints.ts) `accept` | `-- <ID>...`, required |
 | `changes` | Reports what the branch does to the published contract | `src/publication/changes.ts` | `BASE` variable, default `origin/main`; `-- --diff` |
 | `check:title` | Fails unless the pull request title is a Conventional Commit with a type and a scope from `.config/commits/committed.toml` | [`tests/repository/title.ts`](../tests/repository/title.ts) | `PR_TITLE` environment variable, required |
 | `check:ledger` | Fails if `published.json` changed a recorded entry | `src/publication/ledger.ts check` | `BASE_REF` environment variable; without it, only parses |
 | `check:published:online` | Verifies every tagged release's GitHub release and assets, without caching | `src/publication/fetch.ts --verify-only` | `GITHUB_TOKEN`, else `gh auth token`; `GITHUB_REPOSITORY` |
-| `release:record` | Records every pending release in `published.json`, applying the dependency gate. Exits 75, not 1, when all that is in the way is another family that has to release first | `src/publication/record.ts` | — |
-| `release:plan` | Writes which releases `release.yml` has to finish: every tag in the ledger with no published release, each after what it requires, with the assets it attaches | `src/publication/release-plan.ts` | `RELEASES`, a file holding GitHub's list of releases, and `PLAN`, the file to write: variables, both required; `TAG` and `CUT` environment variables |
+| `release:record` | Records the pending pack in `published.json` | `src/publication/record.ts` | — |
+| `release:plan` | Writes which releases `release.yml` has to finish: every tag in the ledger with no published release, with the assets it attaches | `src/publication/release-plan.ts` | `RELEASES`, a file holding GitHub's list of releases, and `PLAN`, the file to write: variables, both required; `TAG` and `CUT` environment variables |
 | `release:stage` | Verifies a tagged release and stages its assets into `dist/release/` | `src/publication/stage.ts` | `TAG` variable, required; `SOURCE_DATE_EPOCH`, default `0`; `BASE_LEDGER_REF`, default `origin/main` |
 | `site:fetch` | Verifies every tagged release on GitHub and caches its bundle in `.cache/releases/` | `src/publication/fetch.ts` | `GITHUB_TOKEN`, else `gh auth token`; `GITHUB_REPOSITORY`; `ALLOW_PENDING_RELEASES=1` turns an unpublished tagged release into a warning and records it in `.cache/releases/pending.json` |
 | `site:build` | Runs `site:fetch` when the ledger has a tagged entry, then assembles `site/`, leaving out releases `pending.json` lists | `src/publication/site.ts` | As `site:fetch`, including `GITHUB_TOKEN` and `ALLOW_PENDING_RELEASES` |
@@ -126,16 +125,16 @@ or `conformance/`, assembles a path from `'schemas', 'dist'` or
 with another after it. Comments are not read, and a fixture path written as one
 string, such as `'.config/README.md'`, passes.
 
-The layout distinguishes two roles of family, as
+The layout tells core from the families, as
 [specifications/README.md](../specifications/README.md#kind-family) defines
-them. **Core** is the base family: it defines no `kind`, carries prose, a
+them. **Core** is the base: it defines no `kind`, carries prose, a
 parser-phase corpus, its registries and the schemas of its interfaces, and has
-no document schema and no examples. Every other family is a **kind** family,
-which fixes what core leaves to it in its §2 and publishes a bundle. A part
+no document schema and no examples. A **family** fixes what core leaves to it in its
+§2 and publishes a bundle. A part
 added after a family's first release, such as `registry/`, has a floor in
 `PART_SINCE`: a release older than it does not carry the part, so the 2.0.0
-tags still verify. `discoverFamilies` lists core first, and
-`discoverKinds` lists only kind families. A tool reading a released ref asks
+tags still verify. `discoverFamilies` lists core first, then the
+families, and `discoverKinds` lists the families alone. A tool reading a released ref asks
 through `requireAtRef` and its variants, which throw a `LayoutError` when a path
 the layout names is absent, rather than returning nothing and passing.
 

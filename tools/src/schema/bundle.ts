@@ -13,7 +13,7 @@
  *
  *   bun tools/src/schema/bundle.ts                               dist/ + catalog
  *   bun tools/src/schema/bundle.ts --stdout component/v2         alias bundle
- *   bun tools/src/schema/bundle.ts --stdout component/v2 --version 2.0.0
+ *   bun tools/src/schema/bundle.ts --stdout component/v2 --version X.Y.Z
  *
  * `task changes` runs a base commit's copy without `bun install`, so this module,
  * `sources.ts`, and everything they import use `node:` builtins and nothing

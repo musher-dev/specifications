@@ -128,8 +128,6 @@ describe('familyPaths', () => {
       registry: 'specifications/component/registry',
       interfaces: 'specifications/component/interfaces',
       protocols: 'specifications/component/protocols',
-      dependencies: 'specifications/component/dependencies.json',
-      changelog: 'specifications/component/CHANGELOG.md',
       readme: 'specifications/component/README.md',
       manifestKey: 'specifications/component',
     })

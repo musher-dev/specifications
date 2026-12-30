@@ -41,12 +41,12 @@ The CLI, the platform API and every SDK implement what is defined here.
    change needs a new major version, *except* inside ADR 0005 §1's
    pre-publication window. That window drops the new major and the migration
    note, but not maintainer approval or the breaking-change declaration.
-   `git tag -l '<family>/*'` decides which case applies, and `task check:compat`
+   A family that is in `published.json` is past it, and `task check:compat`
    guards every released version of the major each family holds on `main`. A
    [retired major](docs/publication.md#retired-majors) is not on `main` and takes
    no further release.
 6. **Released bytes never change.** `published.json`, the
-   [ledger](docs/publication.md#the-ledger) (version 2), is append-only. The
+   [ledger](docs/publication.md#the-ledger), is append-only. The
    release pull request writes it through `task release:record`. That nobody
    edits it by hand is a convention, not a check, but `task check:published`
    fails a pending entry that differs from a fresh derivation, and
@@ -81,14 +81,14 @@ The CLI, the platform API and every SDK implement what is defined here.
     ([which ones](docs/governance.md#decision-process)), **and an accepted ADR
     does not change**, except to retarget a relative link whose target moved:
     [Accepted ADRs do not change](docs/adr/README.md#accepted-adrs-do-not-change).
-12. **release-please assigns commits by path, not by scope.** A `feat`, `fix` or
-    `docs` commit under `specifications/families/<family>/` or
-    `specifications/core/` enters that specification's next release, whatever its
-    scope says. Use `refactor`, `chore`, `test`, `ci` or `build` for a change
-    there that should release nothing. `main`
+12. **A releasable commit under `specifications/` releases a pack.** Core and every
+    family are released together. release-please goes by the paths a commit
+    changes, whatever its scope: a `feat`, `fix` or `docs` commit there enters the
+    next pack. Use `refactor`, `chore`, `test`, `ci` or `build` for a change there
+    that should release nothing, such as one to a `README.md`. The scope says in the
+    changelog which specification a line is about. `main`
     squash-merges under the pull request title, so a pull request carrying more
-    than one type of change lists them in a `BEGIN_COMMIT_OVERRIDE` block, with
-    one exception for `specifications/core/`:
+    than one type of change lists them in a `BEGIN_COMMIT_OVERRIDE` block:
     [CONTRIBUTING → Squash merges and overrides](.github/CONTRIBUTING.md#squash-merges-and-overrides).
 
 `spec.md` states the definitive rule. Schema `description` text, examples and
@@ -98,8 +98,8 @@ the generated `/reference/` pages are informative; see
 ## Where things are
 
 ```
-specifications/   core/, families/<family>/ and the fixture format; core and each family
-                  release under a tag prefix of their own
+specifications/   core/, families/<family>/ and the fixture format, released together as
+                  one pack
 docs/             guides, governance, traceability, and decisions
 tools/            non-normative build and check scripts (Bun and TypeScript)
 tests/            the one list of checks, and what runs them
@@ -119,8 +119,7 @@ published.json    append-only ledger of every release (docs/publication.md#the-l
 - [Contributing](.github/CONTRIBUTING.md): making a change, commit types, sign-off
 - [Checks](tests/README.md): what each `task check` step proves, and its time
 - [Tools](tools/README.md): the scripts, and the build and release tasks
-- [Publication](docs/publication.md): releases, the ledger, the core gate and
-  cache policy
+- [Publication](docs/publication.md): releases, the ledger and cache policy
 - [Fixture format](specifications/conformance.md), shared by every corpus
 - [Governance](docs/governance.md): compatibility, release and binary policy
 - [Decision records](docs/adr/README.md)

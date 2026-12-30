@@ -16,6 +16,7 @@ import { readTreeAtRef, treeId } from '../lib/git.ts'
 import {
   CORE_FAMILY,
   canonicalJson,
+  conformanceFormatFile,
   declaredMajor,
   type Failures,
   type FamilyPart,
@@ -23,6 +24,7 @@ import {
   type Json,
   LayoutError,
   LEDGER_FILE,
+  manifestFamily,
   releaseDirPaths,
   SPECIFICATIONS_ROOT,
   specFamily,
@@ -139,6 +141,19 @@ export function releasedFiles(
         return { source, member, bytes: Buffer.from(text) }
       }),
   )
+}
+
+/**
+ * Whether a pack carries a repo-relative file of `specifications/`, as it is or
+ * built into a bundle. A `README.md` that introduces a specification is not in one,
+ * nor is anything else outside the parts above.
+ */
+export function isReleasedFile(file: string, repoRoot: string): boolean {
+  if (file === conformanceFormatFile(repoRoot)) return true
+  for (let dir = posix.dirname(file); dir !== '.'; dir = posix.dirname(dir)) {
+    if (manifestFamily(dir) !== null) return partPaths(dir).some(([, at]) => isUnder(at)(file))
+  }
+  return false
 }
 
 /** Whether two lists of released files are the same to a reader, wherever each was kept. */
