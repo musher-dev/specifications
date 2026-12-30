@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.17.2](https://github.com/musher-dev/specifications/compare/core/v2.17.1...core/v2.17.2) (2026-12-30)
+
+
+### Corrections
+
+* **core:** stop defining a major version by its source directory ([#440](https://github.com/musher-dev/specifications/issues/440)) ([1ee8bc3](https://github.com/musher-dev/specifications/commit/1ee8bc3e2a9649f4dad03f33419e8320485ea701))
+
 ## [2.17.1](https://github.com/musher-dev/specifications/compare/core/v2.17.0...core/v2.17.1) (2026-12-29)
 
 

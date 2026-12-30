@@ -1,10 +1,10 @@
 {
-  "specifications/core/v2": "2.17.1",
-  "specifications/component/v2": "2.10.1",
-  "specifications/blueprint/v2": "2.11.1",
-  "specifications/listing/v2": "2.6.1",
-  "specifications/agent/v2": "2.5.1",
-  "specifications/desk/v2": "2.7.1",
-  "specifications/project/v2": "2.3.1",
-  "specifications/computer-template/v2": "2.1.1"
+  "specifications/core/v2": "2.17.2",
+  "specifications/component/v2": "2.10.2",
+  "specifications/blueprint/v2": "2.11.2",
+  "specifications/listing/v2": "2.6.2",
+  "specifications/agent/v2": "2.5.2",
+  "specifications/desk/v2": "2.7.2",
+  "specifications/project/v2": "2.3.2",
+  "specifications/computer-template/v2": "2.1.2"
 }

@@ -130,6 +130,16 @@
       },
       "tree": "02d6040f5351a8dd52522daa9223fd064feb958e"
     },
+    "agent/v2.5.2": {
+      "bundleSha256": "8b34ab3c8d43b6d5cf531d23900da79a47e600893113844ce9f70d2cb4b6e9c5",
+      "path": "specifications/agent/v2",
+      "requires": {
+        "component": "2.10.2",
+        "core": "2.17.2",
+        "listing": "2.6.2"
+      },
+      "tree": "8dfc346b5364a996a452e6b889ab973513c950c2"
+    },
     "blueprint/v1.0.0": {
       "bundleSha256": "4233cc2d744824fc5384bdbc72465eda6fbb0c0f87377c19793ec6b0ef568945",
       "path": "specifications/blueprint/v1",
@@ -264,6 +274,15 @@
         "core": "2.17.1"
       },
       "tree": "8f4c776f80662522266adb112c94e154b05a7ad1"
+    },
+    "blueprint/v2.11.2": {
+      "bundleSha256": "8b949f54d2eade7abe48912a7cc9b72ce8685da27808de66a41b9b1e9588c58d",
+      "path": "specifications/blueprint/v2",
+      "requires": {
+        "component": "2.10.2",
+        "core": "2.17.2"
+      },
+      "tree": "4c6586ba72e80de8237b5a8c10f09dac75070c0a"
     },
     "blueprint/v2.2.0": {
       "bundleSha256": "bf89930d7055d50c0f8049ac189a93ee99c5894d235f806bd4db484204024b90",
@@ -487,6 +506,14 @@
       },
       "tree": "71ab6c2f65e1e2a6dd610a32baf658996f79db1d"
     },
+    "component/v2.10.2": {
+      "bundleSha256": "938bf87fa213d7a881ac740a9e217793c623d0dfce8334686d09c2066f878cd5",
+      "path": "specifications/component/v2",
+      "requires": {
+        "core": "2.17.2"
+      },
+      "tree": "452176cdd23fc10c47a88008d60a2255150d1b19"
+    },
     "component/v2.2.0": {
       "bundleSha256": "a702a7e2f9041070d34ec6f8bf2462ee740cdc116c898cc204fc0dbda2519bc2",
       "path": "specifications/component/v2",
@@ -634,6 +661,15 @@
       },
       "tree": "9e7b52ceecac2d226f33a4c7669905cdccbefa84"
     },
+    "computer-template/v2.1.2": {
+      "bundleSha256": "e7b534f002d8cde2fd9749162aa8ee9a5c67b7b470b08c8246c56cb5e2f061a4",
+      "path": "specifications/computer-template/v2",
+      "requires": {
+        "component": "2.10.2",
+        "core": "2.17.2"
+      },
+      "tree": "5423b6a1fe9a604aa627c79f65d1b78a9bdca042"
+    },
     "core/v1.0.0": {
       "bundleSha256": null,
       "path": "specifications/core/v1",
@@ -703,6 +739,11 @@
       "bundleSha256": null,
       "path": "specifications/core/v2",
       "tree": "11d046ff5de43b02e77957baad76d771ae0a4395"
+    },
+    "core/v2.17.2": {
+      "bundleSha256": null,
+      "path": "specifications/core/v2",
+      "tree": "d913d0e88ee42f9ed793b6223b4975076bd2a9ff"
     },
     "core/v2.2.0": {
       "bundleSha256": null,
@@ -853,6 +894,16 @@
         "listing": "2.6.1"
       },
       "tree": "1be6f307aac101ebfcb195dd4dd4fb25b32bac4a"
+    },
+    "desk/v2.7.2": {
+      "bundleSha256": "f6358d276b2644b97ae3bd76a563ded21d5d3dbdf3c4224e6dd5c71dd0c8eb61",
+      "path": "specifications/desk/v2",
+      "requires": {
+        "agent": "2.5.2",
+        "core": "2.17.2",
+        "listing": "2.6.2"
+      },
+      "tree": "f52b336f1bcd9259a76d36619625c9bc9c794eca"
     },
     "listing/v1.0.0": {
       "bundleSha256": "8a0ac418d4dacfc998310d11bf8003a1841e10b0869ca6b2b294caafb845305d",
@@ -1022,6 +1073,14 @@
       },
       "tree": "1a19e013472cc595518fa23e7e57e3aab8e662d3"
     },
+    "listing/v2.6.2": {
+      "bundleSha256": "51b763e7bcfcaad6f98b848c2208994ce1eb2a56c3535a27bb930d7f51603435",
+      "path": "specifications/listing/v2",
+      "requires": {
+        "core": "2.17.2"
+      },
+      "tree": "7565de58cd38108fbb36fa01be5c66c2d545140d"
+    },
     "project/v2.0.0": {
       "bundleSha256": "72b0efd58ffbca3adcdbe5b8febd1ef3d6a1bfa179dc65a62b608341edcc8421",
       "path": "specifications/project/v2",
@@ -1102,6 +1161,15 @@
         "core": "2.17.1"
       },
       "tree": "193bdbf300c18e2dfc21505b010289af274f6590"
+    },
+    "project/v2.3.2": {
+      "bundleSha256": "8559c3ba9277cd41a9fbe24c3448c5593bdeb4d2ac9a2132616d4d929084372e",
+      "path": "specifications/project/v2",
+      "requires": {
+        "component": "2.10.2",
+        "core": "2.17.2"
+      },
+      "tree": "ef5b73d2dd6b88c2fce1898b13ab28474e34cef8"
     }
   },
   "version": 2
