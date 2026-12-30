@@ -23,6 +23,7 @@ import {
   RELEASE_PLEASE_MANIFEST_FILE,
   readJson,
   SCHEMA_ORIGIN,
+  SPECIFICATIONS_ROOT,
 } from '../lib/layout.ts'
 
 /**
@@ -63,6 +64,15 @@ export function releasedManifestVersion(
   const version = manifest[key]
   if (version === undefined || version === UNRELEASED_VERSION) return null
   return `v${version.split('.')[0]}` === major ? version : null
+}
+
+/**
+ * The version of the pack the manifest names, or null while it names a version
+ * for each specification instead. The key says which of the two a repository
+ * releases, and nothing else does. `0.0.0` is a pack that has never released.
+ */
+export function packManifestVersion(manifest: { readonly [dir: string]: string }): string | null {
+  return manifest[SPECIFICATIONS_ROOT] ?? null
 }
 
 /** The tag of one family's release: `<family>/v<MAJOR>.<MINOR>.<PATCH>` and nothing else. */
@@ -119,6 +129,11 @@ export function packTag(version: string): string {
   return `v${version}`
 }
 
+/** Whether a tag is a release's, of one family or of a pack. */
+export function isReleaseTag(tag: string): boolean {
+  return parseReleaseTag(tag) !== null || parsePackTag(tag) !== null
+}
+
 /** Whether a tag published a specification in a pack rather than on its own. */
 export function isPacked(release: Pick<Release, 'tag'>): boolean {
   return parsePackTag(release.tag) !== null
@@ -160,6 +175,12 @@ export function discoverReleases(repoRoot: string): Release[] {
     if (release !== null) releases.push(release)
   }
   return releases.sort(compareReleases)
+}
+
+/** Every pack's tag in the repository. */
+export function discoverPacks(repoRoot: string): string[] {
+  if (isEmptyRepository(repoRoot)) return []
+  return listTags(repoRoot).filter((tag) => parsePackTag(tag) !== null)
 }
 
 /** The site's top-level path for packs, and so one a family may not be named after. */
@@ -205,6 +226,26 @@ export function assetNames(release: ReleaseName): {
     bundle: `${release.family}.schema.json`,
     archive: `${isPacked(release) ? 'specifications-pack' : release.family}-v${release.version}.tar.gz`,
   }
+}
+
+/** The file that lists every other asset of a release, in `sha256sum` format. */
+export const CHECKSUMS_FILE = 'SHA256SUMS'
+
+/**
+ * Every asset one tag attaches but its `SHA256SUMS`, from what the ledger records
+ * under it: each bundle, and then the one archive.
+ */
+export function releaseAssets(
+  recorded: readonly {
+    readonly release: ReleaseName
+    readonly entry: { readonly bundleSha256: string | null }
+  }[],
+): string[] {
+  const bundles = recorded.filter(({ entry }) => entry.bundleSha256 !== null)
+  return [
+    ...bundles.map(({ release }) => assetNames(release).bundle),
+    ...recorded.slice(0, 1).map(({ release }) => assetNames(release).archive),
+  ]
 }
 
 /**

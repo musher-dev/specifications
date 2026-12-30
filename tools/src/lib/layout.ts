@@ -43,6 +43,8 @@ export const CONFORMANCE_FORMAT_ARCHIVE_PATH = 'conformance/README.md'
 export function packArchiveDir(name: string): string {
   return name === CORE_FAMILY ? CORE_FAMILY : `families/${name}`
 }
+/** Where a pack's archive keeps the fixture format, which every corpus in it follows. */
+export const PACK_CONFORMANCE_FORMAT_PATH = 'conformance.md'
 /**
  * The files the fixture format names inside a corpus: the index at its root,
  * and each case's declared outcome and declared diagnostics.

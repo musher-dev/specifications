@@ -42,7 +42,13 @@ import {
   walkObjects,
 } from '../lib/layout.ts'
 import { buildCatalog } from '../publication/catalog.ts'
-import { packTag, pinnedUrl } from '../publication/releases.ts'
+import {
+  isVersion,
+  packManifestVersion,
+  packTag,
+  pinnedUrl,
+  readManifest,
+} from '../publication/releases.ts'
 import { fsReader, type ModuleReader } from './sources.ts'
 
 /** A family version by name. A discovered `Family` is one, and so is a release. */
@@ -284,6 +290,19 @@ export function packedBundle(
 }
 
 /**
+ * A family's bundle as the exact release `version` publishes it: a pack where the
+ * manifest names one, and else a release of the family's own, which must then be
+ * of its major. Null when no module is authored.
+ */
+export function exactBundle(family: FamilyRef, version: string): string | null {
+  if (packManifestVersion(readManifest(family.repoRoot ?? REPO_ROOT)) !== null)
+    return packedBundle(family, version)
+  if (`v${version.split('.')[0]}` !== family.major)
+    throw new RangeError(`--version ${version} is not in ${label(family)}`)
+  return pinnedBundle(family, version)
+}
+
+/**
  * Write a family's alias bundle to `dist/<family>/<major>/<family>.schema.json`
  * and return that absolute path, or null when no module is authored.
  *
@@ -321,7 +340,6 @@ export function ensureBundleFile(family: FamilyRef): string | null {
 }
 
 const FAMILY_ARGUMENT = /^([a-z][a-z0-9-]*)\/(v\d+)$/
-const VERSION_ARGUMENT = /^(\d+)\.\d+\.\d+$/
 
 function usage(message: string): never {
   process.stderr.write(
@@ -346,14 +364,16 @@ function printOne(args: readonly string[]): void {
     if (rest[0] !== '--version' || rest.length !== 2)
       usage(`unexpected arguments: ${rest.join(' ')}`)
     version = rest[1] as string
-    const major = VERSION_ARGUMENT.exec(version)?.[1]
-    if (major === undefined) usage(`--version must be X.Y.Z; got ${version}`)
-    if (`v${major}` !== family.major) {
-      usage(`--version ${version} is not in ${family.name}/${family.major}`)
-    }
+    if (!isVersion(version)) usage(`--version must be X.Y.Z; got ${version}`)
   }
 
-  const bundle = version === undefined ? buildBundle(family) : pinnedBundle(family, version)
+  let bundle: string | null
+  try {
+    bundle = version === undefined ? buildBundle(family) : exactBundle(family, version)
+  } catch (error) {
+    if (error instanceof RangeError) usage(error.message)
+    throw error
+  }
   if (bundle === null) {
     process.stderr.write(`${family.name}/${family.major}: no schema modules authored\n`)
     process.exit(1)

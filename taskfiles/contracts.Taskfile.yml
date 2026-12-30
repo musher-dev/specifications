@@ -34,7 +34,7 @@ tasks:
       - bun run tests/run.ts breaking
 
   contracts:bundle:
-    desc: Stage a tagged release's bundle, archive and release record (TAG=<family>/vX.Y.Z)
+    desc: Stage a tagged release's bundle, archive and release record (TAG=<family>/vX.Y.Z, or a pack's vX.Y.Z)
     requires:
       vars: [TAG]
     cmds:

@@ -359,7 +359,7 @@ export function sameEntry(a: LedgerEntry, b: LedgerEntry): boolean {
 }
 
 /** Whether two packs record the same specifications. */
-function samePack(a: Pack, b: Pack): boolean {
+export function samePack(a: Pack, b: Pack): boolean {
   return canonicalJson(a as unknown as Json) === canonicalJson(b as unknown as Json)
 }
 
@@ -458,6 +458,20 @@ function packedReleases(tag: string, pack: Pack): RecordedRelease[] {
   })
 }
 
+/** What the ledger records under one tag, whether or not the tag exists: nothing, if it does not. */
+export function recordedAt(ledger: Ledger, tag: string): RecordedRelease[] {
+  const release = parseReleaseTag(tag)
+  const entry = ledger.releases[tag]
+  if (release !== null && entry !== undefined) return [{ release, entry }]
+  const pack = packsOf(ledger)[tag]
+  return pack === undefined ? [] : packedReleases(tag, pack)
+}
+
+/** Every tag the ledger records, a pack's after those of the older releases. */
+export function recordedTags(ledger: Ledger): string[] {
+  return [...Object.keys(ledger.releases), ...Object.keys(packsOf(ledger))]
+}
+
 /**
  * Every specification the ledger records under a tag that exists, in release
  * order. An entry with no tag is pending (a release pull request mid-flight) and
@@ -467,16 +481,10 @@ function packedReleases(tag: string, pack: Pack): RecordedRelease[] {
  */
 export function taggedEntries(repoRoot: string, ledger: Ledger): RecordedRelease[] {
   const tags = new Set(listTags(repoRoot))
-  const found: RecordedRelease[] = []
-  for (const [tag, entry] of Object.entries(ledger.releases)) {
-    const release = parseReleaseTag(tag)
-    if (release === null || !tags.has(tag)) continue
-    found.push({ release, entry })
-  }
-  for (const [tag, pack] of Object.entries(packsOf(ledger))) {
-    if (tags.has(tag)) found.push(...packedReleases(tag, pack))
-  }
-  return found.sort((a, b) => compareReleases(a.release, b.release))
+  const found = recordedTags(ledger).filter((tag) => tags.has(tag))
+  return found
+    .flatMap((tag) => recordedAt(ledger, tag))
+    .sort((a, b) => compareReleases(a.release, b.release))
 }
 
 function main(): void {

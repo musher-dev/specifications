@@ -54,13 +54,12 @@ import {
   type ReleaseSource,
 } from './github.ts'
 import { archivedInterfaces, type InterfaceSchema, releasedInterfaces } from './interfaces.ts'
-import { packsOf, type RecordedRelease, readLedger, taggedEntries } from './ledger.ts'
+import { type RecordedRelease, readLedger, recordedTags, taggedEntries } from './ledger.ts'
 import {
   assetNames,
   discoverReleases,
   isPacked,
-  parsePackTag,
-  parseReleaseTag,
+  isReleaseTag,
   type Release,
   type ReleaseName,
   sha256,
@@ -332,11 +331,10 @@ export async function fetchReleases(
     if (failures.length === failedBefore) verified.push(tag)
   }
 
-  const packs = packsOf(ledger)
+  const known = new Set(recordedTags(ledger))
   for (const published of listed) {
     const { tag } = published
-    if (published.draft || (parseReleaseTag(tag) === null && parsePackTag(tag) === null)) continue
-    if (ledger.releases[tag] !== undefined || packs[tag] !== undefined) continue
+    if (published.draft || !isReleaseTag(tag) || known.has(tag)) continue
     failures.push(
       `${tag}: published on GitHub but absent from ${LEDGER_FILE}. Nothing is ` +
         'published outside the record.',

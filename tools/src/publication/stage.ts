@@ -30,6 +30,13 @@
  * A part younger than the release (`PART_SINCE` in the layout) is copied if
  * present and never required.
  *
+ * A pack (`stagePack`) is read again whole at its tag and refused unless it is
+ * what both ledgers record. It stages every family's bundle, one
+ * `specifications-pack-v<X.Y.Z>.tar.gz` that holds each specification once at its
+ * root (docs/adr/0091 §6), and the SHA256SUMS of them all. Its `release.json`
+ * lists every interface the output `pack` delivers, and its `specification.json`
+ * is the ledger's entry with the tag and commit. It needs no other release.
+ *
  * Every file is read out of git at a tag, never from the working tree. The
  * archive is deterministic: sorted names, owner and group 0, a fixed mtime, and
  * `gzip -n`, with the flags the release workflow has always used. `TAR_OPTIONS`
@@ -76,6 +83,8 @@ import {
   LayoutError,
   LICENSE_FILE,
   NOTICE_FILE,
+  PACK_CONFORMANCE_FORMAT_PATH,
+  packArchiveDir,
   RELEASE_CACHE_DIR,
   RELEASE_RECORD_ARCHIVE_PATH,
   RELEASE_STAGE_DIR,
@@ -92,17 +101,46 @@ import {
   type PinnedDependency,
 } from './dependency-gate.ts'
 import { readCachedBundle, readPendingReleases } from './fetch.ts'
-import { type Ledger, type LedgerEntry, ledgerAtRef, sameEntry } from './ledger.ts'
+import {
+  type Ledger,
+  type LedgerEntry,
+  ledgerAtRef,
+  packsOf,
+  recordedAt,
+  sameEntry,
+  samePack,
+} from './ledger.ts'
+import {
+  describePack,
+  digestsOf,
+  earlierPack,
+  type HeldSpecifications,
+  packBundles,
+  packDifferences,
+  releasedFiles,
+  specificationsAt,
+} from './packs.ts'
 import { releasedText } from './prose-links.ts'
 import {
   type Declarations,
   type DeclaredInterface,
   matchesDefinition,
+  PACK_OUTPUT_ID,
   type RecordFile,
   readDeclarations,
+  releaseOutputId,
   releaseRecord,
 } from './release-record.ts'
-import { assetNames, isCore, parseReleaseTag, releaseTag, sha256 } from './releases.ts'
+import {
+  assetNames,
+  CHECKSUMS_FILE,
+  isCore,
+  parsePackTag,
+  parseReleaseTag,
+  releaseAssets,
+  releaseTag,
+  sha256,
+} from './releases.ts'
 
 export interface StagedFile {
   readonly name: string
@@ -199,8 +237,8 @@ function normalizeModes(dir: string): void {
   }
 }
 
-/** `tar … | gzip -n -9`, byte for byte what the release workflow ran. */
-export function deterministicArchive(parent: string, root: string): Buffer {
+/** `tar … | gzip -n -9` of `members` of `parent`, byte for byte what the release workflow ran. */
+export function deterministicArchive(parent: string, ...members: string[]): Buffer {
   const epoch = process.env.SOURCE_DATE_EPOCH ?? '0'
   if (!/^\d+$/.test(epoch)) throw new StageError(`SOURCE_DATE_EPOCH must be an integer: ${epoch}`)
   const maxBuffer = 1024 * 1024 * 1024
@@ -217,7 +255,7 @@ export function deterministicArchive(parent: string, root: string): Buffer {
       '-',
       '-C',
       parent,
-      root,
+      ...members,
     ],
     { maxBuffer, env: archiveEnv() },
   )
@@ -303,7 +341,8 @@ function interfaceFiles(
 /** The release record, or a `StageError` naming what the declarations got wrong. */
 function stagedRecord(
   declarations: Declarations,
-  release: { readonly family: string; readonly version: string },
+  output: string,
+  version: string,
   tag: string,
   commit: string,
   filesOf: (declared: DeclaredInterface) => readonly RecordFile[],
@@ -311,8 +350,8 @@ function stagedRecord(
   try {
     return releaseRecord({
       declarations,
-      family: release.family,
-      version: release.version,
+      output,
+      version,
       tag,
       commit,
       filesOf,
@@ -369,6 +408,8 @@ export function stageRelease(
   outDir: string,
   options: StageOptions = {},
 ): StagedFile[] {
+  const pack = parsePackTag(tag)
+  if (pack !== null) return stagePack(repoRoot, tag, pack, outDir, options)
   const release = parseReleaseTag(tag)
   if (release === null) throw new StageError(`${tag} is not a release tag`)
   const names = assetNames(release)
@@ -425,8 +466,13 @@ export function stageRelease(
       // carries specification.json alone, as it was published.
       if (hasPart(release.family, release.major, 'registry', release.version)) {
         const declarations = readDeclarationsAt(repoRoot, tag)
-        const record = stagedRecord(declarations, release, tag, commit, (declared) =>
-          interfaceFiles(repoRoot, tag, entry.path, root, declared, null),
+        const record = stagedRecord(
+          declarations,
+          releaseOutputId(release.family),
+          release.version,
+          tag,
+          commit,
+          (declared) => interfaceFiles(repoRoot, tag, entry.path, root, declared, null),
         )
         writeMember(join(root, RELEASE_RECORD_ARCHIVE_PATH), canonicalJson(record))
       }
@@ -530,7 +576,8 @@ export function stageRelease(
       const bundleFile: RecordFile = { path: names.bundle, sha256: entry.bundleSha256 }
       const record = stagedRecord(
         readDeclarationsAt(repoRoot, tag),
-        release,
+        releaseOutputId(release.family),
+        release.version,
         tag,
         commit,
         (declared) => interfaceFiles(repoRoot, tag, entry.path, root, declared, bundleFile),
@@ -567,10 +614,153 @@ export function stageRelease(
   }
 }
 
+/** Every file of a pack's archive, by path, and where each came from at the tag. */
+interface PackMembers {
+  readonly bytes: Map<string, Buffer | string>
+  /** Archive path by repo-relative path: a family's authored schema has its bundle's. */
+  readonly bySource: Map<string, string>
+}
+
+/** Lay out what a pack holds as docs/adr/0091 §6 has it, but for its two records. */
+function packMembers(
+  repoRoot: string,
+  tag: string,
+  version: string,
+  held: HeldSpecifications,
+  bundles: ReadonlyMap<string, string>,
+): PackMembers {
+  const bytes = new Map<string, Buffer | string>()
+  const bySource = new Map<string, string>()
+  for (const one of held.values()) {
+    const bundleName = assetNames({ tag, family: one.name, version }).bundle
+    for (const file of releasedFiles(one, version, held.keys())) {
+      const member = `${packArchiveDir(one.name)}/${file.member}`
+      bySource.set(file.source, member)
+      const bundle = file.member === bundleName ? bundles.get(one.name) : undefined
+      bytes.set(member, bundle ?? file.bytes)
+    }
+  }
+  const required = (file: string): Buffer => {
+    const found = readBlobAtRef(repoRoot, tag, file)
+    if (found === null) throw new StageError(`${tag}: ${file} does not exist at that ref`)
+    return found
+  }
+  for (const file of [LICENSE_FILE, NOTICE_FILE]) bytes.set(file, required(file))
+  const format = conformanceFormatFile(repoRoot, tag)
+  const versions = Object.fromEntries([...held.keys()].map((name) => [name, version]))
+  bytes.set(
+    PACK_CONFORMANCE_FORMAT_PATH,
+    releasedText(required(format).toString('utf8'), { file: format, tag, versions }),
+  )
+  return { bytes, bySource }
+}
+
+/** The members of a pack's archive that deliver one declared interface. */
+function packInterfaceFiles(
+  tag: string,
+  { bytes, bySource }: PackMembers,
+  held: HeldSpecifications,
+  declared: DeclaredInterface,
+): RecordFile[] {
+  const sources = [...held.values()]
+    .flatMap(({ files }) => [...files.keys()])
+    .filter((file) => declared.definitions.some((each) => matchesDefinition(each, file)))
+  return sources.map((source) => {
+    const path = bySource.get(source)
+    const member = path === undefined ? undefined : bytes.get(path)
+    if (path === undefined || member === undefined) {
+      throw new StageError(
+        `${tag}: interface "${declared.id}" names ${source}, which the archive does not carry`,
+      )
+    }
+    return { path, sha256: sha256(member) }
+  })
+}
+
+/** Stage a pack: every bundle, the one archive, and the SHA256SUMS of them. */
+function stagePack(
+  repoRoot: string,
+  tag: string,
+  version: string,
+  outDir: string,
+  options: StageOptions,
+): StagedFile[] {
+  rmSync(join(outDir, CHECKSUMS_FILE), { force: true })
+  if (!tagExists(repoRoot, tag)) throw new StageError(`${tag} does not exist`)
+  const atTag = readLedgerAt(repoRoot, tag)
+  for (const name of releaseAssets(recordedAt(atTag, tag)))
+    rmSync(join(outDir, name), { force: true })
+  const packs = packsOf(atTag)
+  const pack = packs[tag]
+  if (pack === undefined) throw new StageError(`${tag}: the tag's own ledger does not record it`)
+  const baseRef = options.baseLedgerRef ?? resolveBaseLedgerRef()
+  const onBase = packsOf(readLedgerAt(repoRoot, baseRef))[tag]
+  if (onBase === undefined) {
+    throw new StageError(
+      `${tag}: ${baseRef}'s ledger does not record it. A release is staged only once its ` +
+        'entry is on the default branch.',
+    )
+  }
+  if (!samePack(onBase, pack)) {
+    throw new StageError(`${tag}: the tag's ledger entry differs from ${baseRef}'s`)
+  }
+
+  const { [tag]: _, ...others } = packs
+  const last = earlierPack(repoRoot, { version: 3, releases: atTag.releases, packs: others })
+  const failures = new Failures()
+  const held = specificationsAt(repoRoot, tag)
+  const bundles = packBundles(repoRoot, tag, version, held)
+  const found = describePack(held, version, last, digestsOf(bundles), failures)
+  if (failures.count === 0)
+    for (const difference of packDifferences(pack, found, tag))
+      failures.add(`${tag}: ${difference}`)
+  if (failures.count > 0) throw new StageError(failures.messages.join('\n'))
+
+  const commit = tagCommit(repoRoot, tag)
+  const members = packMembers(repoRoot, tag, version, held, bundles)
+  const record = stagedRecord(
+    readDeclarationsAt(repoRoot, tag),
+    PACK_OUTPUT_ID,
+    version,
+    tag,
+    commit,
+    (declared) => packInterfaceFiles(tag, members, held, declared),
+  )
+  const specification = { tag, commit, specifications: pack as unknown as Json }
+  members.bytes.set(RELEASE_RECORD_ARCHIVE_PATH, canonicalJson(record))
+  members.bytes.set(SPECIFICATION_RECORD_ARCHIVE_PATH, canonicalJson(specification))
+
+  const root = mkdtempSync(join(tmpdir(), 'musher-stage-'))
+  try {
+    for (const [path, bytes] of members.bytes) writeMember(join(root, ...path.split('/')), bytes)
+    normalizeModes(root)
+    const archive = deterministicArchive(root, ...readdirSync(root).sort())
+    mkdirSync(outDir, { recursive: true })
+    const byName = new Map<string, Buffer | string>(
+      [...bundles].map(([family, bundle]) => [assetNames({ tag, family, version }).bundle, bundle]),
+    )
+    const staged = releaseAssets(recordedAt(atTag, tag)).map((name) => {
+      const path = join(outDir, name)
+      const bytes = byName.get(name) ?? archive
+      writeFileSync(path, bytes)
+      return { name, path, sha256: sha256(bytes) }
+    })
+    writeFileSync(join(outDir, CHECKSUMS_FILE), checksums(staged))
+    return staged
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+
+/** `sha256sum` format, one line for each file. */
+function checksums(staged: readonly StagedFile[]): string {
+  return staged.map((file) => `${file.sha256}  ${file.name}\n`).join('')
+}
+
 function main(): void {
   const [tag, out] = process.argv.slice(2)
   if (tag === undefined || tag === '') {
-    console.error('Usage: bun src/publication/stage.ts <family>/v<X.Y.Z> [out-dir]')
+    console.error('Usage: bun src/publication/stage.ts <family>/v<X.Y.Z>|v<X.Y.Z> [out-dir]')
     process.exit(2)
   }
   let staged: StagedFile[]
@@ -583,7 +773,7 @@ function main(): void {
     process.exit(1)
   }
   // `sha256sum` format, so the release job can compare and attest directly.
-  for (const file of staged) console.log(`${file.sha256}  ${file.name}`)
+  process.stdout.write(checksums(staged))
 }
 
 if (import.meta.main) main()
