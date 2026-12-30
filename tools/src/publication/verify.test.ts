@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { git } from '../lib/git.ts'
-import { CORE_FAMILY, Failures, familyPaths, LEDGER_FILE } from '../lib/layout.ts'
+import { Failures, familyPaths, LEDGER_FILE } from '../lib/layout.ts'
 import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { FixtureRepo, RELEASE_SECTIONS } from '../testing/fixture.ts'
@@ -19,7 +19,6 @@ import { sha256 } from './releases.ts'
 import { verifyPublications } from './verify.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
-const CORE = familyPaths(CORE_FAMILY, 'v1')
 
 let repo: FixtureRepo | null = null
 let scratch: string | null = null
@@ -59,7 +58,7 @@ function verify(root: string): { failures: string[]; warnings: string[] } {
 /** Commit component sources at `version`, ready to record. */
 function prepare(fx: FixtureRepo, version: string, extra: object = {}): void {
   fx.writeFamilySkeleton('component', 'v1')
-  if (!fx.hasBindings(COMPONENT.spec)) fx.writeFile(COMPONENT.spec, fx.kindSpec('component'))
+  if (!fx.hasBindings(COMPONENT.spec)) fx.writeSpec('component', 'v1', fx.kindSpec('component'))
   fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', extra as never))
   fx.setManifestVersion(COMPONENT.manifestKey, version)
   fx.commit(`feat(component): component ${version}`)
@@ -192,7 +191,7 @@ describe('verifyPublications', () => {
     prepare(fx, '1.0.0')
     record(fx.root)
     fx.commit('chore(release): release component 1.0.0')
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, amended\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, amended\n')
     fx.commit('fix(core): amend a rule')
     expect(verify(fx.root).failures).toEqual([
       expect.stringContaining('releasable commit(s) since core/v1.0.0'),
@@ -225,7 +224,7 @@ describe('verifyPublications', () => {
 
     test('does not reclassify history: a releasable core commit before the release is stage’s to refuse', async () => {
       const { fx } = await withCore()
-      fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, extended\n')
+      fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, extended\n')
       fx.commit('feat(core): a rule core never released')
       prepare(fx, '1.0.0')
       forge(fx, '1.0.0')
@@ -234,7 +233,7 @@ describe('verifyPublications', () => {
 
     test('a later config change that unhides a type does not fail an existing tagged release', async () => {
       const { fx, p } = await withCore()
-      fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, tidied\n')
+      fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, tidied\n')
       fx.commit('chore(core): tidy')
       p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
       expect(verify(fx.root)).toEqual({ failures: [], warnings: [] })

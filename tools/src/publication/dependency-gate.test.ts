@@ -29,8 +29,9 @@ afterEach(() => {
 function blueprint(fx: FixtureRepo, line = 'v1') {
   const paths = familyPaths('blueprint', 'v1')
   fx.writeFamilySkeleton('blueprint', 'v1')
-  fx.writeFile(
-    paths.spec,
+  fx.writeSpec(
+    'blueprint',
+    'v1',
     `${fx.kindSpec('blueprint').trim()}\n| [component](../../component/${line}/spec.md) | ${line} |\n`,
   )
   fx.writeSources('blueprint', 'v1', fx.bundleDoc('blueprint', 'v1'))
@@ -84,7 +85,7 @@ test('rejects conflicting transitive core releases', async () => {
 
 test('rejects a releasable dependency change that has not been published', async () => {
   const { fx } = await fixture()
-  fx.writeFile(familyPaths('component', 'v1').spec, `${fx.kindSpec('component')}\nNew rule.\n`)
+  fx.writeSpec('component', 'v1', `${fx.kindSpec('component')}\nNew rule.\n`)
   fx.commit('feat(component): new rule')
   blueprint(fx)
   expect(() => record(fx.root)).toThrow('component carries releasable commit(s)')

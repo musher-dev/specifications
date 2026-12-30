@@ -29,10 +29,16 @@ import {
   REPO_ROOT,
 } from '../lib/layout.ts'
 
-/** The SHA-256 of a family version's directory: every file's path, length and bytes. */
+/**
+ * The SHA-256 of what a family version releases: the path, length and bytes of
+ * every file in its directory but the changelog and the README, which change
+ * nothing a dependent reads (docs/adr/0082, docs/adr/0089 §2).
+ */
 function directoryHash(repoRoot: string, name: string, major: string): string {
-  const { dir, changelog } = familyPaths(name, major)
-  const files = listWorkingFiles(repoRoot, dir).filter((file) => file !== changelog)
+  const { dir, changelog, readme } = familyPaths(name, major)
+  const files = listWorkingFiles(repoRoot, dir).filter(
+    (file) => file !== changelog && file !== readme,
+  )
   if (files.length === 0)
     throw new Error(`${dir} holds no files, but a specification depends on it`)
   const hash = createHash('sha256')

@@ -81,7 +81,7 @@ test.each([
   ['some other path', `elsewhere/${SPEC}#scope`, /is not <family>#<anchor>/],
 ])('replays a released case that cites its clause by %s', (_name, clause, message) => {
   const s = setup()
-  s.fx.writeFile(s.paths.spec, s.fx.kindSpec('component'))
+  s.fx.writeSpec('component', 'v1', s.fx.kindSpec('component'))
   flat(s, 'kind: COMPONENT\n', { clause })
   release(s)
   const found = replay(s).failures.messages.filter((m) => m.includes('clause'))

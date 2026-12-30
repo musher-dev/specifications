@@ -37,6 +37,7 @@ import {
   type Json,
   METASCHEMA,
   REPO_ROOT,
+  releaseDirPaths,
   walkObjects,
 } from '../lib/layout.ts'
 import { buildCatalog } from '../publication/catalog.ts'
@@ -82,7 +83,7 @@ function parseModule(reader: ModuleReader, path: string): { [k: string]: Json } 
  */
 export function buildBundle(family: FamilyRef, options: BuildOptions = {}): string | null {
   const reader = options.reader ?? fsReader(family.repoRoot ?? REPO_ROOT)
-  const src = familyPaths(family.name, family.major).src
+  const { src } = releaseDirPaths(reader.familyDir(family.name, family.major))
   const names = reader
     .list(src)
     .filter((name) => name.endsWith(MODULE_SUFFIX))
@@ -145,7 +146,8 @@ const DNS_LABEL_ANCHORS = ['<a id="dns-label-grammar"></a>', '<a id="label-gramm
  * spec with no table, which the caller reports.
  */
 export function citedCoreMajor(reader: ModuleReader, family: FamilyRef): string | null {
-  const spec = reader.read(familyPaths(family.name, family.major).spec)
+  const { spec: path } = releaseDirPaths(reader.familyDir(family.name, family.major))
+  const spec = reader.read(path)
   if (spec === null) return null
   const bindings = parseBindings(spec.toString('utf8'))
   return bindings?.dependencies.find((d) => d.family === CORE_FAMILY)?.line ?? null
@@ -159,7 +161,7 @@ export function citedCoreMajor(reader: ModuleReader, family: FamilyRef): string 
 function coreSpecPath(reader: ModuleReader, family: FamilyRef): string | null {
   try {
     const major = citedCoreMajor(reader, family)
-    return major === null ? null : familyPaths(CORE_FAMILY, major).spec
+    return major === null ? null : releaseDirPaths(reader.familyDir(CORE_FAMILY, major)).spec
   } catch {
     return null
   }
@@ -168,7 +170,7 @@ function coreSpecPath(reader: ModuleReader, family: FamilyRef): string | null {
 /** The DNS-label pattern, as the core major the family cites states it. */
 function dnsLabelPattern(reader: ModuleReader, family: FamilyRef): string {
   const major = citedCoreMajor(reader, family)
-  const path = major === null ? null : familyPaths(CORE_FAMILY, major).spec
+  const path = major === null ? null : releaseDirPaths(reader.familyDir(CORE_FAMILY, major)).spec
   if (path === null) {
     throw new Error(
       `${label(family)}: names a core grammar, but its §2 cites no core major to read it from`,
@@ -238,6 +240,7 @@ export function familyBundle(family: FamilyRef): string | null {
   const cached = memo.get(key)
   if (cached !== undefined) return cached
   const reader: ModuleReader = {
+    familyDir: disk.familyDir,
     list: (dir) => (dir === src ? [...snapshot.keys()] : disk.list(dir)),
     read: (path) =>
       path.startsWith(`${src}/`) && !path.slice(src.length + 1).includes('/')

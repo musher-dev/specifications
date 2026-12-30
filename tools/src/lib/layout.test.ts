@@ -13,24 +13,24 @@ import { FixtureRepo } from '../testing/fixture.ts'
 import {
   CORE_FAMILY,
   conformanceLink,
+  declaredMajor,
   discoverFamilies,
   discoverKinds,
+  familyAtRef,
   familyPaths,
   hasPart,
   inRepo,
   isRetiredMajor,
   LayoutError,
   LEDGER_FILE,
+  manifestFamily,
   PART_SINCE,
-  parseManifestKey,
-  parseSpecPath,
   REPO_ROOT,
   RETIRED_MAJORS,
-  releasedPartFiles,
-  releasedSpec,
   requireAtRef,
   requireFileAtRef,
   requireTreeAtRef,
+  specFamily,
 } from './layout.ts'
 
 const SOURCE_ROOT = join(REPO_ROOT, 'tools', 'src')
@@ -125,22 +125,80 @@ describe('familyPaths', () => {
       protocols: 'specifications/component/v1/protocols',
       dependencies: 'specifications/component/v1/dependencies.json',
       changelog: 'specifications/component/v1/CHANGELOG.md',
+      readme: 'specifications/component/README.md',
       manifestKey: 'specifications/component/v1',
     })
   })
 
-  test('the manifest key and the prose path parse back to the family version', () => {
+  test('the manifest key and the prose path name their family, with or without a major', () => {
     const paths = familyPaths('listing', 'v2')
-    expect(parseManifestKey(paths.manifestKey)).toEqual({ name: 'listing', major: 'v2' })
-    expect(parseSpecPath(paths.spec)).toEqual({ name: 'listing', major: 'v2' })
-    expect(parseManifestKey('tools')).toBeNull()
-    expect(parseSpecPath('specifications/listing/v2/README.md')).toBeNull()
+    for (const dir of [paths.dir, 'specifications/listing/v2', 'specifications/listing']) {
+      expect(manifestFamily(dir)).toBe('listing')
+      expect(specFamily(`${dir}/spec.md`)).toBe('listing')
+      expect(specFamily(`${dir}/README.md`)).toBeNull()
+    }
+    expect(manifestFamily('tools')).toBeNull()
+    expect(manifestFamily('specifications/listing/v2/examples')).toBeNull()
+    expect(specFamily('specifications/listing/examples/spec.md')).toBeNull()
   })
 
   test('a conformance link is relative to the page that carries it', () => {
     expect(conformanceLink('docs', 'component', 'v1', 'parser/parser-001-x')).toBe(
       '../specifications/component/v1/conformance/parser/parser-001-x/',
     )
+  })
+})
+
+describe('declaredMajor', () => {
+  test('reads the major version a title declares, and nothing else', () => {
+    expect(declaredMajor('# Musher Component Document Specification, version 2\n\nText')).toBe('v2')
+    expect(declaredMajor('# Musher Core, version 10')).toBe('v10')
+    for (const text of [
+      '',
+      'Text\n# Musher Core, version 2\n',
+      '# Musher Core\n',
+      '# Musher Core, version 2.1\n',
+      '## Musher Core, version 2\n',
+    ])
+      expect(declaredMajor(text)).toBeNull()
+  })
+
+  test('every specification here declares its own', () => {
+    for (const { major, specPath } of discoverFamilies())
+      expect(declaredMajor(readFileSync(specPath, 'utf8'))).toBe(major)
+  })
+})
+
+describe('familyAtRef', () => {
+  test('finds a family where each ref keeps it, and the major version it is at', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeFamilySkeleton('component', 'v2')
+    fx.commit('feat(component): under v2/')
+    fx.tag('nested')
+    fx.flattenFamilies()
+    fx.commit('refactor(repo): with no v2/')
+
+    const nested = { dir: 'specifications/component/v2', major: 'v2' }
+    const flat = { dir: 'specifications/component', major: 'v2' }
+    expect(familyAtRef(fx.root, 'nested', 'component')).toEqual(nested)
+    expect(familyAtRef(fx.root, 'HEAD', 'component')).toEqual(flat)
+    for (const [ref, found] of [
+      ['nested', nested],
+      ['HEAD', flat],
+    ] as const) {
+      expect(familyAtRef(fx.root, ref, 'component', 'v2')).toEqual(found)
+      expect(familyAtRef(fx.root, ref, 'component', 'v1')).toBeNull()
+      expect(familyAtRef(fx.root, ref, 'blueprint')).toBeNull()
+    }
+  })
+
+  test('refuses a specification whose title declares no major version', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeFile('specifications/component/spec.md', '# Component\n')
+    fx.commit('feat(component): an untitled specification')
+    expect(() => familyAtRef(fx.root, 'HEAD', 'component')).toThrow(/declares no major version/)
   })
 })
 
@@ -265,29 +323,6 @@ describe('retired majors', () => {
     expect(isRetiredMajor('component', 'v1')).toBe(true)
     expect(isRetiredMajor('component', 'v2')).toBe(false)
     expect(isRetiredMajor('unknown', 'v1')).toBe(false)
-  })
-})
-
-describe('released core parts', () => {
-  test('a core tag with no examples/ reads as none, while its prose and corpus are required', () => {
-    const fx = new FixtureRepo()
-    repo = fx
-    fx.writeCoreSkeleton('v1')
-    fx.commit('feat(core): the base family')
-    fx.tag('core/v1.0.0')
-
-    expect(releasedPartFiles(fx.root, 'core/v1.0.0', CORE_FAMILY, 'v1', 'examples')).toEqual([])
-    expect(releasedSpec(fx.root, 'core/v1.0.0', CORE_FAMILY, 'v1')?.toString()).toContain('Core')
-    expect(releasedPartFiles(fx.root, 'core/v1.0.0', CORE_FAMILY, 'v1', 'conformance')).toEqual([
-      `${familyPaths(CORE_FAMILY, 'v1').conformance}/cases.json`,
-    ])
-
-    fx.remove(familyPaths(CORE_FAMILY, 'v1').conformance)
-    fx.commit('test: a core tag that lost its corpus')
-    fx.tag('core/v1.0.1')
-    expect(() =>
-      releasedPartFiles(fx.root, 'core/v1.0.1', CORE_FAMILY, 'v1', 'conformance'),
-    ).toThrow(LayoutError)
   })
 })
 

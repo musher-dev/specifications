@@ -172,9 +172,10 @@ describe('the DNS-label grammar', () => {
   function grammarSources(coreLine: string, coreDir: string, anchor: string) {
     const fx = new FixtureRepo()
     repo = fx
-    fx.writeFile(familyPaths('component', 'v2').spec, fx.kindSpec('component', undefined, coreLine))
-    fx.writeFile(
-      familyPaths('core', coreDir).spec,
+    fx.writeSpec('component', 'v2', fx.kindSpec('component', undefined, coreLine))
+    fx.writeSpec(
+      'core',
+      coreDir,
       [
         `### ${anchor}5.1 The DNS-label grammar`,
         '',
@@ -224,6 +225,19 @@ describe('the DNS-label grammar', () => {
       }),
     )
     expect(() => buildBundle(family)).toThrow(/unknown core grammar/)
+  })
+
+  test('is read from a commit that kept the family in either layout', () => {
+    const { fx, family } = grammarSources('v2', 'v2', '<a id="label-grammar"></a>')
+    fx.commit('feat(component): under v2/')
+    const nested = fx.head()
+    fx.flattenFamilies()
+    fx.commit('refactor(repo): with no v2/')
+    const bundles = [nested, 'HEAD'].map((ref) =>
+      buildBundle(family, { reader: gitReader(fx.root, ref) }),
+    )
+    expect(bundles[0]).toContain(DNS)
+    expect(bundles[1]).toBe(bundles[0])
   })
 
   test('a core edit reaches the memoized bundle', () => {

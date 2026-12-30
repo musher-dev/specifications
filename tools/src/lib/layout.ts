@@ -222,6 +222,8 @@ export interface FamilyPaths {
   readonly dependencies: string
   /** Written by release-please, from the first release on. */
   readonly changelog: string
+  /** `specifications/<name>/README.md`, which introduces the family and is in no release. */
+  readonly readme: string
   /** The key release-please's manifest and config use for this package. */
   readonly manifestKey: string
 }
@@ -266,6 +268,7 @@ export function familyPaths(name: string, major: string): FamilyPaths {
     bundle: `${DIST_DIR}/${name}/${major}/${name}.schema.json`,
     dependencies: `${dir}/dependencies.json`,
     changelog: `${dir}/CHANGELOG.md`,
+    readme: `${SPECIFICATIONS_ROOT}/${name}/README.md`,
     manifestKey: dir,
   }
 }
@@ -309,23 +312,35 @@ export function registrySchemaFile(major: string, registryFile: string): string 
 }
 
 const FAMILY_SEGMENT = '[a-z][a-z0-9-]*'
-const MANIFEST_KEY = new RegExp(`^${SPECIFICATIONS_ROOT}/(${FAMILY_SEGMENT})/(v\\d+)$`)
-const SPEC_PATH = new RegExp(`^${SPECIFICATIONS_ROOT}/(${FAMILY_SEGMENT})/(v\\d+)/spec\\.md$`)
+/**
+ * A family's directory, which carried its major version until docs/adr/0089 §2.
+ * Every release before then is recorded, tagged and linked under the longer
+ * path, so both are read for good.
+ */
+const FAMILY_DIR = `${SPECIFICATIONS_ROOT}/(${FAMILY_SEGMENT})(?:/v\\d+)?`
+const MANIFEST_KEY = new RegExp(`^${FAMILY_DIR}$`)
+const SPEC_PATH = new RegExp(`^${FAMILY_DIR}/spec\\.md$`)
 
-/** The family version a release-please manifest key names, or null. */
-export function parseManifestKey(key: string): { name: string; major: string } | null {
-  const match = MANIFEST_KEY.exec(key)
-  return match?.[1] === undefined || match[2] === undefined
-    ? null
-    : { name: match[1], major: match[2] }
+/** The family a release-please manifest key names, or null. */
+export function manifestFamily(key: string): string | null {
+  return MANIFEST_KEY.exec(key)?.[1] ?? null
 }
 
-/** The family version whose prose a repo-relative path is, or null. */
-export function parseSpecPath(path: string): { name: string; major: string } | null {
-  const match = SPEC_PATH.exec(path)
-  return match?.[1] === undefined || match[2] === undefined
-    ? null
-    : { name: match[1], major: match[2] }
+/** The family whose prose a repo-relative path is, or null. */
+export function specFamily(path: string): string | null {
+  return SPEC_PATH.exec(path)?.[1] ?? null
+}
+
+const SPEC_TITLE = /^# .+, version (\d+)$/
+
+/**
+ * The major version a `spec.md` declares, which its title does and nothing else
+ * has to: "Musher Component Document Specification, version 2"
+ * (docs/adr/0089 §2). Null when the first line is not such a title.
+ */
+export function declaredMajor(markdown: string): string | null {
+  const number = SPEC_TITLE.exec(markdown.split('\n', 1)[0] ?? '')?.[1]
+  return number === undefined ? null : `v${number}`
 }
 
 /** A relative link from a repo-relative directory to a repo-relative path. */
@@ -533,42 +548,41 @@ export function inRepo(repoRoot: string, relPath: string): string {
   return join(repoRoot, ...relPath.split('/'))
 }
 
-/**
- * A family version's `spec.md` at a released ref.
- *
- * Throws `LayoutError` when the ref lacks it. Null only where the layout says
- * the family version carries no prose.
- */
-export function releasedSpec(
-  repoRoot: string,
-  ref: string,
-  name: string,
-  major: string,
-): Buffer | null {
-  const path = familyPaths(name, major).spec
-  return hasPart(name, major, 'spec')
-    ? requireFileAtRef(repoRoot, ref, path, `${name}/${major} spec.md`)
-    : readBlobAtRef(repoRoot, ref, path)
+/** Where a family's tree is at a ref, and the major version it holds there. */
+export interface FamilyAtRef {
+  readonly dir: string
+  readonly major: string
 }
 
 /**
- * Every file under a family version's examples or conformance corpus at a
- * released ref, repo-relative.
+ * Find a family at any ref, in either layout: `specifications/<name>/`, whose
+ * `spec.md` declares the major, or `specifications/<name>/v<N>/`, as every ref
+ * before docs/adr/0089 §2 has it. The newest major when none is named, and null
+ * when the ref carries no such family.
  *
- * Throws `LayoutError` when the ref carries nothing there. Empty only where the
- * layout says the family version has no such part.
+ * For a ref with no ledger entry to say where the family is, such as a pull
+ * request's base. A release is read at the `path` its entry records.
  */
-export function releasedPartFiles(
+export function familyAtRef(
   repoRoot: string,
   ref: string,
   name: string,
-  major: string,
-  part: 'examples' | 'conformance',
-): string[] {
-  const path = familyPaths(name, major)[part]
-  return hasPart(name, major, part)
-    ? requireTreeAtRef(repoRoot, ref, path, `${name}/${major} ${part}`)
-    : listTreeFiles(repoRoot, ref, path)
+  major?: string,
+): FamilyAtRef | null {
+  const dir = `${SPECIFICATIONS_ROOT}/${name}`
+  const spec = readBlobAtRef(repoRoot, ref, releaseDirPaths(dir).spec)
+  if (spec !== null) {
+    const declared = declaredMajor(spec.toString('utf8'))
+    if (declared === null)
+      throw new LayoutError(`${ref}: the title of ${dir}/spec.md declares no major version`)
+    return major === undefined || major === declared ? { dir, major: declared } : null
+  }
+  const [newest] = listTreeFiles(repoRoot, ref, dir)
+    .filter((path) => specFamily(path) === name)
+    .map((path) => path.slice(dir.length + 1).split('/')[0] as string)
+    .filter((found) => major === undefined || major === found)
+    .sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)))
+  return newest === undefined ? null : { dir: `${dir}/${newest}`, major: newest }
 }
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
@@ -938,6 +952,8 @@ export const TERMINOLOGY_CORE_MAJOR = 'v2'
 export const TERMINOLOGY_SCHEMA_FILE = `${registrySchemaDir(TERMINOLOGY_CORE_MAJOR)}/terms.schema.json`
 /** The generated glossary page, committed; `task check:docs` fails when it is stale. */
 export const TERMINOLOGY_DOC_FILE = 'docs/terminology.md'
+/** Vale's configuration: which files take which styles (`task check:prose`). */
+export const PROSE_CONFIG_FILE = '.config/prose/vale.ini'
 /**
  * Vale's StylesPath: `vale sync` downloads its packages here, which .gitignore
  * ignores apart from the one style this repository generates.

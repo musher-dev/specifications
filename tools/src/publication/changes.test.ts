@@ -15,8 +15,6 @@ afterEach(() => {
   repo = null
 })
 
-const CORE = familyPaths(CORE_FAMILY, 'v1')
-
 describe('reportFamily for core', () => {
   test('reports requirement and diagnostic changes under an "affects every family" heading', () => {
     const fx = new FixtureRepo()
@@ -26,8 +24,9 @@ describe('reportFamily for core', () => {
       '## <a id="envelope"></a>2. Envelope\n\n<a id="CORE-ENV-001"></a>x\n',
     )
     fx.commit('feat(core): the base family')
-    fx.writeFile(
-      CORE.spec,
+    fx.writeSpec(
+      'core',
+      'v1',
       [
         '## <a id="envelope"></a>2. Envelope',
         '',
@@ -98,8 +97,9 @@ describe('reportFamily for a kind family', () => {
     repo = fx
     fx.writeCoreSkeleton('v1', '## <a id="scope"></a>1. Scope\n')
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
-    fx.writeFile(
-      COMPONENT.spec,
+    fx.writeSpec(
+      'component',
+      'v1',
       [
         '## <a id="yaml"></a>7. YAML',
         '',
@@ -123,9 +123,10 @@ describe('reportFamily for a kind family', () => {
 
   test('a code or ID that moved into core is a move, not a removal, and rejects nothing', () => {
     const fx = base()
-    const core = familyPaths(CORE_FAMILY, 'v1')
-    fx.writeFile(
-      core.spec,
+    const _core = familyPaths(CORE_FAMILY, 'v1')
+    fx.writeSpec(
+      'core',
+      'v1',
       [
         '## <a id="envelope"></a>2. Envelope',
         '',
@@ -137,7 +138,7 @@ describe('reportFamily for a kind family', () => {
         '',
       ].join('\n'),
     )
-    fx.writeFile(COMPONENT.spec, `${BINDINGS}\n`)
+    fx.writeSpec('component', 'v1', `${BINDINGS}\n`)
     fx.writeFile(
       `${COMPONENT.conformance}/structural/002-wrong-kind/metadata.json`,
       '{ "requirements": ["CORE-ENV-002"] }\n',
@@ -162,11 +163,12 @@ describe('reportFamily for a kind family', () => {
 
   test('without a declared dependency, the same move is a removal', () => {
     const fx = base()
-    fx.writeFile(
-      familyPaths(CORE_FAMILY, 'v1').spec,
+    fx.writeSpec(
+      CORE_FAMILY,
+      'v1',
       [...TABLE, '| `ERR_DUPLICATE_KEY` | `parser` | a key twice |', ''].join('\n'),
     )
-    fx.writeFile(COMPONENT.spec, '## <a id="scope"></a>1. Scope\n')
+    fx.writeSpec('component', 'v1', '## <a id="scope"></a>1. Scope\n')
     fx.commit('feat(component): drop the rules, bind nothing')
 
     const { lines, moved } = reportFamily(component(fx), 'HEAD~1', fx.root)
@@ -223,13 +225,35 @@ describe('reportFamily for a kind family', () => {
   })
 })
 
+describe('reportFamily across a change of layout', () => {
+  test('a family that only moved has not changed', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeCoreSkeleton('v1')
+    fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
+    fx.writeSpec('component', 'v1', BINDINGS)
+    fx.commit('feat: under v1/')
+    fx.tag('nested')
+    fx.flattenFamilies()
+    fx.commit('refactor(repo): with no v1/')
+    fx.tag('flat')
+    fx.checkout('nested')
+    for (const family of discoverFamilies(fx.root))
+      for (const base of ['nested', 'flat']) {
+        const { lines, before, after } = reportFamily(family, base, fx.root)
+        expect(lines).toEqual([])
+        expect(before).toBe(after)
+      }
+  })
+})
+
 describe('reportFamily for a major the base does not carry', () => {
   test('a new major of a family is breaking by definition, for core and a kind family', () => {
     const fx = new FixtureRepo()
     repo = fx
     fx.writeCoreSkeleton('v1')
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
-    fx.writeFile(COMPONENT.spec, BINDINGS)
+    fx.writeSpec('component', 'v1', BINDINGS)
     fx.commit('feat: v1')
     const base = fx.head()
 
@@ -238,7 +262,7 @@ describe('reportFamily for a major the base does not carry', () => {
     }
     fx.writeCoreSkeleton('v2')
     fx.writeSources('component', 'v2', fx.bundleDoc('component', 'v2'))
-    fx.writeFile(familyPaths('component', 'v2').spec, BINDINGS.replaceAll('v1', 'v2'))
+    fx.writeSpec('component', 'v2', BINDINGS.replaceAll('v1', 'v2'))
     fx.commit('feat!: v2')
 
     for (const family of discoverFamilies(fx.root)) {
@@ -256,7 +280,7 @@ describe('reportFamily for a major the base does not carry', () => {
     fx.commit('feat: core')
     const base = fx.head()
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
-    fx.writeFile(COMPONENT.spec, BINDINGS)
+    fx.writeSpec('component', 'v1', BINDINGS)
     fx.commit('feat: component')
     const report = reportFamily(component(fx), base, fx.root)
     expect(report.lines.join('\n')).toContain('_New family: nothing to compare._')

@@ -695,6 +695,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
   // year: a rendering must stay fixable, while the bytes it describes must not.
   // Takes no `_headers` rule, exactly as the index pages do not.
   // ---------------------------------------------------------------------------
+  const workingMajors = new Map(discoverFamilies(repoRoot).map((f) => [f.name, f.major]))
   const rendered = [...references].sort((a, b) =>
     `${a.family}/${a.version}`.localeCompare(`${b.family}/${b.version}`),
   )
@@ -707,7 +708,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
         : {
             base: `/${base}/spec/`,
             outline: readOutline(target.spec),
-            resolveLink: linkResolver(target, rendered),
+            resolveLink: linkResolver(target, rendered, workingMajors),
           }
 
     if (target.bundle === null || target.schemaPath === null) {
@@ -847,20 +848,22 @@ export function assembleSite(options: SiteOptions): SiteResult {
 function linkResolver(
   target: ReferenceTarget,
   rendered: readonly ReferenceTarget[],
+  /** The major version each family of the working tree is at. */
+  workingMajors: ReadonlyMap<string, string>,
 ): (href: string) => string {
   const { spec } = releaseDirPaths(target.dir)
   return (href: string): string => {
     if (staysAsWritten(href)) return href
     const link = repoTarget(spec, href)
 
-    if (link.spec !== null) {
-      const { name: family, major } = link.spec
+    if (link.family !== null) {
+      const { family } = link
       const pinned = target.requires?.[family]
       const peer =
         pinned !== undefined
           ? rendered.find((r) => r.family === family && r.version === `v${pinned}`)
           : target.ref === 'main'
-            ? rendered.find((r) => r.family === family && r.version === major)
+            ? rendered.find((r) => r.family === family && r.version === workingMajors.get(family))
             : rendered.find((r) => r.family === family && r.ref === target.ref)
       if (pinned !== undefined && peer?.spec == null)
         throw new Error(

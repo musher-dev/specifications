@@ -28,7 +28,7 @@ import {
   familyPaths,
   inRepo,
   LEDGER_FILE,
-  parseManifestKey,
+  manifestFamily,
   RELEASE_PLEASE_MANIFEST_FILE,
   REPO_ROOT,
   releaseDirPaths,
@@ -206,8 +206,8 @@ export function unrecordedVersions(
   const found: string[] = []
   for (const [key, version] of Object.entries(readManifest(repoRoot))) {
     if (version === UNRELEASED_VERSION) continue
-    const family = parseManifestKey(key)?.name
-    if (family === undefined) continue
+    const family = manifestFamily(key)
+    if (family === null) continue
     const tag = releaseTag(family, version)
     if (ledger.releases[tag] !== undefined || tagExists(repoRoot, tag)) continue
     found.push(`${key} reads ${version}, which is neither tagged nor recorded`)

@@ -15,6 +15,7 @@ import {
   git,
   gitEnvironment,
   listTreeFiles,
+  logRange,
   parseBatch,
   readBlobAtRef,
   readTreeAtRef,
@@ -374,5 +375,30 @@ describe('parseBatch', () => {
       'beyond its last answer',
     )
     expect(() => parseBatch(Buffer.from(`${oid} blob 2\0abc\0`), 1, true)).toThrow('framed')
+  })
+})
+
+describe('logRange', () => {
+  test('lists a commit that touches the path, unless it touches only what is left out', () => {
+    const fx = new FixtureRepo()
+    try {
+      fx.writeFile('family/spec.md', 'a\n')
+      fx.commit('feat: a')
+      fx.tag('start')
+      fx.writeFile('family/README.md', 'b\n')
+      fx.commit('docs: the README alone')
+      fx.writeFile('family/README.md', 'c\n')
+      fx.writeFile('family/spec.md', 'c\n')
+      fx.commit('fix: both')
+      fx.writeFile('elsewhere.md', 'd\n')
+      fx.commit('fix: neither')
+
+      const subjects = (without?: string[]) =>
+        logRange(fx.root, 'start', 'HEAD', 'family', without).map(({ subject }) => subject)
+      expect(subjects()).toEqual(['fix: both', 'docs: the README alone'])
+      expect(subjects(['family/README.md'])).toEqual(['fix: both'])
+    } finally {
+      fx.cleanup()
+    }
   })
 })

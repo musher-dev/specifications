@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { CONFORMANCE_FORMAT_FILE, familyPaths } from '../lib/layout.ts'
+import { CONFORMANCE_FORMAT_FILE, familyPaths, SPECIFICATIONS_ROOT } from '../lib/layout.ts'
 import {
   linkTargets,
   releasedText,
@@ -74,12 +74,12 @@ describe('releasedText', () => {
   })
 })
 
-test('repoTarget names the specification a path leads to, and nothing for another file', () => {
-  expect(repoTarget(COMPONENT.spec, '../../core/v2/spec.md#a').spec).toEqual({
-    name: 'core',
-    major: 'v2',
-  })
-  expect(repoTarget(COMPONENT.spec, 'CHANGELOG.md').spec).toBeNull()
+test('repoTarget names the family a path leads to, in either layout, and nothing for another file', () => {
+  expect(repoTarget(COMPONENT.spec, '../../core/v2/spec.md#a').family).toBe('core')
+  expect(repoTarget(`${SPECIFICATIONS_ROOT}/component/spec.md`, '../core/spec.md#a').family).toBe(
+    'core',
+  )
+  expect(repoTarget(COMPONENT.spec, 'CHANGELOG.md').family).toBeNull()
 })
 
 describe('sourcePaths', () => {

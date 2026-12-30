@@ -64,11 +64,11 @@ describe('the publication pipeline, end to end', () => {
   })
 
   test('2. a chore(core) commit after the core tag lets component record, with a warning', () => {
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core, as released in 1.0.0 (tidied)\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core, as released in 1.0.0 (tidied)\n')
     fx.commit('chore(core): tidy')
 
     fx.writeFamilySkeleton('component', 'v1')
-    fx.writeFile(COMPONENT.spec, fx.kindSpec('component'))
+    fx.writeSpec('component', 'v1', fx.kindSpec('component'))
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
     fx.setManifestVersion(COMPONENT.manifestKey, '1.0.0')
     fx.commit('feat(component): component 1.0.0')
@@ -147,7 +147,7 @@ describe('the publication pipeline, end to end', () => {
   })
 
   test('8. feat(core) after the core tag makes the next component record fail', () => {
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core, with a new rule\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core, with a new rule\n')
     fx.commit('feat(core): a new rule')
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', { minProperties: 2 }))
     fx.setManifestVersion(COMPONENT.manifestKey, '1.1.0')

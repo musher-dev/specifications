@@ -67,7 +67,7 @@ Two checks hold a `spec.md`'s rules to their cases.
 | `check:workflow` | `ci:lint` | actionlint finds no fault in a workflow |
 | `check:workflow:security` | `ci:lint` | zizmor finds no security issue in a workflow (GHA-33) |
 | `check:secrets` | `ci:lint` | gitleaks finds no secret in any commit |
-| `check:schema` | `contracts:check` | Every source module is valid JSON Schema 2020-12, `$id`s are unique and canonical, no `$ref` is remote, and repository naming holds |
+| `check:schema` | `contracts:check` | Every source module is valid JSON Schema 2020-12, `$id`s are unique and canonical, no `$ref` is remote, repository naming holds, and each `spec.md` title declares the major version the rest agree on |
 | `check:generated` | `contracts:check` | No build output is tracked: nothing under `dist/`, no `schemas/dist/`, no root `catalog.json` |
 | `check:examples` | `contracts:check` | Every example validates against its family's bundle |
 | `check:docs` | `contracts:check` | Every generated document matches a fresh generation: the protocol registry's projections, `docs/traceability.md`, the ADR index, `docs/terminology.md` with its Vale styles, each family version's `registry/` and each kind family's `dependencies.json` |
@@ -87,7 +87,7 @@ These need more than a working tree, so `task check` leaves them out:
 
 | Check | When it runs | What a pass proves |
 | --- | --- | --- |
-| `check:title` | On a pull request, in CI | Its title has a listed type and scope, and a lowercase subject |
+| `check:title` | On a pull request, in CI | Its title has a listed type and scope, and a lowercase subject, and releases no family for a change to its README alone |
 | `check:ledger` | On a pull request, in CI | `published.json` changes no entry the base branch holds |
 | `check:published:online` | By hand | Every tagged release's GitHub release and assets are as the ledger records |
 | `check:secrets:staged` | Before each commit | gitleaks finds no secret in the staged changes |
