@@ -1,9 +1,10 @@
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { discoverKinds, type Family, type Json } from '../lib/layout.ts'
+import { discoverFamilies, discoverKinds, type Family, type Json, repoLink } from '../lib/layout.ts'
+import { FixtureRepo } from '../testing/fixture.ts'
 import { MAX_DEPTH, parseDocument, parseDocumentBytes } from './document.ts'
 import {
   credential,
@@ -11,6 +12,7 @@ import {
   type RecordContext,
   type ResolutionContext,
   type ResolvedValue,
+  reconcileSpecifications,
   resolutionRecord,
   resolveDeployment,
   sameResolution,
@@ -423,6 +425,120 @@ test('record rejects arbitrary bytes, mismatched nodes, components and dependenc
       { ...context, specificationDependencies: { core: {}, component: {}, blueprint: {} } },
     ),
   ).toThrow()
+})
+/** What every specification of one release or pack pins, given the version of each. */
+const manifests = (core: string, component: string) => ({
+  core: {},
+  component: { core },
+  blueprint: { core, component },
+})
+test('record writes the version of a pack for each specification, whatever its major', () => {
+  const { bytes, components, context } = recordSetup()
+  const recorded = (
+    specifications: Record<string, string>,
+    specificationDependencies: RecordContext['specificationDependencies'],
+  ) =>
+    resolutionRecord(
+      bytes,
+      specifications,
+      components,
+      {},
+      {},
+      {
+        ...context,
+        specificationDependencies,
+      },
+    ).specifications
+
+  // Blueprint, component and core are v2 in both, as the document's specVersion is.
+  for (const version of ['2.20.0', '3.0.0']) {
+    const pack = { core: version, component: version, blueprint: version }
+    expect(recorded(pack, manifests(version, version))).toEqual(pack)
+  }
+  const older = { core: '2.1.0', component: '2.6.0', blueprint: '2.7.0' }
+  expect(recorded(older, manifests('2.1.0', '2.6.0'))).toEqual(older)
+
+  for (const [core, component, blueprint] of [
+    // Two packs, or a pack beside older releases.
+    ['3.0.0', '3.0.0', '3.1.0'],
+    ['3.0.0', '2.6.0', '2.7.0'],
+    ['2.20.0', '3.0.0', '3.0.0'],
+    // Releases of v1, which hold no v2.
+    ['1.0.0', '1.0.0', '1.0.0'],
+  ] as const)
+    expect(() => recorded({ core, component, blueprint }, manifests(core, component))).toThrow(
+      'unsupported specification edition',
+    )
+  // Two packs of one major: what the later one pins is itself, and not the earlier.
+  expect(() =>
+    recorded(
+      { core: '2.20.0', component: '2.21.0', blueprint: '2.21.0' },
+      manifests('2.21.0', '2.21.0'),
+    ),
+  ).toThrow('inconsistent specification dependency editions')
+})
+describe('the majors of what a record pins', () => {
+  /** Specifications whose §2 applies what is given, in a repository of their own. */
+  function specifications(
+    applies: Record<string, { major: string; applies: Record<string, string> }>,
+  ): { blueprint: Family; families: Family[] } {
+    const fx = new FixtureRepo()
+    roots.push(fx.root)
+    for (const [name, { major, applies: applied }] of Object.entries(applies)) {
+      const { dir } = fx.paths(name, major)
+      const table = Object.entries(applied).map(
+        ([other, at]) => `| [${other}](${repoLink(dir, fx.paths(other, at).spec)}) | ${at} |`,
+      )
+      const prose = fx.kindSpec(name).replace(/^\| \[core\].*$/m, table.join('\n'))
+      fx.writeSpec(name, major, name === 'core' ? '## <a id="scope"></a>1. Scope\n' : prose)
+    }
+    const found = discoverFamilies(fx.root)
+    const blueprint = found.find((f) => f.name === 'blueprint')
+    if (blueprint === undefined) throw new Error('fixture has no blueprint')
+    return { blueprint, families: found }
+  }
+  const pinned = (core: string, component: string, blueprint: string) => ({
+    core,
+    component,
+    blueprint,
+  })
+
+  test('come from what each specification declares: pack 3.0.0 may hold one at v3', () => {
+    const { blueprint, families } = specifications({
+      core: { major: 'v2', applies: {} },
+      component: { major: 'v3', applies: { core: 'v2' } },
+      blueprint: { major: 'v2', applies: { core: 'v2', component: 'v3' } },
+    })
+    const check = (core: string, component: string, own: string) =>
+      reconcileSpecifications(
+        blueprint,
+        families,
+        pinned(core, component, own),
+        manifests(core, component),
+      )
+    expect(() => check('3.0.0', '3.0.0', '3.0.0')).not.toThrow()
+    // Releases of their own say their major.
+    expect(() => check('2.1.0', '3.0.0', '2.7.0')).not.toThrow()
+    expect(() => check('2.1.0', '2.6.0', '2.7.0')).toThrow('unsupported specification edition')
+    // Nothing at 2.x.y holds component v3, a pack included.
+    expect(() => check('2.20.0', '2.20.0', '2.20.0')).toThrow('unsupported specification edition')
+  })
+
+  test('are refused where two specifications apply another at different majors', () => {
+    const { blueprint, families } = specifications({
+      core: { major: 'v3', applies: {} },
+      component: { major: 'v2', applies: { core: 'v2' } },
+      blueprint: { major: 'v2', applies: { core: 'v3', component: 'v2' } },
+    })
+    expect(() =>
+      reconcileSpecifications(
+        blueprint,
+        families,
+        pinned('3.0.0', '3.0.0', '3.0.0'),
+        manifests('3.0.0', '3.0.0'),
+      ),
+    ).toThrow('inconsistent specification dependency editions')
+  })
 })
 test('reference-free templates validate known values and authored secrets', () => {
   const output = {

@@ -614,7 +614,8 @@ export const HYPOTHETICAL: ReadonlyMap<string, string> = new Map([
  * stricter than the guarantee it enforces: core v2 §3 forbids validation
  * becoming *stricter* within a major, and says nothing against a relaxation. So
  * a release that deliberately stops rejecting a document has to say so here,
- * keyed `<tag>:<case id>`, in a diff a reviewer sees.
+ * keyed `<tag>:<case id>`, or `<tag> <family>:<case id>` where the tag is a
+ * pack's, in a diff a reviewer sees.
  *
  * An entry moves one historical verdict from `fail` to `pass` and nothing else.
  * The released document is still replayed, byte for byte, through today's

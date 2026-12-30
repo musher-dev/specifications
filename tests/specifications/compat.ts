@@ -40,8 +40,18 @@ import {
   readLedger,
   taggedEntries,
 } from '../../tools/src/publication/ledger.ts'
+import { parsePackTag, type Release } from '../../tools/src/publication/releases.ts'
 import { parseDocumentBytes } from '../../tools/src/validation/document.ts'
 import { compileFamily } from '../../tools/src/validation/validator.ts'
+
+/**
+ * What a report, and a relaxation, calls one release: its tag, which names the
+ * specification, and for a part of a pack the specification after it, because
+ * the tag is the same for all of them.
+ */
+export function releaseName(release: Release): string {
+  return parsePackTag(release.tag) === null ? release.tag : `${release.tag} ${release.family}`
+}
 
 /**
  * Documents a release asserted were valid: its examples, and every conformance
@@ -70,15 +80,15 @@ function partFiles(
  */
 function relax(
   scratch: string,
-  tag: string,
+  release: string,
   caseDir: string,
   metadata: CaseMetadata,
   relaxed: ReadonlyMap<string, string>,
 ): void {
-  if (!relaxed.has(`${tag}:${metadata.id}`)) return
+  if (!relaxed.has(`${release}:${metadata.id}`)) return
   if (metadata.expected !== 'fail')
     throw new LayoutError(
-      `${tag} relaxes ${metadata.id}, which it did not reject. A relaxation only ` +
+      `${release} relaxes ${metadata.id}, which it did not reject. A relaxation only ` +
         'moves a verdict from fail to pass',
     )
   const dir = join(scratch, caseDir)
@@ -122,9 +132,14 @@ function partSnapshot(
 }
 
 /** Missing or malformed historical evidence cannot silently become zero checks. */
-function requiredBlob(snapshot: ReadonlyMap<string, Buffer>, tag: string, path: string): Buffer {
+function requiredBlob(
+  snapshot: ReadonlyMap<string, Buffer>,
+  release: string,
+  path: string,
+): Buffer {
   const bytes = snapshot.get(path)
-  if (bytes === undefined) throw new LayoutError(`${tag} is missing historical evidence ${path}`)
+  if (bytes === undefined)
+    throw new LayoutError(`${release} is missing historical evidence ${path}`)
   return bytes
 }
 
@@ -213,7 +228,8 @@ export function replayRelease(
   relaxed: ReadonlyMap<string, string> = RELAXED,
   candidate: Candidate = new Candidate(repoRoot, family),
 ): ReplayCount {
-  const { release, entry } = recorded
+  const { entry } = recorded
+  const name = releaseName(recorded.release)
   const scratch = mkdtempSync(join(tmpdir(), 'musher-compat-'))
   let count = 0
   let unrunnable = 0
@@ -226,7 +242,7 @@ export function replayRelease(
       const rel = relative(corpusPath, path)
       if (rel === '..' || rel.startsWith('../') || isAbsolute(rel))
         throw new LayoutError('historical fixture escapes corpus')
-      const file = { rel, bytes: requiredBlob(corpus.bytes, release.tag, path) }
+      const file = { rel, bytes: requiredBlob(corpus.bytes, name, path) }
       for (let dir = dirname(rel); dir !== '.'; dir = dirname(dir)) {
         const files = filesUnder.get(dir)
         if (files === undefined) filesUnder.set(dir, [file])
@@ -239,10 +255,10 @@ export function replayRelease(
       writeFileSync(target, bytes)
     }
     const index = JSON.parse(
-      requiredBlob(corpus.bytes, release.tag, `${corpusPath}/${CASE_INDEX_FILE}`).toString('utf8'),
+      requiredBlob(corpus.bytes, name, `${corpusPath}/${CASE_INDEX_FILE}`).toString('utf8'),
     ) as Json
     if (!isObject(index) || !Array.isArray(index.cases))
-      throw new LayoutError(`${release.tag} has an invalid conformance index`)
+      throw new LayoutError(`${name} has an invalid conformance index`)
     const context = candidate.context(failures)
     const historical = { ...family, conformanceDir: scratch }
     for (const raw of index.cases) {
@@ -252,7 +268,7 @@ export function replayRelease(
         typeof raw.id !== 'string' ||
         typeof raw.phase !== 'string'
       )
-        throw new LayoutError(`${release.tag} has an invalid case entry`)
+        throw new LayoutError(`${name} has an invalid case entry`)
       const { path: casePath } = raw
       if (casePath.split('/').some((p) => p === '..') || isAbsolute(casePath))
         throw new LayoutError('historical case escapes corpus')
@@ -260,14 +276,14 @@ export function replayRelease(
       const metadata = JSON.parse(
         requiredBlob(
           corpus.bytes,
-          release.tag,
+          name,
           `${corpusPath}/${join(casePath)}/${CASE_METADATA_FILE}`,
         ).toString('utf8'),
       ) as CaseMetadata
       const input = [
         'case',
         JSON.stringify(raw),
-        String(relaxed.has(`${release.tag}:${metadata.id}`)),
+        String(relaxed.has(`${name}:${metadata.id}`)),
         ...files.flatMap((file) => [file.rel, file.bytes]),
       ]
       // Rejections also pin observable meaning; replay all implemented cases.
@@ -276,7 +292,7 @@ export function replayRelease(
         const restated = restateClause(metadata)
         if (restated !== metadata)
           write(join(casePath, CASE_METADATA_FILE), Buffer.from(JSON.stringify(restated)))
-        relax(scratch, release.tag, casePath, restated, relaxed)
+        relax(scratch, name, casePath, restated, relaxed)
         const own = new Failures()
         const outcome = runCase(
           context,
@@ -289,22 +305,21 @@ export function replayRelease(
         )
         return { outcome, failures: own.messages, count: 1 }
       })
-      for (const message of found) failures.add(`${release.tag}: ${message}`)
+      for (const message of found) failures.add(`${name}: ${message}`)
       if (outcome !== 'skipped') count++
       else if (IMPLEMENTED_PHASES.has(metadata.phase))
-        failures.add(`${release.tag} historical obligation cannot be checked: ${metadata.id}`)
+        failures.add(`${name} historical obligation cannot be checked: ${metadata.id}`)
       else unrunnable++
     }
     const behaviorFile = corpus.bytes.get(`${corpusPath}/${BEHAVIOR_FILE}`)
     if (behaviorFile !== undefined) {
       const cases = JSON.parse(behaviorFile.toString('utf8')) as Json
-      if (!Array.isArray(cases))
-        throw new LayoutError(`${release.tag} has an invalid ${BEHAVIOR_FILE}`)
+      if (!Array.isArray(cases)) throw new LayoutError(`${name} has an invalid ${BEHAVIOR_FILE}`)
       // Each case is observed on its own, so one is its own input. That ids are
       // unique is the one thing the file says as a whole.
       const ids = cases.map((c) => (isObject(c) ? c.id : undefined))
       if (new Set(ids).size !== ids.length)
-        failures.add(`${release.tag} behavioural regression: ${BEHAVIOR_FILE} repeats a case id`)
+        failures.add(`${name} behavioural regression: ${BEHAVIOR_FILE} repeats a case id`)
       for (const behaviorCase of cases) {
         const alone = JSON.stringify([behaviorCase])
         const verdict = candidate.verdict(['behavior', alone], () => {
@@ -314,14 +329,14 @@ export function replayRelease(
         })
         count += verdict.count
         for (const failure of verdict.failures)
-          failures.add(`${release.tag} behavioural regression: ${failure}`)
+          failures.add(`${name} behavioural regression: ${failure}`)
       }
     }
     if (family.role !== 'core') {
       const examples = partSnapshot(repoRoot, recorded, 'examples')
       for (const path of examples.files) {
         if (!isExampleFile(path)) continue
-        const bytes = requiredBlob(examples.bytes, release.tag, path)
+        const bytes = requiredBlob(examples.bytes, name, path)
         const { failures: found } = candidate.verdict(['example', bytes], () => {
           const parsed = parseDocumentBytes(bytes)
           const problem =
@@ -334,7 +349,7 @@ export function replayRelease(
         })
         count++
         for (const problem of found)
-          failures.add(`${release.tag} accepted ${path}, but the candidate ${problem}`)
+          failures.add(`${name} accepted ${path}, but the candidate ${problem}`)
       }
     }
     return { count, unrunnable }
@@ -348,12 +363,24 @@ type Planned =
   | { readonly replay: true; readonly recorded: RecordedRelease; readonly family: Family }
   | { readonly replay: false; readonly note: string; readonly failure?: true }
 
-/** Decide, for every tagged release, whether it is replayed and against which family. */
-function plan(repoRoot: string): Planned[] {
-  const families = new Map(discoverFamilies(repoRoot).map((f) => [`${f.name}/${f.major}`, f]))
+/**
+ * Decide, for every tagged release, whether it is replayed and against which family.
+ *
+ * A pack brings every specification, and most are what they were in the pack
+ * before. Its tree is all a replay reads from the tag (`check:published` holds
+ * the tag to it), so a tree already replayed gives the same verdicts, and is not
+ * replayed again. A release with a relaxation always is, and never stands for
+ * another, because a relaxation names one release.
+ */
+function plan(repoRoot: string, relaxed: ReadonlyMap<string, string> = RELAXED): Planned[] {
+  const families = new Map(discoverFamilies(repoRoot).map((f) => [familyKey(f), f]))
+  const relaxing = [...relaxed.keys()]
+  const replayedTrees = new Map<string, string>()
   return taggedEntries(repoRoot, readLedger(repoRoot)).map((recorded): Planned => {
-    const { release } = recorded
-    const family = families.get(`${release.family}/${release.major}`)
+    const { release, entry } = recorded
+    const name = releaseName(release)
+    const key = `${release.family}/${release.major}`
+    const family = families.get(key)
     // A retired major still has published versions, but no working tree to
     // replay them against; its releases are verified from their tags instead.
     // Any other major missing from the tree is a layout fault, never clean.
@@ -362,16 +389,23 @@ function plan(repoRoot: string): Planned[] {
         ? {
             replay: false,
             note:
-              `${release.tag}: retired major: verified from tags by check:published and ` +
+              `${name}: retired major: verified from tags by check:published and ` +
               'site:fetch, not replayed',
           }
         : {
             replay: false,
             failure: true,
             note:
-              `${release.tag}: no ${release.family}/${release.major} in the working tree, and ` +
+              `${name}: no ${key} in the working tree, and ` +
               `${release.major} is not a retired major in tools/src/lib/layout.ts`,
           }
+    if (!relaxing.some((relaxation) => relaxation.startsWith(`${name}:`))) {
+      const contents = `${key} ${entry.path} ${entry.tree}`
+      const same = replayedTrees.get(contents)
+      if (same !== undefined)
+        return { replay: false, note: `${name}: skipped, its files are those of ${same}` }
+      replayedTrees.set(contents, name)
+    }
     return { replay: true, recorded, family }
   })
 }
@@ -385,11 +419,12 @@ function plan(repoRoot: string): Planned[] {
 export function replayAll(
   repoRoot: string,
   failures: Failures,
+  relaxed: ReadonlyMap<string, string> = RELAXED,
 ): { replayed: number; checked: number } {
   let replayed = 0
   let checked = 0
   const candidates = new Map<Family, Candidate>()
-  for (const planned of plan(repoRoot)) {
+  for (const planned of plan(repoRoot, relaxed)) {
     if (!planned.replay) {
       if (planned.failure) failures.add(planned.note)
       else console.log(`  · ${planned.note}`)
@@ -398,8 +433,8 @@ export function replayAll(
     const { family, recorded } = planned
     const candidate = candidates.get(family) ?? new Candidate(repoRoot, family)
     candidates.set(family, candidate)
-    const result = replayRelease(repoRoot, family, recorded, failures, RELAXED, candidate)
-    console.log(`  ✓ ${replayedLine(planned.recorded.release.tag, result)}`)
+    const result = replayRelease(repoRoot, family, recorded, failures, relaxed, candidate)
+    console.log(`  ✓ ${replayedLine(releaseName(recorded.release), result)}`)
     replayed += result.count
     checked += 1
   }
@@ -407,8 +442,8 @@ export function replayAll(
 }
 
 /** The line `check:compat` prints for one replayed release. */
-function replayedLine(tag: string, result: ReplayCount): string {
-  const line = `${tag}: ${result.count} document(s) replayed`
+function replayedLine(name: string, result: ReplayCount): string {
+  const line = `${name}: ${result.count} document(s) replayed`
   return result.unrunnable === 0
     ? line
     : `${line}; ${result.unrunnable} admission case(s) need a server and are not replayed`
@@ -416,7 +451,8 @@ function replayedLine(tag: string, result: ReplayCount): string {
 
 /** What one release's replay reports back to the process that asked for it. */
 interface Replayed extends ReplayCount {
-  readonly tag: string
+  /** As `releaseName` gives it: the parts of a pack share a tag. */
+  readonly name: string
   readonly failures: readonly string[]
   readonly layoutError?: string
 }
@@ -431,16 +467,16 @@ function replayFamily(repoRoot: string, key: string): void {
   for (const planned of releases) {
     if (!planned.replay) continue
     const { family, recorded } = planned
-    const { tag } = recorded.release
+    const name = releaseName(recorded.release)
     candidate ??= new Candidate(repoRoot, family)
     const failures = new Failures()
     let result: Replayed
     try {
       const replayed = replayRelease(repoRoot, family, recorded, failures, RELAXED, candidate)
-      result = { tag, ...replayed, failures: failures.messages }
+      result = { name, ...replayed, failures: failures.messages }
     } catch (error) {
       if (!(error instanceof LayoutError)) throw error
-      result = { tag, count: 0, unrunnable: 0, failures: [], layoutError: error.message }
+      result = { name, count: 0, unrunnable: 0, failures: [], layoutError: error.message }
     }
     console.log(JSON.stringify(result))
   }
@@ -495,7 +531,7 @@ export async function replayConcurrently(
   const worker = async (): Promise<void> => {
     while (next < keys.length)
       for (const result of await askFamily(repoRoot, keys[next++] as string))
-        results.set(result.tag, result)
+        results.set(result.name, result)
   }
   const pool = Math.max(1, Math.min(availableParallelism(), keys.length))
   await Promise.all(Array.from({ length: pool }, worker))
@@ -508,12 +544,13 @@ export async function replayConcurrently(
       else console.log(`  · ${p.note}`)
       continue
     }
-    const tag = p.recorded.release.tag
-    const result = results.get(tag)
-    if (result === undefined) throw new Error(`${tag}: its family's replay reported nothing for it`)
+    const name = releaseName(p.recorded.release)
+    const result = results.get(name)
+    if (result === undefined)
+      throw new Error(`${name}: its family's replay reported nothing for it`)
     if (result.layoutError !== undefined) throw new LayoutError(result.layoutError)
     for (const message of result.failures) failures.add(message)
-    console.log(`  ✓ ${replayedLine(tag, result)}`)
+    console.log(`  ✓ ${replayedLine(name, result)}`)
     replayed += result.count
     checked += 1
   }

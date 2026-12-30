@@ -6,9 +6,21 @@
  * empty, the replay checks zero documents, and the gate reports that nothing
  * regressed. These tests hold that a missing corpus is a failure instead.
  */
-import { afterEach, describe, expect, test } from 'bun:test'
-import { discoverKinds, Failures, familyPaths, LayoutError } from '../../tools/src/lib/layout.ts'
-import { readLedger, taggedEntries } from '../../tools/src/publication/ledger.ts'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import {
+  discoverKinds,
+  Failures,
+  familyPaths,
+  LayoutError,
+  LEDGER_FILE,
+} from '../../tools/src/lib/layout.ts'
+import {
+  type PackedSpecification,
+  readLedger,
+  serializeLedger,
+  taggedEntries,
+} from '../../tools/src/publication/ledger.ts'
+import { packTag } from '../../tools/src/publication/releases.ts'
 import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
 import { Pipeline } from '../../tools/src/testing/pipeline.ts'
 import { pipelineTemplate, releaseCore } from '../../tools/src/testing/template.ts'
@@ -354,5 +366,155 @@ describe('a case two releases carry', () => {
     const later = new Map([[`component/v1.1.0:${CASE}`, 'the later release only']])
     const error = thrown(() => replayBoth(fx, later))
     expect((error as Error).message).toContain('component/v1.1.0 relaxes')
+  })
+})
+
+/**
+ * Packs (docs/adr/0091): one tag for several specifications, each at its own major.
+ */
+describe('the specifications of a pack', () => {
+  const MAJORS = { core: 'v2', component: 'v2', listing: 'v2' }
+  const CASE = 'structural-001-shared'
+
+  /** Write a specification at `major`. A kind family accepts `kind` alone, and carries one case. */
+  function write(fx: FixtureRepo, name: string, major: string): void {
+    if (name === 'core') {
+      fx.writeCoreSkeleton(major)
+      return
+    }
+    fx.writeSpec(name, major, fx.kindSpec(name, undefined, MAJORS.core))
+    fx.writeFamilySkeleton(name, major)
+    const { conformance } = fx.paths(name, major)
+    const path = 'structural/001-shared'
+    fx.writeFile(`${conformance}/${path}/case.yaml`, `kind: ${name.toUpperCase()}\n`)
+    fx.writeFile(
+      `${conformance}/${path}/metadata.json`,
+      JSON.stringify({ id: CASE, phase: 'structural', expected: 'pass' }),
+    )
+    fx.writeFile(
+      `${conformance}/cases.json`,
+      JSON.stringify({ cases: [{ id: CASE, phase: 'structural', path }] }),
+    )
+    fx.writeSources(name, major, fx.bundleDoc(name, major))
+  }
+
+  /** Commit the working tree, and record and tag it as one pack. */
+  function cutPack(fx: FixtureRepo, version: string, majors: Record<string, string>): void {
+    fx.commit(`feat(repo): pack ${version}`)
+    const pack: { [name: string]: PackedSpecification } = {}
+    for (const [name, major] of Object.entries(majors)) {
+      const { dir } = fx.paths(name, major)
+      const kind = name !== 'core'
+      pack[name] = {
+        path: dir,
+        tree: fx.treeId('HEAD', dir),
+        bundleSha256: kind ? 'a'.repeat(64) : null,
+        major,
+        changedIn: version,
+        ...(kind ? { applies: { core: majors.core as string } } : {}),
+      }
+    }
+    const ledger = readLedger(fx.root)
+    const packs = ledger.version === 3 ? ledger.packs : {}
+    fx.writeFile(
+      LEDGER_FILE,
+      serializeLedger({ ...ledger, version: 3, packs: { ...packs, [packTag(version)]: pack } }),
+    )
+    fx.commit(`chore(release): release ${version}`)
+    fx.tag(packTag(version))
+  }
+
+  /** Pack 2.20.0, of core, component and listing. */
+  function firstPack(): FixtureRepo {
+    const fx = new FixtureRepo()
+    repo = fx
+    for (const [name, major] of Object.entries(MAJORS)) write(fx, name, major)
+    cutPack(fx, '2.20.0', MAJORS)
+    return fx
+  }
+
+  /** Make the candidate of one family reject every document. */
+  function reject(fx: FixtureRepo, name: string, major: string): void {
+    const stricter = { properties: { absent: { type: 'string' } }, required: ['absent'] }
+    fx.writeSources(name, major, fx.bundleDoc(name, major, stricter))
+  }
+
+  function replayed(fx: FixtureRepo, relaxed?: ReadonlyMap<string, string>) {
+    const log = spyOn(console, 'log').mockImplementation(() => {})
+    try {
+      const failures = new Failures()
+      const result = replayAll(fx.root, failures, relaxed)
+      return { ...result, messages: failures.messages, lines: log.mock.calls.map(String) }
+    } finally {
+      log.mockRestore()
+    }
+  }
+
+  test('are each replayed, and only the one that changed in the next pack', () => {
+    const fx = firstPack()
+    const { examples } = fx.paths('component', 'v2')
+    fx.writeFile(`${examples}/second.yaml`, 'kind: COMPONENT\n')
+    cutPack(fx, '2.21.0', MAJORS)
+    expect(replayed(fx)).toEqual({
+      replayed: 7,
+      checked: 4,
+      messages: [],
+      lines: [
+        '  ✓ v2.20.0 component: 2 document(s) replayed',
+        '  ✓ v2.21.0 component: 3 document(s) replayed',
+        '  ✓ v2.20.0 core: 0 document(s) replayed',
+        '  · v2.21.0 core: skipped, its files are those of v2.20.0 core',
+        '  ✓ v2.20.0 listing: 2 document(s) replayed',
+        '  · v2.21.0 listing: skipped, its files are those of v2.20.0 listing',
+      ],
+    })
+  })
+
+  test('are replayed at their own major, which is not that of the pack', () => {
+    const fx = firstPack()
+    write(fx, 'component', 'v3')
+    cutPack(fx, '3.0.0', { ...MAJORS, component: 'v3' })
+    const { checked, messages, lines } = replayed(fx)
+    // Component v2 is in no working tree and no list of retired majors: that is a fault.
+    expect(messages).toEqual([
+      expect.stringContaining('v2.20.0 component: no component/v2 in the working tree'),
+    ])
+    expect(checked).toBe(3)
+    expect(lines).toContain('  ✓ v3.0.0 component: 2 document(s) replayed')
+    expect(lines).toContain('  · v3.0.0 listing: skipped, its files are those of v2.20.0 listing')
+  })
+
+  test('are reported by name when two of them fail, in one process and in several', async () => {
+    const fx = firstPack()
+    for (const name of ['component', 'listing']) reject(fx, name, 'v2')
+    const { messages } = replayed(fx)
+    for (const name of ['component', 'listing']) {
+      const of = messages.filter((m) => m.startsWith(`v2.20.0 ${name}`))
+      expect(of.some((m) => m.includes(CASE))).toBe(true)
+      expect(of.some((m) => m.includes('the candidate schema rejects it'))).toBe(true)
+    }
+    const failures = new Failures()
+    expect(await replayConcurrently(fx.root, failures)).toEqual({ replayed: 4, checked: 3 })
+    expect(failures.messages).toEqual(messages)
+  })
+
+  test('are relaxed one at a time, and a relaxed release stands for no other', () => {
+    const fx = firstPack()
+    cutPack(fx, '2.21.0', MAJORS)
+    const why = 'a relaxation of a case the release accepted, which is refused'
+    // Whichever pack it names, the refusal shows that the release was replayed.
+    for (const version of ['v2.20.0', 'v2.21.0']) {
+      const relaxed = new Map([[`${version} listing:${CASE}`, why]])
+      const error = thrown(() => replayed(fx, relaxed))
+      expect((error as Error).message).toContain(`${version} listing relaxes ${CASE}`)
+    }
+    // A key without its specification names no part of a pack.
+    expect(replayed(fx, new Map([[`v2.20.0:${CASE}`, why]])).messages).toEqual([])
+    // The case is another one, so nothing is refused, and both releases are replayed.
+    const { lines } = replayed(fx, new Map([['v2.20.0 listing:structural-999-other', why]]))
+    expect(lines).toContain('  ✓ v2.21.0 listing: 2 document(s) replayed')
+    expect(lines).toContain(
+      '  · v2.21.0 component: skipped, its files are those of v2.20.0 component',
+    )
   })
 })

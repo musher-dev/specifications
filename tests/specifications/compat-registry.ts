@@ -74,6 +74,7 @@ import {
   taggedEntries,
 } from '../../tools/src/publication/ledger.ts'
 import { compareVersions } from '../../tools/src/publication/releases.ts'
+import { releaseName } from './compat.ts'
 
 type Obj = { [k: string]: Json }
 
@@ -467,13 +468,14 @@ export function compareFamily(
   failures: Failures,
 ): number {
   const { release, entry } = recorded
+  const name = releaseName(release)
   const released = releaseDirPaths(entry.path)
   const working = releaseDirPaths(familyPaths(family.name, family.major, repoRoot).dir)
   let compared = 0
   for (const part of COMPARED_PARTS) {
     if (!hasPart(release.family, release.major, part)) continue
     const files = hasPart(release.family, release.major, part, release.version)
-      ? requireTreeAtRef(repoRoot, release.tag, released[part], `${release.tag} ${part}`)
+      ? requireTreeAtRef(repoRoot, release.tag, released[part], `${name} ${part}`)
       : listTreeFiles(repoRoot, release.tag, released[part])
     const snapshot =
       files.length === 0
@@ -485,32 +487,32 @@ export function compareFamily(
       delivered.add(rel)
       const bytes = snapshot.get(file)
       if (bytes === undefined)
-        throw new LayoutError(`${release.tag}: listed ${file} but could not read it`)
+        throw new LayoutError(`${name}: listed ${file} but could not read it`)
       const now = inRepo(repoRoot, `${working[part]}/${rel}`)
       const label = `${working[part]}/${rel}`
       if (!existsSync(now)) {
-        failures.add(`${label}: ${release.tag} delivered it, and the working tree removed it`)
+        failures.add(`${label}: ${name} delivered it, and the working tree removed it`)
         continue
       }
       compared += 1
       for (const problem of compareFile(
         part,
         rel,
-        parse(bytes, `${release.tag}:${file}`),
+        parse(bytes, `${name}:${file}`),
         parse(readFileSync(now), label),
       )) {
-        failures.add(`${label}: ${problem}, since ${release.tag}`)
+        failures.add(`${label}: ${problem}, since ${name}`)
       }
     }
     if (part !== 'protocols') continue
     const dir = inRepo(repoRoot, working[part])
     const added = existsSync(dir)
-      ? readdirSync(dir).filter((name) => name.endsWith('.json') && !delivered.has(name))
+      ? readdirSync(dir).filter((file) => file.endsWith('.json') && !delivered.has(file))
       : []
-    for (const name of added.sort()) {
-      const label = `${working[part]}/${name}`
+    for (const file of added.sort()) {
+      const label = `${working[part]}/${file}`
       for (const problem of checkNewProtocol(
-        parse(readFileSync(`${dir}/${name}`), label),
+        parse(readFileSync(`${dir}/${file}`), label),
         release.version,
       )) {
         failures.add(`${label}: ${problem}`)
@@ -531,6 +533,7 @@ export function checkProseKept(
   failures: Failures,
 ): void {
   const { release, entry } = recorded
+  const name = releaseName(release)
   const working = familyPaths(family.name, family.major, repoRoot).dir
   const released = releaseDirPaths(entry.path)
   for (const file of [
@@ -539,7 +542,7 @@ export function checkProseKept(
   ]) {
     const label = `${working}/${file.slice(entry.path.length + 1)}`
     if (existsSync(inRepo(repoRoot, label))) continue
-    failures.add(`${label}: ${release.tag} delivered it, and the working tree removed it`)
+    failures.add(`${label}: ${name} delivered it, and the working tree removed it`)
   }
 }
 
@@ -561,11 +564,11 @@ export function compareRegistries(
     const count = compareFamily(repoRoot, family, recorded, failures)
     if (count === 0) {
       console.log(
-        `  · ${recorded.release.tag}: carries no registry or interface, nothing to compare`,
+        `  · ${releaseName(recorded.release)}: carries no registry or interface, nothing to compare`,
       )
       continue
     }
-    console.log(`  ✓ ${recorded.release.tag}: ${count} file(s) compared`)
+    console.log(`  ✓ ${releaseName(recorded.release)}: ${count} file(s) compared`)
     compared += count
     releases += 1
   }

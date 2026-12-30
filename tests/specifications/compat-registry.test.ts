@@ -9,8 +9,10 @@ import {
   familyPaths,
   type Json,
   LayoutError,
+  LEDGER_FILE,
   registrySchemaDir,
 } from '../../tools/src/lib/layout.ts'
+import { readLedger, serializeLedger } from '../../tools/src/publication/ledger.ts'
 import { FixtureRepo } from '../../tools/src/testing/fixture.ts'
 import { Pipeline } from '../../tools/src/testing/pipeline.ts'
 import {
@@ -390,5 +392,46 @@ describe('compareRegistries', () => {
     // A family is found by its prose, so losing that is refused before any comparison.
     fx.remove(CORE2.spec)
     expect(() => compareRegistries(fx.root, new Failures())).toThrow(LayoutError)
+  })
+
+  test('compares a pack with the major each specification has in it, and names both', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeFile(
+      `${CORE2.registry}/requirements.json`,
+      requirements(['CORE-ENV-001', 'CORE-ENV-002']),
+    )
+    fx.writeFile(`${registrySchemaDir('v2')}/terms.schema.json`, '{"type":"object"}\n')
+    release(fx, '2.1.0')
+    // The pack is 3.0.0 and core in it is v2, so it is newer than core/v2.1.0.
+    fx.writeFile(
+      `${CORE2.registry}/requirements.json`,
+      requirements(['CORE-ENV-001', 'CORE-ENV-002', 'CORE-ENV-003']),
+    )
+    fx.commit('feat(core): add a requirement')
+    const core = {
+      bundleSha256: null,
+      changedIn: '3.0.0',
+      major: 'v2',
+      path: CORE2.dir,
+      tree: fx.treeId('HEAD', CORE2.dir),
+    }
+    const { releases } = readLedger(fx.root)
+    fx.writeFile(
+      LEDGER_FILE,
+      serializeLedger({ version: 3, releases, packs: { 'v3.0.0': { core } } }),
+    )
+    fx.commit('chore(release): release 3.0.0')
+    fx.tag('v3.0.0')
+
+    fx.writeFile(
+      `${CORE2.registry}/requirements.json`,
+      requirements(['CORE-ENV-001', 'CORE-ENV-002']),
+    )
+    const failures = new Failures()
+    expect(compareRegistries(fx.root, failures)).toEqual({ compared: 2, releases: 1 })
+    expect(failures.messages).toEqual([
+      `${CORE2.registry}/requirements.json: requirement CORE-ENV-003 was removed, since v3.0.0 core`,
+    ])
   })
 })
