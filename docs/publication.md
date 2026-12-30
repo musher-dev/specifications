@@ -12,8 +12,9 @@ reasoning behind it lives in
 
 ## From commit to release
 
-Each `specifications/<family>/v<N>/` directory on `main` is a release-please
-package, core's included. The families that changed release together as one
+Each `specifications/<family>/` directory on `main` is a release-please
+package, core's included. It holds one major version, the one the title of its
+`spec.md` declares. The families that changed release together as one
 **set**, and each is tagged `<family>/v<MAJOR>.<MINOR>.<PATCH>`.
 
 ```mermaid
@@ -118,20 +119,26 @@ The numbers are the steps below, which give what each one checks.
    `release.yml` and `deploy.yml` refuse a manual dispatch from any ref other
    than `refs/heads/main`.
 
-<a id="a-new-major"></a>**A new major starts at `0.0.0`.** Its manifest key
-reads `0.0.0`, the value every tool reads as "never released", and its package
-in `.github/release-please/config.json` carries `initial-version`, `X.0.0`.
-release-please finds no release tagged `0.0.0`, so it proposes exactly
-`initial-version` first, whatever bump the commit types imply (only a
-`Release-As:` footer overrides it). That version can never collide with a tag of
-the previous major. Opening the release pull request still takes one releasable
-commit under the package's directory. After the first release the manifest
-carries the released version, and release-please bumps from it as usual. Each
-package also sets `bump-minor-pre-major` and `bump-patch-for-minor-pre-major`,
-which the engineering conventions require below `1.0.0` (REL-08); they never
-change the bump of a released major. A new major is still declared breaking, by
-`BREAKING CHANGE:` footers, because the declaration is a review obligation
-whatever version is proposed.
+<a id="a-new-major"></a>**A new major follows the version before it.** It replaces
+the current major in the family's directory, so its manifest key keeps the last
+`2.x` version. The commit that changes the title of `spec.md` to `version 3` is
+marked breaking, with `!` or a `BREAKING CHANGE:` footer, and release-please then
+proposes `3.0.0`. Recording and `task check:published` refuse a version of
+another major than the one the title declares, so a commit without the mark
+cannot release version 3's prose as `2.x`. Do not reset the key to `0.0.0`:
+release-please would then find no last release and read the family's whole
+history, old `Release-As:` footers included.
+
+**A new family starts at `0.0.0`**, the value every tool reads as "never
+released", and its package in `.github/release-please/config.json` carries
+`initial-version`. release-please proposes exactly that version first, whatever
+bump the commit types imply (only a `Release-As:` footer overrides it). Opening
+the release pull request still takes one releasable commit under the package's
+directory. After the first release the manifest carries the released version, and
+release-please bumps from it as usual. Each package also sets
+`bump-minor-pre-major` and `bump-patch-for-minor-pre-major`, which the
+engineering conventions require below `1.0.0` (REL-08); they never change the
+bump of a released major.
 
 ### <a id="release-assets"></a>Release assets
 
@@ -237,8 +244,10 @@ To read the prose of a released version rather than the draft, use any of:
   built from the tag;
 - `spec.md` inside the release archive;
 - git: `git show <family>/v<X.Y.Z>:<path>/spec.md`, where `<path>` is the
-  ledger entry's `path`, `specifications/<family>/v<MAJOR>`. That holds for a
-  retired major too: its directory exists at its tags.
+  ledger entry's `path`. That is `specifications/<family>`, or
+  `specifications/<family>/v<MAJOR>` for a release made before the major left the
+  directory ([ADR 0089 §2](adr/0089-a-version-belongs-to-what-is-published.md)). It
+  holds for a retired major too.
 
 The alias `/<family>/v<N>/<family>.schema.json` serves the newest release of
 that major, with its `$id` restamped to the alias URL. Before a major's first
@@ -246,8 +255,8 @@ tag, the alias is built from `main`, so it moves with every push.
 
 ## <a id="retired-majors"></a>Retired majors
 
-A **retired major** is a major that is recorded and tagged but has no directory
-on `main`. Today that is v1 of core, component, blueprint and listing, which v2
+A **retired major** is a major that is recorded and tagged but is not the one
+`spec.md` declares on `main`. Today that is v1 of core, component, blueprint and listing, which v2
 replaced ([ADR 0038 §17](adr/0038-v2-one-vocabulary-and-v1-retires.md)). Agent,
 desk, project and computer-template started at v2 and never had a v1.
 `RETIRED_MAJORS` in `tools/src/lib/layout.ts` lists the retired majors, and
@@ -262,12 +271,12 @@ adding one needs an accepted ADR.
 - **It is history, not a candidate.** `task check:compat` does not replay it
   against the working tree. `task check:published`, `task check:editions` and
   `task site:fetch` verify each of its releases from its tag, under the ledger's
-  `path`, exactly as they verify any tagged entry. A tagged major that is missing
-  from the working tree and not listed as retired fails `task check:compat`,
+  `path`, exactly as they verify any tagged entry. A tagged major that is neither
+  declared in the working tree nor listed as retired fails `task check:compat`,
   rather than being skipped.
-- **It takes no further release.** Its release-please package and manifest key
-  are removed with its directory. Correcting it would need the directory back,
-  which is a decision for a new ADR.
+- **It takes no further release.** The new major takes its place in the family's
+  directory and release-please package. Correcting it would need it back on
+  `main`, which is a decision for a new ADR.
 
 `catalog.json` names every major an editor may bind, retired ones included,
 and points its `url` at the newest released major, which has been v2 since
@@ -350,11 +359,11 @@ The reasoning is in [ADR 0012 §2](adr/0012-cloudflare-pages-publication.md) and
   "releases": {
     "component/v1.0.0": {
       "bundleSha256": "<sha256 of the bytes served at the pinned URL>",
-      "path": "specifications/component/v1",
+      "path": "specifications/component",
       "requires": { "core": "1.0.0" },
       "tree": "<git tree id of path at the tagged commit>"
     },
-    "core/v1.0.0": { "bundleSha256": null, "path": "specifications/core/v1", "tree": "<git tree id>" }
+    "core/v1.0.0": { "bundleSha256": null, "path": "specifications/core", "tree": "<git tree id>" }
   }
 }
 ```
@@ -362,7 +371,7 @@ The reasoning is in [ADR 0012 §2](adr/0012-cloudflare-pages-publication.md) and
 | Field | Meaning |
 |---|---|
 | key | The release tag. Keys are sorted, and the file is canonical JSON. |
-| `path` | The family version directory at that release. A release is read through this field, which is how it survives a later layout change. |
+| `path` | The family's directory at that release. A release is read through this field, which is how it survives a later layout change. |
 | `tree` | Git's tree id for `path` at the tagged commit. It covers prose, sources, examples and corpus in one value. |
 | `bundleSha256` | SHA-256 of the pinned bundle, which is also the release asset. `null` exactly when the family publishes no schema, which today means core. |
 | `requires` | Exact versions of the families this release was built against. Required on a kind family entry, and forbidden on core's. Each key comes from the family's normative dependencies table, and each value is the exact manifest version selected when recording. Blueprint records both core and component. The archive's `specification.json` repeats these direct pins and describes the transitive closure. |
@@ -446,13 +455,13 @@ it is stale
 ### Core-specific checks
 
 A kind family release records the core release it was built and tested against
-([core v2 §9](../specifications/core/v2/spec.md#core-releases)). The gate keeps that
+([core v2 §9](../specifications/core/spec.md#core-releases)). The gate keeps that
 record true. The pending gate runs in `task release:record`,
 `task check:published` and `task check:editions`. The tagged gate runs in
 `task release:stage`, on the tag's own tooling.
 
-**A releasable core commit** touches the core major the family cites, today
-`specifications/core/v2`, and either:
+**A releasable core commit** touches `specifications/core`, other than its
+`README.md` alone, and either:
 
 - has a type that release-please's changelog shows: `feat`, `fix` or `docs`, per
   `.github/release-please/config.json`;
@@ -473,8 +482,8 @@ A **pending** kind family entry fails when any of these hold:
 - `requires.core` belongs to a different core major than the one §2 cites;
 - `requires.core` is ahead of core's manifest version;
 - the tag `core/v<requires.core>` does not exist;
-- `git log core/v<requires.core>..HEAD -- specifications/core/v<N>`, for the
-  core major `v<N>` that §2 cites, contains a releasable commit.
+- `git log core/v<requires.core>..HEAD -- specifications/core`, leaving out its
+  `README.md`, contains a releasable commit.
 
 A **tagged** kind family entry, staged by `task release:stage`, fails unless all
 of these hold:

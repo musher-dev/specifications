@@ -41,7 +41,7 @@ async function set(): Promise<FixtureRepo> {
   fx.writeSpec(
     'blueprint',
     'v1',
-    `${fx.kindSpec('blueprint').trim()}\n| [component](../../component/v1/spec.md) | v1 |\n`,
+    `${fx.kindSpec('blueprint').trim()}\n| [component](../component/spec.md) | v1 |\n`,
   )
   fx.writeSources('blueprint', 'v1', fx.bundleDoc('blueprint', 'v1'))
   fx.commit('feat(core): a rule every family applies')
@@ -105,7 +105,7 @@ describe('a set', () => {
     fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, amended again\n')
     fx.commit('feat(core): a rule that landed late')
     const found = problems(fx).join('\n')
-    expect(found).toContain('core/v1.1.0: specifications/core/v1 has tree')
+    expect(found).toContain(`core/v1.1.0: ${CORE.dir} has tree`)
     expect(found).toContain('component/v1.1.0: requires core 1.1.0, but core/v1.1.0 does not exist')
     expect(found).toContain('blueprint/v1.0.0: core/v1.1.0 does not exist')
   })

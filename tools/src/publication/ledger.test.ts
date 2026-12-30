@@ -169,7 +169,7 @@ describe('assertAppendOnly', () => {
     for (const changed of [
       { ...kindEntry, tree: 'c'.repeat(40) },
       { ...kindEntry, bundleSha256: 'c'.repeat(64) },
-      { ...kindEntry, path: familyPaths('component', 'v2').dir },
+      { ...kindEntry, path: familyPaths('blueprint', 'v1').dir },
       { ...kindEntry, requires: { core: '1.0.1' } },
     ]) {
       expect(

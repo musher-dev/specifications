@@ -22,20 +22,20 @@ const released = (text: string) => releasedText(text, source)
 
 describe('releasedText', () => {
   test('links a required specification to the page of the version required', () => {
-    expect(released('See [core §4](../../core/v2/spec.md#envelope).')).toBe(
+    expect(released('See [core §4](../core/spec.md#envelope).')).toBe(
       `See [core §4](${SITE}/reference/core/v2.3.0/spec/#envelope).`,
     )
   })
 
   test('links any other file to GitHub at the tag', () => {
-    expect(released('[ADR](../../../docs/adr/0045-x.md) and [corpus](conformance/)')).toBe(
+    expect(released('[ADR](../../docs/adr/0045-x.md) and [corpus](conformance/)')).toBe(
       `[ADR](${BLOB}/component/v2.1.0/docs/adr/0045-x.md) and ` +
         `[corpus](${BLOB}/component/v2.1.0/${COMPONENT.conformance})`,
     )
   })
 
   test('links a specification the release does not require to GitHub at the tag', () => {
-    expect(released('[blueprint](../../blueprint/v2/spec.md#nodes)')).toBe(
+    expect(released('[blueprint](../blueprint/spec.md#nodes)')).toBe(
       `[blueprint](${BLOB}/component/v2.1.0/${familyPaths('blueprint', 'v2').spec}#nodes)`,
     )
   })
@@ -51,34 +51,33 @@ describe('releasedText', () => {
     ['a fragment', '[§4](#envelope)'],
     ['a full URL', '[x](https://example.com/a)'],
     ['a mail link', '[x](mailto:a@example.com)'],
-    ['a link quoted in a code span', 'Write `[core](../../core/v2/spec.md)`.'],
-    ['a link in a fenced block', '```md\n[core](../../core/v2/spec.md)\n```\n'],
-    ['a link in a tilde fence', '~~~\n[core](../../core/v2/spec.md)\n~~~\n'],
+    ['a link quoted in a code span', 'Write `[core](../core/spec.md)`.'],
+    ['a link in a fenced block', '```md\n[core](../core/spec.md)\n```\n'],
+    ['a link in a tilde fence', '~~~\n[core](../core/spec.md)\n~~~\n'],
   ])('leaves %s as written', (_name, text) => {
     expect(released(text)).toBe(text)
   })
 
   test('rewrites a link whose text is code, and one after a fenced block', () => {
-    expect(released('```\na\n```\n[`kind`](../../core/v2/spec.md)')).toBe(
+    expect(released('```\na\n```\n[`kind`](../core/spec.md)')).toBe(
       `\`\`\`\na\n\`\`\`\n[\`kind\`](${SITE}/reference/core/v2.3.0/spec/)`,
     )
   })
 
   test('refuses a link that leaves the repository', () => {
-    expect(() => released('[x](../../../../../etc/passwd)')).toThrow(/escapes the repository/)
+    expect(() => released('[x](../../../../etc/passwd)')).toThrow(/escapes the repository/)
   })
 
   test('leaves no relative link', () => {
-    const text = released('[a](../../core/v2/spec.md) [b](conformance/) [c](#d) [e](//cdn.example)')
+    const text = released('[a](../core/spec.md) [b](conformance/) [c](#d) [e](//cdn.example)')
     expect(linkTargets(text).filter((target) => !staysAsWritten(target))).toEqual([])
   })
 })
 
 test('repoTarget names the family a path leads to, in either layout, and nothing for another file', () => {
-  expect(repoTarget(COMPONENT.spec, '../../core/v2/spec.md#a').family).toBe('core')
-  expect(repoTarget(`${SPECIFICATIONS_ROOT}/component/spec.md`, '../core/spec.md#a').family).toBe(
-    'core',
-  )
+  expect(repoTarget(COMPONENT.spec, '../core/spec.md#a').family).toBe('core')
+  const nested = `${SPECIFICATIONS_ROOT}/component/v2/spec.md`
+  expect(repoTarget(nested, '../../core/v2/spec.md#a').family).toBe('core')
   expect(repoTarget(COMPONENT.spec, 'CHANGELOG.md').family).toBeNull()
 })
 

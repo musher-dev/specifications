@@ -14,7 +14,7 @@ appear in all capitals, as shown here.
 > document family shares. It releases no document schema of its own
 > ([§10](#not-supported)). Each family's bundle is the executable form of that
 > family's structural validity, and states this document's envelope rules for
-> that family's documents. The [conformance corpus](../../../docs/conformance.md)
+> that family's documents. The [conformance corpus](../../docs/conformance.md)
 > (this document's own, and each family's) is the executable form for
 > observable outcomes. This document, the corpora, and each family schema where
 > it states a rule of this document are normative, and none is permitted to
@@ -38,8 +38,8 @@ claim covers, and the security considerations every document raises.
 
 It defines no `kind`. No document declares this specification, and no document
 is validated against it alone. A document belongs to a family (today
-[component](../../component/v2/spec.md), [blueprint](../../blueprint/v2/spec.md)
-or [listing](../../listing/v2/spec.md)), and that family's specification applies
+[component](../component/spec.md), [blueprint](../blueprint/spec.md)
+or [listing](../listing/spec.md)), and that family's specification applies
 this one, fixing what [§1.1](#family-fixes) leaves open.
 
 A family specification cites a clause of this document by its major version and
@@ -80,7 +80,7 @@ nowhere.
 ### <a id="admission"></a><a id="core-membership"></a>1.2 What belongs in core
 
 This section is informative. The test is decided in
-[ADR 0022](../../../docs/adr/0022-the-musher-document-core-specification.md) §2,
+[ADR 0022](../../docs/adr/0022-the-musher-document-core-specification.md) §2,
 and restated here so a reader proposing a rule can apply it.
 
 A rule belongs in this document only when **all three** of these hold:
@@ -95,7 +95,7 @@ A rule belongs in this document only when **all three** of these hold:
 
 A rule that looks shared can still fail the first condition. Component's value
 schemas are applied by component and by blueprint, and they stay in
-[component §6.3](../../component/v2/spec.md#value-schema): they are the grammar
+[component §6.3](../component/spec.md#value-schema): they are the grammar
 of a block only a component defines, and blueprint reaches them through its
 declared dependency on component.
 
@@ -237,7 +237,7 @@ nothing reads the third.
 > **Note.** This envelope is deliberately not a Kubernetes-style
 > `apiVersion: <group>/<version>`. `specVersion` is Musher's document-format
 > discriminator and one convention beats two. See
-> [ADR 0001](../../../docs/adr/0001-canonical-repository-architecture.md).
+> [ADR 0001](../../docs/adr/0001-canonical-repository-architecture.md).
 
 ## <a id="compatibility"></a>3. Version compatibility
 
@@ -396,8 +396,8 @@ item name, never by each being compared with every other. Nothing here
 requires an item to hold any particular item document, or two of them to agree
 on anything beyond the item name they share. What a family's
 other `metadata` fields count is that family's to say:
-[blueprint §3](../../blueprint/v2/spec.md#identity) says what an item's revision
-counts, and [component §4](../../component/v2/spec.md#metadata) says why a
+[blueprint §3](../blueprint/spec.md#identity) says what an item's revision
+counts, and [component §4](../component/spec.md#metadata) says why a
 component's is a different number.
 
 ## <a id="grammars"></a>5. Identifier grammars
@@ -414,7 +414,7 @@ A **DNS label** matches `^[a-z][a-z0-9-]{0,61}[a-z0-9]$`: a lowercase letter, th
 up to sixty-one lowercase letters, digits or hyphens, then a lowercase letter or
 a digit. It is two to sixty-three characters long, a subset of the host-name
 label of [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123) §2.1, and it is the
-grammar [ADR 0007](../../../docs/adr/0007-naming-conventions.md) §4 gives an
+grammar [ADR 0007](../../docs/adr/0007-naming-conventions.md) §4 gives an
 identifier that is composed into a host name or materialised under its own name.
 `metadata.slug`, a blueprint node name and a component volume name all take it.
 A schema source marks a field that takes it with `x-musher-grammar: dns-label`
@@ -506,7 +506,7 @@ permits names from it rather than adding to it.
 | `self` | The addressing of the thing the value is bound to. | Defined by the family that permits it. |
 | `parameters` | A value supplied when a blueprint is deployed. | Defined by blueprint bindings' `template`. |
 | `variables` | An organization variable, as visible to the environment a deployment reads variable values from. | Defined by blueprint parameters' `from`. |
-| `connections` | A connection ([component v2 §1.1](../../component/v2/spec.md#terms)). | Defined by blueprint parameters' `from`. |
+| `connections` | A connection ([component v2 §1.1](../component/spec.md#terms)). | Defined by blueprint parameters' `from`. |
 | `deployment` | Facts about the deployment, such as `deployment.creator.*`. | Defined by blueprint parameters' `from`. |
 | `environment` | The environment a deployment reads variable values from. | Unassigned. |
 | `organization` | Facts about the owning organization. | Unassigned. |
@@ -880,7 +880,7 @@ runs locally cannot reach `publication`, and an editor integration that checks
 structure is a useful thing to be without being a control plane. Which cases
 each scope requires, the behaviour suites claimed beside it, and the report
 shape a claim should take are defined in
-[docs/conformance.md](../../../docs/conformance.md#validation-scopes).
+[docs/conformance.md](../../docs/conformance.md#validation-scopes).
 
 A skipped case is never a passed one. An implementation MUST NOT claim a scope
 while skipping any case that scope requires.
@@ -924,9 +924,9 @@ names that core release ([§8](#conformance)), so the two corpora the claim name
 both exist and were tested together. How the core release is recorded, the
 checks that hold a family release while this document has unreleased releasable
 changes, and why its other unreleased changes only warn, are set out in
-[ADR 0023](../../../docs/adr/0023-published-bytes-are-immutable-release-assets.md),
-as [ADR 0037](../../../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)
-and [ADR 0043](../../../docs/adr/0043-registries-are-released-data-interfaces.md)
+[ADR 0023](../../docs/adr/0023-published-bytes-are-immutable-release-assets.md),
+as [ADR 0037](../../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)
+and [ADR 0043](../../docs/adr/0043-registries-are-released-data-interfaces.md)
 refine it.
 
 **What a core release delivers.** This paragraph is informative. Besides this
@@ -979,7 +979,7 @@ acceptable, and no document v2 accepts today is rejected.
 
 | Not supported | Today | How it closes |
 |---|---|---|
-| A core document schema | Each family's bundle states the envelope for its own documents. The validation result schema ([§6.1](#validation-scope)) is not one: it describes what a validator reports, not a document. [ADR 0022](../../../docs/adr/0022-the-musher-document-core-specification.md) §5 records why neither shared shape was worth publishing. | Releasing one. It rejects no document a family bundle accepts. |
+| A core document schema | Each family's bundle states the envelope for its own documents. The validation result schema ([§6.1](#validation-scope)) is not one: it describes what a validator reports, not a document. [ADR 0022](../../docs/adr/0022-the-musher-document-core-specification.md) §5 records why neither shared shape was worth publishing. | Releasing one. It rejects no document a family bundle accepts. |
 | The unassigned namespaces `environment` and `organization` | Writing one is `ERR_NAMESPACE_NOT_PERMITTED` ([`CORE-PLACEHOLDER-003`](#CORE-PLACEHOLDER-003)). | A family permitting the namespace at a position, with a defined meaning. |
 | Placeholder expressions: functions, operators, conditionals, arithmetic and fallbacks | Anything but a namespace and a dotted path inside `${{ }}` is `ERR_MALFORMED_PLACEHOLDER`. | Defining a syntax for one, inside `${{ }}`, that is malformed today. |
 
@@ -987,7 +987,7 @@ acceptable, and no document v2 accepts today is rejected.
 
 This section is addressed to **implementations**: what a validator, a CLI, or a
 control plane must do so that reading an untrusted Musher document is safe.
-[SECURITY.md](../../../.github/SECURITY.md) is the separate question of what counts as a
+[SECURITY.md](../../.github/SECURITY.md) is the separate question of what counts as a
 vulnerability *in this repository* and how to report one.
 
 A Musher document is untrusted input. It arrives from a pull request, a
@@ -1029,7 +1029,7 @@ point anywhere the process can read, so an implementation MUST resolve links
 before testing containment, and MUST treat a dangling link resolving outside the
 root as an escape: containment is a property of the resolved location, not of
 whether the target happens to exist. The conformance corpus fixtures this
-directly; see [docs/conformance.md](../../../docs/conformance.md#case-trees).
+directly; see [docs/conformance.md](../../docs/conformance.md#case-trees).
 
 An implementation MUST NOT follow a path outside the item root even when the
 resulting file would be readable and would parse. The rule is about what a
@@ -1038,7 +1038,7 @@ reviewed brings in something the review did not cover.
 
 **Schema retrieval.** Every published bundle is self-contained: all `$ref`s
 resolve inside `$defs`, and no validator needs a network request to evaluate a
-document ([Using the schemas](../../../docs/using-schemas.md#offline)). An
+document ([Using the schemas](../../docs/using-schemas.md#offline)). An
 implementation SHOULD vendor the schema at an exact version rather than fetching
 it, and MUST verify what it fetches if it does: the `.sha256` beside each pinned
 URL and `published.json` are there for that. A validator that resolves schemas

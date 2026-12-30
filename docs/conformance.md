@@ -3,9 +3,9 @@
 A language-neutral corpus of test vectors. An implementation conforms to a
 Musher specification family when it produces the declared outcome for every
 case in that family's tree and in the core corpus
-([core v2 §8](../specifications/core/v2/spec.md#conformance)) that its claimed
+([core v2 §8](../specifications/core/spec.md#conformance)) that its claimed
 [validation scope](#validation-scopes) requires. Each corpus lives inside the
-family version it tests, at `specifications/<family>/v<major>/conformance/`.
+family it tests, in that family's `conformance/`.
 
 **Where this sits.** A corpus is its family's executable form for observable
 outcomes, and this page, the fixture format, is normative for how a corpus is
@@ -28,7 +28,7 @@ honest inside this repository and carries no special authority.
 ## Layout
 
 ```
-specifications/<family>/v<major>/conformance/
+conformance/
   cases.json                   index of document cases
   behavior.json                optional behavioural cases
   <phase>/<case-id>/
@@ -44,10 +44,10 @@ declares its subject as **exactly one** of `case.yaml` or `tree/`. See
 
 ### <a id="core-corpus"></a>Core corpus
 
-The [Musher Document Core Specification](../specifications/core/v2/spec.md) has
+The [Musher Document Core Specification](../specifications/core/spec.md) has
 a corpus of its own, `conformance/` in its release, whose `cases.json`
 declares `"family": "core"`. It follows every rule on this page, and four more,
-which [core v2 §8.1](../specifications/core/v2/spec.md#core-corpus) states:
+which [core v2 §8.1](../specifications/core/spec.md#core-corpus) states:
 
 - **Every core case is a `parser` case.** A `structural` case needs a schema,
   and core publishes none; a case about an item needs a document of some family
@@ -155,11 +155,11 @@ conformance/semantic/003-slug-disagrees-with-directory/
 
 The **item root** is the directory containing `document`. `tree/` is its
 parent, not the item root itself: `ERR_SLUG_MISMATCH` tests the
-[item name](../specifications/core/v2/spec.md#item-name), which reads the item
+[item name](../specifications/core/spec.md#item-name), which reads the item
 directory's *name*, so the tree has to contain a directory that has one.
 
 **`case.yaml` is not the legacy form.** It asserts that the document has **no**
-item root, which [core v2 §4.1](../specifications/core/v2/spec.md#item-directory)
+item root, which [core v2 §4.1](../specifications/core/spec.md#item-directory)
 makes a real state: a document submitted over an API arrives without a
 directory, and an implementation in that position MUST NOT report any rule
 measured against one. Required item checks remain deferred and the document
@@ -181,7 +181,7 @@ resolved location rather than of the string.
 
 **A media file in a tree is as large as its rule needs, and no larger.** In
 the `parser`, `structural` and `semantic` phases nothing decodes an image
-([listing §5](../specifications/listing/v2/spec.md#media)): the rules there are
+([listing §5](../specifications/listing/spec.md#media)): the rules there are
 existence, containment and file size, read by stat. A file those cases only
 need to exist is zero bytes, which is within every size bound. A file-size case
 carries a file of exactly the size under test, such as listing's
@@ -207,7 +207,7 @@ Required when `expected` is `fail`. A non-empty array:
 ```
 
 Each entry is an `ExpectedDiagnostic` of core's
-[validation result schema](../specifications/core/v2/interfaces/validation-result.schema.json),
+[validation result schema](../specifications/core/interfaces/validation-result.schema.json),
 and carries `path` as well as `code`. `task check:conformance` validates every
 entry against it.
 
@@ -231,7 +231,7 @@ implementation's warnings never satisfy, and never upset, an expectation
 written before warnings existed. Every fixture the 2.0.0 releases carry is
 unchanged by this, and is read as matching `ERROR` diagnostics alone. A
 `WARN_` code is expected only at `WARNING`
-([core v2 §7](../specifications/core/v2/spec.md#diagnostics)).
+([core v2 §7](../specifications/core/spec.md#diagnostics)).
 
 ## <a id="what-is-normative"></a>What is normative
 
@@ -288,12 +288,12 @@ has diagnostics, not values.
 
 ## <a id="phases"></a>Phases
 
-[Core v2 §6](../specifications/core/v2/spec.md#validation-phases) declares five
+[Core v2 §6](../specifications/core/spec.md#validation-phases) declares five
 validation phases:
 
 | Phase | Enforces | Network | Pinned in |
 |---|---|---|---|
-| `parser` | The Musher YAML profile: [core v2 §6.2](../specifications/core/v2/spec.md#yaml-profile) | Never | Document cases |
+| `parser` | The Musher YAML profile: [core v2 §6.2](../specifications/core/spec.md#yaml-profile) | Never | Document cases |
 | `structural` | The family's JSON Schema 2020-12 bundle | Never | Document cases |
 | `semantic` | Placeholder grammar and namespaces, path containment, cross-document agreement | Never | Document cases, and behavioural cases |
 | `admission` | Account, region and quota checks, and publication obligations | Server only | Document cases, and behavioural cases |
@@ -308,7 +308,7 @@ and only a behavioural entry carries one. So `resolution` is never a document
 case's `phase`, there is no `resolution/` case directory, and a `diagnostics`
 entry of a behavioural case is the one place that declares
 `"phase": "resolution"`. Such an entry MUST also declare its `stage`, one of
-[core v2 §6.4](../specifications/core/v2/spec.md#resolution-stages)'s, in order:
+[core v2 §6.4](../specifications/core/spec.md#resolution-stages)'s, in order:
 `sources`, `parameters`, `allocation`, `connections`, `values`, `build`,
 `environment` and `record`. A `stage` on a diagnostic of any other phase is a
 malformed fixture.
@@ -322,7 +322,7 @@ control plane.
 
 So "Musher conformant" is not a claim anyone can make on its own. An
 implementation claims a **validation scope**, from the same lattice
-[core v2 §6.1](../specifications/core/v2/spec.md#validation-scope) gives a
+[core v2 §6.1](../specifications/core/spec.md#validation-scope) gives a
 validation result, and each scope names the cases it must pass every one of:
 
 | Scope | Document cases in phases | Behaviour suites | Typical implementation |
@@ -374,7 +374,7 @@ version number alone.
 
 `coreRelease` is the core release the family release records, and names the
 core corpus the claim covers alongside the family's own
-([core v2 §8](../specifications/core/v2/spec.md#conformance)). It is the
+([core v2 §8](../specifications/core/spec.md#conformance)). It is the
 recorded core release, not a later core v2 corpus the implementation may also
 have run.
 
@@ -390,7 +390,7 @@ adapters MUST read it alongside `cases.json`. Each entry has a unique `id`, a
 Pointers into an operation's observation to exact JSON values. Mapping order has
 no meaning; sequence order does. Optional `diagnostics` is a list of
 `ExpectedDiagnostic`s of core's
-[validation result schema](../specifications/core/v2/interfaces/validation-result.schema.json):
+[validation result schema](../specifications/core/interfaces/validation-result.schema.json):
 a required `code` and optional `path`, `severity`, `phase`, `stage` and
 `related` observations. Every supplied property must match one produced
 diagnostic of the entry's severity, `ERROR` when it names none, without
@@ -417,7 +417,7 @@ testing sensitivity.
 | Suite | Operation | Observation |
 |---|---|---|
 | `normalization` | `normalize` | `value`, with effective schema defaults materialized only beneath existing ancestors; `idempotent`, true when a second normalization changes nothing |
-| `resolution` | `validate` | A validation result ([core v2 §6.1](../specifications/core/v2/spec.md#validation-scope)): `status`, `validationScope`, `phase`, `diagnostics` and `deferred`, over the supplied context, at the `validationScope` the context names (default `document`) |
+| `resolution` | `validate` | A validation result ([core v2 §6.1](../specifications/core/spec.md#validation-scope)): `status`, `validationScope`, `phase`, `diagnostics` and `deferred`, over the supplied context, at the `validationScope` the context names (default `document`) |
 | `resolution` | `resolve` | Pre-start value-resolution status, diagnostics, deferred obligations, private inputs/outputs/environment, and redacted public inspection |
 | `resolution` | `record` | `VALID` plus the generated resolution record, or `INVALID` with `ERR_INVALID_RESOLUTION_CONTEXT` at stage `record` |
 | `rendering` | `render` | `html` produced from `input.markdown` and the full-path `input.media` URL mapping under the listing rendering rules |
@@ -461,7 +461,7 @@ directory it does not name leaves the resolution INCOMPLETE. Each digest is
 `sha256:<64 hex>`. A key the node's source does not
 take, a value of the wrong shape, or a value that disagrees with the document
 is `ERR_INVALID_RESOLUTION_CONTEXT` at stage `sources`. A fixture carries no
-archive bytes, so extraction ([component v2 §5.1](../specifications/component/v2/spec.md#COMP-SRC-007))
+archive bytes, so extraction ([component v2 §5.1](../specifications/component/spec.md#COMP-SRC-007))
 is never exercised here.
 
 **`builds`.** One entry per git or upload node that the `build` stage built.
@@ -485,14 +485,14 @@ clientID, secret}`, beside `public` and never inside it.
 
 **`connections`.** A `connections` entry as a whole, each acquisition in it,
 and each selection validate against blueprint's
-[connection-evidence schema](../specifications/blueprint/v2/interfaces/connection-evidence.schema.json),
+[connection-evidence schema](../specifications/blueprint/interfaces/connection-evidence.schema.json),
 which `task docs` generates from component's protocol registry
-([component v2 §6.4](../specifications/component/v2/spec.md#protocol-registry)).
+([component v2 §6.4](../specifications/component/spec.md#protocol-registry)).
 `deployment` is the deployment's identity. Each parameter maps to an
 acquisition, `{status}`, whose status is one of the acquisition statuses of
-[blueprint `BP-CONNECTION-002`](../specifications/blueprint/v2/spec.md#BP-CONNECTION-002).
+[blueprint `BP-CONNECTION-002`](../specifications/blueprint/spec.md#BP-CONNECTION-002).
 A `SELECTED` acquisition also carries `persisted: true` and the persisted
-`selection` of [blueprint §5.3](../specifications/blueprint/v2/spec.md#connections),
+`selection` of [blueprint §5.3](../specifications/blueprint/spec.md#connections),
 represented as:
 
 ```json
@@ -533,7 +533,7 @@ represented as:
   and their value constraints, is the schema's, and the `resolve` observation
   shows the input's whole value: the view's members, the defaults it omits,
   the credential member and any derived member resolution composes
-  ([component §6.4](../specifications/component/v2/spec.md#derived-urls)).
+  ([component §6.4](../specifications/component/spec.md#derived-urls)).
 
 The context is trusted acquisition evidence, not an authored mechanism for
 granting permission. Evidence the schema rejects is malformed,
@@ -546,7 +546,7 @@ the evidence down.
 
 **`imports`.** `deployment` is the importing deployment's identity, and each
 import parameter maps to an acquisition, `{status}`, as
-[blueprint `BP-EXPORT-005`](../specifications/blueprint/v2/spec.md#BP-EXPORT-005)
+[blueprint `BP-EXPORT-005`](../specifications/blueprint/spec.md#BP-EXPORT-005)
 defines it. `NOT_ACQUIRED` defers the import. `UNKNOWN`, `DENIED` and
 `WITHDRAWN` record what the platform knew, and resolution reports each as the
 one `ERR_EXPORT_UNAVAILABLE`. A `GRANTED` acquisition also carries
@@ -603,14 +603,14 @@ one.
 ### <a id="worklist-cases"></a>Worklist cases
 
 The `worklist` suite pins how a desk's worklist changes
-([desk v2 §13](../specifications/desk/v2/spec.md#worklist)). Its cases are in the
+([desk v2 §13](../specifications/desk/spec.md#worklist)). Its cases are in the
 desk family's `behavior.json`, and no other family has any.
 
 **`apply`** starts from a worklist and takes steps in order. `input` has:
 
 | Key | Shape |
 |---|---|
-| `worklist` | The worklist before the first step, valid against the [desk-work schema](../specifications/desk/v2/interfaces/desk-work.schema.json) and well formed |
+| `worklist` | The worklist before the first step, valid against the [desk-work schema](../specifications/desk/interfaces/desk-work.schema.json) and well formed |
 | `steps` | The steps, each with an `action`, the `actor` that takes it (`name` and `role`), the time `at` it is taken, and the action's own keys below |
 | `notAllowed` | Optional list of `{role, action}`: what the host does not let a role do. Left out, every role may do everything |
 
@@ -636,7 +636,7 @@ The observation has three members:
 - `results`, one entry a step. `{"status": "DONE", "ref": …}` names the item the
   step acted on, with `"overLimit": true` when a take leaves more in progress than
   the list's `limit`. `{"status": "REFUSED", "code": …}` carries the code
-  [desk v2 §13.4](../specifications/desk/v2/spec.md#refusals) gives the refusal. A
+  [desk v2 §13.4](../specifications/desk/spec.md#refusals) gives the refusal. A
   case for a refusal that section gives no code pins `/results/0/status` alone, so
   an implementation may report what it likes beside it;
 - `worklist`, the list after the last step. An empty `links`, `checks` or `blocks`
@@ -656,7 +656,7 @@ skipped.
 
 **`accept`** reads `input.worklist` and observes `wellFormed`: whether it is valid
 against the schema and meets
-[`DESK-LIST-001`](../specifications/desk/v2/spec.md#DESK-LIST-001). A list that is
+[`DESK-LIST-001`](../specifications/desk/spec.md#DESK-LIST-001). A list that is
 not well formed breaks one rule and no other.
 
 This case takes an item nobody holds:
@@ -706,7 +706,7 @@ The `record` operation supplies `blueprint` text, `specifications`, `nodes`
 `input`. `recordContext` holds the private deployment `snapshot` and the
 `specificationDependencies` acquired with the pinned specifications. It
 generates the shape defined in
-[blueprint §5.2](../specifications/blueprint/v2/spec.md#resolution-record) and
+[blueprint §5.2](../specifications/blueprint/spec.md#resolution-record) and
 projects variable and credential identities without resolved plaintext.
 
 A lifecycle adapter substitutes a deterministic synthetic generator: successive
@@ -717,7 +717,7 @@ rotation, not a particular cryptographic random-number implementation.
 ### Suites, scopes and results
 
 The result field `validationScope` names how far a validation result reaches
-([core v2 §6.1](../specifications/core/v2/spec.md#validation-scope)). A
+([core v2 §6.1](../specifications/core/spec.md#validation-scope)). A
 conformance claim names a scope from the same lattice, but a validation result
 does not make one: a result at `publication` says what was checked for one
 document, not what an implementation conforms to.
@@ -738,7 +738,7 @@ context must be listed in deferred obligations. A passing structural case makes
 no deployment-validity claim.
 
 A `publication` or `deployment` result MUST complete every obligation of its
-scope ([`CORE-ADMISSION-001`](../specifications/core/v2/spec.md#CORE-ADMISSION-001)).
+scope ([`CORE-ADMISSION-001`](../specifications/core/spec.md#CORE-ADMISSION-001)).
 The local adapter reports unresolved publication and policy admission rather than
 inventing an authorization result. Its value-resolution and credential adapters
 are test implementations, not a production deployment engine.
@@ -766,7 +766,7 @@ that rule.
    resolution-phase case is a behavioural entry instead: add it to
    `behavior.json` under the `resolution` suite.
 2. Create `<phase>/<NNN>-<description>/` under
-   `specifications/<family>/v<major>/conformance/`, with `metadata.json`, and
+   `specifications/<family>/conformance/`, with `metadata.json`, and
    either a `case.yaml` or a `tree/` plus a `document` naming the file inside
    it.
 3. For a failing case, add `diagnostics.json`.

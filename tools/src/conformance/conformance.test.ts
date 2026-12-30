@@ -88,11 +88,11 @@ function kindSpec(options: {
           '',
           '| Specification | Major version |',
           '|---|---|',
-          ...dependencies.map((d) => `| [${d}](../../${d}/v1/spec.md) | v1 |`),
+          ...dependencies.map((d) => `| [${d}](../${d}/spec.md) | v1 |`),
           '',
         ]
   return [
-    `# Musher ${options.name} Specification`,
+    `# Musher ${options.name} Specification, version 1`,
     '',
     ...envelope,
     '## <a id="metadata"></a>3. Metadata',
@@ -182,7 +182,7 @@ describe('diagnostic registries', () => {
     loadContext(fx.root, failures)
     expect(failures.messages).toHaveLength(1)
     expect(failures.messages[0]).toMatch(
-      /ERR_DUPLICATE_KEY is declared in .*core\/v1\/spec\.md §7 and again in this family's diagnostics table/,
+      /ERR_DUPLICATE_KEY is declared in .*core\/spec\.md §7 and again in this family's diagnostics table/,
     )
   })
 
@@ -477,7 +477,7 @@ describe('checkClauseConsistency', () => {
     })
     expect(messages).toHaveLength(1)
     expect(messages[0]).toMatch(
-      /ALPHA-META-001 is declared in specifications\/alpha\/v1\/spec\.md, which is neither .* nor a normative dependency gamma\/v1 §2 declares/,
+      /ALPHA-META-001 is declared in specifications\/alpha\/spec\.md, which is neither .* nor a normative dependency gamma\/v1 §2 declares/,
     )
   })
 
@@ -546,7 +546,7 @@ describe('checkClauseConsistency', () => {
     })
     expect(messages).toEqual([
       'case: a core case cites core only, but clause cites alpha',
-      'case: a core case cites core only, but ALPHA-META-001 is declared in specifications/alpha/v1/spec.md',
+      'case: a core case cites core only, but ALPHA-META-001 is declared in specifications/alpha/spec.md',
     ])
   })
 })

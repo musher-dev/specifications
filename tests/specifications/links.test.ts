@@ -21,7 +21,8 @@ function faults(path?: string, text = ''): readonly string[] {
   repo = fx
   fx.writeFile(CONFORMANCE_FORMAT_FILE, '# Fixture format\n')
   fx.writeCoreSkeleton()
-  if (path !== undefined) fx.writeFile(path, text)
+  if (path === CORE.spec) fx.writeSpec('core', 'v1', text)
+  else if (path !== undefined) fx.writeFile(path, text)
   const failures = new Failures()
   checkReleasedFiles(fx.root, failures)
   return failures.messages
@@ -35,9 +36,7 @@ test('a release cut from this tree names no path under the specifications direct
 
 test('a tree with no fault passes, links to other files included', () => {
   expect(faults()).toEqual([])
-  expect(faults(CORE.spec, `[format](../../../${CONFORMANCE_FORMAT_FILE}) [§1](#scope)\n`)).toEqual(
-    [],
-  )
+  expect(faults(CORE.spec, `[format](../../${CONFORMANCE_FORMAT_FILE}) [§1](#scope)\n`)).toEqual([])
 })
 
 test.each([

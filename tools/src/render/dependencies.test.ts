@@ -16,7 +16,7 @@ afterEach(() => {
 
 /** `family`'s specification, whose §2 depends on core and on each of `on`, at v1. */
 function prose(fx: FixtureRepo, family: string, on: readonly string[]): string {
-  const rows = on.map((name) => `| [${name}](../../${name}/v1/spec.md) | v1 |\n`)
+  const rows = on.map((name) => `| [${name}](../${name}/spec.md) | v1 |\n`)
   return `${fx.kindSpec(family).trimEnd()}\n${rows.join('')}`
 }
 

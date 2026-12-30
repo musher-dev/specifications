@@ -32,6 +32,7 @@ import {
   CORE_FAMILY,
   canonicalJson,
   declaredMajor,
+  discoverFamilies,
   familyPaths,
   type Json,
   LEDGER_FILE,
@@ -104,9 +105,11 @@ export class FixtureRepo {
    * Write a family's root schema module under `schemas/src`, which is all a
    * bundle is built from. With `bundleDoc` as the module, the built bundle is
    * exactly `canonicalJson(bundleDoc(…))`: the bundler sets the same `$schema`
-   * and alias `$id` the document already carries.
+   * and alias `$id` the document already carries. A family is found by its
+   * `spec.md`, so one that has none yet gets one.
    */
   writeSources(family: string, major: string, rootModule: Json): string {
+    this.ensureSpec(family, major)
     const path = `${familyPaths(family, major).src}/${family}.schema.json`
     this.writeFile(path, canonicalJson(rootModule))
     return path
@@ -125,6 +128,13 @@ export class FixtureRepo {
     )
   }
 
+  /** Write a one-section `spec.md` where the family has none that declares `major`. */
+  private ensureSpec(family: string, major: string): void {
+    const spec = join(this.root, familyPaths(family, major).spec)
+    if (existsSync(spec) && declaredMajor(readFileSync(spec, 'utf8')) === major) return
+    this.writeSpec(family, major, '## <a id="scope"></a>1. Scope\n')
+  }
+
   /**
    * Give a family version every part the layout says a release carries (prose,
    * an example, a conformance index) without overwriting any a test wrote.
@@ -134,8 +144,7 @@ export class FixtureRepo {
    */
   writeFamilySkeleton(family: string, major: string): void {
     const paths = familyPaths(family, major)
-    if (!existsSync(join(this.root, paths.spec)))
-      this.writeSpec(family, major, '## <a id="scope"></a>1. Scope\n')
+    this.ensureSpec(family, major)
     const parts: [string, string, string][] = [
       [paths.examples, `${paths.examples}/minimal.yaml`, 'kind: COMPONENT\n'],
       [paths.conformance, `${paths.conformance}/cases.json`, canonicalJson({ cases: [] })],
@@ -246,7 +255,7 @@ export class FixtureRepo {
       '',
       '| Specification | Major version |',
       '|---|---|',
-      `| [core](../../core/${coreLine}/spec.md) | ${coreLine} |`,
+      `| [core](../core/spec.md) | ${coreLine} |`,
       '',
     ].join('\n')
   }
@@ -256,18 +265,52 @@ export class FixtureRepo {
   }
 
   /**
-   * Move every family's tree up, from `specifications/<family>/v<N>/` to
-   * `specifications/<family>/`, as docs/adr/0089 §2 has it.
+   * Move every family's tree down into `specifications/<family>/v<N>/`, where
+   * each was until docs/adr/0089 §2, with the links, the manifest keys and the
+   * declarations that name it: the layout every release before then was tagged in.
    */
+  nestFamilies(): void {
+    for (const { name, major } of discoverFamilies(this.root)) {
+      this.moveFamily(name, '', major)
+      this.respell(`${SPECIFICATIONS_ROOT}/${name}`, `${SPECIFICATIONS_ROOT}/${name}/${major}`)
+      this.respellLinks(`](../${name}/spec.md`, `](../../${name}/${major}/spec.md`)
+    }
+  }
+
+  /** Move every family's tree back up from under its major version. */
   flattenFamilies(): void {
     const root = join(this.root, SPECIFICATIONS_ROOT)
-    for (const family of readdirSync(root)) {
-      for (const major of readdirSync(join(root, family)).filter((name) => /^v\d+$/.test(name))) {
-        for (const entry of readdirSync(join(root, family, major)))
-          renameSync(join(root, family, major, entry), join(root, family, entry))
-        rmSync(join(root, family, major), { recursive: true })
+    for (const name of readdirSync(root))
+      for (const major of readdirSync(join(root, name)).filter((dir) => /^v\d+$/.test(dir))) {
+        this.moveFamily(name, major, '')
+        this.respell(`${SPECIFICATIONS_ROOT}/${name}/${major}`, `${SPECIFICATIONS_ROOT}/${name}`)
+        this.respellLinks(`](../../${name}/${major}/spec.md`, `](../${name}/spec.md`)
       }
-    }
+  }
+
+  private moveFamily(name: string, from: string, to: string): void {
+    const dir = join(this.root, SPECIFICATIONS_ROOT, name)
+    const entries = readdirSync(join(dir, from))
+    mkdirSync(join(dir, to), { recursive: true })
+    for (const entry of entries) renameSync(join(dir, from, entry), join(dir, to, entry))
+    if (from !== '') rmSync(join(dir, from), { recursive: true })
+  }
+
+  /** Write one directory for another in release-please's manifest and the declarations. */
+  private respell(from: string, to: string): void {
+    for (const file of [RELEASE_PLEASE_MANIFEST_FILE, OUTPUTS_DECLARATION_FILE])
+      this.replaceIn(file, new RegExp(`${from}(?=[/"])`, 'g'), to)
+  }
+
+  private respellLinks(from: string, to: string): void {
+    for (const path of new Bun.Glob(`${SPECIFICATIONS_ROOT}/**/spec.md`).scanSync(this.root))
+      this.replaceIn(path, from, to)
+  }
+
+  private replaceIn(path: string, from: string | RegExp, to: string): void {
+    const absolute = join(this.root, path)
+    if (!existsSync(absolute)) return
+    this.writeFile(path, readFileSync(absolute, 'utf8').replaceAll(from, to))
   }
 
   /** Commit everything. A `body` becomes the message body, where footers live. */
@@ -305,8 +348,9 @@ export class FixtureRepo {
     git(this.root, [...IDENTITY, 'tag', '-f', name, ref])
   }
 
-  hasTag(name: string): boolean {
-    return git(this.root, ['tag', '--list', name]) === name
+  /** Whether any tag matches `pattern`, as `git tag --list` reads one. */
+  hasTag(pattern: string): boolean {
+    return git(this.root, ['tag', '--list', pattern]) !== ''
   }
 
   /** Whether the spec at `path` already carries a §2 bindings section. */

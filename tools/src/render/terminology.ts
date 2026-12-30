@@ -19,7 +19,7 @@
  *
  * NON-NORMATIVE, like everything under tools/.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, posix } from 'node:path'
 import {
   ADR_DIR,
@@ -32,6 +32,7 @@ import {
   TERMINOLOGY_FILE,
   VALE_DISCOURAGED_FILE,
   VALE_TERMS_FILE,
+  workingSpec,
 } from '../lib/layout.ts'
 import { readOutline } from '../lib/outline.ts'
 import {
@@ -127,9 +128,9 @@ function sourceLink(source: string, repoRoot: string): string {
   if (spec !== null) {
     const [, name = '', major = '', number = ''] = spec
     const path = familyPaths(name, major).spec
-    const absolute = inRepo(repoRoot, path)
-    if (!existsSync(absolute)) return source
-    const anchor = readOutline(readFileSync(absolute, 'utf8')).byNumber.get(number)
+    const markdown = workingSpec(repoRoot, name, major)
+    if (markdown === null) return source
+    const anchor = readOutline(markdown).byNumber.get(number)
     return anchor === undefined ? source : `[${source}](${posix.relative(DOC_DIR, path)}#${anchor})`
   }
   const adr = /^ADR ([0-9]{4})(?: §[0-9]+)?$/.exec(source)

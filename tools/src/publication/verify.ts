@@ -24,6 +24,7 @@
 import { existsSync } from 'node:fs'
 import { isDirty, isEmptyRepository, isShallow, tagExists, treeId } from '../lib/git.ts'
 import {
+  assertDeclaredMajor,
   Failures,
   familyPaths,
   inRepo,
@@ -134,6 +135,7 @@ export function verifyPublications(
       )
       continue
     }
+    if (!assertDeclaredMajor(repoRoot, tag, release.family, release.major, failures)) continue
     const head = treeId(repoRoot, 'HEAD', entry.path)
     if (head === null) {
       failures.add(`${tag}: ${entry.path} does not exist at HEAD`)

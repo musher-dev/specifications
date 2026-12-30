@@ -634,7 +634,7 @@ everything a pinned reader needs, which is its released bytes.
 **An omitted `specVersion` meaning the latest major.** It would spare an author
 one line. Rejected: a document's meaning would change, silently, the day a v3
 is released, which is the failure
-[core §2](../../specifications/core/v2/spec.md#envelope) exists to prevent.
+[core §2](../../specifications/core/spec.md#envelope) exists to prevent.
 
 **Keeping "installation".** CNAB and Porter use it. Rejected: the
 organization's own vocabularies and the existing `deployment` namespace say

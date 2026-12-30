@@ -12,10 +12,10 @@ BCP 14 [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and
 appear in all capitals, as shown here.
 
 > **What is normative.** This document, together with the
-> [Musher Document Core Specification](../../core/v2/spec.md) it applies,
+> [Musher Document Core Specification](../core/spec.md) it applies,
 > defines the complete behaviour of the component family. The JSON Schema
 > bundle is its executable form for structural validity, and the
-> [conformance corpus](../../../docs/conformance.md) is its executable form for
+> [conformance corpus](../../docs/conformance.md) is its executable form for
 > observable outcomes; both are normative, and neither is permitted to disagree
 > with this document or with the other. Schema `description` fields, examples,
 > generated documentation, and validator message text are informative.
@@ -38,7 +38,7 @@ component contract ([§6](#contract)), the inputs it consumes and the outputs it
 produces.
 
 A component document does not describe a deployment. A
-[blueprint](../../blueprint/v2/spec.md) composes components into a node graph,
+[blueprint](../blueprint/spec.md) composes components into a node graph,
 and a blueprint is what gets deployed.
 
 **Out of scope for this document**
@@ -46,7 +46,7 @@ and a blueprint is what gets deployed.
 - Placing components as nodes of a node graph: the `blueprint` family
 - Catalog presentation: the `listing` family
 - Where an image built from a component is pushed: the `project` family
-  ([project §4](../../project/v2/spec.md#images))
+  ([project §4](../project/spec.md#images))
 - Runtime state, replicas and allocated endpoints: the Musher API
 
 Rules in this document take one form. A requirement ID, then one normative
@@ -104,7 +104,7 @@ relative, such as `from/input`, is relative to the object the rule is about.
 ### <a id="migration"></a>1.2 Migration from v1
 
 v1 is retired: its releases stay recorded and served, and v2 supersedes it
-([ADR 0038](../../../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). A v1
+([ADR 0038](../../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)). A v1
 document becomes a v2 document by the renames below. Old identifiers are
 written plainly here because v2 declares none of them.
 
@@ -113,7 +113,7 @@ written plainly here because v2 declares none of them.
 | v1 | v2 | Why |
 |---|---|---|
 | specVersion v1 | `specVersion: v2` | A new major version ([§3](#compatibility)) |
-| workload.source.git.build | `workload.build`, beside the source | Source and build recipe are two concepts, and an upload is built with the same recipe ([ADR 0040](../../../docs/adr/0040-source-and-build-recipe.md)) |
+| workload.source.git.build | `workload.build`, beside the source | Source and build recipe are two concepts, and an upload is built with the same recipe ([ADR 0040](../../docs/adr/0040-source-and-build-recipe.md)) |
 | build.dockerfile, relative to the repository root | `build.dockerfile`, relative to `build.context` | A monorepo builds each component from its own directory. `context` defaults to `.`, so a v1 path stays valid |
 | (none) | `workload.source.upload`, `build.context`, `build.secrets` | New: uploaded source, the build context and build secrets |
 | (none) | `git.ref.tag` | New: a tag is requested like a branch |
@@ -122,7 +122,7 @@ written plainly here because v2 declares none of them.
 | target, required on a workload input | `target`, optional, with `ERR_UNUSED_INPUT` for an input nothing reads | An input may exist only to feed a build secret, a probe or an output |
 | target.envVarKey | `target.envVar` | The field names an environment variable, not a key |
 | accessExemptions: {paths, bearer} on an endpoint | `exemptibleRequests: {paths, bearerToken}` | The component offers; the blueprint's `accessExemptions` grants |
-| connection protocols OPENAI_CHAT_COMPLETIONS, ANTHROPIC_MESSAGES | adds the databases, caches, object stores, embeddings and messaging services [§6.4](#connection-requirements) lists | Connections for any protocol ([ADR 0039](../../../docs/adr/0039-provenance-is-chosen-at-deployment.md)) |
+| connection protocols OPENAI_CHAT_COMPLETIONS, ANTHROPIC_MESSAGES | adds the databases, caches, object stores, embeddings and messaging services [§6.4](#connection-requirements) lists | Connections for any protocol ([ADR 0039](../../docs/adr/0039-provenance-is-chosen-at-deployment.md)) |
 | an output forwarding a sensitive member, sensitive by propagation | the output declares `sensitive: true` | The component contract shows the sensitivity |
 | ERR_UNKNOWN_INPUT_REFERENCE | `ERR_UNKNOWN_INPUT` | One code for naming an input the component does not declare; blueprint reuses it |
 | ERR_OUTPUT_NOT_PRODUCIBLE | `ERR_INPUT_NOT_GUARANTEED` | The same condition as for a probe or trust bundle: an input that may be absent |
@@ -153,53 +153,53 @@ spec: { … }
 ```
 
 A component document is a Musher document as the
-[Musher Document Core Specification](../../core/v2/spec.md) defines one, and
+[Musher Document Core Specification](../core/spec.md) defines one, and
 every rule of core v2 applies to it. This family fixes what
-[core v2 §1.1, What a family fixes](../../core/v2/spec.md#family-fixes), leaves to
+[core v2 §1.1, What a family fixes](../core/spec.md#family-fixes), leaves to
 a family:
 
 | Left to the family | This family |
 |---|---|
-| `kind` ([`CORE-ENV-002`](../../core/v2/spec.md#CORE-ENV-002)) | `COMPONENT` |
-| `metadata` ([`CORE-ENV-003`](../../core/v2/spec.md#CORE-ENV-003)) | [§4](#metadata) |
-| Fields accepting `null` ([`CORE-ENV-007`](../../core/v2/spec.md#CORE-ENV-007)) | `spec.contract.inputs.*.default`; `spec.contract.outputs.*.from.value`; `spec.contract.*.*.schema.enum` and logical payload descendants permitted by their schemas |
-| Item document ([core v2 §4.1](../../core/v2/spec.md#item-directory)) | No, it sits inside an item |
+| `kind` ([`CORE-ENV-002`](../core/spec.md#CORE-ENV-002)) | `COMPONENT` |
+| `metadata` ([`CORE-ENV-003`](../core/spec.md#CORE-ENV-003)) | [§4](#metadata) |
+| Fields accepting `null` ([`CORE-ENV-007`](../core/spec.md#CORE-ENV-007)) | `spec.contract.inputs.*.default`; `spec.contract.outputs.*.from.value`; `spec.contract.*.*.schema.enum` and logical payload descendants permitted by their schemas |
+| Item document ([core v2 §4.1](../core/spec.md#item-directory)) | No, it sits inside an item |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
 cites core by its major version ("core v2 §N"), and the core release a release
 of this family was built and tested against is recorded with that release
-([core v2 §9](../../core/v2/spec.md#core-releases)).
+([core v2 §9](../core/spec.md#core-releases)).
 
 **Normative dependencies**
 
 | Specification | Major version |
 |---|---|
-| [core](../../core/v2/spec.md) | v2 |
+| [core](../core/spec.md) | v2 |
 
 ## <a id="compatibility"></a>3. Version compatibility
 
 Stated once for every family in
-[core v2 §3](../../core/v2/spec.md#compatibility), and applies without
+[core v2 §3](../core/spec.md#compatibility), and applies without
 narrowing. For this family it runs from `2.0.0`. v1 is a retired major
 version: it is recorded and tagged, its released bytes are still served, and
 nothing in v2 is compatible with it by promise
-([ADR 0038](../../../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md) §17).
+([ADR 0038](../../docs/adr/0038-v2-one-vocabulary-and-v1-retires.md) §17).
 [§1.2](#migration) maps every v1 name to its v2 form.
 
 ## <a id="metadata"></a>4. Metadata
 
 `metadata` carries `revision` and `description`, and nothing else. A component
-document has no `slug`: a [blueprint](../../blueprint/v2/spec.md#identity) and
+document has no `slug`: a [blueprint](../blueprint/spec.md#identity) and
 its listing each name the item they are two halves of, and a component is not
 the item. The name a component answers to is the stem of the file that holds
 it, which an item-local reference spells out in full
-([blueprint §4.1](../../blueprint/v2/spec.md#component-reference)). Any other
+([blueprint §4.1](../blueprint/spec.md#component-reference)). Any other
 property is `ERR_UNKNOWN_FIELD`, as
-[core v2 §2](../../core/v2/spec.md#envelope) requires at every level.
+[core v2 §2](../core/spec.md#envelope) requires at every level.
 
 <a id="description"></a><a id="COMP-DESC-002"></a>**`COMP-DESC-002`**: A
 `description`, when present, is plain text of 1 to 280 characters, the limit of
-a [listing summary](../../listing/v2/spec.md#presentation), and a consumer MUST
+a [listing summary](../listing/spec.md#presentation), and a consumer MUST
 NOT render it as Markdown. Structural: an empty or longer one is
 `ERR_INVALID_VALUE` at `/metadata/description`.
 
@@ -244,7 +244,7 @@ step removed: a blueprint that deployed revision 3 last month and revision 3
 today, with different bytes behind it, has no way to say so. The rule is
 `admission` because deciding it needs the component's lineage, which the
 platform holds and which
-[core v2 §6](../../core/v2/spec.md#validation-phases) forbids the earlier
+[core v2 §6](../core/spec.md#validation-phases) forbids the earlier
 phases to require. A client validating a file it has just written cannot see
 the lineage and MUST NOT report this rule.
 
@@ -253,7 +253,7 @@ as a publication is outside this specification. This specification orders
 publications; it does not define when two YAML files are the same document.
 
 **The revision is not the item's revision.** The item's is the blueprint's
-([blueprint §3](../../blueprint/v2/spec.md#identity)), and it is pinned to no
+([blueprint §3](../blueprint/spec.md#identity)), and it is pinned to no
 component beneath it. An item's revision counts publications of the item, a
 component's counts publications of the component, and through catalog
 references one component is deployed by many items at once.
@@ -361,7 +361,7 @@ public. Semantic: an output of a `WORKER` that reads a `public*` or viewer
 identity property of its own endpoints, through an `endpoint` origin or a
 `template`, is `ERR_ENDPOINT_NOT_EXPOSABLE` at the output's `from` or
 `from/template`. A blueprint that exposes a `WORKER` endpoint `PUBLIC` fails
-with the same code ([blueprint §4.3](../../blueprint/v2/spec.md#node-compute)).
+with the same code ([blueprint §4.3](../blueprint/spec.md#node-compute)).
 
 <a id="COMP-TYPE-004"></a>**`COMP-TYPE-004`**: A `JOB` MUST NOT declare
 `endpoints` or `health`, because it runs to completion and serves nothing.
@@ -467,7 +467,7 @@ A document never names a Git credential. A repository that needs one is reached
 through the platform's source connection, which the organization configures
 outside the document ([§10](#not-supported)). The platform reads
 `repositoryURL`, and every image reference, as acquisition under its own policy
-([core v2 §6](../../core/v2/spec.md#validation-phases)), never as a fetch by a
+([core v2 §6](../core/spec.md#validation-phases)), never as a fetch by a
 validation phase.
 
 <a id="COMP-SRC-005"></a>**`COMP-SRC-005`**: `upload.digest` is REQUIRED and is
@@ -488,7 +488,7 @@ has an absolute path or a `..` segment, two entries name one path, an entry is a
 device, a FIFO or a hard link, or a symbolic link's target resolves outside the
 archive root. Platform obligation; no document breaks it. Blueprint resolution
 reports a rejected archive as `ERR_INVALID_RESOLUTION_CONTEXT` in the `sources`
-stage ([blueprint §5.2](../../blueprint/v2/spec.md#BP-RESOLVE-001)).
+stage ([blueprint §5.2](../blueprint/spec.md#BP-RESOLVE-001)).
 
 The **source root** is the repository's root at the resolved commit for `git`,
 and the archive root for `upload`. The **source content key** of a `git` or
@@ -501,7 +501,7 @@ and the archive root for `upload`. The **source content key** of a `git` or
 |---|---|
 | `context` | The directory, relative to the source root, that is the whole build context. Default `.` |
 | `dockerfile` | Build with the Dockerfile at this path, relative to `context` |
-| `buildpacks.builderImage` | Build with this Cloud Native Buildpacks builder, an OCI image reference, pinned to a digest before the build ([blueprint §5.2](../../blueprint/v2/spec.md#BP-RESOLVE-001)) |
+| `buildpacks.builderImage` | Build with this Cloud Native Buildpacks builder, an OCI image reference, pinned to a digest before the build ([blueprint §5.2](../blueprint/spec.md#BP-RESOLVE-001)) |
 | `arguments` | Build-time values keyed by name, each a non-sensitive literal string |
 | `secrets` | Build secrets keyed by ID, each `{input}`, read from one of the component's own inputs |
 
@@ -510,7 +510,7 @@ and the archive root for `upload`. The **source content key** of a `git` or
 Structural: `ERR_MISSING_FIELD` at `/spec/workload` when it is missing, and
 `ERR_INVALID_VALUE` at `/spec/workload/build` beside an image. A workload with
 no source yet may carry a build. This specification gives that build no source
-root; in a project, [project §5](../../project/v2/spec.md#building) does.
+root; in a project, [project §5](../project/spec.md#building) does.
 
 <a id="COMP-BUILD-002"></a>**`COMP-BUILD-002`**: `build` holds exactly one of
 `dockerfile` and `buildpacks`, and `context` and `dockerfile` are canonical
@@ -626,7 +626,7 @@ exposure, and an endpoint it does not expose is private. A `WORKER`'s endpoints
 are never public ([`COMP-TYPE-003`](#COMP-TYPE-003)). A blueprint may also
 export a private endpoint of a `SERVICE` or `WORKER` to other deployments of
 its organization
-([blueprint v2 §5.5](../../blueprint/v2/spec.md#exports)), and an importing
+([blueprint v2 §5.5](../blueprint/spec.md#exports)), and an importing
 deployment reads the endpoint's private properties below. The component
 declares nothing for it.
 
@@ -669,13 +669,13 @@ every protocol.
 Public properties require explicit `PUBLIC` exposure in the blueprint. A
 public property read from a private endpoint fails with
 `ERR_ENDPOINT_NOT_PUBLIC` in blueprint
-([blueprint §4.3](../../blueprint/v2/spec.md#node-compute)). The allocation
+([blueprint §4.3](../blueprint/spec.md#node-compute)). The allocation
 context supplies the public URL scheme and routing address; a validator MUST NOT
 invent them.
 
 <a id="viewer-identity"></a>**Viewer identity.** A blueprint can expose an
 endpoint so that the platform signs its viewers in and tells the workload who
-each viewer is ([blueprint §4.5](../../blueprint/v2/spec.md#access)), in one of
+each viewer is ([blueprint §4.5](../blueprint/spec.md#access)), in one of
 three ways, and each way needs facts only the platform has:
 
 | Blueprint `viewerIdentity` | What the workload receives | Properties it reads |
@@ -747,7 +747,7 @@ client, such as a webhook sender or an API client, never has a viewer session.
 A component offers, in `exemptibleRequests`, the requests its endpoint can
 safely take without one, and a blueprint node grants the exemption with its
 `accessExemptions`
-([blueprint §4.5](../../blueprint/v2/spec.md#access-exemptions)):
+([blueprint §4.5](../blueprint/spec.md#access-exemptions)):
 
 ```yaml
 endpoints:
@@ -781,10 +781,10 @@ other than `;`, plus `:` and `@`, with no empty segment, no segment `.` or
 
 So a path has no `//`, no trailing `/`, and no `%`, `;`, `?`, `#` or `\`. An
 exempt path in `exemptibleRequests` covers a request by blueprint's rule
-([`BP-ACCESS-009`](../../blueprint/v2/spec.md#BP-ACCESS-009)): after the
+([`BP-ACCESS-009`](../blueprint/spec.md#BP-ACCESS-009)): after the
 request path is normalised, it equals the exempt path or continues it with `/`.
 A redirect path in `oidc` is compared exactly
-([`BP-ACCESS-008`](../../blueprint/v2/spec.md#BP-ACCESS-008)). `/` alone is not
+([`BP-ACCESS-008`](../blueprint/spec.md#BP-ACCESS-008)). `/` alone is not
 a path, because a list that covers every request is not an exemption. The
 platform serves its own sign-in under `/.musher` on an endpoint that requires
 one.
@@ -805,7 +805,7 @@ exemptibleRequests:
 
 `prefix` covers the path and every path under it, segment by segment, and
 `exact` covers the path alone
-([blueprint `BP-ACCESS-017`](../../blueprint/v2/spec.md#BP-ACCESS-017)). So
+([blueprint `BP-ACCESS-017`](../blueprint/spec.md#BP-ACCESS-017)). So
 `{ exact: /healthz }` exempts a health check without exempting what an app
 serves below it.
 
@@ -813,7 +813,7 @@ An authoritative endpoint allocation has opaque `identity` and `version`, an
 optional `privateHostname`, and optional public routing facts: `hostname`,
 `port`, `scheme` and `path`, and, on an endpoint that tells its workload who
 the viewer is, the facts of that mode
-([blueprint `BP-ACCESS-001`](../../blueprint/v2/spec.md#BP-ACCESS-001)). An
+([blueprint `BP-ACCESS-001`](../blueprint/spec.md#BP-ACCESS-001)). An
 endpoint whose mode is `OIDC` also has a private client registration beside its
 routing facts, never among them. Public routing requires `PUBLIC` exposure. The
 public scheme is http, https, ws or wss, and the port is 1 to 65535. Hostnames
@@ -937,7 +937,7 @@ platform adopts this release, an image that sets `HOSTNAME` keeps its value, so
 a workload that reads its replica's name from `HOSTNAME` either uses an image
 that leaves it unset or reads the name another way. This changes what a
 released document does at runtime, so it is declared as a correction under
-[ADR 0032](../../../docs/adr/0032-correcting-a-released-family-within-its-major.md).
+[ADR 0032](../../docs/adr/0032-correcting-a-released-family-within-its-major.md).
 
 <a id="COMP-ENVVAR-006"></a>**`COMP-ENVVAR-006`**: No environment-variable name
 is reserved. An input MAY target any name the grammar admits, `PATH`, `HOME`
@@ -949,7 +949,7 @@ image reads from it, whatever the runtime would otherwise set.
 
 A value that does not vary between deployments is still an input: one with a
 `default`, which a blueprint may leave unbound or override
-([blueprint §4.2](../../blueprint/v2/spec.md#bindings)). The deploy form is
+([blueprint §4.2](../blueprint/spec.md#bindings)). The deploy form is
 authored separately in the blueprint, so a default asks the deployer nothing. A
 value that must never be overridden belongs in the image.
 
@@ -994,7 +994,7 @@ An input carries such a set as an **entry map**, and its target `envFrom`
 writes each entry as an environment variable of its own, named by the entry's
 name and holding its value, as Kubernetes' `envFrom` writes each key of a
 Secret
-([ADR 0066](../../../docs/adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)):
+([ADR 0066](../../docs/adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)):
 
 ```yaml
 inputs:
@@ -1246,7 +1246,7 @@ mapping key unique exactly when the header is. The reserved names are the ones
 the platform sets ([`COMP-EP-017`](#COMP-EP-017)), the ones `auth` sets or a
 proxy reads as a credential, and the ones that frame the request. The names of
 viewer identity headers are the platform's choice
-([blueprint `BP-ACCESS-003`](../../blueprint/v2/spec.md#BP-ACCESS-003)), so no
+([blueprint `BP-ACCESS-003`](../blueprint/spec.md#BP-ACCESS-003)), so no
 schema can reserve them; [`COMP-PROBE-006`](#COMP-PROBE-006) refuses a header
 that would impersonate one.
 
@@ -1315,7 +1315,7 @@ comes from a sensitive input MUST be treated as sensitive wherever it travels.
 A header MUST NOT be sent when its resolved value holds a CR, LF or NUL, or
 when its name, compared case-insensitively, is one the endpoint's viewer
 identity headers use ([blueprint
-`BP-ACCESS-003`](../../blueprint/v2/spec.md#BP-ACCESS-003)): either is a
+`BP-ACCESS-003`](../blueprint/spec.md#BP-ACCESS-003)): either is a
 configuration error, never a failed probe. Platform obligation; no document
 breaks it.
 
@@ -1327,13 +1327,13 @@ may echo the environment it runs with.
 <a id="COMP-EP-003"></a>**`COMP-EP-003`**: A URL-addressed endpoint a blueprint
 exposes `PUBLIC` requires a readiness probe. Blueprint checks it against the
 component contract when a node exposes the endpoint
-([blueprint §4.3](../../blueprint/v2/spec.md#node-compute)).
+([blueprint §4.3](../blueprint/spec.md#node-compute)).
 
 ### <a id="volumes"></a>5.5 Volumes
 
 Each volume requires `mountPath` and a positive integer `minSizeGiB`, the
 smallest allocation the component can run with. Names use core's
-[DNS-label grammar](../../core/v2/spec.md#dns-label-grammar). `readOnly` and
+[DNS-label grammar](../core/spec.md#dns-label-grammar). `readOnly` and
 `shared` both default to false.
 
 ```yaml
@@ -1354,9 +1354,9 @@ concurrently, which requires storage that supports concurrent read-write
 mounts. Platform obligation; no document breaks it.
 
 A blueprint node allocates each volume at or above its minimum
-([blueprint `BP-NODE-004`](../../blueprint/v2/spec.md#BP-NODE-004)), and the
+([blueprint `BP-NODE-004`](../blueprint/spec.md#BP-NODE-004)), and the
 largest size a provider allocates is an admission rule of the blueprint
-([blueprint `BP-NODE-012`](../../blueprint/v2/spec.md#BP-NODE-012)), separate
+([blueprint `BP-NODE-012`](../blueprint/spec.md#BP-NODE-012)), separate
 from intrinsic validity.
 
 <a id="COMP-VOL-001"></a>**`COMP-VOL-001`**: A `mountPath` MUST be a canonical
@@ -1423,12 +1423,12 @@ blueprint orders it, and its outcome MUST be recorded for the deployment.
 Platform obligation; no document breaks it.
 
 The one exception is a blueprint's `startAfter`
-([blueprint §4.6](../../blueprint/v2/spec.md#start-order)): a job that carries
+([blueprint §4.6](../blueprint/spec.md#start-order)): a job that carries
 it starts only once the nodes it names are ready or have succeeded, a node that
 names the job starts only once it has succeeded, and a job that carries it holds
 the rollout's activation until it succeeds
-([blueprint `BP-ORDER-004`](../../blueprint/v2/spec.md#BP-ORDER-004),
-[`BP-ORDER-005`](../../blueprint/v2/spec.md#BP-ORDER-005)). Otherwise it may run
+([blueprint `BP-ORDER-004`](../blueprint/spec.md#BP-ORDER-004),
+[`BP-ORDER-005`](../blueprint/spec.md#BP-ORDER-005)). Otherwise it may run
 before, after or beside any other node's rollout, so a job that needs another
 node ready waits for it itself, within its time limit, or is ordered by the
 blueprint. A run that has not completed when its time limit passes is stopped,
@@ -1440,7 +1440,7 @@ blocks nor fails the rollout of any other node, which is what ordering against
 nothing means.
 
 The platform runs a job. A piece of work an agent takes at a desk is not one: it
-is a work item ([desk §13.1](../../desk/v2/spec.md#work-item)).
+is a work item ([desk §13.1](../desk/spec.md#work-item)).
 
 ```yaml
 spec:
@@ -1615,14 +1615,14 @@ no longer than its limit and the stop that follows it.
 How long a run waits to start, for a host or for its image, is bounded by the
 platform and is not part of its limit; a wait on a blueprint `startAfter` ends
 when what it waits on succeeds, becomes ready or fails
-([blueprint `BP-ORDER-004`](../../blueprint/v2/spec.md#BP-ORDER-004)).
+([blueprint `BP-ORDER-004`](../blueprint/spec.md#BP-ORDER-004)).
 
 ### <a id="files"></a>5.8 Files
 
 `files` names files the platform places into the workload's container before
 its process starts, such as a configuration file an image reads from a fixed
 path. Names use core's
-[DNS-label grammar](../../core/v2/spec.md#dns-label-grammar).
+[DNS-label grammar](../core/spec.md#dns-label-grammar).
 
 ```yaml
 files:
@@ -1693,7 +1693,7 @@ there would hide what the runtime provides, or be hidden by it.
 ### <a id="compute"></a>5.9 Compute
 
 A blueprint node names the compute profile a workload runs on
-([blueprint §4.3](../../blueprint/v2/spec.md#node-compute)). A component
+([blueprint §4.3](../blueprint/spec.md#node-compute)). A component
 states, in `compute`, the resources it needs, so that a node can be judged and
 a deploy form can choose:
 
@@ -1823,7 +1823,7 @@ seccomp profile, so a workload that gains privilege through a setuid binary, or
 makes a system call that profile blocks, fails until its component is revised.
 This changes what a released document does at runtime, so it is declared as a
 correction under
-[ADR 0032](../../../docs/adr/0032-correcting-a-released-family-within-its-major.md).
+[ADR 0032](../../docs/adr/0032-correcting-a-released-family-within-its-major.md).
 
 ### <a id="directories"></a>5.11 Directories
 
@@ -1832,7 +1832,7 @@ workload's container before its process starts, each extracted from an archive
 the document pins by its digest. Content that needs no build runs this way in an
 image that already exists, such as static web pages a stock web server serves,
 or a script a stock interpreter runs. Names use core's
-[DNS-label grammar](../../core/v2/spec.md#dns-label-grammar).
+[DNS-label grammar](../core/spec.md#dns-label-grammar).
 
 ```yaml
 workload:
@@ -1897,7 +1897,7 @@ no document breaks it.
 
 Blueprint resolution reports an archive the platform does not hold yet, one
 whose bytes have another digest, and one extraction rejects, in the `sources`
-stage ([blueprint `BP-RESOLVE-001`](../../blueprint/v2/spec.md#BP-RESOLVE-001)).
+stage ([blueprint `BP-RESOLVE-001`](../blueprint/spec.md#BP-RESOLVE-001)).
 Nothing is installed when the workload starts, so what it runs needs only its
 image and its directories: a dependency is in the image, or vendored into the
 archive.
@@ -1924,7 +1924,7 @@ input or output.
 
 The description is the single place a value is explained, and a blueprint
 parameter shows it rather than carrying its own
-([ADR 0026](../../../docs/adr/0026-a-component-declares-requirements.md) §2).
+([ADR 0026](../../docs/adr/0026-a-component-declares-requirements.md) §2).
 It is an `admission` rule for the reason [`COMP-DESC-003`](#COMP-DESC-003)
 gives.
 
@@ -2007,7 +2007,7 @@ Semantic, at `from/input`: `ERR_UNKNOWN_INPUT` for an input that does not exist,
 
 An input of integer type fits a number schema. An input the blueprint binds to
 another node's output may be forwarded, and blueprint rejects the cycles that
-can form ([blueprint `BP-BIND-002`](../../blueprint/v2/spec.md#BP-BIND-002)).
+can form ([blueprint `BP-BIND-002`](../blueprint/spec.md#BP-BIND-002)).
 
 <a id="COMP-OUT-003"></a>**`COMP-OUT-003`**: Every declared output must be
 produced, so an `input` origin MUST name a guaranteed input ([§6.1](#inputs)),
@@ -2057,11 +2057,11 @@ path of any other shape names no endpoint explicitly and is
 followed by a property outside [§5.2](#endpoint-properties)'s table is
 `ERR_UNKNOWN_ENDPOINT_PROPERTY`; and a placeholder outside the grammar, or in
 another namespace, carries core's code
-([core v2 §5.2](../../core/v2/spec.md#placeholder-grammar)).
+([core v2 §5.2](../core/spec.md#placeholder-grammar)).
 
 That includes the property-first order, `${{ self.publicHostname.web }}`. There
 is no implicit endpoint selection. Escapes and non-recursive substitution
-follow [core](../../core/v2/spec.md#placeholder-grammar). A template produces a
+follow [core](../core/spec.md#placeholder-grammar). A template produces a
 string. An `endpoint` origin reading `privatePort` or `publicPort` produces an
 integer, one reading `trustedProxyCIDRs` produces an array of strings, and one
 reading any other property produces a string. Values are checked against output
@@ -2144,8 +2144,8 @@ values are rejected, never silently rounded.
 
 A **connection** is the members of one protocol, acquired together for one
 connection parameter of one deployment: all of them or none
-([ADR 0030](../../../docs/adr/0030-atomic-named-connections.md),
-[ADR 0039](../../../docs/adr/0039-provenance-is-chosen-at-deployment.md)). A
+([ADR 0030](../../docs/adr/0030-atomic-named-connections.md),
+[ADR 0039](../../docs/adr/0039-provenance-is-chosen-at-deployment.md)). A
 connection input declares `description` and `connection`, which requires
 `protocol`. The protocol is the wire contract a client speaks, and it fixes
 the members, their types, their sensitivity and which of them every connection
@@ -2180,7 +2180,7 @@ A component never says who provides what it stands for. The organization's
 connection configuration answers the blueprint's connection parameter with a
 Musher-managed offering or with a service the organization runs, and a deployer
 may supply a complete set of members instead
-([blueprint §5.3](../../blueprint/v2/spec.md#connections)). The
+([blueprint §5.3](../blueprint/spec.md#connections)). The
 component document is the same in every case.
 
 <a id="protocol-registry"></a>**The protocol registry.** The
@@ -2188,8 +2188,8 @@ component document is the same in every case.
 `protocols/` directory: one JSON file per protocol, named after it in lower
 case with hyphens, such as `openai-chat-completions.json`, each valid against
 core's
-[protocol record schema](../../core/v2/interfaces/registry/protocol.schema.json)
-([ADR 0045](../../../docs/adr/0045-connection-protocols-are-a-registry.md)).
+[protocol record schema](../core/interfaces/registry/protocol.schema.json)
+([ADR 0045](../../docs/adr/0045-connection-protocols-are-a-registry.md)).
 The protocol registry is normative for the facts it tabulates: each protocol's
 identifier and members, and each member's name, logical type, presence,
 default, sensitivity, role and value constraints. This specification is
@@ -2285,7 +2285,7 @@ others ([derived URLs](#derived-urls)). Sensitive members are in bold.
   `PREFERRED`, `REQUIRED`, `VERIFY_CA` and `VERIFY_IDENTITY`. Each means what
   MySQL's client option of that name means, whether the server is MySQL or
   MariaDB
-  ([ADR 0070](../../../docs/adr/0070-a-mysql-protocol-spoken-by-mysql-and-mariadb.md)).
+  ([ADR 0070](../../docs/adr/0070-a-mysql-protocol-spoken-by-mysql-and-mariadb.md)).
 - The `REDIS` `tls` says whether the client uses TLS, and `database` is the
   non-negative database index the client selects. A `REDIS` connection without
   `password` is to a server that requires no authentication, and has no
@@ -2297,7 +2297,7 @@ others ([derived URLs](#derived-urls)). Sensitive members are in bold.
   first path segment when it is true. `endpointURL` is not a component
   endpoint.
 - `baseURL` and `endpointURL` are HTTPS URLs; blueprint holds a connection to
-  that ([blueprint §5.3](../../blueprint/v2/spec.md#connections)). A messaging
+  that ([blueprint §5.3](../blueprint/spec.md#connections)). A messaging
   protocol's `baseURL` is optional, and defaults to its service's public API.
   It is the API's root: it excludes the API version segment, such as
   Discord's `/v10`, and Telegram's `/bot<token>` segment, which the client
@@ -2319,7 +2319,7 @@ a default to a protocol is therefore a relaxation: every existing connection
 still resolves, taking the default, and no existing output reads the new
 member. Adding a protocol to the protocol registry is a relaxation too: an input naming
 it was rejected before, and every document accepted before keeps its meaning
-([ADR 0045](../../../docs/adr/0045-connection-protocols-are-a-registry.md)).
+([ADR 0045](../../docs/adr/0045-connection-protocols-are-a-registry.md)).
 
 <a id="event-delivery"></a>**Event delivery.** A messaging protocol serves
 both of its service's ways of delivering events, and every connection of it
@@ -2334,7 +2334,7 @@ In webhook mode the endpoint the service calls is the consuming `SERVICE`
 node's own `PUBLIC` endpoint. Its component offers the event path in
 [`exemptibleRequests.paths`](#exemptible-requests), and the blueprint grants it
 with `accessExemptions: [PATHS]`
-([blueprint §4.5](../../blueprint/v2/spec.md#access)), so the service reaches
+([blueprint §4.5](../blueprint/spec.md#access)), so the service reaches
 it without signing in. Registering that URL with the service happens outside
 the documents, and so does any rule that a bot token has one consumer at a
 time: that is platform policy. This paragraph and its table are informative.
@@ -2343,7 +2343,7 @@ time: that is platform policy. This paragraph and its table are informative.
 `signingSecret` and `appToken` belong to the app, and its `botToken` to the
 app as installed in one workspace. Each rotates independently, and any one
 rotating is a new rotation generation of the selection's one scoped credential
-([blueprint §5.3](../../blueprint/v2/spec.md#connections)). With Slack's token
+([blueprint §5.3](../blueprint/spec.md#connections)). With Slack's token
 rotation enabled, a bot token expires and is refreshed: the platform refreshes
 it, through that credential rotation, and the workload never refreshes it
 itself; it reads the current `botToken` as it reads any rotated credential.
@@ -2410,7 +2410,7 @@ non-streaming text conversation. An unknown capability is rejected, not
 ignored.
 
 A blueprint fills a connection input with a connection parameter
-([blueprint §5.3](../../blueprint/v2/spec.md#connections)), and the nodes
+([blueprint §5.3](../blueprint/spec.md#connections)), and the nodes
 that use it bind ordinary inputs to the external node's outputs. A workload
 never declares a connection input. It receives a connection's members as
 ordinary values, like any other value from outside the blueprint
@@ -2428,7 +2428,7 @@ says so in `contract.providedConnections`, a named map whose entries each name
 a protocol in `connection`, the object a connection input carries
 ([§6.4](#connection-requirements)), and map each member the workload supplies
 to one of the component's own outputs
-([ADR 0059](../../../docs/adr/0059-an-embeddings-protocol-and-connections-a-node-provides.md)):
+([ADR 0059](../../docs/adr/0059-an-embeddings-protocol-and-connections-a-node-provides.md)):
 
 ```yaml
 spec:
@@ -2460,7 +2460,7 @@ spec:
 ```
 
 A blueprint binds a sibling's connection input to it
-([blueprint `BP-CONNECTION-004`](../../blueprint/v2/spec.md#BP-CONNECTION-004)),
+([blueprint `BP-CONNECTION-004`](../blueprint/spec.md#BP-CONNECTION-004)),
 so the `EXTERNAL` component that stands for a connection is the same whether
 the organization's connection or a node of the deployment fills it.
 
@@ -2511,12 +2511,12 @@ an `endpoint` origin, a public property such as `publicHostname`, and an
 The locator rule keeps a provided connection pointing at its provider, over
 the hop its endpoint speaks. That is what lets blueprint accept an `http`
 locator from it
-([blueprint `BP-CONNECTION-005`](../../blueprint/v2/spec.md#BP-CONNECTION-005)).
+([blueprint `BP-CONNECTION-005`](../blueprint/spec.md#BP-CONNECTION-005)).
 
 ## <a id="validation-layers"></a><a id="validation-phases"></a>7. Validation phases
 
 Core's phases and validation scopes apply
-([core v2 §6](../../core/v2/spec.md#validation-phases)). Components are
+([core v2 §6](../core/spec.md#validation-phases)). Components are
 structurally validated before semantic checks, and the `document` scope runs
 both. Publication requires the `publication` scope, which adds the `admission`
 rules of this document: [`COMP-ID-001`](#COMP-ID-001), because the lineage is a
@@ -2561,7 +2561,7 @@ Core diagnostics also apply.
 | `ERR_ENDPOINT_NOT_PORT_ADDRESSED` | `semantic` | `publicAddress` or `publicPort` is read from an endpoint that is not port-addressed. |
 | `ERR_ENDPOINT_NOT_TCP` | `semantic` | A TCP probe names an endpoint whose protocol is `HTTPS` or `UDP`. |
 | `ERR_ENDPOINT_NOT_GRPC` | `semantic` | A gRPC probe names an endpoint whose protocol is not `GRPC`. |
-| `ERR_ENDPOINT_NOT_HTTP` | `semantic` | An HTTP probe names an endpoint without an HTTP probe protocol, a viewer identity property is read from an endpoint that is not HTTP-routed, or a blueprint selects `access: RESTRICTED` on an endpoint that is not HTTP-routed ([blueprint `BP-NODE-007`](../../blueprint/v2/spec.md#BP-NODE-007)). |
+| `ERR_ENDPOINT_NOT_HTTP` | `semantic` | An HTTP probe names an endpoint without an HTTP probe protocol, a viewer identity property is read from an endpoint that is not HTTP-routed, or a blueprint selects `access: RESTRICTED` on an endpoint that is not HTTP-routed ([blueprint `BP-NODE-007`](../blueprint/spec.md#BP-NODE-007)). |
 | `ERR_UNKNOWN_ENDPOINT_PROPERTY` | `semantic` | A template reads a property [§5.2](#endpoint-properties) does not define. |
 | `ERR_ENDPOINT_NOT_EXPOSABLE` | `semantic` | A `WORKER` endpoint is exposed `PUBLIC`, or a `WORKER` output reads a public or viewer identity property. |
 | `ERR_ENDPOINT_NOT_OIDC_CLIENT` | `semantic` | An OpenID Connect client property is read from, or `OIDC` selected for, an endpoint that declares no `oidc`. |
@@ -2592,7 +2592,7 @@ Core diagnostics also apply.
 
 ### <a id="warnings"></a>8.1 Warnings
 
-These codes are reported at `WARNING` ([core v2 §7](../../core/v2/spec.md#diagnostics)).
+These codes are reported at `WARNING` ([core v2 §7](../core/spec.md#diagnostics)).
 Each reports a SHOULD the document does not meet. A warning never changes a
 result's status, so no document is rejected for one.
 
@@ -2606,7 +2606,7 @@ Implementations declare the validation scope they reach and run the
 corresponding family and core fixtures. Skipped obligations are never counted
 as passed. The normalization, resolution and lifecycle behaviour suites test
 implementation outcomes as defined in
-[the fixture format](../../../docs/conformance.md).
+[the fixture format](../../docs/conformance.md).
 
 ## <a id="known-debt"></a><a id="not-supported"></a>10. Not supported in v2
 
@@ -2632,15 +2632,15 @@ evidence.
 | Schedule time zones | A new optional field on `schedule` |
 | `capabilities` for a protocol other than a language model's | Permit `capabilities` on that protocol, with new values |
 | A connection member its protocol does not define | A new optional member with a default ([§6.4](#members)): every existing connection takes the default |
-| A connection protocol the protocol registry does not define | A new protocol record, in a minor release ([ADR 0045](../../../docs/adr/0045-connection-protocols-are-a-registry.md)) |
+| A connection protocol the protocol registry does not define | A new protocol record, in a minor release ([ADR 0045](../../docs/adr/0045-connection-protocols-are-a-registry.md)) |
 | A messaging connection holding the members of only one delivery mode ([§6.4](#event-delivery)) | A new protocol for that mode |
 | Choosing a plan or size for a provisioned connection | A new optional field on the connection parameter, in blueprint |
-| Swapping a self-hosted `SERVICE` for a connection at deployment | Conditional topology ([ADR 0019](../../../docs/adr/0019-external-component-node.md)) |
+| Swapping a self-hosted `SERVICE` for a connection at deployment | Conditional topology ([ADR 0019](../../docs/adr/0019-external-component-node.md)) |
 | Watch paths outside `context`, a Dockerfile target stage, a build platform or architecture | A new optional field on `build` |
 | Git submodules and Git LFS content | A new optional field on `git` |
 | A Git credential named by the document; private repository access is the platform's source connection | A new optional field on `git` |
 | A build secret delivered as an environment variable of a Dockerfile step | A new optional field on a secret |
-| A prefix on the variables an entry map writes, an entry map written as files, and an entry map read by anything but its target | A new optional field on `envFrom`, a new target, or permitting the reader ([ADR 0066](../../../docs/adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)) |
+| A prefix on the variables an entry map writes, an entry map written as files, and an entry map read by anything but its target | A new optional field on `envFrom`, a new target, or permitting the reader ([ADR 0066](../../docs/adr/0066-an-input-may-write-each-entry-of-a-sensitive-map-as-a-variable.md)) |
 
 ## <a id="security"></a>11. Security considerations
 
@@ -2716,7 +2716,7 @@ the subject cannot. The client secret is sensitive, and the platform MAY rotate
 it, which is a new allocation and a restart with the new value.
 
 An exempt path covers a request only by blueprint's rule
-([`BP-ACCESS-009`](../../blueprint/v2/spec.md#BP-ACCESS-009)), which decodes
+([`BP-ACCESS-009`](../blueprint/spec.md#BP-ACCESS-009)), which decodes
 only unreserved characters, removes dot segments, and never exempts a path
 holding `;`, an encoded `/` or an empty segment; a redirect path is compared
 exactly. A workload whose router treats other spellings as the same route, such

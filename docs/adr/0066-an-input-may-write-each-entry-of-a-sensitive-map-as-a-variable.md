@@ -158,7 +158,7 @@ and the intersection. Confining the entry map to an `envFrom` input decides
 the one use asked for, and widening it later is a relaxation.
 
 **A mounted file**, one file per entry under a directory. Files are the better
-path for a secret ([component v2 §11](../../specifications/component/v2/spec.md#security)),
+path for a secret ([component v2 §11](../../specifications/component/spec.md#security)),
 but the tools an agent runs read their tokens from the environment, so a file
 would need a wrapper to export each one. A later minor can add a files target
 for an entry map beside `envFrom`.

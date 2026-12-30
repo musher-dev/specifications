@@ -30,6 +30,7 @@ import {
   CATALOG_FILE,
   CORE_FAMILY,
   canonicalJson,
+  declaredMajor,
   discoverKinds,
   familyPaths,
   inRepo,
@@ -177,6 +178,12 @@ function dnsLabelPattern(reader: ModuleReader, family: FamilyRef): string {
     )
   }
   const core = reader.read(path)?.toString('utf8')
+  if (core !== undefined && declaredMajor(core) !== major) {
+    throw new Error(
+      `${label(family)}: names a core grammar of core ${major}, but ${path} declares ` +
+        `${declaredMajor(core)}`,
+    )
+  }
   const anchor = DNS_LABEL_ANCHORS.find((a) => core?.includes(a))
   const section = anchor === undefined ? undefined : core?.split(anchor)[1]?.split('\n#')[0]
   const pattern = section?.match(/\x60(\^\[a-z\][^\x60]+\$)\x60/)?.[1]

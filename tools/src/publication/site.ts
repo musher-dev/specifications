@@ -180,7 +180,7 @@ interface ReferenceTarget {
   /** The family's validated example documents, at the same ref. */
   readonly examples: readonly ExampleDoc[]
   readonly ref: string
-  /** The family version directory at `ref`: the ledger's `path` for a release. */
+  /** The family's directory at `ref`: the ledger's `path` for a release. */
   readonly dir: string
   /** Null for a schema-less family: it has no schema URL to link. */
   readonly schemaPath: string | null

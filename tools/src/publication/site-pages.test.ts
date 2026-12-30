@@ -57,7 +57,7 @@ describe('the pages of the site', () => {
 
   test('released references follow pinned dependencies after a newer core release', async () => {
     const fx = fixture()
-    fx.writeSpec('component', 'v1', 'See [core](../../core/v1/spec.md).\n')
+    fx.writeSpec('component', 'v1', 'See [core](../core/spec.md).\n')
     await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
     p().releaseCore('1.1.0')
     await p().fetch()
@@ -309,7 +309,7 @@ describe('the pages of the site', () => {
     fx.writeSpec(
       'component',
       'v1',
-      '## <a id="scope"></a>1. Scope\n\nSee [core v1 §2](../../core/v1/spec.md#envelope).\n',
+      '## <a id="scope"></a>1. Scope\n\nSee [core v1 §2](../core/spec.md#envelope).\n',
     )
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
     fx.commit('feat(core): the base family')

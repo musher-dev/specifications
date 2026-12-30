@@ -15,12 +15,12 @@ Deploy-testing catalog items on production on 2026-11-13 found that a
 1. **No checked key.** A client without a viewer session, such as an MCP
    client, an SDK or a webhook sender, is refused. The `BEARER` exemption lets
    any `Authorization: Bearer` value through for the workload to judge
-   ([`BP-ACCESS-010`](../../specifications/blueprint/v2/spec.md#BP-ACCESS-010)),
+   ([`BP-ACCESS-010`](../../specifications/blueprint/spec.md#BP-ACCESS-010)),
    which is safe only for a workload that checks every token itself. Firecrawl
    and the Graphiti MCP server check nothing, so their items add a gateway node
    whose only job is to compare a bearer token with a generated value.
 2. **Prefix matching only.** An exempt path covers itself and every path
-   under it ([`BP-ACCESS-009`](../../specifications/blueprint/v2/spec.md#BP-ACCESS-009)).
+   under it ([`BP-ACCESS-009`](../../specifications/blueprint/spec.md#BP-ACCESS-009)).
    An item that needs one health path exempt, such as playwright-mcp, which
    serves MCP on every other path, cannot exempt it without exempting what
    lies under it.

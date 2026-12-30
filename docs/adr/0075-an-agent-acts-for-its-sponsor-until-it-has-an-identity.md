@@ -36,14 +36,14 @@ without it becoming another agent.
 
 An identity rests on a verification and on a person's decision, which are
 facts the platform holds
-([agent v2 §1.2](../../specifications/agent/v2/spec.md#platform-state)). A field
+([agent v2 §1.2](../../specifications/agent/spec.md#platform-state)). A field
 in the document would let an author claim either by writing it. The schema and
 every document stay as they are.
 
 ### 3. An account is a login
 
 The `account` record and
-[agent v2 §5](../../specifications/agent/v2/spec.md#accounts) now call an account
+[agent v2 §5](../../specifications/agent/spec.md#accounts) now call an account
 the agent's own login on another system. The field, its members and its rules do
 not change.
 

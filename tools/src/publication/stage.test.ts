@@ -390,7 +390,7 @@ describe('stageRelease', () => {
     const core = 'https://specifications.musher.dev/reference/core/v1.0.0/spec/'
 
     expect(readBlobAtRef(fx.root, 'component/v1.0.0', COMPONENT.spec)?.toString()).toContain(
-      '[core](../../core/v1/spec.md)',
+      '[core](../core/spec.md)',
     )
     expect(member(archive, 'component-v1/spec.md')).toContain(`[core](${core})`)
     expect(member(archive, 'component-v1/conformance/README.md')).toContain(`[core](${core}#scope)`)

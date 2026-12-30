@@ -98,7 +98,7 @@ describe('a fingerprint', () => {
   test('survives a new wrap, a retargeted link and an added anchor', () => {
     const same = rule
       .replace('it MUST match', 'it\nMUST   match')
-      .replace('(#two)', '(../core/v2/spec.md#second_(old))')
+      .replace('(#two)', '(../core/spec.md#second_(old))')
       .replace('**`', '<a id="alias"></a>**`')
     expect(fingerprints(same)).toEqual(fingerprints(rule))
   })

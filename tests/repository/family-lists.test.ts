@@ -111,7 +111,7 @@ const LISTS: readonly FamilyList[] = [
     file: `${SPECIFICATIONS_ROOT}/README.md`,
     list: 'the table of families',
     needs: byName,
-    holds: (text) => every(text, /^\| \[([a-z-]+)\]\(\1\/v\d+\/spec\.md\) \|/gm),
+    holds: (text) => every(text, /^\| \[([a-z-]+)\]\(\1\/spec\.md\) \|/gm),
   },
   {
     file: 'docs/using-schemas.md',

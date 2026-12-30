@@ -7,14 +7,14 @@ accounts, grants and credential slots it should have, what it is built from and
 what it runs on. It carries no credential value, no person's identifier and no
 state the platform provisions, grants or observes.
 
-An agent document is an [item document](../core/v2/spec.md#item-directory),
+An agent document is an [item document](../core/spec.md#item-directory),
 `agent.yaml`, at the root of the item that holds it and its media.
 
 ## Versions
 
 | Major | Specification | Examples | Released? |
 |---|---|---|---|
-| `v2` | [`v2/spec.md`](v2/spec.md) | [`v2/examples/`](v2/examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/agent%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
+| `v2` | [`v2/spec.md`](spec.md) | [`v2/examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/agent%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
 
 The family starts at v2 and has no v1: documents declare `specVersion: v2`, as
 every other family's do
@@ -24,17 +24,17 @@ every other family's do
 
 1. [Concepts](../../docs/concepts.md), the whole picture on one page, and the
    [core specification](../core/README.md), which this one applies
-2. [§1.1 Terms](v2/spec.md#terms) and
-   [§1.2 What the document leaves to the platform](v2/spec.md#platform-state)
-3. [§2 Document envelope](v2/spec.md#envelope), for what this family fixes and
+2. [§1.1 Terms](spec.md#terms) and
+   [§1.2 What the document leaves to the platform](spec.md#platform-state)
+3. [§2 Document envelope](spec.md#envelope), for what this family fixes and
    the families it applies
-4. [§4 Profile](v2/spec.md#profile), [§4.1 Charter](v2/spec.md#charter),
-   [§4.2 Placement](v2/spec.md#placement) and [§4.3 Acts as](v2/spec.md#acts-as)
-5. [§6 Access](v2/spec.md#access) and
-   [§6.1 Credential slots](v2/spec.md#credentials)
-6. [§10 The agent context](v2/spec.md#agent-context), the payload a host hands
-   a harness, [§10.1 The agent briefing](v2/spec.md#briefing), which adds where
-   the agent stands, and [§15 Security considerations](v2/spec.md#security)
+4. [§4 Profile](spec.md#profile), [§4.1 Charter](spec.md#charter),
+   [§4.2 Placement](spec.md#placement) and [§4.3 Acts as](spec.md#acts-as)
+5. [§6 Access](spec.md#access) and
+   [§6.1 Credential slots](spec.md#credentials)
+6. [§10 The agent context](spec.md#agent-context), the payload a host hands
+   a harness, [§10.1 The agent briefing](spec.md#briefing), which adds where
+   the agent stands, and [§15 Security considerations](spec.md#security)
 
 An implementation implements every section of this specification and of each
 specification it builds on, together with the external specifications they
@@ -50,23 +50,23 @@ list above is where to begin, not what to implement.
 Core v2, listing v2 (the overview Markdown profile and the media path rules)
 and component v2 (the environment-variable grammar and the connection protocol
 registry). The authoritative list is the "Normative dependencies" table in
-[§2](v2/spec.md#envelope).
+[§2](spec.md#envelope).
 
 ## Requirement IDs
 
 | Prefix | Covers | Section |
 |---|---|---|
-| `AGENT-PROFILE` | The shapes of `locale` and `timezone` | [§4](v2/spec.md#profile) |
-| `AGENT-CHARTER` | How an agent's charter and its desk's combine, and that both are handed over | [§4.1](v2/spec.md#charter) |
-| `AGENT-PLACE` | The channels the placement names | [§4.2](v2/spec.md#placement) |
-| `AGENT-ACTS` | Whom an agent asks to act as | [§4.3](v2/spec.md#acts-as) |
-| `AGENT-ACCOUNT` | The accounts channels and credential slots name | [§5](v2/spec.md#accounts) |
-| `AGENT-ACCESS` | The credential slot a grant names | [§6](v2/spec.md#access) |
-| `AGENT-CRED` | Credential slot names, and that a slot holds no value | [§6.1](v2/spec.md#credentials) |
-| `AGENT-CHAN` | What an inbound or outbound channel carries, and principals | [§7](v2/spec.md#channels) |
-| `AGENT-PART` | Parts and the model part | [§8](v2/spec.md#parts) |
-| `AGENT-RUN` | What a hosted or an elsewhere agent names | [§9](v2/spec.md#runs-on) |
-| `AGENT-ALLOW` | The catalog listings an agent asks to deploy | [§9.1](v2/spec.md#allowances) |
+| `AGENT-PROFILE` | The shapes of `locale` and `timezone` | [§4](spec.md#profile) |
+| `AGENT-CHARTER` | How an agent's charter and its desk's combine, and that both are handed over | [§4.1](spec.md#charter) |
+| `AGENT-PLACE` | The channels the placement names | [§4.2](spec.md#placement) |
+| `AGENT-ACTS` | Whom an agent asks to act as | [§4.3](spec.md#acts-as) |
+| `AGENT-ACCOUNT` | The accounts channels and credential slots name | [§5](spec.md#accounts) |
+| `AGENT-ACCESS` | The credential slot a grant names | [§6](spec.md#access) |
+| `AGENT-CRED` | Credential slot names, and that a slot holds no value | [§6.1](spec.md#credentials) |
+| `AGENT-CHAN` | What an inbound or outbound channel carries, and principals | [§7](spec.md#channels) |
+| `AGENT-PART` | Parts and the model part | [§8](spec.md#parts) |
+| `AGENT-RUN` | What a hosted or an elsewhere agent names | [§9](spec.md#runs-on) |
+| `AGENT-ALLOW` | The catalog listings an agent asks to deploy | [§9.1](spec.md#allowances) |
 
 Every ID, the clause stating it, and the cases pinning it:
 [agent/v2 in docs/traceability.md](../../docs/traceability.md#agentv2).
@@ -80,6 +80,6 @@ Every ID, the clause stating it, and the cases pinning it:
 
 Which one to use, and how to bind it, is in
 [Using the schemas](../../docs/using-schemas.md). The schema is authored in
-[`v2/schemas/src/`](v2/schemas/src/) and built with `task bundle`. The agent
+[`v2/schemas/src/`](schemas/src/) and built with `task bundle`. The agent
 context, the agent briefing and the computer each have a schema in
-[`v2/interfaces/`](v2/interfaces/).
+[`v2/interfaces/`](interfaces/).
