@@ -1,22 +1,21 @@
 # `.config/`: tool configuration
 
-Every linter, formatter, and hook config lives here. One directory, one
-purpose: if a tool needs a config file and it is not provisioning the
-container, it goes in here.
+Every linter, formatter, and hook config lives here. If a tool needs a config
+file, it goes in here, unless the tool can only find it
+[somewhere else](#what-does-not-live-here).
 
 Policy and rationale:
 [`docs/adr/0011-tooling-configuration-layout.md`](../docs/adr/0011-tooling-configuration-layout.md).
 Enforcement: `task check:conventions` holds this directory to the engineering
-conventions' CONF-* rules. At 0.7.0, CONF-01..CONF-09 retired this
-repository's CFG-01..CFG-08
+conventions' CONF-* rules
 ([ADR 0037](../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)).
 `task check:config`, implemented in
 [`tests/repository/config.ts`](../tests/repository/config.ts), is CFG-09 alone:
 it holds the repository root to `ROOT_ENTRIES`.
 
-The convention is shared with `musher-dev/development-container` and
-`musher-dev/platform`. Keeping the three aligned is the point: a contributor
-moving between them should not have to re-learn where the linter configs are.
+Every musher-dev repository that adopts the engineering conventions has this
+layout, so a contributor moving between them finds the linter configs in the same
+place.
 
 ## Index
 
@@ -72,7 +71,7 @@ Adding a config? Verify the flag is live: point the tool at a path that does not
 and confirm it fails. A silently-ignored `--config` is the failure mode this
 whole directory exists to prevent, and it is one command to rule out.
 
-## What does *not* live here
+## <a id="what-does-not-live-here"></a>What does *not* live here
 
 | Thing | Where | Why |
 | --- | --- | --- |

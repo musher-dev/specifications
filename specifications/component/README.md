@@ -17,7 +17,7 @@ patterns [editors bind](../../docs/using-schemas.md#in-your-editor).
 
 | Major | Specification | Examples | Released? |
 |---|---|---|---|
-| `v2` | [`v2/spec.md`](spec.md) | [`v2/examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/component%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
+| `v2` | [`spec.md`](spec.md) | [`examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/component%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
 | `v1` | Retired: v2 supersedes it, and its released bytes stay at their tags | | Released from [`1.0.0`](https://github.com/musher-dev/specifications/releases/tag/component%2Fv1.0.0) |
 
 What changed from v1, field by field:
@@ -90,4 +90,4 @@ Every ID, the clause stating it, and the cases pinning it:
 
 Which one to use, and how to bind it, is in
 [Using the schemas](../../docs/using-schemas.md). The schema is authored in
-[`v2/schemas/src/`](schemas/src/) and built with `task bundle`.
+[`schemas/src/`](schemas/src/) and built with `task bundle`.

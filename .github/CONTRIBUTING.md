@@ -115,7 +115,8 @@ schema (see [Commit messages](#commit-messages)).
 
 Adding a diagnostic code or a requirement ID to a `spec.md` obliges you to add a
 case for it. `check:conformance` fails otherwise. The only way out is an entry
-in the runner's exclusion list saying why the code or ID cannot be exercised.
+in [`exemptions.ts`](../tools/src/conformance/exemptions.ts) saying why the code
+or ID cannot be exercised.
 
 A new rule needs a requirement ID, and rewording a requirement means reading its
 cases again. What each check then asks for is in
@@ -185,17 +186,9 @@ disagrees with it.
 ### How a commit reaches a release
 
 [release-please](https://github.com/googleapis/release-please) keeps eight
-packages, one per family: `specifications/core`, `specifications/component`,
-`specifications/blueprint`, `specifications/listing`, `specifications/agent`,
-`specifications/desk`, `specifications/project` and
-`specifications/computer-template`. Each holds the major version its `spec.md`
-declares, v2 today. v1 is a retired major of the first four and has no package
-([Publication → Retired majors](../docs/publication.md#retired-majors)); the
-agent, desk, project and computer-template families start at v2 and have no v1
-([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
-[ADR 0072](../docs/adr/0072-a-desk-is-a-document-family.md) §6,
-[ADR 0073](../docs/adr/0073-a-project-is-a-document-family.md) §3,
-[ADR 0085](../docs/adr/0085-a-computer-template-is-a-document-family.md) §2). It
+packages, one per family, each a directory `specifications/<family>`. A package
+holds the major version its `spec.md` declares, v2 today, and a
+[retired major](../docs/publication.md#retired-majors) has none. release-please
 assigns a commit to a package by the **paths the commit changes**, not by its
 scope. The scope only labels the area for a reader.
 A family's conformance corpus sits inside its package, so a case change releases
