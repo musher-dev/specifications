@@ -3,6 +3,11 @@
   "major": "v2",
   "requirements": [
     {
+      "id": "LIST-PRES-001",
+      "anchor": "LIST-PRES-001",
+      "section": "scope"
+    },
+    {
       "id": "LIST-ITEM-001",
       "anchor": "LIST-ITEM-001",
       "section": "identity"
@@ -11,6 +16,16 @@
       "id": "LIST-ITEM-002",
       "anchor": "LIST-ITEM-002",
       "section": "identity"
+    },
+    {
+      "id": "LIST-PRES-002",
+      "anchor": "LIST-PRES-002",
+      "section": "presentation"
+    },
+    {
+      "id": "LIST-PRES-003",
+      "anchor": "LIST-PRES-003",
+      "section": "presentation"
     },
     {
       "id": "LIST-URL-001",
@@ -53,8 +68,18 @@
       "section": "overview-markdown"
     },
     {
+      "id": "LIST-MD-004",
+      "anchor": "LIST-MD-004",
+      "section": "overview-markdown"
+    },
+    {
       "id": "LIST-AGENT-001",
       "anchor": "LIST-AGENT-001",
+      "section": "agent-parts"
+    },
+    {
+      "id": "LIST-AGENT-002",
+      "anchor": "LIST-AGENT-002",
       "section": "agent-parts"
     },
     {
@@ -71,6 +96,11 @@
       "id": "LIST-ALT-002",
       "anchor": "LIST-ALT-002",
       "section": "questions-and-alternatives"
+    },
+    {
+      "id": "LIST-MEDIA-006",
+      "anchor": "LIST-MEDIA-006",
+      "section": "media"
     },
     {
       "id": "LIST-MEDIA-001",
@@ -96,6 +126,26 @@
       "id": "LIST-MEDIA-005",
       "anchor": "LIST-MEDIA-005",
       "section": "media"
+    },
+    {
+      "id": "LIST-MEDIA-007",
+      "anchor": "LIST-MEDIA-007",
+      "section": "media-resolution"
+    },
+    {
+      "id": "LIST-MEDIA-008",
+      "anchor": "LIST-MEDIA-008",
+      "section": "media-resolution"
+    },
+    {
+      "id": "LIST-MEDIA-009",
+      "anchor": "LIST-MEDIA-009",
+      "section": "security"
+    },
+    {
+      "id": "LIST-SEC-001",
+      "anchor": "LIST-SEC-001",
+      "section": "security"
     }
   ]
 }

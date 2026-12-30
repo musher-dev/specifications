@@ -122,7 +122,8 @@
     "operation": "resolve",
     "requirements": [
       "BP-RESOLVE-001",
-      "BP-PARAM-009"
+      "BP-PARAM-009",
+      "CORE-STAGE-001"
     ],
     "tree": {
       "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"}}}}}}",
@@ -205,7 +206,8 @@
     "requirements": [
       "BP-RESOLVE-001",
       "BP-PARAM-009",
-      "BP-PARAM-008"
+      "BP-PARAM-008",
+      "CORE-STAGE-001"
     ],
     "tree": {
       "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"}}}}}}",
@@ -323,7 +325,8 @@
     "operation": "resolve",
     "requirements": [
       "BP-RESOLVE-001",
-      "COMP-ENVVAR-003"
+      "COMP-ENVVAR-003",
+      "CORE-STAGE-001"
     ],
     "tree": {
       "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"key\":{\"ui\":{\"label\":\"Key\"}}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"key\"}}}}}}",
@@ -861,7 +864,8 @@
     "suite": "resolution",
     "operation": "record",
     "requirements": [
-      "BP-RESOLVE-001"
+      "BP-RESOLVE-001",
+      "CORE-STAGE-001"
     ],
     "input": {
       "blueprint": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"apiKey\":{\"generator\":{}},\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"},\"key\":{\"parameter\":\"apiKey\"}}}}}}",
@@ -1465,7 +1469,8 @@
     "operation": "record",
     "requirements": [
       "BP-RESOLVE-001",
-      "BP-PARAM-009"
+      "BP-PARAM-009",
+      "BP-RESOLVE-002"
     ],
     "input": {
       "blueprint": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"apiKey\":{\"generator\":{}},\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"},\"key\":{\"parameter\":\"apiKey\"}}}}}}",
@@ -2505,7 +2510,8 @@
     "suite": "resolution",
     "operation": "resolve",
     "requirements": [
-      "BP-RESOLVE-001"
+      "BP-RESOLVE-001",
+      "CORE-STAGE-001"
     ],
     "tree": {
       "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{}}}}}",
@@ -2545,7 +2551,8 @@
     "suite": "resolution",
     "operation": "resolve",
     "requirements": [
-      "BP-RESOLVE-001"
+      "BP-RESOLVE-001",
+      "COMP-EP-022"
     ],
     "tree": {
       "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"exposure\":{\"web\":\"PUBLIC\"},\"bindings\":{}}}}}",
@@ -2576,6 +2583,39 @@
     "expect": {
       "/status": "VALID",
       "/outputs/web:out:url/value": "https://example.invalid:8443/api"
+    }
+  },
+  {
+    "id": "resolution-public-url-without-its-allocation",
+    "suite": "resolution",
+    "operation": "resolve",
+    "requirements": [
+      "COMP-EP-022"
+    ],
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"exposure\":{\"web\":\"PUBLIC\"},\"bindings\":{}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"SERVICE\",\"workload\":{\"source\":{\"image\":\"example/service:1\"},\"endpoints\":{\"web\":{\"targetPort\":8080,\"protocol\":\"HTTP\"}},\"health\":{\"readiness\":{\"http\":{\"endpoint\":\"web\",\"path\":\"/\"}}}},\"contract\":{\"inputs\":{},\"outputs\":{\"url\":{\"description\":\"Synthetic output\",\"schema\":{\"type\":\"string\"},\"from\":{\"endpoint\":\"web\",\"property\":\"publicURL\"}}}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "context": {
+      "sources": {
+        "web": {
+          "imageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "allocations": {
+        "web": {
+          "web": {
+            "identity": "allocation-1",
+            "version": "1"
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "INCOMPLETE",
+      "/diagnostics": [],
+      "/outputs": {}
     }
   },
   {
@@ -5096,7 +5136,8 @@
     "suite": "resolution",
     "operation": "resolve",
     "requirements": [
-      "BP-RESOLVE-001"
+      "BP-RESOLVE-001",
+      "CORE-STAGE-001"
     ],
     "tree": {
       "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"npmToken\":{\"ui\":{\"label\":\"Registry token\"}}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"npmToken\":{\"parameter\":\"npmToken\"},\"mode\":{\"value\":\"production\"}}}}}}",
@@ -5330,7 +5371,8 @@
     "suite": "resolution",
     "operation": "resolve",
     "requirements": [
-      "BP-RESOLVE-001"
+      "BP-RESOLVE-001",
+      "CORE-STAGE-001"
     ],
     "tree": {
       "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"npmToken\":{\"ui\":{\"label\":\"Registry token\"}}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"npmToken\":{\"parameter\":\"npmToken\"},\"mode\":{\"value\":\"production\"}}}}}}",
@@ -8611,7 +8653,8 @@
     "suite": "resolution",
     "operation": "resolve",
     "requirements": [
-      "BP-EXPORT-005"
+      "BP-EXPORT-005",
+      "CORE-STAGE-001"
     ],
     "tree": {
       "importer/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"importer\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"temporal\":{\"from\":\"${{ exports.temporal-frontend }}\",\"ui\":{\"label\":\"Workflow server\"}}},\"nodes\":{\"worker\":{\"componentRef\":\"./components/worker.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"temporalAddress\":{\"parameter\":\"temporal\",\"property\":\"privateAddress\"},\"temporalHost\":{\"parameter\":\"temporal\",\"property\":\"privateHostname\"},\"temporalPort\":{\"parameter\":\"temporal\",\"property\":\"privatePort\"},\"temporalURL\":{\"template\":\"http://${{ parameters.temporal.privateHostname }}:${{ parameters.temporal.privatePort }}/\",\"format\":\"URL\"}}}}}}",

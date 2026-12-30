@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "pass",
   "clause": "desk#details",
+  "requirements": [
+    "DESK-DETAILS-001"
+  ],
   "summary": "A desk with a name and a purpose and nothing else validates: it is set up, not yet ready to staff."
 }

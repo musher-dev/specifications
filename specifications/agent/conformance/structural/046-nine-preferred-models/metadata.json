@@ -1,0 +1,10 @@
+{
+  "id": "structural-046-nine-preferred-models",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#parts",
+  "requirements": [
+    "AGENT-PART-003"
+  ],
+  "summary": "Nine preferred models are rejected: a model names at most eight."
+}

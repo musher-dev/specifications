@@ -3,6 +3,11 @@
   "major": "v2",
   "requirements": [
     {
+      "id": "AGENT-PROFILE-002",
+      "anchor": "AGENT-PROFILE-002",
+      "section": "profile"
+    },
+    {
       "id": "AGENT-PROFILE-001",
       "anchor": "AGENT-PROFILE-001",
       "section": "profile"
@@ -45,6 +50,11 @@
     {
       "id": "AGENT-ACCESS-001",
       "anchor": "AGENT-ACCESS-001",
+      "section": "access"
+    },
+    {
+      "id": "AGENT-ACCESS-002",
+      "anchor": "AGENT-ACCESS-002",
       "section": "access"
     },
     {
@@ -91,6 +101,26 @@
       "id": "AGENT-ALLOW-001",
       "anchor": "AGENT-ALLOW-001",
       "section": "allowances"
+    },
+    {
+      "id": "AGENT-CONTEXT-001",
+      "anchor": "AGENT-CONTEXT-001",
+      "section": "agent-context"
+    },
+    {
+      "id": "AGENT-BRIEF-001",
+      "anchor": "AGENT-BRIEF-001",
+      "section": "briefing"
+    },
+    {
+      "id": "AGENT-BRIEF-002",
+      "anchor": "AGENT-BRIEF-002",
+      "section": "briefing"
+    },
+    {
+      "id": "AGENT-SEC-001",
+      "anchor": "AGENT-SEC-001",
+      "section": "security"
     }
   ]
 }

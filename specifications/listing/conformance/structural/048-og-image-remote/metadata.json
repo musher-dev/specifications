@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
   "summary": "A remote URL as ogImage is rejected; it is a media path."
 }

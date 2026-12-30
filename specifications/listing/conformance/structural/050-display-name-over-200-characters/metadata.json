@@ -1,0 +1,10 @@
+{
+  "id": "structural-050-display-name-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "listing#presentation",
+  "requirements": [
+    "LIST-PRES-002"
+  ],
+  "summary": "A displayName of 201 characters is rejected."
+}

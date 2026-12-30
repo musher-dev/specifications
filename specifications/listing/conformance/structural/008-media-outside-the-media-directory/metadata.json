@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
   "summary": "A media path whose first segment is not media/ is rejected."
 }

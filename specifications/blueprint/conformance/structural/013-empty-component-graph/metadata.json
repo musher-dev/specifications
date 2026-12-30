@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "pass",
   "clause": "blueprint#node-graph",
+  "requirements": [
+    "BP-GRAPH-002"
+  ],
   "summary": "A blueprint declaring no node is structurally valid: the obligation is BP-GRAPH-001's, at publication."
 }

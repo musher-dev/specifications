@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "blueprint#component-reference",
+  "requirements": [
+    "BP-REF-006"
+  ],
   "summary": "revision on a local reference is rejected; the revision is the referenced document's own."
 }

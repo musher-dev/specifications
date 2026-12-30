@@ -49,6 +49,7 @@ Core v2. The authoritative list is the "Normative dependencies" table in
 | Prefix | Covers | Section |
 |---|---|---|
 | `LIST-ITEM` | Agreement between the listing and the item holding it | [§3](spec.md#identity) |
+| `LIST-PRES` | A listing only presents, and its display name and summary | [§1](spec.md#scope), [§4](spec.md#presentation) |
 | `LIST-URL` | The URL fields | [§4](spec.md#presentation) |
 | `LIST-TAG` | Tags | [§4](spec.md#presentation) |
 | `LIST-LICENSE` | The licence expression and its SPDX membership | [§4](spec.md#presentation) |
@@ -56,7 +57,8 @@ Core v2. The authoritative list is the "Normative dependencies" table in
 | `LIST-AGENT` | The parts of an agent a listing claims | [§4.3](spec.md#agent-parts) |
 | `LIST-FAQ` | Questions and their answers | [§4.4](spec.md#questions-and-alternatives) |
 | `LIST-ALT` | Alternatives, and whether a named listing is in the catalog | [§4.4](spec.md#questions-and-alternatives) |
-| `LIST-MEDIA` | Media files: existence, containment, size and dimensions | [§5](spec.md#media) |
+| `LIST-MEDIA` | Media files: paths, existence, containment, size, dimensions, and how a consumer serves them | [§5](spec.md#media), [§5.1](spec.md#media-resolution) |
+| `LIST-SEC` | How a storefront treats `license` and `tags` | [§10](spec.md#security) |
 
 Every ID, the clause stating it, and the cases pinning it:
 [listing/v2 in docs/traceability.md](../../docs/traceability.md#listingv2).

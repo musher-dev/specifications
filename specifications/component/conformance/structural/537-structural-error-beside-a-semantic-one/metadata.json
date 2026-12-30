@@ -1,0 +1,10 @@
+{
+  "id": "structural-537-structural-error-beside-a-semantic-one",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "core#validation-layers",
+  "requirements": [
+    "CORE-PHASE-001"
+  ],
+  "summary": "A document that breaks a structural and a semantic rule fails in the structural phase, before the semantic phase runs."
+}

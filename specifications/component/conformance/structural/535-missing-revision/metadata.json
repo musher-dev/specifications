@@ -1,0 +1,10 @@
+{
+  "id": "structural-535-missing-revision",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "component#metadata",
+  "requirements": [
+    "COMP-ID-002"
+  ],
+  "summary": "A component without a revision is rejected: no default is supplied."
+}

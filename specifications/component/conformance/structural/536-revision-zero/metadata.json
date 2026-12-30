@@ -1,0 +1,10 @@
+{
+  "id": "structural-536-revision-zero",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "component#metadata",
+  "requirements": [
+    "COMP-ID-002"
+  ],
+  "summary": "A revision of 0 is rejected: the first revision is 1."
+}

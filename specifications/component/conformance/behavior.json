@@ -43,6 +43,53 @@
     }
   },
   {
+    "id": "normalization-presentation-carries-no-meaning",
+    "suite": "normalization",
+    "operation": "normalize",
+    "requirements": [
+      "CORE-YAML-016"
+    ],
+    "tree": {
+      "worker.yaml": "# Every spelling here is another one of the same document: this comment, the\n# order of the keys, the width of each indentation, the quotes, and which\n# mappings are written in flow style.\nkind: 'COMPONENT'\nspecVersion: \"v2\"\nmetadata: { \"description\": Synthetic conformance fixture component., revision: 1 }\nspec:\n      contract:\n            outputs: {}\n            inputs:\n                  value:\n                        target: { envVar: 'VALUE' }\n                        schema:\n                         type: \"string\"\n                        description: >-\n                              Synthetic\n                              fixture input\n      workload: { source: { image: \"example/worker:1\" } }\n      type: WORKER\n"
+    },
+    "document": "worker.yaml",
+    "expect": {
+      "/idempotent": true,
+      "/value": {
+        "specVersion": "v2",
+        "kind": "COMPONENT",
+        "metadata": {
+          "revision": 1,
+          "description": "Synthetic conformance fixture component."
+        },
+        "spec": {
+          "type": "WORKER",
+          "workload": {
+            "source": {
+              "image": "example/worker:1"
+            }
+          },
+          "contract": {
+            "inputs": {
+              "value": {
+                "description": "Synthetic fixture input",
+                "schema": {
+                  "type": "string"
+                },
+                "target": {
+                  "envVar": "VALUE"
+                },
+                "required": true,
+                "sensitive": false
+              }
+            },
+            "outputs": {}
+          }
+        }
+      }
+    }
+  },
+  {
     "id": "normalization-connection-input-takes-no-value-defaults",
     "suite": "normalization",
     "operation": "normalize",

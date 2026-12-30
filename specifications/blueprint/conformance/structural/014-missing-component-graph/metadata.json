@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "blueprint#node-graph",
+  "requirements": [
+    "BP-GRAPH-002"
+  ],
   "summary": "A blueprint omitting spec.nodes is rejected."
 }

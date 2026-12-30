@@ -23,19 +23,14 @@ const EXEMPTIONS = join(import.meta.dir, 'unnumbered-rules.yaml')
 const EXEMPTIONS_NAME = relative(REPO_ROOT, EXEMPTIONS)
 
 /** Why a rule may stand without an ID. unnumbered-rules.yaml defines each. */
-export const REASONS = [
-  'conformance-clause',
-  'restated',
-  'author-obligation',
-  'missing-id',
-] as const
+export const REASONS = ['conformance-clause', 'restated', 'author-obligation'] as const
 export type Reason = (typeof REASONS)[number]
 
 interface Exemption {
   readonly sentence: string
   readonly class: Reason
   readonly reason: string
-  /** For `restated`: the IDs, or the `<family>/<major>#<anchor>` sections, that state it. */
+  /** For `restated`: the IDs that state it. */
   readonly restates: readonly string[]
 }
 
@@ -81,16 +76,13 @@ function readExemptions(source: string, problems: string[]): Map<string, Exempti
 export function checkCoverage(specs: readonly Spec[], exemptions: string): Coverage {
   const problems: string[] = []
   const listed = readExemptions(exemptions, problems)
-  const outlines = specs.map((spec) => ({ spec, outline: readOutline(spec.markdown) }))
-  const declared = new Set(outlines.flatMap(({ outline }) => [...outline.requirements.keys()]))
-  const sections = new Set(
-    outlines.flatMap(({ spec, outline }) => outline.sections.map((s) => `${spec.key}#${s.id}`)),
+  const declared = new Set(
+    specs.flatMap((spec) => [...readOutline(spec.markdown).requirements.keys()]),
   )
   const exempt: Record<Reason, number> = {
     'conformance-clause': 0,
     restated: 0,
     'author-obligation': 0,
-    'missing-id': 0,
   }
   let rules = 0
   let citedOnly = 0
@@ -129,10 +121,10 @@ export function checkCoverage(specs: readonly Spec[], exemptions: string): Cover
     problems.push(`${EXEMPTIONS_NAME}: ${key} is not a family version with a spec.md`)
   for (const entry of [...readExemptions(exemptions, []).values()].flat())
     for (const target of entry.restates)
-      if (!declared.has(target) && !sections.has(target))
+      if (!declared.has(target))
         problems.push(
-          `${EXEMPTIONS_NAME}: ${target} is neither a declared requirement ID nor a section, ` +
-            `and an entry says it restates it:\n      ${entry.sentence}`,
+          `${EXEMPTIONS_NAME}: ${target} is not a declared requirement ID, and an entry says ` +
+            `it restates it:\n      ${entry.sentence}`,
         )
   return { problems, rules, citedOnly, exempt }
 }

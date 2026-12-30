@@ -248,9 +248,9 @@ placeholder selection, encodings and sensitivity. Moving a check between the
 operational policy decided in the `admission` phase is separate and MUST NOT
 silently rewrite document meaning.
 
-`specVersion: v2` declares a **major version**, not an exact schema. A
-validator MUST evaluate the document against the newest `2.x.y` schema release
-it holds.
+<a id="CORE-COMPAT-001"></a>**`CORE-COMPAT-001`**: `specVersion: v2` declares a
+**major version**, not an exact schema. A validator MUST evaluate the document
+against the newest `2.x.y` schema release it holds.
 
 Within a major version, validation MUST NOT become stricter. A document that
 validated against `2.0.0` MUST validate against every later `2.x.y`.
@@ -349,8 +349,9 @@ grammar, so an item document there then fails `CORE-ITEM-001`. Nothing else in
 `config.yaml` is read here, and whether it is a valid document of its own family
 does not change the item name.
 
-**A document with no directory has no item root.** Every rule measured against
-an item root needs one, so an implementation handed a document rather than a
+**A document with no directory has no item root.**
+<a id="CORE-ITEM-003"></a>**`CORE-ITEM-003`**: Every rule measured against an
+item root needs one, so an implementation handed a document rather than a
 directory MUST NOT report any of them. It has not been given the means to check,
 and a diagnostic it cannot substantiate is worse than a silence. Those rules are
 deferred obligations instead ([§6.1](#validation-scope)).
@@ -526,16 +527,17 @@ Namespaces name a concept and never a vendor. A closed set has nothing to
 collide with, so the convention that prefixes a flat keyspace does not apply
 here.
 
-**A diagnostic quotes the placeholder, never the value.** An implementation
+**A diagnostic quotes the placeholder, never the value.**
+<a id="CORE-PLACEHOLDER-004"></a>**`CORE-PLACEHOLDER-004`**: An implementation
 reporting any of the three rules above MUST reproduce the placeholder as written
 and MUST NOT include a value it resolved or attempted to resolve, on the terms
-[§11](#security) sets for resolved configuration values. Behavioural conformance
-cases exercise that obligation.
+[`CORE-DIAG-002`](#CORE-DIAG-002) sets for resolved configuration values.
 
 ## <a id="validation-layers"></a><a id="validation-phases"></a>6. Validation phases
 
-Validation runs in five phases. An implementation MUST apply them in order and
-MUST NOT report a later-phase diagnostic before the earlier phases pass.
+<a id="CORE-PHASE-001"></a>**`CORE-PHASE-001`**: Validation runs in five
+phases. An implementation MUST apply them in order and MUST NOT report a
+later-phase diagnostic before the earlier phases pass.
 
 | Phase | Enforces | Where it runs |
 |---|---|---|
@@ -545,18 +547,18 @@ MUST NOT report a later-phase diagnostic before the earlier phases pass.
 | `admission` | Obligations that need authorized platform context: account, region and quota checks, and publication obligations, such as a revision that must exceed every published one. | Server only |
 | `resolution` | Turning an admitted blueprint revision into one deployment's values, in the stages of [§6.4](#resolution-stages). | Server only |
 
-An evaluator MUST NOT access the network in the `parser`, `structural`, or
-`semantic` phases. The `admission` and `resolution` phases read context an
-authorized resolver acquired and pinned: published documents, account policy,
-organization variables, connections and deployment facts. Neither phase fetches
-a URL a document selects. The one acquisition a document directs is a workload
-source: the `sources` stage of [§6.4](#resolution-stages) reads a git
-`repositoryURL`, an image reference and a buildpacks builder image. That read
-is acquisition by the authorized resolver under platform policy, not a fetch by
-a phase, and the policy admits `https` alone: no other scheme, no `file:`, and
-no address in a private, loopback or link-local range. Because the context is
-pinned, a check over published facts can also run offline against a
-supplied copy of it.
+<a id="CORE-PHASE-002"></a>**`CORE-PHASE-002`**: An evaluator MUST NOT access
+the network in the `parser`, `structural`, or `semantic` phases. The `admission`
+and `resolution` phases read context an authorized resolver acquired and pinned:
+published documents, account policy, organization variables, connections and
+deployment facts. Neither phase fetches a URL a document selects. The one
+acquisition a document directs is a workload source: the `sources` stage of
+[§6.4](#resolution-stages) reads a git `repositoryURL`, an image reference and a
+buildpacks builder image. That read is acquisition by the authorized resolver
+under platform policy, not a fetch by a phase, and the policy admits `https`
+alone: no other scheme, no `file:`, and no address in a private, loopback or
+link-local range. Because the context is pinned, a check over published facts
+can also run offline against a supplied copy of it.
 
 **Why the `parser` phase rejects legal YAML.** A duplicate key, an anchor and
 an alias are all well-formed YAML 1.2, and all three are rejected here.
@@ -721,25 +723,29 @@ not one format, and an author has no way to discover the limit except by
 exceeding it somewhere.
 
 Each is far above any document a person writes and far below what makes a
-parser a denial-of-service surface. Document size MUST be measured before
-parsing: a limit a parser can apply only after building the tree is not a limit
-on the work it does. The alias ban already removes the billion-laughs shape;
-these bound the cases it does not cover.
+parser a denial-of-service surface. The alias ban already removes the
+billion-laughs shape; these bound the cases it does not cover.
+
+<a id="CORE-YAML-015"></a>**`CORE-YAML-015`**: Document size MUST be measured
+before parsing: a limit a parser can apply only after building the tree is not
+a limit on the work it does.
 
 **What carries no meaning**
 
-Key order, comments, indentation width, quoting style, and flow-versus-block
-form are all presentation. Two documents differing only in these are the same
-document, and an implementation MUST NOT derive meaning from any of them.
+<a id="CORE-YAML-016"></a>**`CORE-YAML-016`**: Key order, comments, indentation
+width, quoting style, and flow-versus-block form are all presentation. Two
+documents differing only in these are the same document, and an implementation
+MUST NOT derive meaning from any of them.
 
 Because YAML 1.2 is a superset of JSON, a document written as JSON is a valid
 Musher document and is read identically.
 
-**At the byte boundary.** The byte boundary MUST use fatal UTF-8 decoding.
-Profile errors and representation depth are checked before conversion to JSON,
-and aliases are never expanded. Implementations return diagnostics rather than
-conversion exceptions. A logical value may contain `null` where its value schema
-explicitly permits it; that is separate from omitting an optional document field
+**At the byte boundary.** The byte boundary MUST use fatal UTF-8 decoding
+([`CORE-YAML-001`](#CORE-YAML-001)). Profile errors and representation depth are
+checked before conversion to JSON, and aliases are never expanded.
+Implementations return diagnostics rather than conversion exceptions. A logical
+value may contain `null` where its value schema explicitly permits it; that is
+separate from omitting an optional document field
 ([`CORE-ENV-007`](#CORE-ENV-007)).
 
 ### <a id="format-policy"></a>6.3 The `format` keyword
@@ -754,9 +760,9 @@ is the JSON Schema 2020-12 default rather than a shortcut: `format` constrains a
 value only where the Format Assertion vocabulary is explicitly declared, and no
 Musher schema declares it.
 
-A validator MUST NOT reject a document because a value fails a `format`
-keyword, and MUST NOT accept one it would otherwise reject because a value
-satisfies one.
+<a id="CORE-FORMAT-001"></a>**`CORE-FORMAT-001`**: A validator MUST NOT reject a
+document because a value fails a `format` keyword, and MUST NOT accept one it
+would otherwise reject because a value satisfies one.
 
 The reason is portability. `format` implementations differ (one library's
 `uri` accepts what another's rejects, and `email` is worse), so a schema that
@@ -786,10 +792,11 @@ family reports a resolution diagnostic in the same terms.
 | `environment` | Each node's environment variables, written from its inputs. |
 | `record` | The resolution record of the deployment. |
 
-A diagnostic reported in the `resolution` phase MUST name its stage. Stages run
-in order, as phases do: a stage is not entered until the earlier stages
-complete. A completed resolution establishes no authorization,
-quota or placement grant beyond the moment it was decided.
+<a id="CORE-STAGE-001"></a>**`CORE-STAGE-001`**: A diagnostic reported in the
+`resolution` phase MUST name its stage. Stages run in order, as phases do: a
+stage is not entered until the earlier stages complete. A completed resolution
+establishes no authorization, quota or placement grant beyond the moment it was
+decided.
 
 ## <a id="diagnostics"></a>7. Diagnostics
 
@@ -824,12 +831,17 @@ A diagnostic's primary `path` is a JSON Pointer into the submitted document,
 unless the diagnostic carries `artifact`. That optional member names another
 document of the same item, by its item-relative path, as the one holding the
 primary location, and `path` then points into it.
-A cross-document diagnostic anchors at an authored binding or document reference
-(`componentRef`), and carries `related` locations, each with an `artifact`
-naming the other document and its actual `path`. A missing component input
-anchors at `componentRef`; an implementation MUST NOT invent blueprint output
-fields or absent binding fields as diagnostic locations. Human-readable messages
-and related artifact labels MUST NOT expose sensitive values.
+
+<a id="CORE-DIAG-001"></a>**`CORE-DIAG-001`**: A cross-document diagnostic
+anchors at an authored binding or document reference (`componentRef`), and
+carries `related` locations, each with an `artifact` naming the other document
+and its actual `path`. A missing component input anchors at `componentRef`; an
+implementation MUST NOT invent blueprint output fields or absent binding fields
+as diagnostic locations.
+
+<a id="CORE-DIAG-002"></a>**`CORE-DIAG-002`**: Human-readable messages and
+related artifact labels MUST NOT expose sensitive values, and a message MUST NOT
+include resolved configuration values ([§11](#security)).
 
 The codes below apply to every document of every family. A family
 specification's diagnostics table adds codes to them, and MUST NOT declare one
@@ -1002,10 +1014,11 @@ because a limit applied after the tree exists is not a limit on the work done to
 build it. An implementation MUST enforce all three bounds, and MUST NOT raise
 them to accommodate a document that exceeds them.
 
-An implementation MUST NOT resolve YAML tags to host language types. The tag ban
-makes this unreachable through a conforming parser, but a parser configured to
-construct arbitrary objects from tags is the classic deserialisation
-vulnerability, and the ban is not a substitute for choosing a safe loader.
+<a id="CORE-SEC-001"></a>**`CORE-SEC-001`**: An implementation MUST NOT resolve
+YAML tags to host language types. The tag ban makes this unreachable through a
+conforming parser, but a parser configured to construct arbitrary objects from
+tags is the classic deserialisation vulnerability, and the ban is not a
+substitute for choosing a safe loader.
 
 **Regular expressions.** Every `pattern` a Musher schema releases is free of
 lookaround and backreferences, which is what lets it compile under RE2 as well as
@@ -1013,10 +1026,10 @@ under a backtracking engine. An implementation evaluating these patterns on a
 backtracking engine SHOULD apply a match timeout regardless: the guarantee is
 about the patterns published here, not about any the platform composes with them.
 
-**Diagnostics.** An implementation MUST NOT include resolved configuration values
-in a diagnostic message. Diagnostics are logged, attached to pull requests, and
-printed in CI output, and a validator that echoes the value it rejected turns a
-validation error into a disclosure.
+**Diagnostics.** An implementation MUST NOT include resolved configuration
+values in a diagnostic message ([`CORE-DIAG-002`](#CORE-DIAG-002)). Diagnostics
+are logged, attached to pull requests, and printed in CI output, and a validator
+that echoes the value it rejected turns a validation error into a disclosure.
 
 **Paths inside an item.** A path a document names inside its item is a path an
 implementation will open, chosen by the document's author. An implementation
@@ -1038,9 +1051,11 @@ reviewed brings in something the review did not cover.
 
 **Schema retrieval.** Every published bundle is self-contained: all `$ref`s
 resolve inside `$defs`, and no validator needs a network request to evaluate a
-document ([Using the schemas](../../docs/using-schemas.md#offline)). An
-implementation SHOULD vendor the schema at an exact version rather than fetching
-it, and MUST verify what it fetches if it does: the `.sha256` beside each pinned
-URL and `published.json` are there for that. A validator that resolves schemas
-over the network at validation time is an SSRF primitive and a runtime
-dependency on an origin it does not control.
+document ([Using the schemas](../../docs/using-schemas.md#offline)).
+
+<a id="CORE-SEC-002"></a>**`CORE-SEC-002`**: An implementation SHOULD vendor the
+schema at an exact version rather than fetching it, and MUST verify what it
+fetches if it does: the `.sha256` beside each pinned URL and `published.json`
+are there for that. A validator that resolves schemas over the network at
+validation time is an SSRF primitive and a runtime dependency on an origin it
+does not control.

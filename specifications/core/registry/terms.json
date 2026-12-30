@@ -22,6 +22,11 @@
         }
       ],
       "example": "A component, a blueprint and a listing are each a Musher document.",
+      "identifiers": {
+        "requirement_prefixes": [
+          "CORE-SEC"
+        ]
+      },
       "aliases": [
         {
           "text": "specification document",
@@ -373,6 +378,11 @@
           "term": "repository.release"
         }
       ],
+      "identifiers": {
+        "requirement_prefixes": [
+          "CORE-COMPAT"
+        ]
+      },
       "verbs": [
         "a document declares a major version",
         "a breaking change needs a new major version"
@@ -940,6 +950,9 @@
         ],
         "defs": [
           "ValidationPhase"
+        ],
+        "requirement_prefixes": [
+          "CORE-PHASE"
         ]
       },
       "aliases": [
@@ -1007,6 +1020,11 @@
       "kind_of": [
         "core.validation-phase"
       ],
+      "identifiers": {
+        "requirement_prefixes": [
+          "CORE-FORMAT"
+        ]
+      },
       "source": [
         "core v2 §6"
       ],
@@ -1299,6 +1317,9 @@
           "Diagnostic",
           "DocumentPointer",
           "RelatedLocation"
+        ],
+        "requirement_prefixes": [
+          "CORE-DIAG"
         ]
       },
       "verbs": [
@@ -7091,6 +7112,9 @@
         ],
         "defs": [
           "ResolutionStage"
+        ],
+        "requirement_prefixes": [
+          "CORE-STAGE"
         ]
       },
       "confusables": [
@@ -7557,7 +7581,8 @@
         ],
         "requirement_prefixes": [
           "LIST-ITEM",
-          "LIST-PRES"
+          "LIST-PRES",
+          "LIST-SEC"
         ]
       },
       "source": [
@@ -8692,7 +8717,8 @@
           "AgentPermission"
         ],
         "requirement_prefixes": [
-          "AGENT-ACCESS"
+          "AGENT-ACCESS",
+          "AGENT-SEC"
         ],
         "codes": [
           "ERR_UNKNOWN_CREDENTIAL"
@@ -9025,6 +9051,9 @@
       "identifiers": {
         "fields": [
           "slug"
+        ],
+        "requirement_prefixes": [
+          "AGENT-CONTEXT"
         ]
       },
       "source": [
@@ -9073,6 +9102,9 @@
           "BriefingAssignment",
           "BriefingDesk",
           "BriefingEngine"
+        ],
+        "requirement_prefixes": [
+          "AGENT-BRIEF"
         ]
       },
       "confusables": [
@@ -9272,6 +9304,9 @@
           "channels",
           "kindsOfWork",
           "accessRequirements"
+        ],
+        "requirement_prefixes": [
+          "DESK-DETAILS"
         ]
       },
       "confusables": [
@@ -9535,7 +9570,8 @@
           "DeskPermission"
         ],
         "requirement_prefixes": [
-          "DESK-ACCESS"
+          "DESK-ACCESS",
+          "DESK-SEC"
         ],
         "codes": [
           "ERR_DUPLICATE_ACCESS_REQUIREMENT",
@@ -10003,7 +10039,8 @@
       "identifiers": {
         "requirement_prefixes": [
           "PROJ-ID",
-          "PROJ-LOC"
+          "PROJ-LOC",
+          "PROJ-SEC"
         ],
         "codes": [
           "ERR_PROJECT_LOCATION"
@@ -10034,6 +10071,11 @@
       "part_of": [
         "project.project"
       ],
+      "identifiers": {
+        "requirement_prefixes": [
+          "PROJ-BUILD"
+        ]
+      },
       "confusables": [
         "The item root, which is .musher/ itself."
       ],

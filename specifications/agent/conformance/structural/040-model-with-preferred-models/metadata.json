@@ -4,7 +4,8 @@
   "expected": "pass",
   "clause": "agent#parts",
   "requirements": [
-    "AGENT-PART-003"
+    "AGENT-PART-003",
+    "CORE-COMPAT-001"
   ],
   "summary": "A model may name the models the agent was written for."
 }

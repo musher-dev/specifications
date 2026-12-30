@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
   "summary": "A media path spelling a traversal is rejected before containment is considered."
 }

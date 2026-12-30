@@ -47,6 +47,8 @@ in [§2](spec.md#envelope).
 | `PROJ-ID` | `metadata` holds the slug and nothing else | [§3](spec.md#identity) |
 | `PROJ-LOC` | The config sits in `.musher/` | [§3](spec.md#identity) |
 | `PROJ-IMG` | The keys and the values of `images`, and the component documents the keys name | [§4](spec.md#images) |
+| `PROJ-BUILD` | The project directory is the source root | [§5](spec.md#building) |
+| `PROJ-SEC` | A config permits nothing by being there | [§9](spec.md#security) |
 
 Every ID, the clause stating it, and the cases pinning it:
 [project/v2 in docs/traceability.md](../../docs/traceability.md#projectv2).

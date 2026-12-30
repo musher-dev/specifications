@@ -1,0 +1,10 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 0
+  description: Synthetic conformance fixture component.
+spec:
+  type: WORKER
+  workload:
+    source:
+      image: example/worker:1

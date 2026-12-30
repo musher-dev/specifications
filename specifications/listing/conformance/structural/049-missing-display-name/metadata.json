@@ -1,0 +1,10 @@
+{
+  "id": "structural-049-missing-display-name",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "listing#presentation",
+  "requirements": [
+    "LIST-PRES-002"
+  ],
+  "summary": "A listing without a displayName is rejected."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-043-missing-display-name",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-002"
+  ],
+  "summary": "A profile without a displayName is rejected."
+}

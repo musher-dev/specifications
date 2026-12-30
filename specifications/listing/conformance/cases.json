@@ -403,6 +403,21 @@
       "path": "structural/048-og-image-remote"
     },
     {
+      "id": "structural-049-missing-display-name",
+      "phase": "structural",
+      "path": "structural/049-missing-display-name"
+    },
+    {
+      "id": "structural-050-display-name-over-200-characters",
+      "phase": "structural",
+      "path": "structural/050-display-name-over-200-characters"
+    },
+    {
+      "id": "structural-051-summary-over-280-characters",
+      "phase": "structural",
+      "path": "structural/051-summary-over-280-characters"
+    },
+    {
       "id": "semantic-024-faq-answer-raw-html",
       "phase": "semantic",
       "path": "semantic/024-faq-answer-raw-html"

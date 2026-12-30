@@ -49,10 +49,11 @@ const CONSTRAINT_KEYS = [
  * Keywords a schema node may carry that this reader accounts for.
  *
  * Anything outside this set throws. The list is deliberately explicit rather
- * than a wildcard: `format`, `examples`, `deprecated`, `patternProperties`,
- * `prefixItems`, `unevaluatedProperties`, `$anchor` and `dependentSchemas` are
- * all absent from every bundle today, and the day one appears is the day this
- * reader needs a decision about it.
+ * than a wildcard: `format`, `examples`, `patternProperties`, `prefixItems`,
+ * `unevaluatedProperties`, `$anchor` and `dependentSchemas` are all absent from
+ * every bundle today, and the day one appears is the day this reader needs a
+ * decision about it. `deprecated` is read on a field, which the page marks, and
+ * throws anywhere else, where nothing would show it.
  */
 const KNOWN_KEYS = new Set<string>([
   '$schema',
@@ -120,6 +121,7 @@ export interface FieldDoc {
   readonly anchor: string
   readonly required: boolean
   readonly nullable: boolean
+  readonly deprecated: boolean
   readonly shape: Shape
   readonly description: string | undefined
   readonly comment: string | undefined
@@ -596,13 +598,16 @@ class Builder {
     for (const field of Object.keys(properties).sort()) {
       const at = `${pointer}/properties/${field}`
       const child = (properties as { [k: string]: Json })[field] as Json
-      const { shape, nullable } = this.shapeOf(child, at)
-      const carrier = isObject(child) ? child : {}
+      const { deprecated, ...carrier } = isObject(child) ? child : {}
+      if (deprecated !== undefined && deprecated !== true)
+        this.fail(at, 'declares "deprecated" as something other than true')
+      const { shape, nullable } = this.shapeOf(isObject(child) ? carrier : child, at)
       fields.push({
         name: field,
         anchor: `${name}.${field}`,
         required: required.has(field),
         nullable,
+        deprecated: deprecated === true,
         shape,
         description: typeof carrier.description === 'string' ? carrier.description : undefined,
         comment: typeof carrier.$comment === 'string' ? carrier.$comment : undefined,
@@ -770,6 +775,7 @@ function renderField(field: FieldDoc, context: PageContext): string {
       ? '<span class="badge req">required</span>'
       : '<span class="badge">optional</span>',
     field.nullable ? '<span class="badge">nullable</span>' : '',
+    field.deprecated ? '<span class="badge">deprecated</span>' : '',
   ].join('')
   return [
     `<div class="field" id="${escapeHtml(field.anchor)}">`,

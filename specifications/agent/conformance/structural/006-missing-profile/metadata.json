@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-002"
+  ],
   "summary": "A spec without a profile is rejected: an agent is its identity first."
 }

@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "pass",
   "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
   "summary": "Media paths nest below media/ and match their extension in any case."
 }

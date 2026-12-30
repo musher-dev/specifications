@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "desk#details",
+  "requirements": [
+    "DESK-DETAILS-001"
+  ],
   "summary": "A desk without a purpose is rejected: a desk has a name and a purpose from the moment it is opened."
 }

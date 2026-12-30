@@ -1968,6 +1968,21 @@
       "path": "structural/534-capabilities-on-a-mysql-connection"
     },
     {
+      "id": "structural-535-missing-revision",
+      "phase": "structural",
+      "path": "structural/535-missing-revision"
+    },
+    {
+      "id": "structural-536-revision-zero",
+      "phase": "structural",
+      "path": "structural/536-revision-zero"
+    },
+    {
+      "id": "structural-537-structural-error-beside-a-semantic-one",
+      "phase": "structural",
+      "path": "structural/537-structural-error-beside-a-semantic-one"
+    },
+    {
       "id": "semantic-455-mysql-members-forwarded",
       "phase": "semantic",
       "path": "semantic/455-mysql-members-forwarded"

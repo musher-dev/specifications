@@ -56,17 +56,20 @@ registry). The authoritative list is the "Normative dependencies" table in
 
 | Prefix | Covers | Section |
 |---|---|---|
-| `AGENT-PROFILE` | The shapes of `locale` and `timezone` | [§4](spec.md#profile) |
+| `AGENT-PROFILE` | The display name, and the shapes of `locale` and `timezone` | [§4](spec.md#profile) |
 | `AGENT-CHARTER` | How an agent's charter and its desk's combine, and that both are handed over | [§4.1](spec.md#charter) |
 | `AGENT-PLACE` | The channels the placement names | [§4.2](spec.md#placement) |
 | `AGENT-ACTS` | Whom an agent asks to act as | [§4.3](spec.md#acts-as) |
 | `AGENT-ACCOUNT` | The accounts channels and credential slots name | [§5](spec.md#accounts) |
-| `AGENT-ACCESS` | The credential slot a grant names | [§6](spec.md#access) |
+| `AGENT-ACCESS` | What a grant must state, and the credential slot it names | [§6](spec.md#access) |
 | `AGENT-CRED` | Credential slot names, and that a slot holds no value | [§6.1](spec.md#credentials) |
 | `AGENT-CHAN` | What an inbound or outbound channel carries, and principals | [§7](spec.md#channels) |
 | `AGENT-PART` | Parts and the model part | [§8](spec.md#parts) |
 | `AGENT-RUN` | What a hosted or an elsewhere agent names | [§9](spec.md#runs-on) |
 | `AGENT-ALLOW` | The catalog listings an agent asks to deploy | [§9.1](spec.md#allowances) |
+| `AGENT-CONTEXT` | What a host never adds to the agent context | [§10](spec.md#agent-context) |
+| `AGENT-BRIEF` | What a host leaves out of a briefing, and which placement counts | [§10.1](spec.md#briefing) |
+| `AGENT-SEC` | A grant is not authorization | [§15](spec.md#security) |
 
 Every ID, the clause stating it, and the cases pinning it:
 [agent/v2 in docs/traceability.md](../../docs/traceability.md#agentv2).

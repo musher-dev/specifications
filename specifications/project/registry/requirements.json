@@ -21,6 +21,16 @@
       "id": "PROJ-IMG-002",
       "anchor": "PROJ-IMG-002",
       "section": "images"
+    },
+    {
+      "id": "PROJ-BUILD-001",
+      "anchor": "PROJ-BUILD-001",
+      "section": "building"
+    },
+    {
+      "id": "PROJ-SEC-001",
+      "anchor": "PROJ-SEC-001",
+      "section": "security"
     }
   ]
 }

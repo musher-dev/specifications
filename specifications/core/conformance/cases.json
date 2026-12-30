@@ -81,6 +81,11 @@
       "id": "parser-017-reject-complex-key",
       "phase": "parser",
       "path": "parser/017-reject-complex-key"
+    },
+    {
+      "id": "parser-018-size-measured-before-parsing",
+      "phase": "parser",
+      "path": "parser/018-size-measured-before-parsing"
     }
   ]
 }

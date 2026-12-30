@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
   "summary": "A media path outside the permitted image formats is rejected."
 }

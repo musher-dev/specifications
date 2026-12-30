@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-002"
+  ],
   "summary": "A channel's link longer than 2048 characters is rejected."
 }

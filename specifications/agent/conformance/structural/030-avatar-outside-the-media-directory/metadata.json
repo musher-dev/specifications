@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "fail",
   "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
   "summary": "An avatar is a media path below media/."
 }

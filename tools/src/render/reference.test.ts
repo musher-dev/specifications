@@ -336,6 +336,22 @@ describe('refusals and totality', () => {
     )
   })
 
+  test('a deprecated field is marked, and the annotation is refused off a field', () => {
+    const shape = { type: 'array', items: { type: 'string' } }
+    expect(field(withField({ ...shape, deprecated: true }), 'T', 'f').deprecated).toBe(true)
+    expect(field(withField(shape), 'T', 'f').deprecated).toBe(false)
+    const html = renderReference(model(withField({ ...shape, deprecated: true })), {
+      schemaPath: '/schema.json',
+      prosePath: null,
+      examplesPath: null,
+      sourceUrl: '/source',
+      links: null,
+    })
+    expect(html).toContain('<span class="badge">deprecated</span>')
+    const inItems = { type: 'array', items: { type: 'string', deprecated: true } }
+    expect(() => model(withField(inItems))).toThrow(/declares "deprecated"/)
+  })
+
   test('an array type throws rather than being guessed at', () => {
     expect(() => model(withField({ type: ['string', 'null'] }))).toThrow(/array "type"/)
   })

@@ -3,5 +3,8 @@
   "phase": "structural",
   "expected": "pass",
   "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
   "summary": "An ogImage media path validates."
 }

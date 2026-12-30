@@ -32,10 +32,13 @@ appear in all capitals, as shown here.
 A **listing document** presents one catalog item in the storefront: how it is
 shown, categorised, and found.
 
-It carries presentation only. It MUST NOT influence how the workload runs: a
-listing is never an input to deployment. The one field written for the moment
-after deployment, `gettingStarted` ([§4](#presentation)), is shown to a person;
-nothing reads it to deploy anything.
+<a id="LIST-PRES-001"></a>**`LIST-PRES-001`**: A listing carries presentation
+only. It MUST NOT influence how the workload runs: a listing is never an input
+to deployment.
+
+The one field written for the moment after deployment, `gettingStarted`
+([§4](#presentation)), is shown to a person; nothing reads it to deploy
+anything.
 
 ### <a id="terms"></a>1.1 Terms
 
@@ -237,16 +240,23 @@ reads a root it has not been given.
 
 ## <a id="presentation"></a>4. Presentation
 
-`displayName` is the item's title in the storefront. It is REQUIRED and at most
-200 characters. It is the name a reader sees before anything else on the page,
-and it is the item's own: a listing that repeats its category or its summary
-here has given the storefront nothing to label the entry with.
+<a id="LIST-PRES-002"></a>**`LIST-PRES-002`**: `displayName` is the item's title
+in the storefront. It is REQUIRED and at most 200 characters. Structural:
+`ERR_MISSING_FIELD` at `/spec` without it, and `ERR_INVALID_VALUE` at
+`/spec/displayName` for one that is empty or longer.
 
-`summary` is plain text, at most 280 characters, and MUST NOT be rendered as
-Markdown. It is a one-line tagline; rendering it as Markdown turns an
-underscore in a product name into emphasis and an asterisk into a bullet. This
-is the first of three rules here that bind what a consumer emits rather than
-what an author writes; [§4.1](#overview-markdown) states the second and
+It is the name a reader sees before anything else on the page, and it is the
+item's own: a listing that repeats its category or its summary here has given
+the storefront nothing to label the entry with.
+
+<a id="LIST-PRES-003"></a>**`LIST-PRES-003`**: `summary` is plain text, at most
+280 characters, and MUST NOT be rendered as Markdown. Structural:
+`ERR_INVALID_VALUE` at `/spec/summary` for one that is empty or longer.
+
+It is a one-line tagline; rendering it as Markdown turns an underscore in a
+product name into emphasis and an asterisk into a bullet. This is the first of
+three rules here that bind what a consumer emits rather than what an author
+writes; [§4.1](#overview-markdown) states the second and
 [§5.1](#media-resolution) the third.
 
 `overview` is Markdown, at most 20 000 characters, written in the overview
@@ -391,12 +401,12 @@ lexical rule would reject the authors writing honest documentation, which is
 most of them. Character entity references, such as `&amp;` and `&#39;`, are
 likewise not raw HTML.
 
-**The rule reaches the renderer.** A consumer rendering `overview`,
-`gettingStarted` or a FAQ answer MUST NOT emit an HTML element, an attribute,
-or a URL that this profile forbids, whether or not it validated the document
-first. It is stated because an authoring rule alone would protect nobody: the
-document this profile exists to stop is written by someone who will not run the
-validator.
+**The rule reaches the renderer.** <a id="LIST-MD-004"></a>**`LIST-MD-004`**: A
+consumer rendering `overview`, `gettingStarted` or a FAQ answer MUST NOT emit an
+HTML element, an attribute, or a URL that this profile forbids, whether or not
+it validated the document first. It is stated because an authoring rule alone
+would protect nobody: the document this profile exists to stop is written by
+someone who will not run the validator.
 
 This is the second of the three rules here that constrain an implementation's
 output rather than a document, after [§4](#presentation)'s on `summary` and
@@ -482,8 +492,10 @@ says what each one is.
 |---|---|---|---|---|
 | <a id="LIST-AGENT-001"></a>`LIST-AGENT-001` | Each member of `agentParts` MUST be one of its schema's values, a member MUST NOT repeat, and the list, when present, holds at least one member. | `structural` | `ERR_INVALID_VALUE` | `/spec/agentParts`, or the member |
 
-**A listing without the field is not an agent part.** It makes no claim, and a
+**A listing without the field is not an agent part.**
+<a id="LIST-AGENT-002"></a>**`LIST-AGENT-002`**: It makes no claim, and a
 consumer MUST NOT infer one from `category`, `tags` or the item's components.
+
 Every listing written before the field existed keeps its meaning. A builder that
 assembles agents, rather than serving as one of an agent's parts, carries no
 `agentParts`.
@@ -514,13 +526,13 @@ records the set, the list and the name.
 
 `faqs` is a short list of questions a person asks about the item, each with its
 answer: at most eight. A `question` is plain text of at most 200 characters,
-held to the rule [§4](#presentation) states for `summary`: it MUST NOT be
-rendered as Markdown. An `answer` is Markdown of at most 1 000 characters,
-written in the overview Markdown profile and held to its link, image and media
-rules, with the same diagnostics reported at `/spec/faqs/<n>/answer`
-([§4.1](#overview-markdown)). A storefront renders them as visible questions
-and answers, which is also the only honest source for question-and-answer
-markup on the page.
+held to the rule [`LIST-PRES-003`](#LIST-PRES-003) states for `summary`: it MUST
+NOT be rendered as Markdown. An `answer` is Markdown of at most 1 000
+characters, written in the overview Markdown profile and held to its link, image
+and media rules, with the same diagnostics reported at `/spec/faqs/<n>/answer`
+([§4.1](#overview-markdown)). A storefront renders them as visible questions and
+answers, which is also the only honest source for question-and-answer markup on
+the page.
 
 `alternatives` names other software a person compares the item with, in
 display order: at most six. Each entry is exactly one of:
@@ -583,8 +595,9 @@ after that are cost with no reader. Each entry MAY carry a `caption`, plain text
 of at most 280 characters, which is the accessible description of the image and
 is shown beneath it.
 
-A media path MUST satisfy all of the following, and is rejected in the
-`structural` phase with `ERR_INVALID_VALUE` when it does not:
+<a id="LIST-MEDIA-006"></a>**`LIST-MEDIA-006`**: A media path MUST satisfy all
+of the following, and is rejected in the `structural` phase with
+`ERR_INVALID_VALUE` when it does not:
 
 - it MUST be relative: a leading `/` is not accepted;
 - its first segment MUST be exactly `media`;
@@ -679,13 +692,10 @@ ships, the location it serves those bytes from. A consumer that rewrites `icon`
 already has this mapping, because it is what the rewrite is, and this section
 does no more than say an overview image is entitled to it.
 
-**A consumer that rewrites `icon`, `ogImage` or `screenshots[].file` to a
-location it serves MUST rewrite every other media path field the same way, and
-MUST resolve an overview image destination through the same mapping.**
-The obligation carries no requirement ID: no document can violate it, so an
-identifier on it would name a rule the corpus could never pin, which is what
-[docs/conformance.md](../../docs/conformance.md#requirements) reserves prose
-for. It is cited by section, as the two output rules beside it are.
+<a id="LIST-MEDIA-007"></a>**`LIST-MEDIA-007`**: A consumer that rewrites
+`icon`, `ogImage` or `screenshots[].file` to a location it serves MUST rewrite
+every other media path field the same way, and MUST resolve an overview image
+destination through the same mapping.
 
 **The mapping is keyed on the media path**, whole and unmodified: not on the
 basename, and not on the location the bytes end up at. This is why
@@ -701,13 +711,14 @@ not ship is rejected before a consumer sees it. The obligation above is never
 asked to resolve something the item did not publish, and a consumer holding an
 overview image it has no entry for is holding a document that did not validate.
 
-**An image that will not resolve is omitted, never made remote.** A consumer
-that cannot resolve an overview image MUST NOT emit a remote URL in its place.
-It MAY omit the `img` element and render the alt text instead, and that is the
-behaviour this section expects of it. The failure mode being forbidden is the
-helpful one: a storefront repairing a broken image by pointing it somewhere
-reachable has reopened the beacon [§4.1](#overview-markdown) closed, on a page
-the author no longer controls.
+**An image that will not resolve is omitted, never made remote.**
+<a id="LIST-MEDIA-008"></a>**`LIST-MEDIA-008`**: A consumer that cannot resolve
+an overview image MUST NOT emit a remote URL in its place. It MAY omit the `img`
+element and render the alt text instead, and that is the behaviour this section
+expects of it. The failure mode being forbidden is the helpful one: a storefront
+repairing a broken image by pointing it somewhere reachable has reopened the
+beacon [§4.1](#overview-markdown) closed, on a page the author no longer
+controls.
 
 **This binds an implementation's output, which is the third such rule here.**
 [§4.1](#overview-markdown) counts them, and the grounds are the same in each
@@ -716,10 +727,11 @@ That is the objection
 [ADR 0004](../../docs/adr/0004-listing-description-trust-boundary.md) opens
 with, reaching one step further downstream than it did.
 
-**No fixture pins this section.** The corpus validates documents, and nothing in
-it can observe what the storefront emits: the limit ADR 0004 already records for
-the renderer clause. It is a rule this specification states and cannot test, and
-saying so is better than a fixture that appears to cover it.
+**What the corpus shows of this section.** The `rendering` cases hand a renderer
+a published media set and pin what it emits for an overview image. No case
+observes a consumer rewriting a field, so that half of
+[`LIST-MEDIA-007`](#LIST-MEDIA-007) is stated and not tested, and saying so is
+better than a fixture that appears to cover it.
 
 ## <a id="validation-phases"></a><a id="validation-layers"></a>6. Validation phases
 
@@ -731,7 +743,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`LIST-URL-001`](#LIST-URL-001), [`LIST-TAG-001`](#LIST-TAG-001), [`LIST-TAG-002`](#LIST-TAG-002), [`LIST-LICENSE-001`](#LIST-LICENSE-001), [`LIST-AGENT-001`](#LIST-AGENT-001), [`LIST-FAQ-001`](#LIST-FAQ-001) and [`LIST-ALT-001`](#LIST-ALT-001) |
+| `structural` | The schema, including [`LIST-URL-001`](#LIST-URL-001), [`LIST-TAG-001`](#LIST-TAG-001), [`LIST-TAG-002`](#LIST-TAG-002), [`LIST-LICENSE-001`](#LIST-LICENSE-001), [`LIST-PRES-002`](#LIST-PRES-002), [`LIST-PRES-003`](#LIST-PRES-003), [`LIST-AGENT-001`](#LIST-AGENT-001), [`LIST-FAQ-001`](#LIST-FAQ-001), [`LIST-ALT-001`](#LIST-ALT-001) and [`LIST-MEDIA-006`](#LIST-MEDIA-006) |
 | `semantic` | [`LIST-ITEM-001`](#LIST-ITEM-001), [`LIST-ITEM-002`](#LIST-ITEM-002), [`LIST-MD-001`](#LIST-MD-001) to [`LIST-MD-003`](#LIST-MD-003), [`LIST-MEDIA-001`](#LIST-MEDIA-001) to [`LIST-MEDIA-004`](#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](#LIST-MEDIA-005), [`LIST-LICENSE-002`](#LIST-LICENSE-002) and [`LIST-ALT-002`](#LIST-ALT-002), when a listing is published |
 
@@ -786,14 +798,14 @@ minor release whenever someone needs it.
 | More than twelve screenshots, more than sixteen tags, more than eight FAQ entries, more than six alternatives, or larger media | The bounds in [§4](#presentation), [§4.4](#questions-and-alternatives) and [§5](#media) | Raise the bound |
 | A social preview image of another size | [`LIST-MEDIA-005`](#LIST-MEDIA-005) fixes 1200 by 630 | Admit a range of sizes at the same aspect ratio |
 
-Three rules here bind what a consumer emits, and no fixture can watch any of
-them: [§4](#presentation)'s on `summary`, [§4.1](#overview-markdown)'s renderer
-clause, and [§5.1](#media-resolution)'s on overview images. The corpus validates
-documents and cannot observe what the storefront emits. None of them is a gap a
-later version closes; each is stated, and saying it cannot be tested is better
-than a fixture that appears to cover it. The same holds for `gettingStarted`'s
-SHOULD NOT: whether a string is a credential is not something a validator can
-decide.
+Three rules here bind what a consumer emits: [§4](#presentation)'s on `summary`,
+[§4.1](#overview-markdown)'s renderer clause, and [§5.1](#media-resolution)'s on
+overview images. The `rendering` cases pin the second and third for what a
+renderer emits from a Markdown field. No case can watch the rest of a page, so
+whether a storefront renders `summary` as Markdown is stated and not tested.
+That is not a gap a later version closes, and saying so is better than a fixture
+that appears to cover it. The same holds for `gettingStarted`'s SHOULD NOT:
+whether a string is a credential is not something a validator can decide.
 
 ## <a id="security"></a>10. Security considerations
 
@@ -848,20 +860,24 @@ containment rule; the symlink and resolved-location requirements
 [core v2 §11](../core/spec.md#security) sets for every path inside an item
 apply to it.
 
-**Media bytes are read as little as possible.** An implementation MUST NOT
+**Media bytes are read as little as possible.**
+<a id="LIST-MEDIA-009"></a>**`LIST-MEDIA-009`**: An implementation MUST NOT
 decode or transcode a media file in the `parser`, `structural` or `semantic`
-phases, and at `admission` it reads only the image header
-([§5](#media)). `LIST-MEDIA-004` needs a file's length, which the filesystem
-gives without opening it, and `LIST-MEDIA-005` needs the header's width and
-height, which sit in the first bytes of a PNG or WebP file and in a marker
-segment a JPEG reader reaches by skipping lengths. No phase requires an image
-decoder to be pointed at untrusted bytes, and the one phase that reads any of
-them runs on the platform, not on a client.
+phases, and at `admission` it reads only the image header ([§5](#media)).
+
+`LIST-MEDIA-004` needs a file's length, which the filesystem gives without
+opening it, and `LIST-MEDIA-005` needs the header's width and height, which sit
+in the first bytes of a PNG or WebP file and in a marker segment a JPEG reader
+reaches by skipping lengths. No phase requires an image decoder to be pointed at
+untrusted bytes, and the one phase that reads any of them runs on the platform,
+not on a client.
 
 **A checked shape is not a checked fact.** `license` is held to the SPDX
-expression grammar and the pinned SPDX list, a `tags` member to the
-kebab-case grammar, and an outside alternative's `url` to the URL rule; none of
-them looks at whether the value is true. The
-storefront MUST escape both on render and MUST NOT treat `license` as an
-assertion about licensing: a well-formed expression naming a real licence is
-still an author's claim about software this repository has never seen.
+expression grammar and the pinned SPDX list, a `tags` member to the kebab-case
+grammar, and an outside alternative's `url` to the URL rule; none of them looks
+at whether the value is true.
+
+<a id="LIST-SEC-001"></a>**`LIST-SEC-001`**: The storefront MUST escape
+`license` and `tags` on render and MUST NOT treat `license` as an assertion
+about licensing: a well-formed expression naming a real licence is still an
+author's claim about software this repository has never seen.

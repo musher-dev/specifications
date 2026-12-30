@@ -1,0 +1,10 @@
+{
+  "id": "structural-512-revision-zero",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "blueprint#identity",
+  "requirements": [
+    "BP-ID-006"
+  ],
+  "summary": "A revision of 0 is rejected: the first revision is 1."
+}

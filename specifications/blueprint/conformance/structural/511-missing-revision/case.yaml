@@ -1,0 +1,7 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: acme-wiki
+  description: Synthetic conformance fixture blueprint.
+spec:
+  nodes: {}

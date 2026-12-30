@@ -217,7 +217,11 @@ description is one an author is still writing, and every other rule still
 decides it. An offline validator MUST NOT report `ERR_DESCRIPTION_REQUIRED`,
 and an editor may say the field is empty without calling the document invalid.
 
-`revision` is an integer, 1 or greater. It is REQUIRED and never defaulted.
+<a id="COMP-ID-002"></a>**`COMP-ID-002`**: `revision` is an integer, 1 or
+greater. It is REQUIRED and never defaulted. Structural: `ERR_MISSING_FIELD` at
+`/metadata` without one, and `ERR_INVALID_VALUE` at `/metadata/revision` for one
+below 1.
+
 Exact deployment identity additionally requires the generated artifact digest.
 
 **The revision names a position in one component's lineage.** It is not a SemVer
@@ -229,7 +233,7 @@ against another. It orders, and that is the whole of its job.
 
 | Reference form | What pins the revision |
 |---|---|
-| Item-local | The referenced document's own `metadata.revision`. The node's `revision` MUST NOT be present. |
+| Item-local | The referenced document's own `metadata.revision`. The node's `revision` MUST NOT be present ([`BP-REF-006`](../blueprint/spec.md#BP-REF-006)). |
 | Catalog | `revision` on the node. |
 
 <a id="COMP-ID-001"></a>**`COMP-ID-001`**: Each publication of a component MUST
@@ -669,9 +673,10 @@ every protocol.
 Public properties require explicit `PUBLIC` exposure in the blueprint. A
 public property read from a private endpoint fails with
 `ERR_ENDPOINT_NOT_PUBLIC` in blueprint
-([blueprint §4.3](../blueprint/spec.md#node-compute)). The allocation
-context supplies the public URL scheme and routing address; a validator MUST NOT
-invent them.
+([blueprint §4.3](../blueprint/spec.md#node-compute)).
+
+<a id="COMP-EP-022"></a>**`COMP-EP-022`**: The allocation context supplies the
+public URL scheme and routing address; a validator MUST NOT invent them.
 
 <a id="viewer-identity"></a>**Viewer identity.** A blueprint can expose an
 endpoint so that the platform signs its viewers in and tells the workload who
@@ -877,7 +882,8 @@ use the endpoint's trust policy, and an implementation MUST NOT fall back from
 policy to an implicit one. Platform obligation; no document breaks it.
 
 - `SYSTEM`: the certificate chain MUST end at a root the implementation
-  publicly trusts, and the certificate MUST be valid for the server name.
+  publicly trusts, and the certificate MUST be valid for the server name, or,
+  without one, for the host the platform connects to.
 - `BUNDLE`: as `SYSTEM`, except that the roots are exactly the certificates in
   `trustBundle`. A bundle holding no certificate is a configuration error.
 - `NONE`: neither the chain nor the name is verified. This is an explicit
@@ -888,11 +894,11 @@ policy to an implicit one. Platform obligation; no document breaks it.
 The policy does not bind other nodes, which reach the endpoint through its
 private address with clients of their own. The server name is `serverName` when
 present, and is what the network connection sends in SNI. Without one, the
-certificate MUST be valid for the host the platform connects to, which this
-specification does not fix. The server name never changes the address
-connected to or the HTTP `Host` header. Under `NONE`, `serverName` sets SNI
-only. A policy an implementation cannot honour is a configuration error,
-reported as one, and never a failed probe.
+certificate is checked against the host the platform connects to, which this
+specification does not fix. The server name never changes the address connected
+to or the HTTP `Host` header. Under `NONE`, `serverName` sets SNI only. A policy
+an implementation cannot honour is a configuration error, reported as one, and
+never a failed probe.
 
 <a id="COMP-EP-020"></a>**`COMP-EP-020`**: Because the host the platform
 connects to is not fixed, an `HTTPS` endpoint whose trust policy verifies
@@ -1160,11 +1166,15 @@ A TCP probe sends no request, and an exec probe runs inside the container, so
 neither has headers or metadata to carry.
 
 An IPv6 address in `Forwarded` is bracketed and quoted, as RFC 7239 requires:
-`for="[2001:db8::1]"`. A health path MUST answer such a request. A workload
-that requires every proxied request to carry a client address then accepts its
-probes, and the strongest probe stays available to a workload behind a trusted
-proxy. A workload MUST NOT read a probe as a signed-in viewer: the platform
-removes inbound identity headers from what it forwards, and a probe sets none.
+`for="[2001:db8::1]"`.
+
+<a id="COMP-EP-023"></a>**`COMP-EP-023`**: A health path MUST answer a probe
+request that carries these headers. A workload that requires every proxied request to
+carry a client address then accepts its probes, and the strongest probe stays
+available to a workload behind a trusted proxy. A workload MUST NOT read a probe
+as a signed-in viewer: the platform removes inbound identity headers from what
+it forwards, and a probe sets none. Workload obligation; no document breaks it.
+
 This section states the probe's headers once; [§11](#security) and blueprint
 cite it.
 
@@ -2134,11 +2144,15 @@ most 256 characters; at most one quantified atom, in a pattern that begins with
 `^`; and no numeric repetition bound above 1024. Semantic:
 `ERR_INVALID_VALUE_SCHEMA` at the `schema` that holds it.
 
-The profile prevents combinatorial backtracking. Matching is Unicode-aware, case-sensitive, without
-implicit anchors. Implementations MUST bound execution. Logical values share
-core's depth, byte and scalar limits. Numbers use finite binary64 values, with
-integers restricted to the inclusive safe-integer range. Unsupported numeric
-values are rejected, never silently rounded.
+The profile prevents combinatorial backtracking. Matching is Unicode-aware,
+case-sensitive, without implicit anchors. Logical values share core's depth,
+byte and scalar limits. Numbers use finite binary64 values, with integers
+restricted to the inclusive safe-integer range. Unsupported numeric values are
+rejected, never silently rounded.
+
+<a id="COMP-VAL-008"></a>**`COMP-VAL-008`**: Implementations MUST bound the
+execution of a `pattern` match, even one within the profile. Implementation
+obligation; no document breaks it.
 
 ### <a id="connection-requirements"></a>6.4 Connection inputs
 

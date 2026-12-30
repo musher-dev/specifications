@@ -1,0 +1,10 @@
+{
+  "id": "structural-045-grant-without-approval",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#access",
+  "requirements": [
+    "AGENT-ACCESS-002"
+  ],
+  "summary": "A grant says whether it may be used without asking."
+}

@@ -59,10 +59,16 @@ applies core v2 and says so in its own §2.
 | Prefix | Covers | Section |
 |---|---|---|
 | `CORE-ENV` | The document envelope | [§2](spec.md#envelope) |
+| `CORE-COMPAT` | Which schema release a major version is validated against | [§3](spec.md#compatibility) |
 | `CORE-ITEM` | The YAML files of an item, and item identity | [§4.1](spec.md#item-directory), [§4.2](spec.md#item-identity) |
 | `CORE-PLACEHOLDER` | The placeholder grammar and its reserved namespaces | [§5.2](spec.md#placeholder-grammar) |
+| `CORE-PHASE` | The order of the validation phases, and that none before `admission` uses the network | [§6](spec.md#validation-phases) |
 | `CORE-ADMISSION` | Completing every obligation of a publication or deployment scope | [§6.1](spec.md#validation-scope) |
 | `CORE-YAML` | The Musher YAML profile | [§6.2](spec.md#yaml-profile) |
+| `CORE-FORMAT` | The `format` keyword decides nothing | [§6.3](spec.md#format-policy) |
+| `CORE-STAGE` | The resolution stage a diagnostic names, and the order of the stages | [§6.4](spec.md#resolution-stages) |
+| `CORE-DIAG` | Where a cross-document diagnostic anchors, and what no message holds | [§7](spec.md#diagnostics) |
+| `CORE-SEC` | Tags and host types, and verifying a schema that was fetched | [§11](spec.md#security) |
 
 Every ID, the clause stating it, and the cases pinning it:
 [core/v2 in docs/traceability.md](../../docs/traceability.md#corev2).

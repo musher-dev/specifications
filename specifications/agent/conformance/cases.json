@@ -218,6 +218,26 @@
       "path": "structural/042-preferred-models-empty"
     },
     {
+      "id": "structural-043-missing-display-name",
+      "phase": "structural",
+      "path": "structural/043-missing-display-name"
+    },
+    {
+      "id": "structural-044-display-name-over-200-characters",
+      "phase": "structural",
+      "path": "structural/044-display-name-over-200-characters"
+    },
+    {
+      "id": "structural-045-grant-without-approval",
+      "phase": "structural",
+      "path": "structural/045-grant-without-approval"
+    },
+    {
+      "id": "structural-046-nine-preferred-models",
+      "phase": "structural",
+      "path": "structural/046-nine-preferred-models"
+    },
+    {
       "id": "semantic-001-references-resolve",
       "phase": "semantic",
       "path": "semantic/001-references-resolve"

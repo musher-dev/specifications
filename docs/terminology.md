@@ -596,8 +596,8 @@ document of its item, and non-normative message text.
 
 - **Part of:** [validation result](#core-validation-result)
 - **Identifiers:** fields: `diagnostics`, `path`, `artifact`, `related`,
-  `message`; codes: `ERR_UNKNOWN_FIELD`; defs: `Diagnostic`, `DocumentPointer`,
-  `RelatedLocation`
+  `message`; codes: `ERR_UNKNOWN_FIELD`; requirement prefixes: `CORE-DIAG`;
+  defs: `Diagnostic`, `DocumentPointer`, `RelatedLocation`
 - **Verbs:** a diagnostic anchors at a path; an implementation reports a
   diagnostic
 - **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
@@ -781,6 +781,7 @@ The compatibility boundary of a family, written v&lt;N> in specVersion and in
 the URLs it is published at, inside which validation never becomes stricter.
 
 - **contains:** [release](#repository-release)
+- **Identifiers:** requirement prefixes: `CORE-COMPAT`
 - **Verbs:** a document declares a major version; a breaking change needs a new
   major version
 - **Example:** v2 is the major version every family moved to in one release set.
@@ -810,6 +811,7 @@ envelope core defines and validated as that family's kind.
 - **Kind of:** [YAML document](#core-yaml-document)
 - **belongs to:** [family](#core-family)
 - **carries:** [envelope](#core-envelope)
+- **Identifiers:** requirement prefixes: `CORE-SEC`
 - **Example:** A component, a blueprint and a listing are each a Musher
   document.
 - **Avoid:** "specification document" (banned, prose): write "Musher document".
@@ -1043,6 +1045,7 @@ The validation phase that checks a document against its family's JSON Schema
 2020-12 bundle.
 
 - **Kind of:** [validation phase](#core-validation-phase)
+- **Identifiers:** requirement prefixes: `CORE-FORMAT`
 - **Source:** [core v2 §6](../specifications/core/spec.md#validation-layers)
 - **Status:** approved, stable. Tags: validation.
 
@@ -1053,7 +1056,8 @@ structural, semantic, admission and resolution, each of which reports only once
 the earlier ones pass.
 
 - **Identifiers:** fields: `phase`; values: `parser`, `structural`, `semantic`,
-  `admission`, `resolution`; defs: `ValidationPhase`
+  `admission`, `resolution`; requirement prefixes: `CORE-PHASE`; defs:
+  `ValidationPhase`
 - **Verbs:** a rule is decided in a phase; a diagnostic reports its phase
 - **Avoid:** "validation layer" (banned, prose): write "validation phase".
 - **Avoid:** "validation layers" (banned, prose): write "validation phases".
@@ -3368,8 +3372,8 @@ runs.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **Part of:** [catalog item](#catalog-catalog-item)
-- **Identifiers:** requirement prefixes: `LIST-ITEM`, `LIST-PRES`; defs:
-  `ListingSpec`, `ListingMetadata`
+- **Identifiers:** requirement prefixes: `LIST-ITEM`, `LIST-PRES`, `LIST-SEC`;
+  defs: `ListingSpec`, `ListingMetadata`
 - **Source:** [listing v2 §1](../specifications/listing/spec.md#scope)
 - **Status:** approved, stable. Tags: presentation.
 
@@ -3575,8 +3579,8 @@ and its engine, and never a credential or a grant.
 - **carries:** [computer](#agent-computer)
 - **carries:** [grounding](#agent-grounding)
 - **Identifiers:** fields: `agent`, `assignment`, `engine`, `desk`,
-  `organization`, `sponsor`; defs: `BriefingAgent`, `BriefingAssignment`,
-  `BriefingDesk`, `BriefingEngine`
+  `organization`, `sponsor`; requirement prefixes: `AGENT-BRIEF`; defs:
+  `BriefingAgent`, `BriefingAssignment`, `BriefingDesk`, `BriefingEngine`
 - **Not to be confused with:** An agent context, which holds only what the agent
   document says.
 - **Not to be confused with:** A prompt or an instruction, which is behaviour
@@ -3592,7 +3596,7 @@ The payload a host hands a harness when it runs an agent, built from the agent
 document alone: its slug, profile, charter, placement, and the names of its
 channels and surfaces.
 
-- **Identifiers:** fields: `slug`
+- **Identifiers:** fields: `slug`; requirement prefixes: `AGENT-CONTEXT`
 - **Source:** [agent v2 §1.1](../specifications/agent/spec.md#terms), [agent v2
   §10](../specifications/agent/spec.md#agent-context), [ADR
   0065](adr/0065-an-agent-is-a-document-family.md)
@@ -3730,7 +3734,7 @@ the organization issued is platform state.
 - **Identifiers:** fields: `resource`, `actions`, `privileges`, `via`,
   `enforcedBy`, `approval`; values: `ISSUER`, `WRAPPER`, `STANDING`,
   `ASK_FIRST`; codes: `ERR_UNKNOWN_CREDENTIAL`; requirement prefixes:
-  `AGENT-ACCESS`; defs: `AgentAccess`, `AgentPermission`
+  `AGENT-ACCESS`, `AGENT-SEC`; defs: `AgentAccess`, `AgentPermission`
 - **Not to be confused with:** Granted access, what the organization actually
   issued, and effective access, what the issuing system enforces: both platform
   state, never in a document.
@@ -3958,7 +3962,7 @@ the work, whoever does it.
 - **Identifiers:** fields: `accessRequirements`, `needs`, `ceiling`,
   `asksFirst`, `reason`; codes: `ERR_DUPLICATE_ACCESS_REQUIREMENT`,
   `ERR_ASKS_FIRST_NOT_NEEDED`, `ERR_NEEDS_EXCEED_CEILING`; requirement prefixes:
-  `DESK-ACCESS`; defs: `AccessRequirement`, `DeskPermission`
+  `DESK-ACCESS`, `DESK-SEC`; defs: `AccessRequirement`, `DeskPermission`
 - **Not to be confused with:** An agent's grant, one agent's request for access.
 - **Not to be confused with:** Granted access, or whether an agent meets the
   requirement: both platform state.
@@ -4083,7 +4087,8 @@ keeps.
 - **Kind of:** [Musher document](#core-musher-document)
 - **describes:** [desk](#desk-desk)
 - **Identifiers:** fields: `name`, `purpose`, `reportsTo`, `charter`,
-  `channels`, `kindsOfWork`, `accessRequirements`
+  `channels`, `kindsOfWork`, `accessRequirements`; requirement prefixes:
+  `DESK-DETAILS`
 - **Not to be confused with:** The desk's record on the platform's API, which
   holds its id, phase, sponsor, readiness and who confirmed its access
   requirements.
@@ -4298,7 +4303,7 @@ setting, no local state and no secret.
 - **Kind of:** [item document](#core-item-document)
 - **marks:** [project](#project-project)
 - **Identifiers:** codes: `ERR_PROJECT_LOCATION`; requirement prefixes:
-  `PROJ-ID`, `PROJ-LOC`
+  `PROJ-ID`, `PROJ-LOC`, `PROJ-SEC`
 - **Not to be confused with:** A tool's own settings, which belong to a person
   or a machine and are never committed here.
 - **Source:** [project v2 §1](../specifications/project/spec.md#scope), [project
@@ -4314,6 +4319,7 @@ means nothing and which is the source root of a component document that carries
 a build recipe and no source.
 
 - **Part of:** [project](#project-project)
+- **Identifiers:** requirement prefixes: `PROJ-BUILD`
 - **Not to be confused with:** The item root, which is .musher/ itself.
 - **Source:** [project v2 §1.1](../specifications/project/spec.md#terms),
   [project v2 §3](../specifications/project/spec.md#identity), [project v2
@@ -4811,8 +4817,8 @@ values, build, environment and record, that a resolution-phase diagnostic names.
 
 - **Part of:** [resolution](#deployment-resolution)
 - **Identifiers:** fields: `stage`; values: `sources`, `parameters`,
-  `allocation`, `connections`, `values`, `build`, `environment`, `record`; defs:
-  `ResolutionStage`
+  `allocation`, `connections`, `values`, `build`, `environment`, `record`;
+  requirement prefixes: `CORE-STAGE`; defs: `ResolutionStage`
 - **Not to be confused with:** A validation phase; stage means only a resolution
   step, and is written 'resolution stage' where the context does not say so.
 - **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2

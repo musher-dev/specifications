@@ -32,9 +32,9 @@ Two checks hold a `spec.md`'s rules to their cases.
 - **`check:requirements` fails on a rule with no requirement ID.** Give it an ID
   and a case, or cite the ID that already states it. If neither is right, list
   it in [`unnumbered-rules.yaml`](specifications/unnumbered-rules.yaml), which
-  says what each class of reason means. An entry of class `missing-id` is a
-  known gap, to close in that family's next release. An entry fails once its
-  sentence changes, so remove it when you add the ID.
+  says what each class of reason means. None of them is for a gap: a rule that
+  binds a document, an implementation, a platform or a workload takes an ID. An
+  entry fails once its sentence changes, so remove it when you add the ID.
 - **`check:requirements:text` fails when a requirement is reworded**, or is new.
   Read the cases it names against the new text and change what no longer
   matches. Then record that you did, with the ID it prints:
