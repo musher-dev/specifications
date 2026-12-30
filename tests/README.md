@@ -48,6 +48,13 @@ Two checks hold a `spec.md`'s rules to their cases.
   `task docs` does not, so a rewording is never accepted unread. A new line
   break or link target is not a rewording.
 
+`check:conformance` fails on an ID that no case cites. Where no case could show
+the rule, say why in
+[`exemptions.ts`](../tools/src/conformance/exemptions.ts). Where the fixture
+format only lacks the shape, open an issue, and give the entry an expiry date.
+That file and `unnumbered-rules.yaml` have a code owner, so an exemption is
+always reviewed.
+
 ## The list
 
 <!-- checks:start -->

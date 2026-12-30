@@ -128,9 +128,10 @@ or agent, merges it: turn on auto-merge with `gh pr merge --auto --squash`, and
 it merges once the required checks, `Validate / Required` and
 `Validate Pull Request / Title`, are green. A pull request that touches a path
 listed in [`.github/CODEOWNERS`](CODEOWNERS) also waits for a code owner's
-review. CODEOWNERS lists only the organization's common critical paths, the
-ones that hold the gate itself: `.github/`, `Taskfile.yml`, `taskfiles/` and
-`.config/`. Never push to `main` and never bypass a check. The organization's
+review. CODEOWNERS lists only what holds the gate itself: the organization's
+common critical paths (`.github/`, `Taskfile.yml`, `taskfiles/` and
+`.config/`), `.repo/`, the list of checks and the lists of what a check lets
+pass. Never push to `main` and never bypass a check. The organization's
 rulesets, held in musher-dev/.github-private, protect `main` and the release
 tags.
 

@@ -35,7 +35,7 @@ describe('changedRequirements', () => {
       { 'COMP-VOL-002': 'sha256:0' },
       new Map(),
     )
-    expect(problem).toContain('No case pins it. Check that its reason in UNPINNED still holds')
+    expect(problem).toContain('No case pins it. Check that its reason in exemptions.ts still holds')
   })
 
   test('fails a new requirement, and one that is gone', () => {

@@ -16,7 +16,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { UNPINNED } from '../../tools/src/conformance/conformance.ts'
+import { exclusionOf } from '../../tools/src/conformance/exemptions.ts'
 import {
   Failures,
   familyPaths,
@@ -61,13 +61,13 @@ export function changedRequirements(
     }
     if (accepted[id] === fingerprint) continue
     const cases = (cited.get(id) ?? []).map(caseLine)
-    const exclusion = UNPINNED.get(id)
+    const exclusion = exclusionOf(id)
     const review =
       cases.length > 0
         ? `Read each case that pins it against the new text:\n${cases.map((c) => `        ${c}`).join('\n')}`
         : exclusion === undefined
           ? 'No case pins it.'
-          : `No case pins it. Check that its reason in UNPINNED still holds:\n        ${exclusion}`
+          : `No case pins it. Check that its reason in exemptions.ts still holds:\n        ${exclusion}`
     problems.push(
       `${spec}:${line}: ${id} was reworded since its cases were last confirmed.\n      ${review}\n` +
         `      Change what no longer matches, then accept the text: ${ACCEPT} ${id}`,

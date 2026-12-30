@@ -38,8 +38,10 @@ export interface Outline {
  */
 const HEADING =
   /^(#{2,3})\s+<a id="([^"]+)"><\/a>(?:\s*<a id="[^"]+"><\/a>)*\s*([0-9.]+)?\s*(.+?)\s*$/
-/** A stable requirement identifier: `CORE-ENV-001`, `BP-REF-003`. */
-export const REQUIREMENT_ID = /^[A-Z]{2,12}-[A-Z0-9]{2,12}-\d{3}$/
+/** A stable requirement identifier, `CORE-ENV-001`: the one pattern every reader builds on. */
+export const REQUIREMENT_ID_PATTERN = String.raw`[A-Z]{2,12}-[A-Z0-9]{2,12}-\d{3}`
+/** A string that is one requirement ID and nothing else. */
+export const REQUIREMENT_ID = new RegExp(`^${REQUIREMENT_ID_PATTERN}$`)
 /** Any explicit anchor, wherever it sits. */
 const ANCHOR = /<a id="([^"]+)"><\/a>/g
 

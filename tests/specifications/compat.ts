@@ -14,6 +14,7 @@ import {
   loadContext,
   runCase,
 } from '../../tools/src/conformance/conformance.ts'
+import { RELAXED } from '../../tools/src/conformance/exemptions.ts'
 import { listTreeFiles, readTreeAtRef } from '../../tools/src/lib/git.ts'
 import {
   BEHAVIOR_FILE,
@@ -60,52 +61,6 @@ function partFiles(
     ? requireTreeAtRef(repoRoot, release.tag, path, `${release.family}/${release.major} ${part}`)
     : listTreeFiles(repoRoot, release.tag, path)
 }
-
-/**
- * Released cases a later release deliberately stopped rejecting, and why.
- *
- * This gate replays a release's rejections as well as its acceptances, because
- * a rejection pins observable meaning too. That is the right default and it is
- * stricter than the guarantee it enforces: core v2 §3 forbids validation
- * becoming *stricter* within a major, and says nothing against a relaxation. So
- * a release that deliberately stops rejecting a document has to say so here,
- * keyed `<tag>:<case id>`, in a diff a reviewer sees. It takes the same shape,
- * and for the same reason, as `UNPINNED` and `UNCOVERED` in the conformance
- * runner.
- *
- * An entry moves one historical verdict from `fail` to `pass` and nothing else.
- * The released document is still replayed, byte for byte, through today's
- * pipeline; only the verdict it is measured against moves. An entry whose
- * historical case did not reject is refused, because a `pass` to `fail` waiver
- * would hide the one thing this gate exists to catch. An entry whose case still
- * rejects is refused as well, by `runCase` reporting a pass that failed, so a
- * relaxation cannot outlive the release that needed it.
- *
- * Every entry it held for a v1 release went with v1's retirement, because a
- * retired major is never replayed.
- */
-const RELAXED: ReadonlyMap<string, string> = new Map<string, string>([
-  [
-    'agent/v2.0.0:structural-005-profile-without-title',
-    'agent 2.1.0 makes profile.title optional: an agent that works for one person need not have a job title (docs/adr/0068).',
-  ],
-  [
-    'desk/v2.0.0:structural-015-access-requirement-without-needs',
-    'an access requirement may name no permission, and say what it needs in plain words (ADR 0078 §3)',
-  ],
-  [
-    'desk/v2.0.1:structural-015-access-requirement-without-needs',
-    'an access requirement may name no permission, and say what it needs in plain words (ADR 0078 §3)',
-  ],
-  [
-    'desk/v2.0.2:structural-015-access-requirement-without-needs',
-    'an access requirement may name no permission, and say what it needs in plain words (ADR 0078 §3)',
-  ],
-  [
-    'desk/v2.1.0:structural-015-access-requirement-without-needs',
-    'an access requirement may name no permission, and say what it needs in plain words (ADR 0078 §3)',
-  ],
-])
 
 /**
  * Apply a declared relaxation to the reconstructed case, in the scratch corpus.

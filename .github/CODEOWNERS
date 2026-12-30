@@ -49,6 +49,14 @@
 #   /.github/      workflows, release configuration and this file
 #   /Taskfile.yml  /taskfiles/   the tasks CI and the hooks run
 #   /.config/      the tool pins and the rules the checks apply
+# And what decides whether a check here can be passed over, so that the change
+# which needs an exemption cannot also grant it unread:
+#   /.repo/        the conventions waivers and the output declarations
+#   /tests/checks.ts and run.ts   which checks run, and how a run is judged
+#   exemptions.ts and unnumbered-rules.yaml   every exemption, with its reason
+# tests/specifications/requirement-fingerprints.json is not one of them. It
+# changes with every new or reworded rule, so owning it would put the gate back
+# on specifications/, which ADR 0015 §4 decided against.
 # The release-please manifest is left unowned (a later line with no owner), so
 # release pull requests merge on green.
 
@@ -56,4 +64,9 @@
 /Taskfile.yml                          @musher-dev/engineering
 /taskfiles/                            @musher-dev/engineering
 /.config/                              @musher-dev/engineering
+/.repo/                                @musher-dev/engineering
+/tests/checks.ts                       @musher-dev/engineering
+/tests/run.ts                          @musher-dev/engineering
+/tests/specifications/unnumbered-rules.yaml  @musher-dev/engineering
+/tools/src/conformance/exemptions.ts   @musher-dev/engineering
 /.github/release-please/manifest.json

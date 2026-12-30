@@ -12,7 +12,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { discoverFamilies, familyPaths, REPO_ROOT } from '../../tools/src/lib/layout.ts'
-import { REQUIREMENT_ID } from '../../tools/src/lib/outline.ts'
+import { REQUIREMENT_ID, REQUIREMENT_ID_PATTERN } from '../../tools/src/lib/outline.ts'
 
 type BlockKind = 'paragraph' | 'item' | 'row'
 
@@ -46,7 +46,7 @@ const FENCE = /^\s*(`{3,}|~{3,})/
 const COMMENT = /^\s*<!--.*-->\s*$/
 const DELIMITER_ROW = /^\s*\|(?:\s*:?-+:?\s*\|)+\s*$/
 const ANCHOR = /<a id="([^"]+)"><\/a>/g
-const CITED_ID = /\b[A-Z]{2,6}-[A-Z0-9]{2,12}-\d{3}\b/g
+const CITED_ID = new RegExp(String.raw`\b${REQUIREMENT_ID_PATTERN}\b`, 'g')
 /** The BCP 14 terms that oblige. SHOULD and MAY do not. */
 const OBLIGES = /\b(?:MUST|SHALL|REQUIRED)\b/
 /** The paragraph that defines the terms, which names them all and states no rule. */
