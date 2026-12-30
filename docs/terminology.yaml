@@ -225,8 +225,9 @@ terms:
     display_name: major version
     context: core
     definition: >-
-      The compatibility boundary of a family, written v<N> as a directory and
-      in specVersion, inside which validation never becomes stricter.
+      The compatibility boundary of a family, written v<N> in specVersion and
+      in the URLs it is published at, inside which validation never becomes
+      stricter.
     shortDefinition: v<N>; validation never narrows inside it.
     associated:
       - { relation: contains, term: repository.release }
@@ -245,10 +246,10 @@ terms:
     display_name: retired major
     context: core
     definition: >-
-      A major version that is tagged and recorded in the ledger but has no
-      directory in the tree, whose released bytes are still served and are
-      treated as history rather than as a candidate.
-    shortDefinition: A recorded, tagged major with no directory.
+      A major version that a newer one has replaced. It is tagged and recorded
+      in the ledger and takes no further release, and its released bytes are
+      still served and are treated as history rather than as a candidate.
+    shortDefinition: A recorded, tagged major that takes no further release.
     kind_of: [core.major-version]
     example: "v1 is a retired major once v2 lands."
     source: [ADR 0038]
