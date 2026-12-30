@@ -1,5 +1,5 @@
 /**
- * The catalog binds editors to schemas, so it names kind families only.
+ * The catalog binds editors to schemas, so it names families only.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { FixtureRepo } from '../testing/fixture.ts'
@@ -24,7 +24,7 @@ describe('buildCatalog', () => {
     expect(JSON.stringify(catalog)).not.toContain('/core/')
   })
 
-  test('points every kind family at its major-version alias', () => {
+  test('points every family at its major-version alias', () => {
     const catalog = buildCatalog() as { schemas: { url: string }[] }
     expect(catalog.schemas.length).toBeGreaterThan(0)
     for (const schema of catalog.schemas) {

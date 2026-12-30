@@ -97,7 +97,7 @@ function appendOnly(base: Ledger, head: Ledger): string[] {
 }
 
 describe('validateLedger', () => {
-  test('accepts a kind family entry and a core entry', () => {
+  test('accepts a family entry and a core entry', () => {
     expect(
       problems({
         version: 2,

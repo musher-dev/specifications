@@ -2,7 +2,7 @@
  * Check what the origin actually serves after a deploy (`task site:verify-live`,
  * docs/adr/0023 §4).
  *
- * For every tagged kind family release it GETs the pinned bundle and its
+ * For every tagged family release it GETs the pinned bundle and its
  * `.sha256` sidecar and compares them with the ledger's `bundleSha256`. For
  * every released major it GETs the alias and compares it with the newest
  * pinned bundle restamped with the alias `$id`; for an unreleased major, with

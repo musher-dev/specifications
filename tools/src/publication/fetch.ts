@@ -6,10 +6,10 @@
  * For each ledger entry whose tag exists:
  *
  *   - the tags endpoint returns a published release: not a draft, immutable;
- *   - the conventional assets are present with a digest: for a kind family
+ *   - the conventional assets are present with a digest: for a family
  *     `<family>.schema.json` and `<family>-v<X.Y.Z>.tar.gz`, for core only the
  *     archive;
- *   - a kind family's bundle digest is `sha256:<bundleSha256>`, and the bytes
+ *   - a family's bundle digest is `sha256:<bundleSha256>`, and the bytes
  *     downloaded hash to it too;
  *   - where the release published interface schemas, the archive downloaded
  *     hashes to its digest and holds them as the ledger's tree does.

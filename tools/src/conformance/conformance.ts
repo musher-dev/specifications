@@ -12,7 +12,7 @@
  * second kind runs for every case, including the ones the first kind skips,
  * because a `semantic` fixture would otherwise be checked by nothing at all.
  *
- * Two kinds of corpus live in the tree. A kind family's corpus runs through the
+ * Two kinds of corpus live in the tree. A family's corpus runs through the
  * whole pipeline against that family's bundle. The core corpus runs through the
  * parser alone, with no bundle and no dispatch on `kind` (core v2 §8.1).
  */
@@ -382,7 +382,7 @@ export function familyKey(family: { readonly name: string; readonly major: strin
 /**
  * Resolve what one family's corpus may draw on.
  *
- * Core's registry is core §7 alone: it depends on nothing. A kind family's is
+ * Core's registry is core §7 alone: it depends on nothing. A family's is
  * its own table, core's, and the table of each family its §2 "Normative
  * dependencies" table names. Blueprint lists component, which is why a
  * blueprint fixture may declare `ERR_UNKNOWN_ENDPOINT` and a listing one may
@@ -419,7 +419,7 @@ export function resolveReach(
   }
   if (bindings === null) {
     failures.add(
-      `${where} declares no normative dependencies. A kind family is built on core and ` +
+      `${where} declares no normative dependencies. A family is built on core and ` +
         'MUST list it (core v2 §1.1), or no core diagnostic code is reachable from its corpus.',
     )
     return ownOnly
@@ -441,7 +441,7 @@ export function resolveReach(
   const core = dependencies.find((d) => d.role === 'core')
   if (!bindings.dependencies.some((d) => d.family === CORE_FAMILY)) {
     failures.add(
-      `${where} does not list core among its normative dependencies. Every kind family is ` +
+      `${where} does not list core among its normative dependencies. Every family is ` +
         'built on core and MUST declare the core major version it applies (core v2 §1.1).',
     )
   }
@@ -484,7 +484,7 @@ export function resolveReach(
 /**
  * Resolve every family's reach and the global requirement index.
  *
- * Resolution problems (a kind family with no core dependency, a re-declared
+ * Resolution problems (a family with no core dependency, a re-declared
  * core code) are reported once here, not once per case.
  */
 export function loadContext(repoRoot: string, failures: Failures): Context {
@@ -1082,7 +1082,7 @@ export function runCase(
   citedRequirements: Set<string>,
   log: Log,
   /**
-   * Also hold each kind family result to core's validation result schema (core
+   * Also hold each family result to core's validation result schema (core
    * v2 §6.1 and §7). `check:conformance` asks for it; a historical replay does
    * not, so `check:compat` proves what it always has.
    */
@@ -1205,7 +1205,7 @@ export function runCase(
  * A code goes uncovered only by someone adding it to `UNCOVERED` with a reason,
  * in a diff a reviewer sees.
  *
- * For a kind family, `exercised` is its own corpus's codes, and only the
+ * For a family, `exercised` is its own corpus's codes, and only the
  * family's own additions are asked about: demanding that every family fixture
  * every code it reaches would make each one restate the envelope suite. For
  * core, `exercised` is every corpus's: core's corpus is parser-only, so its
