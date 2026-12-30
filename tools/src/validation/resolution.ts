@@ -1216,6 +1216,62 @@ export interface RecordContext extends SemanticContext {
   /** Exact release dependency manifests acquired with the pinned specifications. */
   readonly specificationDependencies: Readonly<Record<string, Readonly<Record<string, string>>>>
 }
+/**
+ * Hold the releases a record pins to what the specifications declare, and to one
+ * another. Throws when they disagree.
+ *
+ * Each major comes from a declaration, never from a version: the blueprint
+ * document's `specVersion` says its own, which the schema it validated against
+ * fixes, and a specification's §2 says that of each one it applies. A version
+ * cannot say it, because pack 3.0.0 may hold component v2 (docs/adr/0091 §2).
+ *
+ * A version can still contradict the declared major. A release of one family has
+ * the major of that family. A pack is recorded as one version for all of them,
+ * and its major is never below one it holds, because it rises with each of
+ * theirs. So a higher major is a pack's, and is allowed only where every version
+ * in the record is the same.
+ */
+export function reconcileSpecifications(
+  blueprint: Family,
+  families: readonly Family[],
+  specifications: Readonly<Record<string, string>>,
+  dependencies: RecordContext['specificationDependencies'],
+): void {
+  const oneVersion = new Set(Object.values(specifications)).size === 1
+  const canHold = (version: string, major: string): boolean => {
+    const released = `v${version.split('.')[0]}`
+    return released === major || (oneVersion && Number(released.slice(1)) > Number(major.slice(1)))
+  }
+  const majors = new Map<string, string>()
+  const visit = (name: string, major: string) => {
+    const known = majors.get(name)
+    if (known !== undefined && known !== major)
+      throw new Error('inconsistent specification dependency editions')
+    if (known !== undefined) return
+    majors.set(name, major)
+    const version = specifications[name]
+    const selected = families.find((f) => f.name === name && f.major === major)
+    if (selected === undefined || version === undefined || !canHold(version, major))
+      throw new Error('unsupported specification edition')
+    const declared = readBindings(selected)?.dependencies ?? []
+    const manifest = dependencies[name]
+    if (
+      !manifest ||
+      canonicalJson(Object.keys(manifest).sort()) !==
+        canonicalJson(declared.map((d) => d.family).sort())
+    )
+      throw new Error('specification manifest omits normative dependencies')
+    for (const dependency of declared) {
+      if (specifications[dependency.family] !== manifest[dependency.family])
+        throw new Error('inconsistent specification dependency editions')
+      visit(dependency.family, dependency.line)
+    }
+  }
+  visit(blueprint.name, blueprint.major)
+  if (Object.keys(specifications).some((name) => !majors.has(name)))
+    throw new Error('unexpected specification edition')
+}
+
 /** A generated record contains identities, never resolved input/output values. */
 export function resolutionRecord(
   blueprint: Uint8Array,
@@ -1348,32 +1404,12 @@ export function resolutionRecord(
     !sameKeys(specifications, context.specificationDependencies)
   )
     throw new Error('missing specification dependency manifests')
-  const availableFamilies = discoverFamilies(),
-    needed = new Set<string>()
-  const visit = (name: string) => {
-    if (needed.has(name)) return
-    needed.add(name)
-    const selected = availableFamilies.find(
-      (f) => f.name === name && f.major === `v${specifications[name]?.split('.')[0]}`,
-    )
-    if (!selected) throw new Error('unsupported specification edition')
-    const declared = readBindings(selected)?.dependencies ?? []
-    const manifest = context.specificationDependencies[name]
-    if (!manifest || !equal(Object.keys(manifest).sort(), declared.map((d) => d.family).sort()))
-      throw new Error('specification manifest omits normative dependencies')
-    for (const dependency of declared) {
-      const version = manifest[dependency.family]
-      if (
-        specifications[dependency.family] !== version ||
-        dependency.line !== `v${version?.split('.')[0]}`
-      )
-        throw new Error('inconsistent specification dependency editions')
-      visit(dependency.family)
-    }
-  }
-  visit('blueprint')
-  if (!equal([...needed].sort(), Object.keys(specifications).sort()))
-    throw new Error('unexpected specification edition')
+  reconcileSpecifications(
+    family,
+    discoverFamilies(),
+    specifications,
+    context.specificationDependencies,
+  )
   if (
     resolveDeployment(parsed.value, {
       ...context,
