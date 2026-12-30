@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.21.0](https://github.com/musher-dev/specifications/compare/v2.20.0...v2.21.0) (2026-12-30)
+
+
+### Additions
+
+* **agent:** add expertise, tell a running agent its position, and deprecate the profile's title ([ba31e2e](https://github.com/musher-dev/specifications/commit/ba31e2e73986afcd18d0db2e3865ba47d1d1f8dd))
+* **desk:** let a desk say its positions ([ba31e2e](https://github.com/musher-dev/specifications/commit/ba31e2e73986afcd18d0db2e3865ba47d1d1f8dd))
+
+
+### Corrections
+
+* **model:** let an engine serve all of an embedding model's input ([ba31e2e](https://github.com/musher-dev/specifications/commit/ba31e2e73986afcd18d0db2e3865ba47d1d1f8dd))
+
+
+### Specification prose
+
+* **core:** stop naming only three of the families ([ba31e2e](https://github.com/musher-dev/specifications/commit/ba31e2e73986afcd18d0db2e3865ba47d1d1f8dd))
+
 ## 2.20.0 (2026-12-30)
 
 

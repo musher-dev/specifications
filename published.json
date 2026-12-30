@@ -96,6 +96,103 @@
         "path": "specifications/families/project",
         "tree": "9bb3094f4c357ab83846a82978bc1488697c9322"
       }
+    },
+    "v2.21.0": {
+      "agent": {
+        "applies": {
+          "component": "v2",
+          "core": "v2",
+          "listing": "v2"
+        },
+        "bundleSha256": "a4c46289183f86ff9a29ad0825d6baccd7e21746dada64e7e95b9b765f4c2e33",
+        "changedIn": "2.21.0",
+        "major": "v2",
+        "path": "specifications/families/agent",
+        "tree": "e8d86acfb4eae6ca3f205bcffa0b09d6f8efc438"
+      },
+      "blueprint": {
+        "applies": {
+          "component": "v2",
+          "core": "v2"
+        },
+        "bundleSha256": "c840e02828fffeb2087d5e252a1e9e3c583bb0cf0a9c21b165752304e9e17baf",
+        "changedIn": "2.20.0",
+        "major": "v2",
+        "path": "specifications/families/blueprint",
+        "tree": "b379948ae74e0054a88608d2b118f39f3029114a"
+      },
+      "component": {
+        "applies": {
+          "core": "v2"
+        },
+        "bundleSha256": "8877fb457bd089c8a7145d7353668eebf4a6c849b2808757c3981ba6baa06ab2",
+        "changedIn": "2.20.0",
+        "major": "v2",
+        "path": "specifications/families/component",
+        "tree": "c2840c316748be47b5acb50075c9adef8d41cc83"
+      },
+      "computer-template": {
+        "applies": {
+          "component": "v2",
+          "core": "v2"
+        },
+        "bundleSha256": "8b660637eac507a04d0d531097f356a7e70f09c89a00fecbf2c1d0a8a520f75a",
+        "changedIn": "2.20.0",
+        "major": "v2",
+        "path": "specifications/families/computer-template",
+        "tree": "8dd7626410b3a41722d04f9dcb67cc0997a2df25"
+      },
+      "core": {
+        "bundleSha256": null,
+        "changedIn": "2.21.0",
+        "major": "v2",
+        "path": "specifications/core",
+        "tree": "29484315b88e6d5f7f5810fa8060e49e3d37f77f"
+      },
+      "desk": {
+        "applies": {
+          "agent": "v2",
+          "core": "v2",
+          "listing": "v2"
+        },
+        "bundleSha256": "5bafc202458d3f7062e02b62e3e8ae8aa41281428cdf58754ee66cb85b75f74d",
+        "changedIn": "2.21.0",
+        "major": "v2",
+        "path": "specifications/families/desk",
+        "tree": "b95f37601e5ce800f2a11355899c5d392406d739"
+      },
+      "listing": {
+        "applies": {
+          "core": "v2"
+        },
+        "bundleSha256": "a6666b3fdeeb870722e74d3cc465f248448fb9437c787893ebe60fc45b2b429e",
+        "changedIn": "2.20.0",
+        "major": "v2",
+        "path": "specifications/families/listing",
+        "tree": "5e84f07e861510b6c5692e89cba37ba81de94406"
+      },
+      "model": {
+        "applies": {
+          "core": "v2",
+          "listing": "v2"
+        },
+        "bundleSha256": "aea311befb83924d54aca56d4b141ca75a20b3e2f5ba1a12e4670984f2b72e0c",
+        "changedIn": "2.21.0",
+        "major": "v2",
+        "path": "specifications/families/model",
+        "tree": "be94a06bd9b0cf6bf96cc87190624a00ce49a06a"
+      },
+      "project": {
+        "applies": {
+          "component": "v2",
+          "core": "v2"
+        },
+        "bundleSha256": "78d7e3fc50abf8ea9bc306b62bc1227a4e8de652147da139cfc76d3ab33e6bc6",
+        "changedIn": "2.20.0",
+        "major": "v2",
+        "path": "specifications/families/project",
+        "tree": "9bb3094f4c357ab83846a82978bc1488697c9322"
+      }
     }
   },
   "releases": {
