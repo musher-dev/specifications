@@ -23,9 +23,9 @@ the one family that is not a kind family, as
 | [project](project/spec.md) | `PROJECT` | [`PROJ-*`](project/README.md#requirement-ids) | A project config, `.musher/config.yaml`: what marks a directory as a Musher project, its slug, and where its images are pushed. | [README](project/README.md) | [project v2](https://specifications.musher.dev/reference/project/v2/spec/) |
 | [computer-template](computer-template/spec.md) | `COMPUTER_TEMPLATE` | [`COMPUTER-*`](computer-template/README.md#requirement-ids) | A computer template: the image or dev container that computers agents work on are built from, and the size they need. | [README](computer-template/README.md) | [computer-template v2](https://specifications.musher.dev/reference/computer-template/v2/spec/) |
 
-Families version independently. Each major version is a directory, `v<MAJOR>`,
-and the exact releases within it are git tags of the form
-`<family>/v<MAJOR>.<MINOR>.<PATCH>`. Each requirement ID prefix above links to
+Families version independently, and each release is a git tag of the form
+`<family>/v<MAJOR>.<MINOR>.<PATCH>`. A family's directory holds its current
+major version alone ([Anatomy of a family](#anatomy)). Each requirement ID prefix above links to
 the family's table of its full prefixes.
 
 v2 is the current major of every family. Core, component, blueprint and listing

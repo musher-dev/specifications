@@ -13,7 +13,7 @@ and media sit beside it, and carry the slug it states.
 
 | Major | Specification | Examples | Released? |
 |---|---|---|---|
-| `v2` | [`v2/spec.md`](spec.md) | [`v2/examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/project%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
+| `v2` | [`spec.md`](spec.md) | [`examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/project%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
 
 The family starts at v2 and has no v1: documents declare `specVersion: v2`, as
 every other family's do
@@ -60,4 +60,4 @@ Every ID, the clause stating it, and the cases pinning it:
 
 Which one to use, and how to bind it, is in
 [Using the schemas](../../docs/using-schemas.md). The schema is authored in
-[`v2/schemas/src/`](schemas/src/) and built with `task bundle`.
+[`schemas/src/`](schemas/src/) and built with `task bundle`.

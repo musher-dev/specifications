@@ -24,7 +24,7 @@ but real:
   and a network dependency. CI rejects these; report any that reach a release.
 - **A schema that accepts a document the specification forbids**, where the gap
   has a security consequence, for example accepting a path that escapes the
-  project root, or an unpinned image reference.
+  item root, or a computer template whose image has no digest.
 - **Supply chain integrity**: a mismatch between a release asset, the digest
   GitHub records for it, the `bundleSha256` in `published.json`, the bytes
   served at its pinned URL, and its SLSA provenance attestation.

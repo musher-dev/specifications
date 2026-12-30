@@ -1,10 +1,10 @@
 # Agent specification
 
 An agent document describes one agent: a durable actor that works for an
-organization, either as an extension of its sponsor or as itself. It says who the agent is, what it is
-responsible for, where it sits in the organization, where it is reached, which
-accounts, grants and credential slots it should have, what it is built from and
-what it runs on. It carries no credential value, no person's identifier and no
+organization, either as an extension of its sponsor or as itself. It says who
+the agent is, what it is responsible for, where it sits in the organization,
+where it is reached, which accounts, grants and credential slots it should have,
+what it is built from and what it runs on. It carries no credential value, no person's identifier and no
 state the platform provisions, grants or observes.
 
 An agent document is an [item document](../core/spec.md#item-directory),
@@ -14,7 +14,7 @@ An agent document is an [item document](../core/spec.md#item-directory),
 
 | Major | Specification | Examples | Released? |
 |---|---|---|---|
-| `v2` | [`v2/spec.md`](spec.md) | [`v2/examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/agent%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
+| `v2` | [`spec.md`](spec.md) | [`examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/agent%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
 
 The family starts at v2 and has no v1: documents declare `specVersion: v2`, as
 every other family's do
@@ -80,6 +80,6 @@ Every ID, the clause stating it, and the cases pinning it:
 
 Which one to use, and how to bind it, is in
 [Using the schemas](../../docs/using-schemas.md). The schema is authored in
-[`v2/schemas/src/`](schemas/src/) and built with `task bundle`. The agent
+[`schemas/src/`](schemas/src/) and built with `task bundle`. The agent
 context, the agent briefing and the computer each have a schema in
-[`v2/interfaces/`](interfaces/).
+[`interfaces/`](interfaces/).

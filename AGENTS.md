@@ -42,9 +42,9 @@ The CLI, the platform API and every SDK implement what is defined here.
    pre-publication window. That window drops the new major and the migration
    note, but not maintainer approval or the breaking-change declaration.
    `git tag -l '<family>/*'` decides which case applies, and `task check:compat`
-   guards every released version that has a directory on `main`. A
-   [retired major](docs/publication.md#retired-majors) has none and takes no
-   further release.
+   guards every released version of the major each family holds on `main`. A
+   [retired major](docs/publication.md#retired-majors) is not on `main` and takes
+   no further release.
 6. **Released bytes never change.** `published.json`, the
    [ledger](docs/publication.md#the-ledger) (version 2), is append-only. The
    release pull request writes it through `task release:record`. That nobody

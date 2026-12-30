@@ -15,8 +15,8 @@ contracts** and nothing else.
 
 **Out of scope**
 
-- Internal persistence or desired-state schemas → `musher-dev/platform`
-- API request/response and OpenAPI documents → `musher-dev/platform`
+- Internal persistence or desired-state schemas, API request and response
+  shapes, and OpenAPI documents → the platform's own repositories
 - Generated language bindings (Go structs, TypeScript types, Rust traits) →
   the respective SDK and implementation repositories
 - Executable binaries, reference validators, and WebAssembly modules (see
@@ -187,11 +187,9 @@ Released versions are **immutable**. Tag deletion and update are blocked by the
 organization's `release-tags` ruleset, a published release's assets cannot
 change, and `published.json` is append-only: a rewritten tag, a changed asset,
 or an edited entry fails verification and stops the deploy rather than silently
-altering a URL documented as permanent. A flawed release is corrected by publishing a
-superseding patch, and the flawed version is marked with `deprecated: true`.
-HTTP `Deprecation` and `Sunset` headers pointing at the migration guide are
-planned, not generated yet
-([ADR 0012](adr/0012-cloudflare-pages-publication.md), follow-up 1).
+altering a URL documented as permanent. A flawed release is corrected by
+publishing a superseding patch
+([When a release is wrong](publication.md#when-a-release-is-wrong)).
 
 [ADR 0006](adr/0006-publication-from-tags.md) sets out why the ledger
 exists, and [ADR 0023](adr/0023-published-bytes-are-immutable-release-assets.md)
@@ -199,22 +197,21 @@ makes released bytes immutable release assets.
 
 ## Deprecation and retirement
 
-1. **Deprecate**: the field or version is annotated `deprecated: true`. Editors
-   and the CLI surface a warning. It keeps working.
-2. **Sunset**: a removal date is published, planned to be carried by a
-   `Sunset` header that is not generated yet (ADR 0012 follow-up 1). Minimum six
-   months from deprecation.
-3. **Retire**: removal happens only in a new major version. Migration rules
-   ship alongside it. A whole major may itself
-   [retire](publication.md#retired-majors) once a newer one supersedes it.
+1. **Deprecate a field.** `spec.md` says so and names what to use instead, and
+   the schema marks the field `deprecated: true`, which an editor can show. The
+   field keeps its meaning for the rest of the major version.
+2. **Remove it in a new major version**, whose `spec.md` says how to migrate.
+3. **Retire the old major** once the new one replaces it. Everything it
+   published [stays available](publication.md#retired-majors), so nothing needs
+   a removal date.
 
 ## Binary policy
 
 This repository publishes **data artifacts only**: JSON Schema documents,
-Markdown prose, and conformance fixture archives.
+Markdown prose, registries, examples and conformance fixtures.
 
 The generated pages at `https://specifications.musher.dev/` (the index pages and the
-`/reference/` tree) are a rendering of those artifacts rather than a fourth
+`/reference/` tree) are a rendering of those artifacts rather than another
 kind. They are informative, they are regenerated on every deploy, and no release
 archive carries them: a tagged release ships the Markdown, never the HTML. See
 [ADR 0017](adr/0017-generated-field-reference.md).

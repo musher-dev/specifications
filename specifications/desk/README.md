@@ -18,7 +18,7 @@ A desk document is an [item document](../core/spec.md#item-directory),
 
 | Major | Specification | Examples | Released? |
 |---|---|---|---|
-| `v2` | [`v2/spec.md`](spec.md) | [`v2/examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/desk%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
+| `v2` | [`spec.md`](spec.md) | [`examples/`](examples/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/desk%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
 
 The family starts at v2 and has no v1: documents declare `specVersion: v2`, as
 every other family's do
@@ -38,15 +38,15 @@ every other family's do
    [§7 Access requirements](spec.md#access-requirements)
 6. [§8 Readiness](spec.md#readiness) and
    [§12 Security considerations](spec.md#security)
-
 7. [§13 The worklist](spec.md#worklist), its schema
-   [`v2/interfaces/desk-work.schema.json`](interfaces/desk-work.schema.json) and
+   [`interfaces/desk-work.schema.json`](interfaces/desk-work.schema.json) and
    its [cases](../../docs/conformance.md#worklist-cases), to keep or show the work
    at a desk
 
 An implementation implements every section of this specification and of each
 specification it builds on, together with the external specifications they
-cite. A program that only validates desk documents leaves out §13. The list above is where to begin, not what to implement.
+cite. A program that only validates desk documents leaves out §13. The list
+above is where to begin, not what to implement.
 
 ## Builds on
 
@@ -60,6 +60,7 @@ name). The authoritative list is the "Normative dependencies" table in
 | Prefix | Covers | Section |
 |---|---|---|
 | `DESK-CHARTER` | The charter written out fits the agent charter's bound | [§5.1](spec.md#written-out) |
+| `DESK-CHANNEL` | How many channels a desk names, and their links | [§5.2](spec.md#channels) |
 | `DESK-ITEM` | What a work item holds, and the changes it admits | [§13.2](spec.md#work-actions) |
 | `DESK-LIST` | The worklist's order, and how a change to it is accepted or refused | [§13.3](spec.md#worklist-order) |
 | `DESK-WORK` | The keys and the count of kinds of work | [§6](spec.md#kinds-of-work) |
@@ -77,4 +78,4 @@ Every ID, the clause stating it, and the cases pinning it:
 
 Which one to use, and how to bind it, is in
 [Using the schemas](../../docs/using-schemas.md). The schema is authored in
-[`v2/schemas/src/`](schemas/src/) and built with `task bundle`.
+[`schemas/src/`](schemas/src/) and built with `task bundle`.

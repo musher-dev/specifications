@@ -11,9 +11,9 @@ Core **defines no kind** and **ships no document schema**: each
 [kind family](../README.md#kind-family) applies it, as
 [How the families relate](../README.md#how-the-families-relate) explains. Its
 own executable form is a parser-phase conformance corpus. From 2.1.0 a core
-release also delivers data interfaces: [`v2/registry/`](registry/), the
+release also delivers data interfaces: [`registry/`](registry/), the
 requirement IDs, diagnostic codes, ordered lists and term records as JSON, and
-[`v2/interfaces/`](interfaces/), the schemas of the validation result and
+[`interfaces/`](interfaces/), the schemas of the validation result and
 of the registries
 ([ADR 0043](../../docs/adr/0043-registries-are-released-data-interfaces.md)).
 
@@ -21,10 +21,10 @@ of the registries
 
 | Major | Specification | Corpus | Released? |
 |---|---|---|---|
-| `v2` | [`v2/spec.md`](spec.md) | [`v2/conformance/`](conformance/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/core%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
+| `v2` | [`spec.md`](spec.md) | [`conformance/`](conformance/) | Released from [`2.0.0`](https://github.com/musher-dev/specifications/releases/tag/core%2Fv2.0.0). Every release is in [`published.json`](../../published.json) ([how to tell](../../docs/publication.md#draft-or-released)) |
 | `v1` | Retired. Its released bytes are kept in its tagged release archives and recorded in [`published.json`](../../published.json) | Retired | Released from [`1.0.0`](https://github.com/musher-dev/specifications/releases/tag/core%2Fv1.0.0); superseded by v2 |
 
-v1 is a retired major version: it is tagged and recorded, but has no directory
+v1 is a retired major version: it is tagged and recorded, but is not
 on the main branch and receives no further release. v2 supersedes it, and
 [§1.4 Migration from v1](spec.md#migration) lists every name core v2 changed.
 

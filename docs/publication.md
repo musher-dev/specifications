@@ -342,9 +342,7 @@ Open CORS means a browser-based validator can fetch a schema directly, and an
 alias is revalidated within five minutes of a release. Cloudflare Pages applies
 every matching rule and comma-joins duplicate header names, so no two rules may
 set the same header on one path. The build fails if two do, and it also fails at
-ninety rules, below Pages' limit of one hundred. `Deprecation` and `Sunset`
-headers are not generated yet
-([ADR 0012](adr/0012-cloudflare-pages-publication.md), follow-up 1).
+ninety rules, below Pages' limit of one hundred.
 
 The reasoning is in [ADR 0012 §2](adr/0012-cloudflare-pages-publication.md) and
 [ADR 0017 §4](adr/0017-generated-field-reference.md).
@@ -506,15 +504,13 @@ cannot see a `BEGIN_COMMIT_OVERRIDE` block. The rule that follows from that is i
 ## When a release is wrong
 
 A release is never overwritten. Its tag cannot be moved or deleted, its assets
-cannot change, and its ledger entry cannot be edited. Correct it forward:
+cannot change, and its ledger entry cannot be edited. Correct it forward: fix the
+defect on `main` with a `fix` commit whose subject names it, and release the
+patch through the normal flow. The family's changelog then says what was wrong
+and which version corrects it.
 
-1. **Supersede.** Fix the defect on `main` with a `fix` commit, and release the
-   patch through the normal flow.
-2. **Deprecate.** Mark the flawed version as
-   [Governance → Deprecation and retirement](governance.md#deprecation-and-retirement)
-   describes, and point at the superseding version.
-
-There is no `withdrawn` state, so a published version keeps serving
+Nothing marks the flawed version itself, and there is no `withdrawn` state, so
+it keeps serving
 ([ADR 0023](adr/0023-published-bytes-are-immutable-release-assets.md),
 follow-up 1).
 

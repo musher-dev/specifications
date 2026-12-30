@@ -30,7 +30,7 @@ tool, as the Script column of the tables below shows.
 - **`conformance/`**: the conformance runner, its behavioural cases
   (`behavior.ts`, with `connection-lifecycle.ts`, the synthetic store the
   connection cases observe, and `worklist.ts`, the desk worklist the worklist
-  cases change).
+  cases change), and `exemptions.ts`, every exemption a check allows, with why.
 - **`publication/`**: the ledger, recording and staging a release, verifying
   releases offline and against GitHub, the core and dependency gates, the change
   report, the catalog, and the site assembler.
