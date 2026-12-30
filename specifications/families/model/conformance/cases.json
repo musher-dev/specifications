@@ -416,6 +416,11 @@
       "id": "semantic-010-capabilities-without-parsers",
       "phase": "semantic",
       "path": "semantic/010-capabilities-without-parsers"
+    },
+    {
+      "id": "semantic-011-embedding-engine-at-the-input-limit",
+      "phase": "semantic",
+      "path": "semantic/011-embedding-engine-at-the-input-limit"
     }
   ]
 }
