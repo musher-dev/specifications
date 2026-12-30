@@ -543,6 +543,16 @@ jobs:
         working-directory: tools
         run: bun install --frozen-lockfile
 
+      # What Validate last cached on main. Without it each of these jobs downloads
+      # every release there is, at the same moment, and GitHub refuses some of the
+      # requests with a 403. site:fetch holds each file to the ledger before using it.
+      - name: Restore the verified releases
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .cache/releases
+          key: releases-${{ hashFiles('published.json') }}
+          restore-keys: releases-
+
       # contracts:bundle (release:stage) refuses unless the tag's ledger entry
       # equals main's, its tree equals `<tag>:<path>`, the core gate holds at the
       # tag, and a fresh pinned build hashes to the recorded bundleSha256. Asset
