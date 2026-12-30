@@ -17,7 +17,7 @@ import { readLedger, serializeLedger } from '../publication/ledger.ts'
 import { record } from '../publication/record.ts'
 import { parseReleaseTag } from '../publication/releases.ts'
 import { stageRelease } from '../publication/stage.ts'
-import { FixtureRepo } from './fixture.ts'
+import { FixtureRepo, PRESENT_LAYOUT } from './fixture.ts'
 import { FakeReleaseSource } from './release-source.ts'
 
 const CORE = familyPaths(CORE_FAMILY, 'v1')
@@ -63,8 +63,8 @@ export class Pipeline {
     this.fx.commit(`chore(release): release ${tag}`)
     this.fx.tag(tag)
     if (!this.nested) return
-    this.fx.flattenFamilies()
-    this.fx.commit('refactor(repo): move each family up from under its major version')
+    this.fx.layOut(PRESENT_LAYOUT)
+    this.fx.commit('refactor(repo): move each family from under its major version')
   }
 
   /**
@@ -74,14 +74,14 @@ export class Pipeline {
   nested = false
 
   private nestRecorded(tag: string): void {
-    this.fx.nestFamilies()
+    this.fx.layOut('major')
     this.fx.commit(`refactor(repo): lay ${tag} out as its day did`)
     const ledger = readLedger(this.fx.root)
     const entry = ledger.releases[tag]
     const { family, major } = parseReleaseTag(tag) ?? {}
     if (entry === undefined || family === undefined || major === undefined)
       throw new Error(`${tag} was not recorded`)
-    const path = `${familyPaths(family, major).dir}/${major}`
+    const path = this.fx.paths(family, major).dir
     this.fx.writeFile(
       LEDGER_FILE,
       serializeLedger({
@@ -134,7 +134,7 @@ export class Pipeline {
     } = {},
   ): string {
     if (!this.fx.hasTag(`${CORE_FAMILY}/v*`)) this.releaseCore('1.0.0')
-    const paths = familyPaths(family, major)
+    const paths = this.fx.paths(family, major)
     if (options.skeleton !== false) this.fx.writeFamilySkeleton(family, major)
     if (options.prose !== undefined || !this.fx.hasBindings(paths.spec)) {
       // Keep prose a test already wrote; add the §2 the core gate reads.
@@ -143,7 +143,7 @@ export class Pipeline {
       this.fx.writeSpec(family, major, this.fx.kindSpec(family, options.prose ?? existing))
     }
     this.fx.writeSources(family, major, doc)
-    this.fx.setManifestVersion(paths.manifestKey, version)
+    this.fx.setManifestVersion(paths.dir, version)
     this.fx.commit(`feat(${family}): ${family} ${version}`)
     const tag = `${family}/v${version}`
     this.recordAndTag(tag)

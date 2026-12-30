@@ -7,6 +7,7 @@ import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  conformanceFormatFile,
   discoverFamilies,
   PROSE_CONFIG_FILE,
   REPO_ROOT,
@@ -43,6 +44,12 @@ describe('vale.ini', () => {
       expect(setting(CONFIG, spec, 'Google.ExcessiveClaims')).toBe('NO')
     })
   }
+
+  test('styles the fixture format', () => {
+    expect(setting(CONFIG, conformanceFormatFile(), 'BasedOnStyles')).toContain(
+      'MusherSpecifications',
+    )
+  })
 
   test('styles no decision record, and finds nothing for a path no glob matches', () => {
     expect(existsSync(join(REPO_ROOT, 'docs/adr/README.md'))).toBe(true)

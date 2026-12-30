@@ -114,8 +114,8 @@ export function record(repoRoot: string): RecordResult {
 
     let entry: LedgerEntry
     if (isCore(family)) {
-      if (listTreeFiles(repoRoot, 'HEAD', releaseDirPaths(key).src).length > 0) {
-        failures.add(`${tag}: core publishes no schema, but ${releaseDirPaths(key).src} exists`)
+      if (listTreeFiles(repoRoot, 'HEAD', releaseDirPaths(key).schemas).length > 0) {
+        failures.add(`${tag}: core publishes no schema, but ${releaseDirPaths(key).schemas} exists`)
         continue
       }
       entry = { path: key, tree, bundleSha256: null }

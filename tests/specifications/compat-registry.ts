@@ -468,7 +468,7 @@ export function compareFamily(
 ): number {
   const { release, entry } = recorded
   const released = releaseDirPaths(entry.path)
-  const working = releaseDirPaths(familyPaths(family.name, family.major).dir)
+  const working = releaseDirPaths(familyPaths(family.name, family.major, repoRoot).dir)
   let compared = 0
   for (const part of COMPARED_PARTS) {
     if (!hasPart(release.family, release.major, part)) continue
@@ -531,7 +531,7 @@ export function checkProseKept(
   failures: Failures,
 ): void {
   const { release, entry } = recorded
-  const working = familyPaths(family.name, family.major).dir
+  const working = familyPaths(family.name, family.major, repoRoot).dir
   const released = releaseDirPaths(entry.path)
   for (const file of [
     ...listTreeFiles(repoRoot, release.tag, released.spec),

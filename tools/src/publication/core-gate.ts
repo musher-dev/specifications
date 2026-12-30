@@ -188,7 +188,7 @@ export function coreCommitsBetween(
   const types = options.types ?? releasableTypes(repoRoot)
   // The README is in no release, so a commit to it alone leaves nothing to release.
   const { dir, readme } = familyPaths(CORE_FAMILY, options.line)
-  return logRange(repoRoot, from, to, dir, [readme]).map((commit) => ({
+  return logRange(repoRoot, from, to, [dir], [readme]).map((commit) => ({
     ...commit,
     class: classifyCommit(commit.subject, commit.body, types),
   }))
@@ -405,7 +405,9 @@ export function assertCoreGateTaggedContent(
         `and the release: ${describe(releasable)}.`,
     )
   }
-  const specPath = releaseDirPaths(path ?? familyPaths(release.family, release.major).dir).spec
+  const specPath = releaseDirPaths(
+    path ?? familyPaths(release.family, release.major, repoRoot).dir,
+  ).spec
   const spec = readBlobAtRef(repoRoot, familyTag, specPath)
   if (spec === null) {
     failures.add(`${familyTag}: ${specPath} does not exist at that tag`)

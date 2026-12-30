@@ -12,7 +12,7 @@
  *     tooling, carries `examples/`, and the pinned bundle it builds at the tag
  *     hashes to `bundleSha256`, a determinism assertion, since `record` hashed
  *     the same tree;
- *   - core records `bundleSha256: null` and carries no `schemas/src`.
+ *   - core records `bundleSha256: null` and carries no `schemas/`.
  *
  * A kind family stages `<family>.schema.json` and `<family>-v<X.Y.Z>.tar.gz`.
  * The archive's root `<family>-v<major>/` holds the bundle, `spec.md`,
@@ -63,9 +63,9 @@ import {
 } from '../lib/git.ts'
 import {
   CONFORMANCE_FORMAT_ARCHIVE_PATH,
-  CONFORMANCE_FORMAT_FILE,
   CORE_FAMILY,
   canonicalJson,
+  conformanceFormatFile,
   Failures,
   type FamilyPart,
   failCli,
@@ -413,8 +413,10 @@ export function stageRelease(
       if (entry.bundleSha256 !== null) {
         throw new StageError(`${tag}: core publishes no schema, so bundleSha256 must be null`)
       }
-      if (listTreeFiles(repoRoot, tag, dir.src).length > 0) {
-        throw new StageError(`${tag}: core publishes no schema, but ${dir.src} exists at the tag`)
+      if (listTreeFiles(repoRoot, tag, dir.schemas).length > 0) {
+        throw new StageError(
+          `${tag}: core publishes no schema, but ${dir.schemas} exists at the tag`,
+        )
       }
       writeMember(join(root, SPECIFICATION_RECORD_ARCHIVE_PATH), canonicalJson({ tag, commit }))
       copyDataParts(repoRoot, tag, release, entry.path, root)
@@ -485,7 +487,7 @@ export function stageRelease(
         requireProse(
           repoRoot,
           dependency,
-          CONFORMANCE_FORMAT_FILE,
+          conformanceFormatFile(repoRoot, dependency.tag),
           join(root, family, 'conformance', 'README.md'),
         )
         extractTree(repoRoot, dependency.tag, paths.examples, join(root, family, 'examples'))
@@ -540,7 +542,7 @@ export function stageRelease(
     requireProse(
       repoRoot,
       { tag, entry },
-      CONFORMANCE_FORMAT_FILE,
+      conformanceFormatFile(repoRoot, tag),
       join(root, ...CONFORMANCE_FORMAT_ARCHIVE_PATH.split('/')),
     )
     requireFile(repoRoot, tag, LICENSE_FILE, join(root, LICENSE_FILE))

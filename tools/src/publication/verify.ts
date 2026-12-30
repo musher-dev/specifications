@@ -128,7 +128,7 @@ export function verifyPublications(
       )
       continue
     }
-    const expectedDir = familyPaths(release.family, release.major).dir
+    const expectedDir = familyPaths(release.family, release.major, repoRoot).dir
     if (entry.path !== expectedDir) {
       failures.add(
         `${tag}: pending at ${entry.path}, but this tooling builds it from ${expectedDir}`,
@@ -151,9 +151,9 @@ export function verifyPublications(
       warnings.push(`${tag}: ${entry.path} has uncommitted changes; verified the working tree`)
     }
     if (isCore(release.family)) {
-      if (existsSync(inRepo(repoRoot, releaseDirPaths(entry.path).src))) {
+      if (existsSync(inRepo(repoRoot, releaseDirPaths(entry.path).schemas))) {
         failures.add(
-          `${tag}: core publishes no schema, but ${releaseDirPaths(entry.path).src} exists`,
+          `${tag}: core publishes no schema, but ${releaseDirPaths(entry.path).schemas} exists`,
         )
       }
       continue

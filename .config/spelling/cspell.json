@@ -43,8 +43,8 @@
     "published.json",
     // Conformance vectors are chosen for their bytes, including deliberate
     // misspellings and malformed input. Correcting them would destroy the test.
-    "specifications/*/conformance/**/case.yaml",
-    "specifications/*/conformance/**/tree/**"
+    "specifications/**/conformance/**/case.yaml",
+    "specifications/**/conformance/**/tree/**"
   ],
   "ignoreRegExpList": [
     "/\\b[0-9a-f]{7,64}\\b/",

@@ -34,7 +34,7 @@ const SEEDED_AFFIX = /^Seed|Request$/
 /**
  * Lint every family's authored modules into `failures`.
  *
- * A family with no `schemas/src` is skipped without a word: core has none by
+ * A family with no authored schema is skipped without a word: core has none by
  * design, and a kind family that has not authored one yet has nothing to lint.
  * Core carrying a `schemas/` at all is the one failure such a family can raise.
  */
@@ -66,7 +66,7 @@ export function lintFamilies(
     if (!hasRoot) {
       failures.add(
         `${family.name}/${family.major}: no entry-point module; expected ` +
-          `${familyPaths(family.name, family.major).src}/${family.name}.schema.json`,
+          `${familyPaths(family.name, family.major, family.repoRoot).src}/${family.name}.schema.json`,
       )
     }
 
@@ -150,7 +150,7 @@ export function checkMajor(
   manifest: { readonly [dir: string]: string },
   failures: Failures,
 ): void {
-  const paths = familyPaths(family.name, family.major)
+  const paths = familyPaths(family.name, family.major, family.repoRoot)
   const version = manifest[paths.manifestKey]
   if (version === undefined || version === UNRELEASED_VERSION) return
   if (Number(version.split('.')[0]) > Number(family.major.slice(1))) {
@@ -176,9 +176,9 @@ export function checkMajor(
 export function checkCoreHasNoSchema(family: Family, failures: Failures): void {
   if (!existsSync(family.schemasDir)) return
   failures.add(
-    `${familyPaths(family.name, family.major).schemas}: core ships no document schema, ADR 0022. ` +
+    `${familyPaths(family.name, family.major, family.repoRoot).schemas}: core ships no document schema, ADR 0022. ` +
       "The envelope is expressed by each kind family's root schema, and core's interface " +
-      `schemas belong in ${familyPaths(family.name, family.major).interfaces}/.`,
+      `schemas belong in ${familyPaths(family.name, family.major, family.repoRoot).interfaces}/.`,
   )
 }
 
@@ -195,7 +195,7 @@ export function lintInterfaces(
   failures: Failures,
 ): number {
   const files = interfaceSchemaFiles(family)
-  const { interfaces } = familyPaths(family.name, family.major)
+  const { interfaces } = familyPaths(family.name, family.major, family.repoRoot)
   for (const path of files) {
     const rel = relativeToRepo(path)
     if (!MODULE_NAME.test(path.split('/').pop() ?? '')) {

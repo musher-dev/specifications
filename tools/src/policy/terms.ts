@@ -518,7 +518,7 @@ export function protocolIdentifiers(record: Json, family: string, file: string):
 export function collectIdentifiers(repoRoot: string = REPO_ROOT): FoundIdentifier[] {
   const found: FoundIdentifier[] = []
   for (const family of currentFamilies(repoRoot)) {
-    const paths = familyPaths(family.name, family.major)
+    const paths = familyPaths(family.name, family.major, repoRoot)
     for (const module of sourceModules(family)) {
       const file = `${paths.src}/${module.slice(family.srcDir.length + 1)}`
       found.push(...schemaIdentifiers(readJson(module), family.name, file))
@@ -692,7 +692,7 @@ export function collectDefinedTerms(repoRoot: string = REPO_ROOT): DefinedTerm[]
         readFileSync(family.specPath, 'utf8'),
         family.name,
         family.major,
-        familyPaths(family.name, family.major).spec,
+        familyPaths(family.name, family.major, repoRoot).spec,
       ),
     )
   }

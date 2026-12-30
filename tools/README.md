@@ -117,6 +117,8 @@ tasks fit together in a release is in [Publication](../docs/publication.md).
 
 `src/lib/layout.ts` is the only place a repository path is spelled. Every other
 script asks it where a family's prose, schema sources, examples and corpus live.
+It finds each family where the tree, or a ref, keeps it, and refuses one kept in
+two places: released tags hold the layouts of their day.
 A guard test in `src/lib/layout.test.ts` fails the suite when a line of code in
 any other module outside `testing/` quotes a string beginning `specifications/`
 or `conformance/`, assembles a path from `'schemas', 'dist'` or

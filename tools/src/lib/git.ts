@@ -463,7 +463,7 @@ export function logRange(
   repoRoot: string,
   from: string,
   to: string,
-  path: string,
+  paths: readonly string[],
   without: readonly string[] = [],
 ): LogEntry[] {
   assertCommit(repoRoot, from)
@@ -474,11 +474,13 @@ export function logRange(
     '--format=%H%x00%s%x00%b%x1e',
     `${from}..${to}`,
     '--',
-    path,
+    ...paths,
     ...without.map((excluded) => `:(exclude)${excluded}`),
   ])
   if (status !== 0) {
-    throw new Error(`git log ${from}..${to} -- ${path} failed (${status}): ${stderr.trim()}`)
+    throw new Error(
+      `git log ${from}..${to} -- ${paths.join(' ')} failed (${status}): ${stderr.trim()}`,
+    )
   }
   const entries: LogEntry[] = []
   for (const record of stdout.toString('utf8').split('\x1e')) {

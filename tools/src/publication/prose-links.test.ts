@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { CONFORMANCE_FORMAT_FILE, familyPaths, SPECIFICATIONS_ROOT } from '../lib/layout.ts'
+import { dirname } from 'node:path'
+import { conformanceFormatFile, familyPaths, repoLink, SPECIFICATIONS_ROOT } from '../lib/layout.ts'
 import {
   linkTargets,
   releasedText,
@@ -28,7 +29,8 @@ describe('releasedText', () => {
   })
 
   test('links any other file to GitHub at the tag', () => {
-    expect(released('[ADR](../../docs/adr/0045-x.md) and [corpus](conformance/)')).toBe(
+    const adr = repoLink(dirname(COMPONENT.spec), 'docs/adr/0045-x.md')
+    expect(released(`[ADR](${adr}) and [corpus](conformance/)`)).toBe(
       `[ADR](${BLOB}/component/v2.1.0/docs/adr/0045-x.md) and ` +
         `[corpus](${BLOB}/component/v2.1.0/${COMPONENT.conformance})`,
     )
@@ -41,8 +43,9 @@ describe('releasedText', () => {
   })
 
   test('resolves from the directory the text was written in', () => {
-    const text = `[core](../${CORE.spec}#phases)`
-    expect(releasedText(text, { ...source, file: CONFORMANCE_FORMAT_FILE })).toBe(
+    const file = conformanceFormatFile()
+    const text = `[core](${repoLink(dirname(file), CORE.spec)}#phases)`
+    expect(releasedText(text, { ...source, file })).toBe(
       `[core](${SITE}/reference/core/v2.3.0/spec/#phases)`,
     )
   })

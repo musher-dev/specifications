@@ -232,14 +232,14 @@ describe('reportFamily across a change of layout', () => {
     fx.writeCoreSkeleton('v1')
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
     fx.writeSpec('component', 'v1', BINDINGS)
-    fx.nestFamilies()
-    fx.commit('feat: under v1/')
-    fx.tag('nested')
-    fx.flattenFamilies()
-    fx.commit('refactor(repo): with no v1/')
-    fx.tag('flat')
+    const layouts = ['major', 'flat', 'families'] as const
+    for (const layout of layouts) {
+      fx.layOut(layout)
+      fx.commit(`refactor(repo): ${layout}`)
+      fx.tag(layout)
+    }
     for (const family of discoverFamilies(fx.root))
-      for (const base of ['nested', 'flat']) {
+      for (const base of layouts) {
         const { lines, before, after } = reportFamily(family, base, fx.root)
         expect(lines).toEqual([])
         expect(before).toBe(after)

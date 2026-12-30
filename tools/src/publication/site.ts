@@ -55,7 +55,6 @@ import {
   requireFileAtRef,
   requireTreeAtRef,
   SITE_DIR,
-  SPECIFICATIONS_ROOT,
 } from '../lib/layout.ts'
 import { escapeHtml, link, page, siteUrl } from '../render/html.ts'
 import { type ProseContext, readOutline, renderProse } from '../render/prose.ts'
@@ -356,7 +355,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
   ]) {
     if (name === RESERVED_PATH) {
       throw new Error(
-        `${SPECIFICATIONS_ROOT}/${RESERVED_PATH}/ would publish under /${RESERVED_PATH}/, which the ` +
+        `A family named ${RESERVED_PATH} would publish under /${RESERVED_PATH}/, which the ` +
           'generated reference already owns. A family cannot be named after a reserved ' +
           'top-level path. See docs/adr/0017.',
       )
@@ -655,7 +654,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
   }
 
   for (const family of discoverFamilies(repoRoot)) {
-    const workingDir = familyPaths(family.name, family.major).dir
+    const workingDir = familyPaths(family.name, family.major, repoRoot).dir
     if (!hasPart(family.name, family.major, 'schema')) {
       if (newestProseByMajor.has(`${family.name}/${family.major}`)) continue
       writeProseLine(family.name, family.major, 'main', 'working tree', workingDir)
