@@ -1,0 +1,72 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  positions:
+    position-01:
+      title: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    position-02:
+      title: Support engineer
+    position-03:
+      title: Support engineer
+    position-04:
+      title: Support engineer
+    position-05:
+      title: Support engineer
+    position-06:
+      title: Support engineer
+    position-07:
+      title: Support engineer
+    position-08:
+      title: Support engineer
+    position-09:
+      title: Support engineer
+    position-10:
+      title: Support engineer
+    position-11:
+      title: Support engineer
+    position-12:
+      title: Support engineer
+    position-13:
+      title: Support engineer
+    position-14:
+      title: Support engineer
+    position-15:
+      title: Support engineer
+    position-16:
+      title: Support engineer
+    position-17:
+      title: Support engineer
+    position-18:
+      title: Support engineer
+    position-19:
+      title: Support engineer
+    position-20:
+      title: Support engineer
+    position-21:
+      title: Support engineer
+    position-22:
+      title: Support engineer
+    position-23:
+      title: Support engineer
+    position-24:
+      title: Support engineer
+    position-25:
+      title: Support engineer
+    position-26:
+      title: Support engineer
+    position-27:
+      title: Support engineer
+    position-28:
+      title: Support engineer
+    position-29:
+      title: Support engineer
+    position-30:
+      title: Support engineer
+    position-31:
+      title: Support engineer
+    position-32:
+      title: Support engineer

@@ -1,0 +1,10 @@
+{
+  "id": "structural-046-thirty-three-positions",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#positions",
+  "requirements": [
+    "DESK-POSITION-001"
+  ],
+  "summary": "A desk holds at most 32 positions."
+}

@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-317 record(s). A record marked *proposed* is an open item, not yet a decision.
+318 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -217,6 +217,7 @@ and the words to avoid are enforced in prose by the generated
 | [placement](#agent-placement) | agent | Function, reporting role, home and front door. |
 | [placement constraint](#blueprint-placement-constraint) | blueprint | Narrows the hosts eligible for a profile. |
 | [port-addressed](#component-port-addressed) | component | TCP, UDP. |
+| [position](#desk-position) | desk | One post at a desk, filled or vacant. |
 | [presentation hint](#component-presentation-hint) | component | A UI annotation that asserts nothing. |
 | [principal](#agent-principal) | agent | Who, by standing, never by identity. |
 | [privilege](#repository-privilege) | repository | A runtime permission beyond the ordinary. |
@@ -495,6 +496,7 @@ desk document [desk.desk-document] (a kind of core.musher-document)
   - kind of work [desk.kind-of-work]
     - intake [desk.intake]
     - result [desk.result]
+  - position [desk.position]
 
 model document [model.model-document] (a kind of core.item-document)
   - intended use [model.intended-use]
@@ -4237,9 +4239,9 @@ together, written out, a charter an agent can be handed.
 #### <a id="desk-desk-document"></a>desk document
 
 The authored, portable item document, desk.yaml, describing one desk's name,
-purpose, the role it reports to, charter, kinds of work and access requirements,
-and carrying no sponsor, readiness, confirmation or other state the platform
-keeps.
+purpose, the role it reports to, positions, charter, kinds of work and access
+requirements, and carrying no sponsor, readiness, confirmation or other state
+the platform keeps.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **describes:** [desk](#desk-desk)
@@ -4291,6 +4293,26 @@ result: a description, never a piece of work done under it.
 - **Source:** [desk v2 §1.1](../specifications/families/desk/spec.md#terms),
   [desk v2 §6](../specifications/families/desk/spec.md#kinds-of-work), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-position"></a>position
+
+One post at a desk, holding a title, which belongs to the desk and stays when
+the agent that fills it leaves.
+
+- **Part of:** [desk document](#desk-desk-document)
+- **filled by:** [agent](#agent-agent)
+- **Identifiers:** fields: `positions`, `title`; requirement prefixes:
+  `DESK-POSITION`; defs: `DeskPosition`
+- **Example:** Head of Platform, at the Platform desk.
+- **Not to be confused with:** A seat, which is what a subscription is billed
+  by.
+- **Not to be confused with:** A role in placement.reportsTo, which is what the
+  agent answers to.
+- **Not to be confused with:** A work item's place in the worklist.
+- **Source:** [desk v2 §1.1](../specifications/families/desk/spec.md#terms),
+  [desk v2 §4.1](../specifications/families/desk/spec.md#positions), [ADR
+  0092](adr/0092-a-title-belongs-to-a-position-at-a-desk.md)
 - **Status:** approved, provisional. Tags: desk.
 
 #### <a id="desk-readiness"></a>readiness

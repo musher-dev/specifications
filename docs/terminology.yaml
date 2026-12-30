@@ -4515,8 +4515,8 @@ terms:
     context: desk
     definition: >-
       The authored, portable item document, desk.yaml, describing one desk's
-      name, purpose, the role it reports to, charter, kinds of work and access
-      requirements, and carrying no sponsor, readiness, confirmation or other
+      name, purpose, the role it reports to, positions, charter, kinds of work
+      and access requirements, and carrying no sponsor, readiness, confirmation or other
       state the platform keeps.
     shortDefinition: desk.yaml, the authored half of one desk.
     kind_of: [core.musher-document]
@@ -4540,6 +4540,27 @@ terms:
     confusables:
       - "Staff as a noun for agents: Musher's staff are its people, and a desk has staffing, not staff."
     source: [desk v2 §1.1, ADR 0072]
+    stability: provisional
+    status: approved
+    tags: [desk]
+
+  - id: desk.position
+    display_name: position
+    context: desk
+    definition: >-
+      One post at a desk, holding a title, which belongs to the desk and stays
+      when the agent that fills it leaves.
+    shortDefinition: One post at a desk, filled or vacant.
+    part_of: [desk.desk-document]
+    associated:
+      - { relation: filled-by, term: agent.agent }
+    identifiers: { fields: [positions, title], defs: [DeskPosition], requirement_prefixes: [DESK-POSITION] }
+    example: "Head of Platform, at the Platform desk."
+    confusables:
+      - "A seat, which is what a subscription is billed by."
+      - "A role in placement.reportsTo, which is what the agent answers to."
+      - "A work item's place in the worklist."
+    source: [desk v2 §1.1, desk v2 §4.1, ADR 0092]
     stability: provisional
     status: approved
     tags: [desk]

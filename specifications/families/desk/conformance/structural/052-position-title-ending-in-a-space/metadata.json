@@ -1,0 +1,10 @@
+{
+  "id": "structural-052-position-title-ending-in-a-space",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#positions",
+  "requirements": [
+    "DESK-POSITION-002"
+  ],
+  "summary": "A title that ends with white space is rejected."
+}

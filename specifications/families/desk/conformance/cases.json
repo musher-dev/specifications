@@ -228,6 +228,51 @@
       "path": "structural/044-channel-name-ending-in-a-space"
     },
     {
+      "id": "structural-045-positions-at-the-bounds",
+      "phase": "structural",
+      "path": "structural/045-positions-at-the-bounds"
+    },
+    {
+      "id": "structural-046-thirty-three-positions",
+      "phase": "structural",
+      "path": "structural/046-thirty-three-positions"
+    },
+    {
+      "id": "structural-047-position-key-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/047-position-key-outside-the-grammar"
+    },
+    {
+      "id": "structural-048-position-without-a-title",
+      "phase": "structural",
+      "path": "structural/048-position-without-a-title"
+    },
+    {
+      "id": "structural-049-position-title-empty",
+      "phase": "structural",
+      "path": "structural/049-position-title-empty"
+    },
+    {
+      "id": "structural-050-position-title-over-200-characters",
+      "phase": "structural",
+      "path": "structural/050-position-title-over-200-characters"
+    },
+    {
+      "id": "structural-051-position-title-over-two-lines",
+      "phase": "structural",
+      "path": "structural/051-position-title-over-two-lines"
+    },
+    {
+      "id": "structural-052-position-title-ending-in-a-space",
+      "phase": "structural",
+      "path": "structural/052-position-title-ending-in-a-space"
+    },
+    {
+      "id": "structural-053-position-with-its-holder",
+      "phase": "structural",
+      "path": "structural/053-position-with-its-holder"
+    },
+    {
       "id": "semantic-001-full-desk",
       "phase": "semantic",
       "path": "semantic/001-full-desk"

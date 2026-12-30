@@ -1,8 +1,8 @@
 # Desk specification
 
 A desk document describes one desk: a standing, team-sized area of work an
-organization hands to agents. It says who the desk is, its charter in parts
-with the mission first, the kinds of work it takes, each with one intake and
+organization hands to agents. It says who the desk is, the positions it has, its
+charter in parts with the mission first, the kinds of work it takes, each with one intake and
 one result, and what any agent that staffs it must be able to reach. It names
 no agent, and carries no sponsor, no readiness, no confirmation and no state
 the platform keeps.
@@ -60,6 +60,7 @@ name). The authoritative list is the "Normative dependencies" table in
 | Prefix | Covers | Section |
 |---|---|---|
 | `DESK-DETAILS` | The name and the purpose | [§4](spec.md#details) |
+| `DESK-POSITION` | The keys and the count of positions, and that each holds a title alone | [§4.1](spec.md#positions) |
 | `DESK-CHARTER` | The charter written out fits the agent charter's bound | [§5.1](spec.md#written-out) |
 | `DESK-CHANNEL` | How many channels a desk names, what each states, and their links | [§5.2](spec.md#channels) |
 | `DESK-ITEM` | What a work item holds, and the changes it admits | [§13.2](spec.md#work-actions) |

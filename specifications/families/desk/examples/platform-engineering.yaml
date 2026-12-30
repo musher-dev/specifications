@@ -8,6 +8,13 @@ spec:
   purpose: The machinery the other functions ship and observe through, from a request or a red run to a merged change.
   reportsTo: Head of R&D
 
+  # The desk's own. Which agent fills one, if any, is not written here.
+  positions:
+    head-of-platform:
+      title: Head of Platform
+    platform-engineer:
+      title: Platform engineer
+
   charter:
     mission: >-
       The other functions can only ship as fast and as safely as the
