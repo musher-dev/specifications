@@ -110,8 +110,8 @@ this document and every family that applies it.
   under its own tag prefix, such as `component/`. Core is the family with no
   kind.
 - A **major version** is one incompatible generation of a family, named by
-  `specVersion` (`v2`) and held in its own `v<N>` directory. Within a major
-  version validation never becomes stricter ([§3](#compatibility)).
+  `specVersion` (`v2`) and by the title of the family's specification. Within a
+  major version validation never becomes stricter ([§3](#compatibility)).
 - A **core release** is one tagged release of this document, such as `2.0.0`, tagged `core/v2.0.0`
   ([§9](#core-releases)).
 - The **catalog** is the curated, public collection of catalog items, each
@@ -154,11 +154,10 @@ this document and every family that applies it.
 ### <a id="migration"></a>1.4 Migration from v1
 
 Core v2 supersedes core v1, which is a retired major version: it is tagged and
-its released bytes stay at their pinned URLs, but it has no directory on the
-main branch and receives no further release. Core v2 renames what core v1 named
-ambiguously, declares the phases its families already used, and replaces two
-competing lists of validation profiles with one lattice. No rule changes meaning
-beyond what this table states.
+its released bytes stay at their pinned URLs, but it receives no further
+release. Core v2 renames what core v1 named ambiguously, declares the phases its
+families already used, and replaces two competing lists of validation profiles
+with one lattice. No rule changes meaning beyond what this table states.
 
 <!-- vale MusherSpecifications.Terms = NO -->
 

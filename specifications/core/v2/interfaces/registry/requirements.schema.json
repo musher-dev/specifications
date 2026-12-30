@@ -12,7 +12,7 @@
       "$ref": "#/$defs/FamilyName"
     },
     "major": {
-      "description": "The major version directory, such as v2.",
+      "description": "The major version, such as v2.",
       "$ref": "#/$defs/Major"
     },
     "requirements": {

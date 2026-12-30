@@ -243,7 +243,7 @@ and the words to avoid are enforced in prose by the generated
 | [resolution record](#deployment-resolution-record) | deployment | The public JSON pin of one resolution. |
 | [RESTRICTED](#blueprint-restricted-access) | blueprint | Only signed-in viewers the access policy admits. |
 | [result](#desk-result) | desk | What a kind of work gives back. |
-| [retired major](#core-retired-major) | core | A recorded, tagged major with no directory. |
+| [retired major](#core-retired-major) | core | A recorded, tagged major that takes no further release. |
 | [rollout](#deployment-rollout) | deployment | One applied generation of a deployment. |
 | [runs on](#agent-runs-on) | agent | HOSTED on a blueprint, or ELSEWHERE. |
 | [schedule](#component-schedule) | component | A UTC cron expression for a recurring JOB. |
@@ -779,8 +779,8 @@ environment variable or a string.
 
 #### <a id="core-major-version"></a>major version
 
-The compatibility boundary of a family, written v&lt;N> as a directory and in
-specVersion, inside which validation never becomes stricter.
+The compatibility boundary of a family, written v&lt;N> in specVersion and in
+the URLs it is published at, inside which validation never becomes stricter.
 
 - **contains:** [release](#repository-release)
 - **Verbs:** a document declares a major version; a breaking change needs a new
@@ -956,9 +956,9 @@ also name the resolution stage that found them.
 
 #### <a id="core-retired-major"></a>retired major
 
-A major version that is tagged and recorded in the ledger but has no directory
-in the tree, whose released bytes are still served and are treated as history
-rather than as a candidate.
+A major version that a newer one has replaced. It is tagged and recorded in the
+ledger and takes no further release, and its released bytes are still served and
+are treated as history rather than as a candidate.
 
 - **Kind of:** [major version](#core-major-version)
 - **Example:** v1 is a retired major once v2 lands.
