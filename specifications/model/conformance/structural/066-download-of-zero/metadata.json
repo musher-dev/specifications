@@ -1,0 +1,10 @@
+{
+  "id": "structural-066-download-of-zero",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#weights",
+  "requirements": [
+    "MODEL-WEIGHTS-003"
+  ],
+  "summary": "A download has a size."
+}

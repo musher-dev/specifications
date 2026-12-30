@@ -1,0 +1,10 @@
+{
+  "id": "structural-008-unknown-metadata-field",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#identity",
+  "requirements": [
+    "MODEL-ID-001"
+  ],
+  "summary": "Metadata holds nothing but the slug."
+}

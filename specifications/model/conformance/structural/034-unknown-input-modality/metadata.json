@@ -1,0 +1,10 @@
+{
+  "id": "structural-034-unknown-input-modality",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#modalities",
+  "requirements": [
+    "MODEL-MODALITY-001"
+  ],
+  "summary": "A file of no stated kind is not a modality."
+}

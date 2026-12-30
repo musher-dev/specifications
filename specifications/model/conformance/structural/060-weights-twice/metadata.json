@@ -1,0 +1,10 @@
+{
+  "id": "structural-060-weights-twice",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#weights",
+  "requirements": [
+    "MODEL-WEIGHTS-001"
+  ],
+  "summary": "The same weights are listed once."
+}

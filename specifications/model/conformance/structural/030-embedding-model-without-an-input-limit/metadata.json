@@ -1,0 +1,10 @@
+{
+  "id": "structural-030-embedding-model-without-an-input-limit",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "An embedding model states how much it takes in."
+}

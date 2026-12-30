@@ -1,0 +1,10 @@
+{
+  "id": "structural-018-text-over-its-bounds",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#details",
+  "requirements": [
+    "MODEL-TEXT-001"
+  ],
+  "summary": "Text one character over its bound is rejected."
+}

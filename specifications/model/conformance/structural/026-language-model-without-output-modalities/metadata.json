@@ -1,0 +1,10 @@
+{
+  "id": "structural-026-language-model-without-output-modalities",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "A language model says what it gives out."
+}

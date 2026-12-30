@@ -324,6 +324,30 @@ export interface DeferredRule {
 }
 
 /**
+ * `LIST-LICENSE-002`, and `MODEL-LICENSE-004`, which applies it: whether SPDX
+ * publishes each identifier of `/spec/license`. `rule` is the one a deferral
+ * names.
+ */
+export function licenseObligations(
+  document: Json,
+  list: LicenseList | undefined,
+  rule: 'LIST-LICENSE-002' | 'MODEL-LICENSE-004',
+): { diagnostics: Diagnostic[]; deferred: DeferredRule[] } {
+  const path = '/spec/license'
+  const license = spec(document).license
+  if (typeof license !== 'string') return { diagnostics: [], deferred: [] }
+  if (!list) {
+    const missing = 'the SPDX License List release the platform pins'
+    return { diagnostics: [], deferred: [{ rule, path, missing }] }
+  }
+  const unknown = unknownLicenses(license, list)
+  if (!unknown.length) return { diagnostics: [], deferred: [] }
+  const message = `not on the pinned SPDX lists: ${unknown.join(', ')}`
+  const code = 'ERR_UNKNOWN_LICENSE'
+  return { diagnostics: [{ code, path, message, phase: 'admission' }], deferred: [] }
+}
+
+/**
  * Listing §5, §4 and §4.4: `LIST-MEDIA-005`, `LIST-LICENSE-002` and
  * `LIST-ALT-002`, the rules a listing meets only when it is published. Each is
  * deferred, never guessed, when the context it reads is absent: an item root
@@ -356,25 +380,9 @@ export function listingObligations(
         })
     }
   }
-  const license = spec(document).license
-  if (typeof license === 'string') {
-    if (!context.licenseList)
-      deferred.push({
-        rule: 'LIST-LICENSE-002',
-        path: '/spec/license',
-        missing: 'the SPDX License List release the platform pins',
-      })
-    else {
-      const unknown = unknownLicenses(license, context.licenseList)
-      if (unknown.length)
-        diagnostics.push({
-          code: 'ERR_UNKNOWN_LICENSE',
-          path: '/spec/license',
-          message: `not on the pinned SPDX lists: ${unknown.join(', ')}`,
-          phase: 'admission',
-        })
-    }
-  }
+  const license = licenseObligations(document, context.licenseList, 'LIST-LICENSE-002')
+  diagnostics.push(...license.diagnostics)
+  deferred.push(...license.deferred)
   const alternatives = spec(document).alternatives
   const named: { slug: string; pointer: string }[] = []
   if (Array.isArray(alternatives))

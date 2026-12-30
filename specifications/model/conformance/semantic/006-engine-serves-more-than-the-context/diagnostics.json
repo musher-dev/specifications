@@ -1,0 +1,6 @@
+[
+  {
+    "code": "ERR_MODEL_LIMIT_EXCEEDED",
+    "path": "/spec/weights/0/engines/vllm/contextTokens"
+  }
+]

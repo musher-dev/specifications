@@ -1,0 +1,10 @@
+{
+  "id": "structural-043-dimensions-over-the-bound",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#limits",
+  "requirements": [
+    "MODEL-LIMIT-003"
+  ],
+  "summary": "A vector is at most 65536 numbers long."
+}

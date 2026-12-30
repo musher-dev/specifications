@@ -1,0 +1,11 @@
+{
+  "id": "structural-002-minimal-embedding-model",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-001",
+    "MODEL-TYPE-002"
+  ],
+  "summary": "An embedding model with only its required fields is accepted."
+}

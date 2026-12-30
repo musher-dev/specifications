@@ -1,0 +1,10 @@
+{
+  "id": "structural-068-unknown-engine",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-001"
+  ],
+  "summary": "An engine this version does not have is rejected."
+}

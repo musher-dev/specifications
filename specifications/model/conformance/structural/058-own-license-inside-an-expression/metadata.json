@@ -1,0 +1,10 @@
+{
+  "id": "structural-058-own-license-inside-an-expression",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#terms-of-use",
+  "requirements": [
+    "MODEL-LICENSE-003"
+  ],
+  "summary": "A maker's own licence is linked to wherever the expression names it."
+}

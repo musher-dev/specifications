@@ -30,6 +30,7 @@ import { deskDiagnostics } from './desk.ts'
 import { type Diagnostic, parseDocumentBytes } from './document.ts'
 import { type LicenseList, MEDIA_BYTES, markdownFields, mediaReferences, walk } from './listing.ts'
 import { MEDIA_PATH, schemeIsPermitted } from './listing-policy.ts'
+import { modelDiagnostics } from './model.ts'
 import { PROJECT_ITEM_ROOT, projectDiagnostics } from './project.ts'
 import {
   connectionBindingDiagnostics,
@@ -71,7 +72,7 @@ export interface SemanticContext {
   readonly componentDocuments?: Readonly<Record<string, PinnedContract>>
   readonly validationScope?: 'structural' | 'document' | 'publication' | 'deployment'
   readonly checkComponent?: (source: Uint8Array) => boolean
-  /** Listing `LIST-LICENSE-002`: the SPDX License List release the platform pins. */
+  /** `LIST-LICENSE-002`, `MODEL-LICENSE-004`: the SPDX License List release the platform pins. */
   readonly licenseList?: LicenseList
   /** Listing `LIST-ALT-002`: the slugs of the listings the catalog holds. */
   readonly catalogListings?: readonly string[]
@@ -1172,6 +1173,13 @@ export function semanticReport(
         defer('COMPUTER-DEV-003', '/spec/source/devContainer/path', 'itemRoot')
       }
     }
+  }
+  if (family.name === 'model') {
+    out.push(...modelDiagnostics(document))
+    if (context.itemRoot) {
+      checkSlug(document, context.itemRoot, out)
+      checkItemFiles(context.itemRoot, out)
+    } else defer('CORE-ITEM-001', '/metadata/slug', 'itemRoot')
   }
   if (family.name !== 'blueprint')
     return { diagnostics: out, deferred, components: resolved, componentDigests }

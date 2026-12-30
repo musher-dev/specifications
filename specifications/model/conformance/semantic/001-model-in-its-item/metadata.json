@@ -1,0 +1,11 @@
+{
+  "id": "semantic-001-model-in-its-item",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "model#identity",
+  "requirements": [
+    "CORE-ITEM-001"
+  ],
+  "summary": "A slug that is the item name is accepted.",
+  "document": "acme-one/model.yaml"
+}

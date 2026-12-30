@@ -1,0 +1,14 @@
+[
+  {
+    "code": "ERR_INVALID_VALUE",
+    "path": "/spec/name"
+  },
+  {
+    "code": "ERR_INVALID_VALUE",
+    "path": "/spec/author"
+  },
+  {
+    "code": "ERR_INVALID_VALUE",
+    "path": "/spec/summary"
+  }
+]

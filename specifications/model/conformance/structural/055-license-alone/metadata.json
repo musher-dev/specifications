@@ -1,0 +1,10 @@
+{
+  "id": "structural-055-license-alone",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "model#terms-of-use",
+  "requirements": [
+    "MODEL-LICENSE-002"
+  ],
+  "summary": "A licence is enough without weights."
+}

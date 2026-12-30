@@ -142,7 +142,7 @@
       "id": "core.kind",
       "display_name": "kind",
       "context": "core",
-      "definition": "The envelope member naming which family's format a document is written in: COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT or COMPUTER_TEMPLATE.",
+      "definition": "The envelope member naming which family's format a document is written in: COMPONENT, BLUEPRINT, LISTING, AGENT, DESK, PROJECT, COMPUTER_TEMPLATE or MODEL.",
       "shortDefinition": "Which family's format a document is.",
       "part_of": [
         "core.envelope"
@@ -158,7 +158,8 @@
           "AGENT",
           "DESK",
           "PROJECT",
-          "COMPUTER_TEMPLATE"
+          "COMPUTER_TEMPLATE",
+          "MODEL"
         ],
         "codes": [
           "ERR_WRONG_KIND"
@@ -175,7 +176,8 @@
         "ADR 0065",
         "ADR 0072",
         "ADR 0073",
-        "ADR 0085"
+        "ADR 0085",
+        "ADR 0090"
       ],
       "stability": "stable",
       "status": "approved",
@@ -10253,6 +10255,381 @@
       "stability": "provisional",
       "status": "approved",
       "tags": [
+        "compute"
+      ]
+    },
+    {
+      "id": "model.model-document",
+      "display_name": "model document",
+      "context": "model",
+      "definition": "The authored item document, model.yaml, that says what one AI model is, what it can do and on what terms, and how to run it when its files are public.",
+      "shortDefinition": "model.yaml, what one AI model is.",
+      "kind_of": [
+        "core.item-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "author",
+          "releaseDate",
+          "summary",
+          "name",
+          "type",
+          "knowledgeCutoff",
+          "parameterCount",
+          "dimensions"
+        ],
+        "values": [
+          "MODEL",
+          "LANGUAGE",
+          "EMBEDDING"
+        ],
+        "defs": [
+          "ModelSpec",
+          "ModelMetadata"
+        ],
+        "requirement_prefixes": [
+          "MODEL-TEXT",
+          "MODEL-DATE",
+          "MODEL-TYPE",
+          "MODEL-SEC"
+        ]
+      },
+      "example": "The model document for Qwen3 4B gives its context, its licence and the two engines that have served it.",
+      "confusables": [
+        "The maker's own model card, which a model document links to and does not repeat.",
+        "A connection's model member, which is the name a client sends.",
+        "A blueprint parameter, which has nothing to do with a model's parameters."
+      ],
+      "source": [
+        "model v2 §1",
+        "model v2 §1.1",
+        "ADR 0090"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "document",
+        "model"
+      ]
+    },
+    {
+      "id": "model.model-id",
+      "display_name": "model ID",
+      "context": "model",
+      "definition": "The name a request gives to say which AI model it wants, as author and model joined by a slash.",
+      "shortDefinition": "The name a request asks for a model by.",
+      "part_of": [
+        "model.model-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "modelID"
+        ],
+        "requirement_prefixes": [
+          "MODEL-ID"
+        ]
+      },
+      "example": "anthropic/claude-haiku-5-5",
+      "confusables": [
+        "The slug, which names the document's place in a repository.",
+        "A provider's own name for a model, which the platform maps the ID to."
+      ],
+      "source": [
+        "model v2 §1.1",
+        "model v2 §3",
+        "ADR 0090"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model",
+        "identity"
+      ]
+    },
+    {
+      "id": "model.modality",
+      "display_name": "modality",
+      "context": "model",
+      "definition": "A form of content an AI model takes in or gives out: text, an image, audio, video, or a PDF file.",
+      "shortDefinition": "Text, image, audio, video or PDF.",
+      "part_of": [
+        "model.model-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "inputModalities",
+          "outputModalities"
+        ],
+        "values": [
+          "TEXT",
+          "IMAGE",
+          "AUDIO",
+          "VIDEO",
+          "PDF"
+        ],
+        "defs": [
+          "ModelInputModality",
+          "ModelOutputModality"
+        ],
+        "requirement_prefixes": [
+          "MODEL-MODALITY"
+        ]
+      },
+      "confusables": [
+        "A component's inputs and outputs, which are named values."
+      ],
+      "source": [
+        "model v2 §6",
+        "ADR 0090"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model"
+      ]
+    },
+    {
+      "id": "model.model-capability",
+      "display_name": "model capability",
+      "context": "model",
+      "definition": "Something an AI model can do beyond answering, wherever it runs: calling tools, or reasoning in separate output.",
+      "shortDefinition": "Calling tools, or reasoning first.",
+      "part_of": [
+        "model.model-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "capabilities"
+        ],
+        "values": [
+          "TOOL_CALLS",
+          "REASONING"
+        ],
+        "defs": [
+          "ModelCapability"
+        ],
+        "requirement_prefixes": [
+          "MODEL-CAP"
+        ],
+        "codes": [
+          "ERR_MODEL_CAPABILITY_MISSING"
+        ]
+      },
+      "confusables": [
+        "A connection capability, which is what one endpoint offers.",
+        "A Linux capability in a component's security settings."
+      ],
+      "source": [
+        "model v2 §6.1",
+        "ADR 0090"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model"
+      ]
+    },
+    {
+      "id": "model.model-limit",
+      "display_name": "model limit",
+      "context": "model",
+      "definition": "The most tokens an AI model accepts or returns, as its maker states it, whatever one deployment serves.",
+      "shortDefinition": "The most tokens a model takes or returns.",
+      "part_of": [
+        "model.model-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "limits",
+          "contextTokens",
+          "inputTokens",
+          "outputTokens"
+        ],
+        "defs": [
+          "ModelLimits"
+        ],
+        "requirement_prefixes": [
+          "MODEL-LIMIT"
+        ],
+        "codes": [
+          "ERR_MODEL_LIMIT_EXCEEDED"
+        ]
+      },
+      "confusables": [
+        "A model engine's contextTokens, which is what was served on one accelerator."
+      ],
+      "source": [
+        "model v2 §7",
+        "ADR 0090 §6"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model"
+      ]
+    },
+    {
+      "id": "model.token",
+      "display_name": "token",
+      "context": "model",
+      "definition": "The unit an AI model reads and writes text in, about four characters of English.",
+      "shortDefinition": "The unit a model reads and writes in.",
+      "confusables": [
+        "A bearer token, which is a credential."
+      ],
+      "source": [
+        "model v2 §1.1"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model"
+      ]
+    },
+    {
+      "id": "model.intended-use",
+      "display_name": "intended use",
+      "context": "model",
+      "definition": "Something an AI model is good for, stated so a person can choose between models, with what it should not be used for and what it gets wrong beside it.",
+      "shortDefinition": "Something a model is good for.",
+      "part_of": [
+        "model.model-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "intendedUses",
+          "outOfScopeUses",
+          "limitations"
+        ],
+        "requirement_prefixes": [
+          "MODEL-USE"
+        ]
+      },
+      "source": [
+        "model v2 §8",
+        "ADR 0090"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model"
+      ]
+    },
+    {
+      "id": "model.model-terms",
+      "display_name": "model terms",
+      "context": "model",
+      "definition": "The licence or the usage policy an AI model comes with, and the pages its maker keeps about it.",
+      "shortDefinition": "A model's licence, policy and pages.",
+      "part_of": [
+        "model.model-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "license",
+          "licenseURL",
+          "usagePolicyURL",
+          "modelCardURL",
+          "documentationURL"
+        ],
+        "requirement_prefixes": [
+          "MODEL-URL",
+          "MODEL-LICENSE"
+        ]
+      },
+      "source": [
+        "model v2 §9",
+        "ADR 0090"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model",
+        "licence"
+      ]
+    },
+    {
+      "id": "model.weights",
+      "display_name": "weights",
+      "context": "model",
+      "definition": "The files an AI model is loaded from, pinned to one commit of the repository that holds them.",
+      "shortDefinition": "The files a model is loaded from.",
+      "part_of": [
+        "model.model-document"
+      ],
+      "identifiers": {
+        "fields": [
+          "weights",
+          "huggingFace",
+          "repository",
+          "commit",
+          "precision",
+          "downloadGB"
+        ],
+        "defs": [
+          "ModelWeights",
+          "ModelHuggingFaceRepository"
+        ],
+        "requirement_prefixes": [
+          "MODEL-WEIGHTS"
+        ]
+      },
+      "confusables": [
+        "A container image, which holds the engine and not the model."
+      ],
+      "source": [
+        "model v2 §1.1",
+        "model v2 §10",
+        "ADR 0090"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model"
+      ]
+    },
+    {
+      "id": "model.model-engine",
+      "display_name": "model engine",
+      "context": "model",
+      "definition": "The program that loads weights and answers requests to them, such as vLLM or SGLang.",
+      "shortDefinition": "The program that serves a model's weights.",
+      "associated": [
+        {
+          "relation": "loads",
+          "term": "model.weights"
+        }
+      ],
+      "identifiers": {
+        "fields": [
+          "engines",
+          "vllm",
+          "sglang",
+          "minAcceleratorMemoryGiB",
+          "toolCallParser",
+          "reasoningParser"
+        ],
+        "defs": [
+          "ModelEngine",
+          "ModelEngines"
+        ],
+        "requirement_prefixes": [
+          "MODEL-ENGINE"
+        ]
+      },
+      "confusables": [
+        "An agent's engine in a briefing, which is the software an agent runs on.",
+        "A provider, which is a company that serves models."
+      ],
+      "source": [
+        "model v2 §1.1",
+        "model v2 §11",
+        "ADR 0090 §7"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "model",
         "compute"
       ]
     },

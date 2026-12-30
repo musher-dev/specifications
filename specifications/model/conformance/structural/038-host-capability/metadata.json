@@ -1,0 +1,10 @@
+{
+  "id": "structural-038-host-capability",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#capabilities",
+  "requirements": [
+    "MODEL-CAP-001"
+  ],
+  "summary": "What depends on the host is not a capability of the model."
+}

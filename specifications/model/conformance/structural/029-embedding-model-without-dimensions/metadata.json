@@ -1,0 +1,10 @@
+{
+  "id": "structural-029-embedding-model-without-dimensions",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "An embedding model states the length of its vectors."
+}

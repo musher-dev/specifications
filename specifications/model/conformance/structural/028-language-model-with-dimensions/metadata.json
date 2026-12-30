@@ -1,0 +1,10 @@
+{
+  "id": "structural-028-language-model-with-dimensions",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "A language model has no vector length."
+}

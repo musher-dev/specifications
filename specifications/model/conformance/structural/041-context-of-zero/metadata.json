@@ -1,0 +1,10 @@
+{
+  "id": "structural-041-context-of-zero",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#limits",
+  "requirements": [
+    "MODEL-LIMIT-001"
+  ],
+  "summary": "A limit is at least one token."
+}

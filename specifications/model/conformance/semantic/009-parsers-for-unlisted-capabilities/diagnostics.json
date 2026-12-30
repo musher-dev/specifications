@@ -1,0 +1,10 @@
+[
+  {
+    "code": "ERR_MODEL_CAPABILITY_MISSING",
+    "path": "/spec/weights/0/engines/vllm/toolCallParser"
+  },
+  {
+    "code": "ERR_MODEL_CAPABILITY_MISSING",
+    "path": "/spec/weights/0/engines/vllm/reasoningParser"
+  }
+]

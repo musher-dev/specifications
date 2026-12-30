@@ -1,0 +1,11 @@
+{
+  "id": "structural-001-minimal-language-model",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-001",
+    "MODEL-TYPE-002"
+  ],
+  "summary": "A language model with only its required fields is accepted."
+}

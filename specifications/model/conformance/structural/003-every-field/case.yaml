@@ -1,0 +1,57 @@
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: acme-one
+spec:
+  modelID: acme/one
+  name: Acme One
+  author: Acme
+  summary: A model for tests.
+  type: LANGUAGE
+  releaseDate: 2026-10-07
+  inputModalities:
+    - TEXT
+    - IMAGE
+    - AUDIO
+    - VIDEO
+    - PDF
+  outputModalities:
+    - TEXT
+    - IMAGE
+    - AUDIO
+    - VIDEO
+  capabilities:
+    - TOOL_CALLS
+    - REASONING
+  limits:
+    contextTokens: 262144
+    inputTokens: 200000
+    outputTokens: 64000
+  intendedUses:
+    - Chat
+  modelCardURL: https://acme.example/one
+  license: Apache-2.0
+  weights:
+    - huggingFace:
+        repository: acme/one
+        commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      precision: BF16
+      downloadGB: 8
+      engines:
+        vllm:
+          contextTokens: 32768
+          minAcceleratorMemoryGiB: 24
+          toolCallParser: hermes
+          reasoningParser: openai_gptoss
+        sglang:
+          contextTokens: 32768
+          minAcceleratorMemoryGiB: 24
+  knowledgeCutoff: 2026-06
+  parameterCount: 4022468096
+  outOfScopeUses:
+    - Medical advice
+  limitations:
+    - Gets long sums wrong
+  documentationURL: https://acme.example/docs
+  licenseURL: https://acme.example/licence
+  usagePolicyURL: HTTPS://acme.example/policy

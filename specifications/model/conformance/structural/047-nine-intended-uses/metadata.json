@@ -1,0 +1,10 @@
+{
+  "id": "structural-047-nine-intended-uses",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#uses",
+  "requirements": [
+    "MODEL-USE-001"
+  ],
+  "summary": "A list holds at most eight entries."
+}

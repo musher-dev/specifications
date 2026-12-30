@@ -1,0 +1,10 @@
+{
+  "id": "structural-039-capability-twice",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#capabilities",
+  "requirements": [
+    "MODEL-CAP-001"
+  ],
+  "summary": "A capability is listed once."
+}

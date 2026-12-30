@@ -47,6 +47,7 @@ family's alias:
 | desk | `# yaml-language-server: $schema=https://specifications.musher.dev/desk/v2/desk.schema.json` |
 | project | `# yaml-language-server: $schema=https://specifications.musher.dev/project/v2/project.schema.json` |
 | computer-template | `# yaml-language-server: $schema=https://specifications.musher.dev/computer-template/v2/computer-template.schema.json` |
+| model | `# yaml-language-server: $schema=https://specifications.musher.dev/model/v2/model.schema.json` |
 
 Or bind by file name in VS Code's `settings.json`, with the Red Hat YAML
 extension. These are the same patterns the catalog below publishes:
@@ -84,6 +85,10 @@ extension. These are the same patterns the catalog below publishes:
     "https://specifications.musher.dev/computer-template/v2/computer-template.schema.json": [
       "**/computer-template.yaml",
       "**/computer-template.yml"
+    ],
+    "https://specifications.musher.dev/model/v2/model.schema.json": [
+      "**/model.yaml",
+      "**/model.yml"
     ]
   }
 }

@@ -1,0 +1,10 @@
+{
+  "id": "structural-016-missing-name-author-and-summary",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#details",
+  "requirements": [
+    "MODEL-TEXT-001"
+  ],
+  "summary": "A document without a name, an author and a summary is rejected."
+}

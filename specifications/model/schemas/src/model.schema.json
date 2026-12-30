@@ -1,0 +1,532 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specifications.musher.dev/model/v2/model",
+  "title": "Musher Model Document",
+  "description": "A model document, model.yaml: what one AI model is, what it can do, on what terms, and how to run it when its weights are public. It holds only what is true wherever the model runs, so no price, provider or credential.",
+  "$comment": "Structural validation only. That a figure is within the model's own limits, and that a parser belongs to a listed capability, are semantic rules; that a licence identifier is one SPDX publishes is an admission rule. See spec.md §13.",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "MODEL",
+      "description": "Document kind discriminator. Must be MODEL.",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ModelMetadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/ModelSpec"
+    },
+    "specVersion": {
+      "description": "Major version of the Musher document format.",
+      "enum": [
+        "v2"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "specVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "type": "object",
+  "$defs": {
+    "ModelMetadata": {
+      "description": "The document's identity: its slug and nothing else.",
+      "additionalProperties": false,
+      "properties": {
+        "slug": {
+          "description": "The document's handle, in the DNS-label grammar. Must equal the item name: the item directory's name, or in .musher/ the slug its config.yaml states.",
+          "type": "string",
+          "x-musher-grammar": "dns-label"
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "type": "object"
+    },
+    "ModelInputModality": {
+      "description": "What a model can take in. PDF: the file itself, not text taken from it.",
+      "enum": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO",
+        "VIDEO",
+        "PDF"
+      ],
+      "type": "string"
+    },
+    "ModelOutputModality": {
+      "description": "What a language model can give out.",
+      "enum": [
+        "TEXT",
+        "IMAGE",
+        "AUDIO",
+        "VIDEO"
+      ],
+      "type": "string"
+    },
+    "ModelCapability": {
+      "$comment": "spec.md §6.1 MODEL-CAP-001. TOOL_CALLS is spelled as component's protocol registry spells it. What depends on the host (streaming, structured output, prompt caching) is the connection's to declare.",
+      "description": "TOOL_CALLS: can ask the calling program to run a tool, and carry on from the result. REASONING: can work through a problem in separate output before it answers.",
+      "enum": [
+        "TOOL_CALLS",
+        "REASONING"
+      ],
+      "type": "string"
+    },
+    "ModelLimits": {
+      "$comment": "spec.md §7. Which figures each type has is in ModelSpec (MODEL-TYPE-002). That inputTokens and outputTokens are within contextTokens is semantic (MODEL-LIMIT-002).",
+      "description": "The most the model accepts, in tokens. A deployment may serve less, which an engine's contextTokens says.",
+      "additionalProperties": false,
+      "properties": {
+        "contextTokens": {
+          "description": "The most tokens one request and its answer can hold together. Required for LANGUAGE.",
+          "maximum": 1000000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "inputTokens": {
+          "description": "The most tokens a request can send. Required for EMBEDDING. For LANGUAGE, only when it is lower than the context.",
+          "maximum": 1000000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "outputTokens": {
+          "description": "The most tokens an answer can hold, when it is lower than the context. LANGUAGE only.",
+          "maximum": 1000000000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ModelHuggingFaceRepository": {
+      "$comment": "spec.md §10 MODEL-WEIGHTS-002.",
+      "description": "A repository on Hugging Face, at one commit.",
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "description": "The commit whose files are loaded, as 40 lowercase hexadecimal digits.",
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "repository": {
+          "description": "Owner and name, such as Qwen/Qwen3-4B-Instruct-2507. At most 200 characters.",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repository",
+        "commit"
+      ],
+      "type": "object"
+    },
+    "ModelEngine": {
+      "$comment": "spec.md §11. contextTokens within the model's limit and a parser only for a listed capability are semantic (MODEL-ENGINE-003, MODEL-ENGINE-004).",
+      "description": "What one engine served these weights with, on one accelerator.",
+      "additionalProperties": false,
+      "properties": {
+        "contextTokens": {
+          "description": "The context the engine served, in tokens. At most the model's own.",
+          "maximum": 1000000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "minAcceleratorMemoryGiB": {
+          "description": "Memory of the smallest accelerator that holds the weights and that context, in GiB.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reasoningParser": {
+          "description": "The engine's own name for what separates this model's reasoning from its answer. Only when capabilities lists REASONING.",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        },
+        "toolCallParser": {
+          "description": "The engine's own name for what turns this model's output into tool calls. Only when capabilities lists TOOL_CALLS.",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contextTokens",
+        "minAcceleratorMemoryGiB"
+      ],
+      "type": "object"
+    },
+    "ModelEngines": {
+      "$comment": "spec.md §11 MODEL-ENGINE-001. A new engine is a new optional member, which is a minor release.",
+      "description": "The engines that have served these weights, each with the figures it was tested at. An engine that is not here has not been tested.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "sglang": {
+          "$ref": "#/$defs/ModelEngine",
+          "description": "SGLang."
+        },
+        "vllm": {
+          "$ref": "#/$defs/ModelEngine",
+          "description": "vLLM."
+        }
+      },
+      "type": "object"
+    },
+    "ModelWeights": {
+      "$comment": "spec.md §10. The member huggingFace names where the files are; another place is another member beside it (ADR 0031 §1).",
+      "description": "One published set of the model's files.",
+      "additionalProperties": false,
+      "properties": {
+        "downloadGB": {
+          "description": "Size of the files an engine downloads, in GB (10⁹ bytes).",
+          "exclusiveMinimum": 0,
+          "maximum": 100000,
+          "type": "number"
+        },
+        "engines": {
+          "$ref": "#/$defs/ModelEngines"
+        },
+        "huggingFace": {
+          "$ref": "#/$defs/ModelHuggingFaceRepository"
+        },
+        "precision": {
+          "description": "The number format the weights are stored in, as their publisher spells it, such as BF16 or MXFP4.",
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "huggingFace",
+        "precision",
+        "downloadGB"
+      ],
+      "type": "object"
+    },
+    "ModelSpec": {
+      "description": "What the model is, what it can do, the terms it comes with, and how to run it.",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "spec.md §5 MODEL-TYPE-002: the fields of a language model, whose output includes TEXT (MODEL-MODALITY-002).",
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LANGUAGE"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "capabilities": true,
+              "dimensions": false,
+              "limits": {
+                "properties": {
+                  "contextTokens": true
+                },
+                "required": [
+                  "contextTokens"
+                ]
+              },
+              "outputModalities": {
+                "contains": {
+                  "const": "TEXT"
+                }
+              }
+            },
+            "required": [
+              "outputModalities",
+              "capabilities"
+            ]
+          }
+        },
+        {
+          "$comment": "spec.md §5 MODEL-TYPE-002: the fields of an embedding model.",
+          "if": {
+            "properties": {
+              "type": {
+                "const": "EMBEDDING"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "capabilities": false,
+              "dimensions": true,
+              "knowledgeCutoff": false,
+              "limits": {
+                "properties": {
+                  "contextTokens": false,
+                  "inputTokens": true,
+                  "outputTokens": false
+                },
+                "required": [
+                  "inputTokens"
+                ]
+              },
+              "outputModalities": false
+            },
+            "required": [
+              "dimensions"
+            ]
+          }
+        },
+        {
+          "$comment": "spec.md §9 MODEL-LICENSE-002: weights come with a licence, and a model without one names its usage policy.",
+          "if": {
+            "properties": {
+              "weights": true
+            },
+            "required": [
+              "weights"
+            ]
+          },
+          "then": {
+            "properties": {
+              "license": true
+            },
+            "required": [
+              "license"
+            ]
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "license": true
+              },
+              "required": [
+                "license"
+              ]
+            },
+            "else": {
+              "properties": {
+                "usagePolicyURL": true
+              },
+              "required": [
+                "usagePolicyURL"
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "spec.md §9 MODEL-LICENSE-003: a licence its author wrote is linked to.",
+          "if": {
+            "properties": {
+              "license": {
+                "pattern": "(?:^|[ (])[Ll][Ii][Cc][Ee][Nn][Ss][Ee][Rr][Ee][Ff]-",
+                "type": "string"
+              }
+            },
+            "required": [
+              "license"
+            ]
+          },
+          "then": {
+            "properties": {
+              "licenseURL": true
+            },
+            "required": [
+              "licenseURL"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "author": {
+          "description": "Who made the model, such as Anthropic, in plain text of at most 128 characters.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "capabilities": {
+          "description": "What the model can do beyond answering. Required for LANGUAGE, where an empty list says neither. None twice.",
+          "items": {
+            "$ref": "#/$defs/ModelCapability"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "dimensions": {
+          "$comment": "The bounds of the dimensions member of component's OPENAI_EMBEDDINGS protocol.",
+          "description": "How many numbers an EMBEDDING model returns for one input when a request asks for no other length. Required for EMBEDDING.",
+          "maximum": 65536,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "documentationURL": {
+          "$comment": "spec.md §9 MODEL-URL-001. The characters and length of LIST-URL-001 (listing spec.md §4), on the https scheme only; tools/src/validation/model.test.ts holds the two together.",
+          "description": "The maker's guide to using the model, over https.",
+          "maxLength": 2048,
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]://[!-~]+$",
+          "type": "string"
+        },
+        "inputModalities": {
+          "description": "What the model takes in. At least one, none twice.",
+          "items": {
+            "$ref": "#/$defs/ModelInputModality"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "intendedUses": {
+          "description": "What the model is good for, most important first. 1 to 8, none twice.",
+          "items": {
+            "description": "A short phrase of plain text, at most 200 characters.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "knowledgeCutoff": {
+          "description": "The last month the training data covers, as YYYY-MM. Left out when the maker states none. LANGUAGE only.",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])$",
+          "type": "string"
+        },
+        "license": {
+          "$comment": "spec.md §9 MODEL-LICENSE-001. Listing's licence grammar (LIST-LICENSE-001); tools/src/validation/model.test.ts holds the two equal. Whether SPDX publishes an identifier is admission (MODEL-LICENSE-004).",
+          "description": "The licence of the weights, as an SPDX licence expression, such as Apache-2.0. A maker's own licence is LicenseRef-<name>, with licenseURL. Required with weights.",
+          "maxLength": 256,
+          "pattern": "^(?:[A-Za-z0-9.+-]{1,64}|\\([A-Za-z0-9.+-]{1,64}(?: (?:WITH|AND|OR) [A-Za-z0-9.+-]{1,64}){1,8}\\))(?: (?:WITH|AND|OR) (?:[A-Za-z0-9.+-]{1,64}|\\([A-Za-z0-9.+-]{1,64}(?: (?:WITH|AND|OR) [A-Za-z0-9.+-]{1,64}){1,8}\\))){0,8}$",
+          "type": "string"
+        },
+        "licenseURL": {
+          "$comment": "spec.md §9 MODEL-URL-001. The characters and length of LIST-URL-001 (listing spec.md §4), on the https scheme only; tools/src/validation/model.test.ts holds the two together.",
+          "description": "The text of the licence, over https. Required for a LicenseRef- licence.",
+          "maxLength": 2048,
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]://[!-~]+$",
+          "type": "string"
+        },
+        "limitations": {
+          "description": "What to expect the model to get wrong. 1 to 8, none twice.",
+          "items": {
+            "description": "A short phrase of plain text, at most 200 characters.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "limits": {
+          "$ref": "#/$defs/ModelLimits"
+        },
+        "modelCardURL": {
+          "$comment": "spec.md §9 MODEL-URL-001. The characters and length of LIST-URL-001 (listing spec.md §4), on the https scheme only; tools/src/validation/model.test.ts holds the two together.",
+          "description": "The maker's own account of the model, over https: its model card, its system card, or the README beside its weights.",
+          "maxLength": 2048,
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]://[!-~]+$",
+          "type": "string"
+        },
+        "modelID": {
+          "$comment": "spec.md §3 MODEL-ID-002.",
+          "description": "The name a request gives, <author>/<model>, such as anthropic/claude-haiku-5-5. At most 128 characters.",
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9-]{0,63}/[a-z0-9][a-z0-9._-]*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "How people name the model, such as Claude Haiku 5.5, in plain text of at most 128 characters.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "outOfScopeUses": {
+          "description": "What the model should not be used for. 1 to 8, none twice.",
+          "items": {
+            "description": "A short phrase of plain text, at most 200 characters.",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "outputModalities": {
+          "description": "What a LANGUAGE model gives out: TEXT, and any other. Required for LANGUAGE. None twice.",
+          "items": {
+            "$ref": "#/$defs/ModelOutputModality"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "parameterCount": {
+          "description": "How many parameters the maker says the model has.",
+          "maximum": 1000000000000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "releaseDate": {
+          "description": "The day the maker released the model, as YYYY-MM-DD.",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$",
+          "type": "string"
+        },
+        "summary": {
+          "description": "What the model is, in one line of plain text of at most 280 characters, never rendered as Markdown.",
+          "maxLength": 280,
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "description": "The kind of request the model answers. LANGUAGE: reads a conversation and writes the next message. EMBEDDING: turns its input into a list of numbers.",
+          "enum": [
+            "LANGUAGE",
+            "EMBEDDING"
+          ],
+          "type": "string"
+        },
+        "usagePolicyURL": {
+          "$comment": "spec.md §9 MODEL-URL-001. The characters and length of LIST-URL-001 (listing spec.md §4), on the https scheme only; tools/src/validation/model.test.ts holds the two together.",
+          "description": "What the maker forbids the model to be used for, over https. Required without a licence.",
+          "maxLength": 2048,
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]://[!-~]+$",
+          "type": "string"
+        },
+        "weights": {
+          "description": "The public files the model can be loaded from, best first. 1 to 16, none twice. Left out when they are not public.",
+          "items": {
+            "$ref": "#/$defs/ModelWeights"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "modelID",
+        "name",
+        "author",
+        "summary",
+        "type",
+        "releaseDate",
+        "inputModalities",
+        "limits",
+        "intendedUses",
+        "modelCardURL"
+      ],
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-027-language-model-without-a-context",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "A language model states its context."
+}

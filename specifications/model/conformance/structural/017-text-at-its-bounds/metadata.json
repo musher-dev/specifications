@@ -1,0 +1,10 @@
+{
+  "id": "structural-017-text-at-its-bounds",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "model#details",
+  "requirements": [
+    "MODEL-TEXT-001"
+  ],
+  "summary": "Text as long as its bound is accepted."
+}

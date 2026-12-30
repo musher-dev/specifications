@@ -1,0 +1,10 @@
+{
+  "id": "structural-022-knowledge-cutoff-in-month-13",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#details",
+  "requirements": [
+    "MODEL-DATE-002"
+  ],
+  "summary": "A month runs from 01 to 12."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-023-missing-type",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-001"
+  ],
+  "summary": "A document without a type is rejected."
+}

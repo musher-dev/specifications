@@ -1,0 +1,10 @@
+{
+  "id": "structural-036-output-without-text",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#modalities",
+  "requirements": [
+    "MODEL-MODALITY-002"
+  ],
+  "summary": "A language model gives out text."
+}

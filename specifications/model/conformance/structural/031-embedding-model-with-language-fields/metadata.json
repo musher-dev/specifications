@@ -1,0 +1,10 @@
+{
+  "id": "structural-031-embedding-model-with-language-fields",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-002"
+  ],
+  "summary": "An embedding model has none of the fields only a language model has."
+}

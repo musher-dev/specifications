@@ -1,0 +1,10 @@
+{
+  "id": "structural-020-release-date-without-a-day",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#details",
+  "requirements": [
+    "MODEL-DATE-001"
+  ],
+  "summary": "A release date names a day."
+}

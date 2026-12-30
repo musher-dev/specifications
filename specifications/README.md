@@ -5,8 +5,8 @@ of one kind of Musher document, or, for `core`, of the rules every kind shares.
 The platform API and Musher's internal data models are specified elsewhere.
 
 <a id="kind-family"></a>A **kind family** is a family whose documents declare a
-`kind`: today `component`, `blueprint`, `listing`, `agent`, `desk`, `project`
-and `computer-template`. Each publishes a JSON Schema bundle and example documents. Core is
+`kind`: today `component`, `blueprint`, `listing`, `agent`, `desk`, `project`,
+`computer-template` and `model`. Each publishes a JSON Schema bundle and example documents. Core is
 the one family that is not a kind family, as
 [How the families relate](#how-the-families-relate) explains.
 
@@ -22,6 +22,7 @@ the one family that is not a kind family, as
 | [desk](desk/spec.md) | `DESK` | [`DESK-*`](desk/README.md#requirement-ids) | A desk: a standing area of work agents staff, its charter, its kinds of work and what any agent that staffs it must reach. | [README](desk/README.md) | [desk v2](https://specifications.musher.dev/reference/desk/v2/spec/) |
 | [project](project/spec.md) | `PROJECT` | [`PROJ-*`](project/README.md#requirement-ids) | A project config, `.musher/config.yaml`: what marks a directory as a Musher project, its slug, and where its images are pushed. | [README](project/README.md) | [project v2](https://specifications.musher.dev/reference/project/v2/spec/) |
 | [computer-template](computer-template/spec.md) | `COMPUTER_TEMPLATE` | [`COMPUTER-*`](computer-template/README.md#requirement-ids) | A computer template: the image or dev container that computers agents work on are built from, and the size they need. | [README](computer-template/README.md) | [computer-template v2](https://specifications.musher.dev/reference/computer-template/v2/spec/) |
+| [model](model/spec.md) | `MODEL` | [`MODEL-*`](model/README.md#requirement-ids) | An AI model: what it takes in and gives out, its limits, what it is good for, its terms, and how to run it when its weights are public. | [README](model/README.md) | [model v2](https://specifications.musher.dev/reference/model/v2/spec/) |
 
 Families version independently, and each release is a git tag of the form
 `<family>/v<MAJOR>.<MINOR>.<PATCH>`. A family's directory holds its current
@@ -31,12 +32,13 @@ the family's table of its full prefixes.
 v2 is the current major of every family. Core, component, blueprint and listing
 also had a v1, now a [retired major](../docs/publication.md#retired-majors), and
 each of their `spec.md` files maps every renamed v1 field, value, code and
-requirement ID in its "Migration from v1" section. The agent, desk, project and
-computer-template families started at v2
+requirement ID in its "Migration from v1" section. The agent, desk, project,
+computer-template and model families started at v2
 ([ADR 0065](../docs/adr/0065-an-agent-is-a-document-family.md) §8,
 [ADR 0072](../docs/adr/0072-a-desk-is-a-document-family.md) §6,
 [ADR 0073](../docs/adr/0073-a-project-is-a-document-family.md) §3,
-[ADR 0085](../docs/adr/0085-a-computer-template-is-a-document-family.md) §2).
+[ADR 0085](../docs/adr/0085-a-computer-template-is-a-document-family.md) §2,
+[ADR 0090](../docs/adr/0090-a-model-is-a-document-family.md) §2).
 
 ## <a id="how-the-families-relate"></a>How the families relate
 
@@ -53,6 +55,7 @@ flowchart BT
         desk -->|"charter Markdown, media rules"| listing
         desk -->|"access grammars, charter bound"| agent
         computer-template["computer template"] -->|"image grammar, compute bounds"| component
+        model -->|"licence and URL grammars"| listing
     end
     kinds ==>|"envelope, YAML profile, grammars, phases"| core
 ```
@@ -77,6 +80,8 @@ flowchart BT
 - **Computer template** pins its image by digest, which component leaves
   optional, and takes component's shape and bounds for compute. It names no
   agent.
+- **Model** states what is true of an AI model wherever it runs. It names no
+  provider and no price, and no other family names a model document yet.
 - **All of them share core's item directory**
   ([core v2 §4.1](core/spec.md#item-directory)): a catalog item is one
   directory, whose `blueprint.yaml` and `listing.yaml` are its item documents

@@ -1,0 +1,10 @@
+{
+  "id": "structural-024-unknown-type",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#type",
+  "requirements": [
+    "MODEL-TYPE-001"
+  ],
+  "summary": "A type this version does not have is rejected."
+}

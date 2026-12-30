@@ -1,0 +1,26 @@
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: acme-one
+spec:
+  modelID: acme/one
+  name: Acme One
+  author: Acme
+  summary: A model for tests.
+  type: EMBEDDING
+  releaseDate: 2026-10-07
+  inputModalities:
+    - TEXT
+  limits:
+    inputTokens: 32768
+    contextTokens: 32768
+    outputTokens: 1
+  intendedUses:
+    - Chat
+  modelCardURL: https://acme.example/one
+  usagePolicyURL: https://acme.example/policy
+  dimensions: 1024
+  outputModalities:
+    - TEXT
+  capabilities: []
+  knowledgeCutoff: 2026-06

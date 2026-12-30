@@ -258,7 +258,7 @@ tag, the alias is built from `main`, so it moves with every push.
 A **retired major** is a major that is recorded and tagged but is not the one
 `spec.md` declares on `main`. Today that is v1 of core, component, blueprint and listing, which v2
 replaced ([ADR 0038 §17](adr/0038-v2-one-vocabulary-and-v1-retires.md)). Agent,
-desk, project and computer-template started at v2 and never had a v1.
+desk, project, computer-template and model started at v2 and never had a v1.
 `RETIRED_MAJORS` in `tools/src/lib/layout.ts` lists the retired majors, and
 adding one needs an accepted ADR.
 
@@ -451,7 +451,8 @@ closure, so publishing component 1.1.0 cannot change blueprint 1.0.0's component
 1.0.0 schema, specification or corpus.
 
 The families are recorded and published in this order: core, then component,
-then blueprint, listing, project and computer-template, then agent, then desk.
+then blueprint, listing, project and computer-template, then agent and model,
+then desk.
 
 <a id="core-release-alignment"></a>**Every core release re-releases every
 dependent family in the same release set**, so no two families sit on different

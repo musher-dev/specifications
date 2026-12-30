@@ -1,0 +1,10 @@
+{
+  "id": "structural-006-unsupported-spec-version",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "core#envelope",
+  "requirements": [
+    "CORE-ENV-006"
+  ],
+  "summary": "The family has no v1."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-009-slug-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#identity",
+  "requirements": [
+    "MODEL-ID-001"
+  ],
+  "summary": "A slug holding a dot is rejected."
+}

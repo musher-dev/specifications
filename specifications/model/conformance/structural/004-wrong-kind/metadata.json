@@ -1,0 +1,10 @@
+{
+  "id": "structural-004-wrong-kind",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#envelope",
+  "requirements": [
+    "CORE-ENV-002"
+  ],
+  "summary": "A document of another kind is rejected."
+}

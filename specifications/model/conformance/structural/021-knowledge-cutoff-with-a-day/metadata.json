@@ -1,0 +1,10 @@
+{
+  "id": "structural-021-knowledge-cutoff-with-a-day",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#details",
+  "requirements": [
+    "MODEL-DATE-002"
+  ],
+  "summary": "A knowledge cutoff is a month."
+}

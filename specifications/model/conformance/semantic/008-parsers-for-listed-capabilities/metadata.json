@@ -1,0 +1,11 @@
+{
+  "id": "semantic-008-parsers-for-listed-capabilities",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-004"
+  ],
+  "summary": "A parser for a capability the model lists is accepted.",
+  "document": "acme-one/model.yaml"
+}

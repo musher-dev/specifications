@@ -54,6 +54,12 @@ export const UNPINNED: ReadonlyMap<string, string> = new Map([
       'validation phase makes',
   ],
   [
+    'MODEL-SEC-001',
+    'That a model document holds no credential binds its author. The schema has no field for ' +
+      'one, and whether text in a name, a summary or a use is a credential is a judgement no ' +
+      'validation phase makes',
+  ],
+  [
     'DESK-ITEM-014',
     'Returning or closing the work of an agent that was removed or no longer staffs the desk, or ' +
       'of a closed desk, is an act of the host, decided from the identity it authenticated; the ' +

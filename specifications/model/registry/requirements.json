@@ -1,0 +1,146 @@
+{
+  "family": "model",
+  "major": "v2",
+  "requirements": [
+    {
+      "id": "MODEL-ID-001",
+      "anchor": "MODEL-ID-001",
+      "section": "identity"
+    },
+    {
+      "id": "MODEL-ID-002",
+      "anchor": "MODEL-ID-002",
+      "section": "identity"
+    },
+    {
+      "id": "MODEL-TEXT-001",
+      "anchor": "MODEL-TEXT-001",
+      "section": "details"
+    },
+    {
+      "id": "MODEL-DATE-001",
+      "anchor": "MODEL-DATE-001",
+      "section": "details"
+    },
+    {
+      "id": "MODEL-DATE-002",
+      "anchor": "MODEL-DATE-002",
+      "section": "details"
+    },
+    {
+      "id": "MODEL-TYPE-001",
+      "anchor": "MODEL-TYPE-001",
+      "section": "type"
+    },
+    {
+      "id": "MODEL-TYPE-002",
+      "anchor": "MODEL-TYPE-002",
+      "section": "type"
+    },
+    {
+      "id": "MODEL-MODALITY-001",
+      "anchor": "MODEL-MODALITY-001",
+      "section": "modalities"
+    },
+    {
+      "id": "MODEL-MODALITY-002",
+      "anchor": "MODEL-MODALITY-002",
+      "section": "modalities"
+    },
+    {
+      "id": "MODEL-CAP-001",
+      "anchor": "MODEL-CAP-001",
+      "section": "capabilities"
+    },
+    {
+      "id": "MODEL-LIMIT-001",
+      "anchor": "MODEL-LIMIT-001",
+      "section": "limits"
+    },
+    {
+      "id": "MODEL-LIMIT-002",
+      "anchor": "MODEL-LIMIT-002",
+      "section": "limits"
+    },
+    {
+      "id": "MODEL-LIMIT-003",
+      "anchor": "MODEL-LIMIT-003",
+      "section": "limits"
+    },
+    {
+      "id": "MODEL-LIMIT-004",
+      "anchor": "MODEL-LIMIT-004",
+      "section": "limits"
+    },
+    {
+      "id": "MODEL-USE-001",
+      "anchor": "MODEL-USE-001",
+      "section": "uses"
+    },
+    {
+      "id": "MODEL-URL-001",
+      "anchor": "MODEL-URL-001",
+      "section": "terms-of-use"
+    },
+    {
+      "id": "MODEL-LICENSE-001",
+      "anchor": "MODEL-LICENSE-001",
+      "section": "terms-of-use"
+    },
+    {
+      "id": "MODEL-LICENSE-002",
+      "anchor": "MODEL-LICENSE-002",
+      "section": "terms-of-use"
+    },
+    {
+      "id": "MODEL-LICENSE-003",
+      "anchor": "MODEL-LICENSE-003",
+      "section": "terms-of-use"
+    },
+    {
+      "id": "MODEL-LICENSE-004",
+      "anchor": "MODEL-LICENSE-004",
+      "section": "terms-of-use"
+    },
+    {
+      "id": "MODEL-WEIGHTS-001",
+      "anchor": "MODEL-WEIGHTS-001",
+      "section": "weights"
+    },
+    {
+      "id": "MODEL-WEIGHTS-002",
+      "anchor": "MODEL-WEIGHTS-002",
+      "section": "weights"
+    },
+    {
+      "id": "MODEL-WEIGHTS-003",
+      "anchor": "MODEL-WEIGHTS-003",
+      "section": "weights"
+    },
+    {
+      "id": "MODEL-ENGINE-001",
+      "anchor": "MODEL-ENGINE-001",
+      "section": "engines"
+    },
+    {
+      "id": "MODEL-ENGINE-002",
+      "anchor": "MODEL-ENGINE-002",
+      "section": "engines"
+    },
+    {
+      "id": "MODEL-ENGINE-003",
+      "anchor": "MODEL-ENGINE-003",
+      "section": "engines"
+    },
+    {
+      "id": "MODEL-ENGINE-004",
+      "anchor": "MODEL-ENGINE-004",
+      "section": "engines"
+    },
+    {
+      "id": "MODEL-SEC-001",
+      "anchor": "MODEL-SEC-001",
+      "section": "security"
+    }
+  ]
+}

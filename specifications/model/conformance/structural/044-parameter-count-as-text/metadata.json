@@ -1,0 +1,10 @@
+{
+  "id": "structural-044-parameter-count-as-text",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#limits",
+  "requirements": [
+    "MODEL-LIMIT-004"
+  ],
+  "summary": "A parameter count is a whole number."
+}

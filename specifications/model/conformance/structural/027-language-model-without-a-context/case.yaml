@@ -1,0 +1,22 @@
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: acme-one
+spec:
+  modelID: acme/one
+  name: Acme One
+  author: Acme
+  summary: A model for tests.
+  type: LANGUAGE
+  releaseDate: 2026-10-07
+  inputModalities:
+    - TEXT
+  outputModalities:
+    - TEXT
+  capabilities: []
+  limits:
+    outputTokens: 1000
+  intendedUses:
+    - Chat
+  modelCardURL: https://acme.example/one
+  usagePolicyURL: https://acme.example/policy

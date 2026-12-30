@@ -1,0 +1,421 @@
+{
+  "family": "model",
+  "specVersion": "v2",
+  "cases": [
+    {
+      "id": "parser-001-reject-duplicate-keys",
+      "phase": "parser",
+      "path": "parser/001-reject-duplicate-keys"
+    },
+    {
+      "id": "structural-001-minimal-language-model",
+      "phase": "structural",
+      "path": "structural/001-minimal-language-model"
+    },
+    {
+      "id": "structural-002-minimal-embedding-model",
+      "phase": "structural",
+      "path": "structural/002-minimal-embedding-model"
+    },
+    {
+      "id": "structural-003-every-field",
+      "phase": "structural",
+      "path": "structural/003-every-field"
+    },
+    {
+      "id": "structural-004-wrong-kind",
+      "phase": "structural",
+      "path": "structural/004-wrong-kind"
+    },
+    {
+      "id": "structural-005-unknown-field",
+      "phase": "structural",
+      "path": "structural/005-unknown-field"
+    },
+    {
+      "id": "structural-006-unsupported-spec-version",
+      "phase": "structural",
+      "path": "structural/006-unsupported-spec-version"
+    },
+    {
+      "id": "structural-007-missing-slug",
+      "phase": "structural",
+      "path": "structural/007-missing-slug"
+    },
+    {
+      "id": "structural-008-unknown-metadata-field",
+      "phase": "structural",
+      "path": "structural/008-unknown-metadata-field"
+    },
+    {
+      "id": "structural-009-slug-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/009-slug-outside-the-grammar"
+    },
+    {
+      "id": "structural-010-missing-model-id",
+      "phase": "structural",
+      "path": "structural/010-missing-model-id"
+    },
+    {
+      "id": "structural-011-model-id-with-dots-and-underscores",
+      "phase": "structural",
+      "path": "structural/011-model-id-with-dots-and-underscores"
+    },
+    {
+      "id": "structural-012-model-id-without-an-author",
+      "phase": "structural",
+      "path": "structural/012-model-id-without-an-author"
+    },
+    {
+      "id": "structural-013-model-id-with-capitals",
+      "phase": "structural",
+      "path": "structural/013-model-id-with-capitals"
+    },
+    {
+      "id": "structural-014-model-id-at-128-characters",
+      "phase": "structural",
+      "path": "structural/014-model-id-at-128-characters"
+    },
+    {
+      "id": "structural-015-model-id-over-128-characters",
+      "phase": "structural",
+      "path": "structural/015-model-id-over-128-characters"
+    },
+    {
+      "id": "structural-016-missing-name-author-and-summary",
+      "phase": "structural",
+      "path": "structural/016-missing-name-author-and-summary"
+    },
+    {
+      "id": "structural-017-text-at-its-bounds",
+      "phase": "structural",
+      "path": "structural/017-text-at-its-bounds"
+    },
+    {
+      "id": "structural-018-text-over-its-bounds",
+      "phase": "structural",
+      "path": "structural/018-text-over-its-bounds"
+    },
+    {
+      "id": "structural-019-missing-release-date",
+      "phase": "structural",
+      "path": "structural/019-missing-release-date"
+    },
+    {
+      "id": "structural-020-release-date-without-a-day",
+      "phase": "structural",
+      "path": "structural/020-release-date-without-a-day"
+    },
+    {
+      "id": "structural-021-knowledge-cutoff-with-a-day",
+      "phase": "structural",
+      "path": "structural/021-knowledge-cutoff-with-a-day"
+    },
+    {
+      "id": "structural-022-knowledge-cutoff-in-month-13",
+      "phase": "structural",
+      "path": "structural/022-knowledge-cutoff-in-month-13"
+    },
+    {
+      "id": "structural-023-missing-type",
+      "phase": "structural",
+      "path": "structural/023-missing-type"
+    },
+    {
+      "id": "structural-024-unknown-type",
+      "phase": "structural",
+      "path": "structural/024-unknown-type"
+    },
+    {
+      "id": "structural-025-language-model-without-capabilities",
+      "phase": "structural",
+      "path": "structural/025-language-model-without-capabilities"
+    },
+    {
+      "id": "structural-026-language-model-without-output-modalities",
+      "phase": "structural",
+      "path": "structural/026-language-model-without-output-modalities"
+    },
+    {
+      "id": "structural-027-language-model-without-a-context",
+      "phase": "structural",
+      "path": "structural/027-language-model-without-a-context"
+    },
+    {
+      "id": "structural-028-language-model-with-dimensions",
+      "phase": "structural",
+      "path": "structural/028-language-model-with-dimensions"
+    },
+    {
+      "id": "structural-029-embedding-model-without-dimensions",
+      "phase": "structural",
+      "path": "structural/029-embedding-model-without-dimensions"
+    },
+    {
+      "id": "structural-030-embedding-model-without-an-input-limit",
+      "phase": "structural",
+      "path": "structural/030-embedding-model-without-an-input-limit"
+    },
+    {
+      "id": "structural-031-embedding-model-with-language-fields",
+      "phase": "structural",
+      "path": "structural/031-embedding-model-with-language-fields"
+    },
+    {
+      "id": "structural-032-missing-input-modalities",
+      "phase": "structural",
+      "path": "structural/032-missing-input-modalities"
+    },
+    {
+      "id": "structural-033-no-input-modality",
+      "phase": "structural",
+      "path": "structural/033-no-input-modality"
+    },
+    {
+      "id": "structural-034-unknown-input-modality",
+      "phase": "structural",
+      "path": "structural/034-unknown-input-modality"
+    },
+    {
+      "id": "structural-035-input-modality-twice",
+      "phase": "structural",
+      "path": "structural/035-input-modality-twice"
+    },
+    {
+      "id": "structural-036-output-without-text",
+      "phase": "structural",
+      "path": "structural/036-output-without-text"
+    },
+    {
+      "id": "structural-037-pdf-output",
+      "phase": "structural",
+      "path": "structural/037-pdf-output"
+    },
+    {
+      "id": "structural-038-host-capability",
+      "phase": "structural",
+      "path": "structural/038-host-capability"
+    },
+    {
+      "id": "structural-039-capability-twice",
+      "phase": "structural",
+      "path": "structural/039-capability-twice"
+    },
+    {
+      "id": "structural-040-missing-limits",
+      "phase": "structural",
+      "path": "structural/040-missing-limits"
+    },
+    {
+      "id": "structural-041-context-of-zero",
+      "phase": "structural",
+      "path": "structural/041-context-of-zero"
+    },
+    {
+      "id": "structural-042-context-as-text",
+      "phase": "structural",
+      "path": "structural/042-context-as-text"
+    },
+    {
+      "id": "structural-043-dimensions-over-the-bound",
+      "phase": "structural",
+      "path": "structural/043-dimensions-over-the-bound"
+    },
+    {
+      "id": "structural-044-parameter-count-as-text",
+      "phase": "structural",
+      "path": "structural/044-parameter-count-as-text"
+    },
+    {
+      "id": "structural-045-missing-intended-uses",
+      "phase": "structural",
+      "path": "structural/045-missing-intended-uses"
+    },
+    {
+      "id": "structural-046-empty-lists-of-uses",
+      "phase": "structural",
+      "path": "structural/046-empty-lists-of-uses"
+    },
+    {
+      "id": "structural-047-nine-intended-uses",
+      "phase": "structural",
+      "path": "structural/047-nine-intended-uses"
+    },
+    {
+      "id": "structural-048-intended-use-over-200-characters",
+      "phase": "structural",
+      "path": "structural/048-intended-use-over-200-characters"
+    },
+    {
+      "id": "structural-049-missing-model-card-url",
+      "phase": "structural",
+      "path": "structural/049-missing-model-card-url"
+    },
+    {
+      "id": "structural-050-url-over-http",
+      "phase": "structural",
+      "path": "structural/050-url-over-http"
+    },
+    {
+      "id": "structural-051-javascript-url",
+      "phase": "structural",
+      "path": "structural/051-javascript-url"
+    },
+    {
+      "id": "structural-052-license-outside-the-grammar",
+      "phase": "structural",
+      "path": "structural/052-license-outside-the-grammar"
+    },
+    {
+      "id": "structural-053-weights-without-a-license",
+      "phase": "structural",
+      "path": "structural/053-weights-without-a-license"
+    },
+    {
+      "id": "structural-054-neither-license-nor-usage-policy",
+      "phase": "structural",
+      "path": "structural/054-neither-license-nor-usage-policy"
+    },
+    {
+      "id": "structural-055-license-alone",
+      "phase": "structural",
+      "path": "structural/055-license-alone"
+    },
+    {
+      "id": "structural-056-own-license-without-its-text",
+      "phase": "structural",
+      "path": "structural/056-own-license-without-its-text"
+    },
+    {
+      "id": "structural-057-own-license-with-its-text",
+      "phase": "structural",
+      "path": "structural/057-own-license-with-its-text"
+    },
+    {
+      "id": "structural-058-own-license-inside-an-expression",
+      "phase": "structural",
+      "path": "structural/058-own-license-inside-an-expression"
+    },
+    {
+      "id": "structural-059-empty-weights",
+      "phase": "structural",
+      "path": "structural/059-empty-weights"
+    },
+    {
+      "id": "structural-060-weights-twice",
+      "phase": "structural",
+      "path": "structural/060-weights-twice"
+    },
+    {
+      "id": "structural-061-weights-without-their-facts",
+      "phase": "structural",
+      "path": "structural/061-weights-without-their-facts"
+    },
+    {
+      "id": "structural-062-weights-without-a-commit",
+      "phase": "structural",
+      "path": "structural/062-weights-without-a-commit"
+    },
+    {
+      "id": "structural-063-weights-at-a-branch",
+      "phase": "structural",
+      "path": "structural/063-weights-at-a-branch"
+    },
+    {
+      "id": "structural-064-repository-as-a-url",
+      "phase": "structural",
+      "path": "structural/064-repository-as-a-url"
+    },
+    {
+      "id": "structural-065-precision-with-a-space",
+      "phase": "structural",
+      "path": "structural/065-precision-with-a-space"
+    },
+    {
+      "id": "structural-066-download-of-zero",
+      "phase": "structural",
+      "path": "structural/066-download-of-zero"
+    },
+    {
+      "id": "structural-067-no-engine",
+      "phase": "structural",
+      "path": "structural/067-no-engine"
+    },
+    {
+      "id": "structural-068-unknown-engine",
+      "phase": "structural",
+      "path": "structural/068-unknown-engine"
+    },
+    {
+      "id": "structural-069-engine-without-its-figures",
+      "phase": "structural",
+      "path": "structural/069-engine-without-its-figures"
+    },
+    {
+      "id": "structural-070-engine-with-no-memory",
+      "phase": "structural",
+      "path": "structural/070-engine-with-no-memory"
+    },
+    {
+      "id": "structural-071-parser-that-reads-as-an-option",
+      "phase": "structural",
+      "path": "structural/071-parser-that-reads-as-an-option"
+    },
+    {
+      "id": "structural-072-engine-arguments",
+      "phase": "structural",
+      "path": "structural/072-engine-arguments"
+    },
+    {
+      "id": "semantic-001-model-in-its-item",
+      "phase": "semantic",
+      "path": "semantic/001-model-in-its-item"
+    },
+    {
+      "id": "semantic-002-slug-disagrees-with-the-item-name",
+      "phase": "semantic",
+      "path": "semantic/002-slug-disagrees-with-the-item-name"
+    },
+    {
+      "id": "semantic-003-halves-equal-to-the-context",
+      "phase": "semantic",
+      "path": "semantic/003-halves-equal-to-the-context"
+    },
+    {
+      "id": "semantic-004-halves-above-the-context",
+      "phase": "semantic",
+      "path": "semantic/004-halves-above-the-context"
+    },
+    {
+      "id": "semantic-005-engine-serves-the-whole-context",
+      "phase": "semantic",
+      "path": "semantic/005-engine-serves-the-whole-context"
+    },
+    {
+      "id": "semantic-006-engine-serves-more-than-the-context",
+      "phase": "semantic",
+      "path": "semantic/006-engine-serves-more-than-the-context"
+    },
+    {
+      "id": "semantic-007-embedding-engine-above-the-input-limit",
+      "phase": "semantic",
+      "path": "semantic/007-embedding-engine-above-the-input-limit"
+    },
+    {
+      "id": "semantic-008-parsers-for-listed-capabilities",
+      "phase": "semantic",
+      "path": "semantic/008-parsers-for-listed-capabilities"
+    },
+    {
+      "id": "semantic-009-parsers-for-unlisted-capabilities",
+      "phase": "semantic",
+      "path": "semantic/009-parsers-for-unlisted-capabilities"
+    },
+    {
+      "id": "semantic-010-capabilities-without-parsers",
+      "phase": "semantic",
+      "path": "semantic/010-capabilities-without-parsers"
+    }
+  ]
+}

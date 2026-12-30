@@ -1,0 +1,10 @@
+{
+  "id": "structural-071-parser-that-reads-as-an-option",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-002"
+  ],
+  "summary": "A parser name cannot begin with a hyphen."
+}

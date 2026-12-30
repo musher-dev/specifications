@@ -1,0 +1,10 @@
+{
+  "id": "structural-064-repository-as-a-url",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "model#weights",
+  "requirements": [
+    "MODEL-WEIGHTS-002"
+  ],
+  "summary": "A repository is an owner and a name."
+}

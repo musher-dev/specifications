@@ -119,3 +119,13 @@ rmid
 intvl
 syncookies
 supercronic
+
+# --- Models and the engines that serve them ------------------------------------
+cutoff
+GGUF
+MXFP
+Qwen
+rerank
+safetensors
+sglang
+vllm
