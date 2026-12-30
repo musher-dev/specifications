@@ -489,10 +489,7 @@ describe('defined terms', () => {
 describe('checkSources', () => {
   test('resolves spec sections, ADRs and repository paths', () => {
     repo = new FixtureRepo()
-    repo.writeFile(
-      familyPaths('core', 'v2').spec,
-      '# Core\n\n## <a id="envelope"></a>2. Document envelope\n',
-    )
+    repo.writeSpec('core', 'v2', '# Core\n\n## <a id="envelope"></a>2. Document envelope\n')
     repo.writeFile('docs/adr/0038-v2.md', '# ADR 0038\n')
     repo.writeFile('docs/conformance.md', '# Conformance\n')
     const terms = [

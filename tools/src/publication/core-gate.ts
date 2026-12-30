@@ -37,12 +37,12 @@ import { BindingsError, parseBindings } from '../lib/bindings.ts'
 import { isAncestor, type LogEntry, logRange, readBlobAtRef, tagExists } from '../lib/git.ts'
 import {
   CORE_FAMILY,
+  discoverFamilies,
   Failures,
   familyPaths,
   inRepo,
   isObject,
   type Json,
-  parseManifestKey,
   RELEASE_PLEASE_CONFIG_FILE,
   RELEASE_PLEASE_MANIFEST_FILE,
   REPO_ROOT,
@@ -188,8 +188,9 @@ export function coreCommitsBetween(
   options: { readonly types?: ReadonlySet<string>; readonly line: string },
 ): ClassifiedCommit[] {
   const types = options.types ?? releasableTypes(repoRoot)
-  const dir = familyPaths(CORE_FAMILY, options.line).dir
-  return logRange(repoRoot, from, to, dir).map((commit) => ({
+  // The README is in no release, so a commit to it alone leaves nothing to release.
+  const { dir, readme } = familyPaths(CORE_FAMILY, options.line)
+  return logRange(repoRoot, from, to, dir, [readme]).map((commit) => ({
     ...commit,
     class: classifyCommit(commit.subject, commit.body, types),
   }))
@@ -428,10 +429,11 @@ function main(): void {
   // Where core stands, so a reader of a kind family's release pull request can
   // see what the gate is measuring against.
   const manifest = readManifest(REPO_ROOT)
-  for (const [key, version] of Object.entries(manifest)) {
-    const parsed = parseManifestKey(key)
-    if (parsed?.name !== CORE_FAMILY) continue
-    if (releasedManifestVersion(manifest, key, parsed.major) === null) {
+  for (const { name, major } of discoverFamilies(REPO_ROOT)) {
+    if (name !== CORE_FAMILY) continue
+    const key = familyPaths(name, major).manifestKey
+    const version = releasedManifestVersion(manifest, key, major)
+    if (version === null) {
       console.log(`  · ${key}: never released`)
       continue
     }
@@ -440,7 +442,7 @@ function main(): void {
       console.log(`  · ${key}: manifest reads ${version}; ${coreTag} is not present`)
       continue
     }
-    const commits = coreCommitsBetween(REPO_ROOT, coreTag, 'HEAD', { line: parsed.major })
+    const commits = coreCommitsBetween(REPO_ROOT, coreTag, 'HEAD', { line: major })
     const releasable = commits.filter((c) => c.class === 'releasable').length
     console.log(
       `  · ${key}: ${coreTag}, then ${releasable} releasable and ` +

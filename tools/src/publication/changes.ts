@@ -38,10 +38,11 @@ import {
   CASE_METADATA_FILE,
   discoverFamilies,
   type Family,
-  familyPaths,
+  familyAtRef,
   isObject,
   type Json,
   REPO_ROOT,
+  releaseDirPaths,
   SPECIFICATIONS_ROOT,
   TOOLS_SOURCE_ROOT,
 } from '../lib/layout.ts'
@@ -333,9 +334,11 @@ function reachableSpecs(family: Family, families: readonly Family[]): ReachableS
 
 /** Requirement IDs each case of a family's corpus cited at a ref, keyed by case path. */
 function citationsAt(repoRoot: string, ref: string, family: Family): Map<string, Set<string>> {
-  const dir = familyPaths(family.name, family.major).conformance
-  const suffix = `/${CASE_METADATA_FILE}`
   const cases = new Map<string, Set<string>>()
+  const at = familyAtRef(repoRoot, ref, family.name)
+  if (at === null) return cases
+  const dir = releaseDirPaths(at.dir).conformance
+  const suffix = `/${CASE_METADATA_FILE}`
   for (const [path, bytes] of readTreeAtRef(repoRoot, ref, dir)) {
     if (!path.endsWith(suffix)) continue
     const cited = requirementsOfMetadata(bytes.toString('utf8'))
@@ -507,6 +510,11 @@ function namedChanges(
   }
 }
 
+/** A family's prose at a ref, under the directory that ref keeps it in. */
+function specAt(repoRoot: string, ref: string, dir: string): string {
+  return readBlobAtRef(repoRoot, ref, releaseDirPaths(dir).spec)?.toString('utf8') ?? ''
+}
+
 export interface FamilyReport {
   readonly lines: string[]
   /** Changes that can reject a document that validates today. */
@@ -537,33 +545,18 @@ function tally(changes: readonly Change[]): { narrowing: number; moved: number }
 const NONE = { narrowing: 0, moved: 0, before: null, after: null } as const
 
 /**
- * The highest major below `family.major` whose prose the base carries, or
- * null. A family version absent at the base is either a new family or a new
- * major of one; only the second supersedes anything.
- */
-function previousMajorAtBase(family: Family, base: string, repoRoot: string): string | null {
-  for (let n = Number(family.major.slice(1)) - 1; n >= 1; n -= 1) {
-    if (readBlobAtRef(repoRoot, base, familyPaths(family.name, `v${n}`).spec) !== null) {
-      return `v${n}`
-    }
-  }
-  return null
-}
-
-/**
- * The report for a family version the base does not carry. A new major is
+ * The report for a family version the base does not carry. `previous` is the
+ * major version the base has instead, or null for a new family. A new major is
  * breaking by definition: it exists because its rules reject documents the
  * previous major accepted, so it counts once as narrowing, and nothing is
  * compared field by field across the two.
  */
 function reportAbsentAtBase(
   family: Family,
-  base: string,
-  repoRoot: string,
+  previous: string | null,
   heading: string,
   after: string | null,
 ): FamilyReport {
-  const previous = previousMajorAtBase(family, base, repoRoot)
   if (previous === null) {
     return { lines: [heading, '', '_New family: nothing to compare._', ''], ...NONE, after }
   }
@@ -597,11 +590,12 @@ function reportProseOnly(
   repoRoot: string,
 ): FamilyReport {
   const heading = `### ${family.name}/${family.major}, affecting every family`
-  const beforeSpec = readBlobAtRef(repoRoot, base, familyPaths(family.name, family.major).spec)
+  const at = familyAtRef(repoRoot, base, family.name)
   const empty = { narrowing: 0, moved: 0, before: null, after: null }
-  if (beforeSpec === null) return reportAbsentAtBase(family, base, repoRoot, heading, null)
+  if (at?.major !== family.major)
+    return reportAbsentAtBase(family, at?.major ?? null, heading, null)
 
-  const named = namedChanges(family, families, base, repoRoot, beforeSpec.toString('utf8'))
+  const named = namedChanges(family, families, base, repoRoot, specAt(repoRoot, base, at.dir))
   const all = [...named.codes, ...named.requirements]
   if (all.length === 0) return { lines: [], ...empty }
 
@@ -620,12 +614,13 @@ function reportProseOnly(
 
 /** Whether the schema modules differ between a ref and the working tree. */
 function sourcesChanged(repoRoot: string, base: string, family: Family): boolean {
-  const src = familyPaths(family.name, family.major).src
-  const snapshot = (reader: ModuleReader): string[] =>
-    reader
+  const snapshot = (reader: ModuleReader): string[] => {
+    const { src } = releaseDirPaths(reader.familyDir(family.name, family.major))
+    return reader
       .list(src)
       .sort()
       .map((name) => `${name}\0${reader.read(`${src}/${name}`)?.toString('base64') ?? ''}`)
+  }
   const before = snapshot(gitReader(repoRoot, base))
   const after = snapshot(fsReader(repoRoot))
   return before.length !== after.length || before.some((entry, i) => entry !== after[i])
@@ -639,12 +634,10 @@ export function reportFamily(
 ): FamilyReport {
   const families = options.families ?? discoverFamilies(repoRoot)
   if (family.role === 'core') return reportProseOnly(family, families, base, repoRoot)
-  if (
-    readBlobAtRef(repoRoot, base, familyPaths(family.name, family.major).spec) === null &&
-    previousMajorAtBase(family, base, repoRoot) !== null
-  ) {
+  const at = familyAtRef(repoRoot, base, family.name)
+  if (at?.major !== family.major) {
     const heading = `### ${family.name}/${family.major}`
-    return reportAbsentAtBase(family, base, repoRoot, heading, familyBundle(family))
+    return reportAbsentAtBase(family, at?.major ?? null, heading, familyBundle(family))
   }
 
   const buildBase =
@@ -664,10 +657,7 @@ export function reportFamily(
     fieldMap(JSON.parse(after ?? '{}') as Json),
   )
 
-  const specBefore =
-    readBlobAtRef(repoRoot, base, familyPaths(family.name, family.major).spec)?.toString('utf8') ??
-    ''
-  const named = namedChanges(family, families, base, repoRoot, specBefore)
+  const named = namedChanges(family, families, base, repoRoot, specAt(repoRoot, base, at.dir))
 
   // Same sources, different bytes: the bundler changed what it emits. Nothing a
   // reviewer reads under `schemas/src` shows it, and every consumer downloads it.

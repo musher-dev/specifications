@@ -453,13 +453,19 @@ export interface LogEntry {
 
 /**
  * The non-merge commits reachable from `to` and not from `from` that touch
- * `path`, newest first.
+ * `path`, newest first. A commit that touches only `without` is left out.
  *
  * Merge commits are left out on purpose: a merge carries no change of its own
  * that a conventional-commit reader would classify, and release-please skips
  * them too.
  */
-export function logRange(repoRoot: string, from: string, to: string, path: string): LogEntry[] {
+export function logRange(
+  repoRoot: string,
+  from: string,
+  to: string,
+  path: string,
+  without: readonly string[] = [],
+): LogEntry[] {
   assertCommit(repoRoot, from)
   assertCommit(repoRoot, to)
   const { status, stdout, stderr } = run(repoRoot, [
@@ -469,6 +475,7 @@ export function logRange(repoRoot: string, from: string, to: string, path: strin
     `${from}..${to}`,
     '--',
     path,
+    ...without.map((excluded) => `:(exclude)${excluded}`),
   ])
   if (status !== 0) {
     throw new Error(`git log ${from}..${to} -- ${path} failed (${status}): ${stderr.trim()}`)

@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { UNPINNED } from '../conformance/conformance.ts'
-import { CORE_FAMILY, familyPaths } from '../lib/layout.ts'
+import { CORE_FAMILY } from '../lib/layout.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import { buildMatrix, clauseTitle, exclusionCell } from './traceability.ts'
 
@@ -19,13 +19,15 @@ describe('buildMatrix', () => {
   test('puts a core section first, then each kind family in name order', () => {
     const fx = new FixtureRepo()
     repo = fx
-    fx.writeFile(
-      familyPaths('blueprint', 'v1').spec,
+    fx.writeSpec(
+      'blueprint',
+      'v1',
       '## <a id="identity"></a>3. Identity\n\n<a id="BP-ID-003"></a>rule\n',
     )
     fx.writeFamilySkeleton('blueprint', 'v1')
-    fx.writeFile(
-      familyPaths(CORE_FAMILY, 'v1').spec,
+    fx.writeSpec(
+      CORE_FAMILY,
+      'v1',
       '## <a id="envelope"></a>2. Document envelope\n\n<a id="CORE-ENV-001"></a>rule\n',
     )
     fx.writeCoreSkeleton('v1')
@@ -42,8 +44,9 @@ describe('buildMatrix', () => {
   test('has no core section when no core family exists', () => {
     const fx = new FixtureRepo()
     repo = fx
-    fx.writeFile(
-      familyPaths('listing', 'v1').spec,
+    fx.writeSpec(
+      'listing',
+      'v1',
       '## <a id="identity"></a>3. Identity\n\n<a id="LIST-ID-003"></a>rule\n',
     )
     expect(buildMatrix(fx.root)).not.toContain('## core/')
@@ -52,8 +55,9 @@ describe('buildMatrix', () => {
   test('renders a heading with several anchors as plain text', () => {
     const fx = new FixtureRepo()
     repo = fx
-    fx.writeFile(
-      familyPaths('component', 'v1').spec,
+    fx.writeSpec(
+      'component',
+      'v1',
       '## <a id="workload"></a><a id="type"></a>5. The shape\n\n<a id="COMP-TYPE-001"></a>rule\n',
     )
     const matrix = buildMatrix(fx.root)
@@ -66,8 +70,9 @@ describe('a requirement no case pins', () => {
   test('shows its written exclusion reason, and a dash only without one', () => {
     const fx = new FixtureRepo()
     repo = fx
-    fx.writeFile(
-      familyPaths('blueprint', 'v2').spec,
+    fx.writeSpec(
+      'blueprint',
+      'v2',
       '## <a id="hosts"></a>4. Hosts\n\n<a id="BP-HOST-001"></a>rule\n\n' +
         '<a id="BP-HOST-999"></a>rule\n',
     )

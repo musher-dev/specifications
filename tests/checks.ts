@@ -97,7 +97,7 @@ export const CHECKS: readonly Check[] = [
     task: 'check:schema',
     group: 'contracts',
     proves:
-      'Every source module is valid JSON Schema 2020-12, `$id`s are unique and canonical, no `$ref` is remote, and repository naming holds',
+      'Every source module is valid JSON Schema 2020-12, `$id`s are unique and canonical, no `$ref` is remote, repository naming holds, and each `spec.md` title declares the major version the rest agree on',
   },
   {
     task: 'check:generated',
@@ -180,7 +180,8 @@ export const OTHER_CHECKS: readonly OtherCheck[] = [
   {
     task: 'check:title',
     when: 'On a pull request, in CI',
-    proves: 'Its title has a listed type and scope, and a lowercase subject',
+    proves:
+      'Its title has a listed type and scope, and a lowercase subject, and releases no family for a change to its README alone',
   },
   {
     task: 'check:ledger',

@@ -13,7 +13,6 @@ import {
   releasableTypes,
 } from './core-gate.ts'
 
-const CORE = familyPaths(CORE_FAMILY, 'v1')
 const TYPES = new Set(['feat', 'fix', 'docs'])
 
 let repo: FixtureRepo | null = null
@@ -102,11 +101,11 @@ describe('coreCommitsBetween', () => {
     fx.commit('feat(core): the base family')
     fx.tag('core/v1.0.0')
 
-    fx.writeFile(familyPaths('component', 'v1').spec, '# component\n')
+    fx.writeSpec('component', 'v1', '# component\n')
     fx.commit('feat(component): outside core does not count')
 
     fx.branch('topic')
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, tidied\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, tidied\n')
     fx.commit('chore(core): tidy')
     fx.checkout('main')
     fx.merge('topic', 'feat(core): a merge commit is never read')
@@ -123,7 +122,7 @@ describe('a core major that has not released', () => {
     const fx = fixture()
     fx.writeReleaseConfig()
     const component = familyPaths('component', 'v2')
-    fx.writeFile(component.spec, fx.kindSpec('component', undefined, 'v2'))
+    fx.writeSpec('component', 'v2', fx.kindSpec('component', undefined, 'v2'))
     // core moved to v2, and its manifest key still carries v1's version.
     fx.setManifest({ [familyPaths(CORE_FAMILY, 'v2').manifestKey]: '1.1.1' })
     fx.commit('feat(component): cite core v2')

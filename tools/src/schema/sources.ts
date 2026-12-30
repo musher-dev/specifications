@@ -15,7 +15,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { readBlobAtRef, readTreeAtRef } from '../lib/git.ts'
-import { inRepo } from '../lib/layout.ts'
+import { familyAtRef, familyPaths, inRepo } from '../lib/layout.ts'
 
 export interface ModuleReader {
   /**
@@ -25,6 +25,8 @@ export interface ModuleReader {
   list(dir: string): string[]
   /** A repo-relative file's bytes, or null when it does not exist. */
   read(path: string): Buffer | null
+  /** The directory this tree keeps a family version in, whether or not it exists. */
+  familyDir(name: string, major: string): string
 }
 
 /** Read the working tree of the repository at `repoRoot`. */
@@ -47,6 +49,7 @@ export function fsReader(repoRoot: string): ModuleReader {
         return null
       }
     },
+    familyDir: (name, major) => familyPaths(name, major).dir,
   }
 }
 
@@ -58,10 +61,23 @@ export function fsReader(repoRoot: string): ModuleReader {
  * read of one of them is answered from that batch. The batch belongs to this
  * reader and to the one commit the ref named when the directory was listed; a
  * path no listing covered is read from git directly.
+ *
+ * A ref keeps its families where the layout of its day put them, which may not
+ * be where the working tree does (`familyAtRef`).
  */
 export function gitReader(repoRoot: string, ref: string): ModuleReader {
   const listed = new Map<string, Buffer>()
+  const dirs = new Map<string, string>()
   return {
+    familyDir(name, major) {
+      const key = `${name}/${major}`
+      const dir =
+        dirs.get(key) ??
+        familyAtRef(repoRoot, ref, name, major)?.dir ??
+        familyPaths(name, major).dir
+      dirs.set(key, dir)
+      return dir
+    },
     list(dir) {
       const names: string[] = []
       for (const [path, bytes] of readTreeAtRef(repoRoot, ref, dir)) {

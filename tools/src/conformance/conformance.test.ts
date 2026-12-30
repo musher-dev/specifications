@@ -109,7 +109,7 @@ function clauseOf(name: string, anchor: string): string {
 }
 
 function writeCore(fx: FixtureRepo, prose = CORE_SPEC): void {
-  fx.writeFile(familyPaths(CORE_FAMILY, 'v1').spec, prose)
+  fx.writeSpec(CORE_FAMILY, 'v1', prose)
 }
 
 function writeKind(fx: FixtureRepo, options: Parameters<typeof kindSpec>[0]): void {

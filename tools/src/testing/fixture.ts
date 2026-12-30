@@ -18,7 +18,9 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -29,6 +31,7 @@ import {
   CONFORMANCE_FORMAT_FILE,
   CORE_FAMILY,
   canonicalJson,
+  declaredMajor,
   familyPaths,
   type Json,
   LEDGER_FILE,
@@ -38,6 +41,7 @@ import {
   RELEASE_PLEASE_CONFIG_FILE,
   RELEASE_PLEASE_MANIFEST_FILE,
   readJson,
+  SPECIFICATIONS_ROOT,
 } from '../lib/layout.ts'
 
 /** The changelog sections this repository configures: feat, fix and docs visible. */
@@ -109,6 +113,19 @@ export class FixtureRepo {
   }
 
   /**
+   * Write a family version's `spec.md`: `prose` under the title that declares its
+   * major version, which is how a tool learns it (docs/adr/0089 §2). Prose that
+   * already opens with one is written as it is.
+   */
+  writeSpec(family: string, major: string, prose: string): void {
+    const title = `# Musher ${family} Specification, version ${major.slice(1)}\n\n`
+    this.writeFile(
+      familyPaths(family, major).spec,
+      declaredMajor(prose) === null ? `${title}${prose}` : prose,
+    )
+  }
+
+  /**
    * Give a family version every part the layout says a release carries (prose,
    * an example, a conformance index) without overwriting any a test wrote.
    *
@@ -117,8 +134,9 @@ export class FixtureRepo {
    */
   writeFamilySkeleton(family: string, major: string): void {
     const paths = familyPaths(family, major)
+    if (!existsSync(join(this.root, paths.spec)))
+      this.writeSpec(family, major, '## <a id="scope"></a>1. Scope\n')
     const parts: [string, string, string][] = [
-      [paths.spec, paths.spec, '## <a id="scope"></a>1. Scope\n'],
       [paths.examples, `${paths.examples}/minimal.yaml`, 'kind: COMPONENT\n'],
       [paths.conformance, `${paths.conformance}/cases.json`, canonicalJson({ cases: [] })],
     ]
@@ -135,7 +153,7 @@ export class FixtureRepo {
    */
   writeCoreSkeleton(major = 'v1', prose = '## <a id="scope"></a>1. Core scope\n'): void {
     const paths = familyPaths(CORE_FAMILY, major)
-    if (!existsSync(join(this.root, paths.spec))) this.writeFile(paths.spec, prose)
+    if (!existsSync(join(this.root, paths.spec))) this.writeSpec(CORE_FAMILY, major, prose)
     if (!existsSync(join(this.root, paths.conformance))) {
       this.writeFile(`${paths.conformance}/cases.json`, canonicalJson({ cases: [] }))
     }
@@ -235,6 +253,21 @@ export class FixtureRepo {
 
   setLedger(ledger: Json): void {
     this.writeFile(LEDGER_FILE, canonicalJson(ledger))
+  }
+
+  /**
+   * Move every family's tree up, from `specifications/<family>/v<N>/` to
+   * `specifications/<family>/`, as docs/adr/0089 §2 has it.
+   */
+  flattenFamilies(): void {
+    const root = join(this.root, SPECIFICATIONS_ROOT)
+    for (const family of readdirSync(root)) {
+      for (const major of readdirSync(join(root, family)).filter((name) => /^v\d+$/.test(name))) {
+        for (const entry of readdirSync(join(root, family, major)))
+          renameSync(join(root, family, major, entry), join(root, family, entry))
+        rmSync(join(root, family, major), { recursive: true })
+      }
+    }
   }
 
   /** Commit everything. A `body` becomes the message body, where footers live. */

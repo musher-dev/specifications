@@ -28,7 +28,7 @@ import {
   Failures,
   inRepo,
   LEDGER_FILE,
-  parseManifestKey,
+  manifestFamily,
   REPO_ROOT,
   releaseDirPaths,
 } from '../lib/layout.ts'
@@ -83,9 +83,9 @@ export function record(repoRoot: string): RecordResult {
   const gated: PendingKindRelease[] = []
 
   for (const [key, version] of Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b))) {
-    const parsed = parseManifestKey(key)
-    if (parsed === null || version === UNRELEASED_VERSION) continue
-    const tag = releaseTag(parsed.name, version)
+    const family = manifestFamily(key)
+    if (family === null || version === UNRELEASED_VERSION) continue
+    const tag = releaseTag(family, version)
     if (tagExists(repoRoot, tag)) continue
 
     // A release branch rewritten to another version leaves the old pending
@@ -109,14 +109,15 @@ export function record(repoRoot: string): RecordResult {
     }
 
     let entry: LedgerEntry
-    if (isCore(parsed.name)) {
+    if (isCore(family)) {
       if (listTreeFiles(repoRoot, 'HEAD', releaseDirPaths(key).src).length > 0) {
         failures.add(`${tag}: core publishes no schema, but ${releaseDirPaths(key).src} exists`)
         continue
       }
       entry = { path: key, tree, bundleSha256: null }
     } else {
-      const bundle = pinnedBundle({ name: parsed.name, major: parsed.major, repoRoot }, version, {
+      const major = `v${version.split('.')[0]}`
+      const bundle = pinnedBundle({ name: family, major, repoRoot }, version, {
         reader: gitReader(repoRoot, 'HEAD'),
       })
       if (bundle === null) {

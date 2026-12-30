@@ -217,7 +217,8 @@ function parseDependencies(rows: readonly string[][]): Dependency[] {
     }
     // The link and the row must name the same thing, or a reader following the
     // link lands on a specification the tooling is not reading.
-    if (!href.endsWith(`/${family}/${line}/spec.md`)) {
+    // A release before docs/adr/0089 §2 links to its major's own directory.
+    if (![`/${family}/spec.md`, `/${family}/${line}/spec.md`].some((end) => href.endsWith(end))) {
       throw new BindingsError(
         `the ${family} ${line} dependency links to ${href}, which is not that family version's spec.md`,
       )

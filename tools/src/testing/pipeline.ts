@@ -76,7 +76,7 @@ export class Pipeline {
   /** Release core: prose and corpus, recorded, tagged, published. */
   releaseCore(version: string, prose?: string): string {
     const tag = `${CORE_FAMILY}/v${version}`
-    if (prose !== undefined) this.fx.writeFile(CORE.spec, prose)
+    if (prose !== undefined) this.fx.writeSpec(CORE_FAMILY, 'v1', prose)
     this.fx.writeCoreSkeleton('v1')
     this.fx.setManifestVersion(CORE.manifestKey, version)
     this.fx.commit(`feat(core): core ${version}`)
@@ -107,7 +107,7 @@ export class Pipeline {
       // Keep prose a test already wrote; add the §2 the core gate reads.
       const absolute = join(this.fx.root, paths.spec)
       const existing = existsSync(absolute) ? readFileSync(absolute, 'utf8') : undefined
-      this.fx.writeFile(paths.spec, this.fx.kindSpec(family, options.prose ?? existing))
+      this.fx.writeSpec(family, major, this.fx.kindSpec(family, options.prose ?? existing))
     }
     this.fx.writeSources(family, major, doc)
     this.fx.setManifestVersion(paths.manifestKey, version)

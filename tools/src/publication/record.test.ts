@@ -38,7 +38,7 @@ function prepare(options: { core?: boolean }): (p: Pipeline) => void {
     const fx = p.fx
     if (options.core !== false) p.releaseCore('1.0.0')
     fx.writeFamilySkeleton('component', 'v1')
-    fx.writeFile(COMPONENT.spec, fx.kindSpec('component'))
+    fx.writeSpec('component', 'v1', fx.kindSpec('component'))
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
     fx.setManifestVersion(COMPONENT.manifestKey, '1.0.0')
     fx.commit('feat(component): component 1.0.0')
@@ -76,8 +76,9 @@ function refusal(fn: () => unknown): string {
 function blueprint(fx: FixtureRepo): void {
   const paths = familyPaths('blueprint', 'v1')
   fx.writeFamilySkeleton('blueprint', 'v1')
-  fx.writeFile(
-    paths.spec,
+  fx.writeSpec(
+    'blueprint',
+    'v1',
     `${fx.kindSpec('blueprint').trim()}\n| [component](../../component/v1/spec.md) | v1 |\n`,
   )
   fx.writeSources('blueprint', 'v1', fx.bundleDoc('blueprint', 'v1'))
@@ -203,7 +204,7 @@ describe('record', () => {
     for (const [subject, body] of releasable) {
       test(`refuses after ${JSON.stringify(subject)}${body === undefined ? '' : ' with a breaking footer'}`, async () => {
         const { fx } = await ready()
-        fx.writeFile(CORE.spec, `## <a id="scope"></a>1. Core scope: ${subject}\n`)
+        fx.writeSpec('core', 'v1', `## <a id="scope"></a>1. Core scope: ${subject}\n`)
         fx.commit(subject, body)
         const message = refusal(() => record(fx.root))
         expect(message).toContain('releasable commit(s) since core/v1.0.0')
@@ -224,7 +225,7 @@ describe('record', () => {
 
     test('refuses a family whose §2 cites no core major version', async () => {
       const { fx } = await ready()
-      fx.writeFile(COMPONENT.spec, '## <a id="scope"></a>1. Scope\n')
+      fx.writeSpec('component', 'v1', '## <a id="scope"></a>1. Scope\n')
       fx.commit('docs(component): lose the bindings')
       expect(refusal(() => record(fx.root))).toContain('cites no core major version')
     })
@@ -235,7 +236,7 @@ describe('record', () => {
   describe('what a refusal waits for', () => {
     test('core, for its releasable change', async () => {
       const { fx } = await ready()
-      fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, changed\n')
+      fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, changed\n')
       fx.commit('feat(core): a new rule')
       expect(refused(() => record(fx.root)).waitsFor).toEqual(['core'])
     })
@@ -260,7 +261,7 @@ describe('record', () => {
     test('a dependency, for its releasable change', async () => {
       const { fx, p } = await ready()
       p.recordAndTag('component/v1.0.0')
-      fx.writeFile(COMPONENT.spec, `${fx.kindSpec('component')}\nNew rule.\n`)
+      fx.writeSpec('component', 'v1', `${fx.kindSpec('component')}\nNew rule.\n`)
       fx.commit('feat(component): new rule')
       blueprint(fx)
       expect(refused(() => record(fx.root)).waitsFor).toEqual(['component'])
@@ -268,7 +269,7 @@ describe('record', () => {
 
     test('nothing, when a failure stands beside the wait', async () => {
       const { fx } = await ready()
-      fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, changed\n')
+      fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, changed\n')
       fx.commit('feat(core): a new rule')
       blueprint(fx)
       fx.writeFile(`${COMPONENT.examples}/extra.yaml`, 'kind: COMPONENT\n')

@@ -238,10 +238,14 @@ jobs:
       # committed cannot require a scope or a lowercase subject, so the same
       # task a developer runs checks those, against the same file. Once the
       # title and the lists are read, every check reports, whichever fails.
+      # It also reads the files changed: a type that releases a family cannot
+      # carry a change to that family's README alone (docs/adr/0089 §2).
       - name: Check the title has a scope and a lowercase subject (Title / Conventional Commit)
         if: ${{ !cancelled() && steps.title.outcome == 'success' && steps.allowed.outcome == 'success' }}
         env:
           PR_TITLE: ${{ steps.title.outputs.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: task check:title
 
       # The same rules again, as COMMIT-04 asks: the action, with

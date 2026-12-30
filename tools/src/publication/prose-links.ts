@@ -10,7 +10,7 @@
  *
  * NON-NORMATIVE, like everything under tools/.
  */
-import { parseSpecPath, REPO_URL } from '../lib/layout.ts'
+import { REPO_URL, specFamily } from '../lib/layout.ts'
 import { siteUrl } from '../render/html.ts'
 
 /**
@@ -25,8 +25,8 @@ export interface RepoTarget {
   readonly path: string
   /** `#anchor`, or nothing. */
   readonly suffix: string
-  /** The specification, where the path is one's `spec.md`. */
-  readonly spec: { readonly name: string; readonly major: string } | null
+  /** The family, where the path is the `spec.md` of one. */
+  readonly family: string | null
 }
 
 /** Whether a link stays as written: a fragment of its own page, or a full URL. */
@@ -54,7 +54,7 @@ export function repoTarget(file: string, href: string): RepoTarget {
   return {
     path,
     suffix: fragment === undefined ? '' : `#${fragment}`,
-    spec: parseSpecPath(path),
+    family: specFamily(path),
   }
 }
 
@@ -101,10 +101,10 @@ export function releasedText(text: string, source: LinkSource): string {
   return text.replace(CODE_OR_TARGET, (whole, _indent, _fence, _ticks, href?: string) => {
     if (href === undefined || staysAsWritten(href)) return whole
     const target = repoTarget(source.file, href)
-    const version = target.spec === null ? undefined : source.versions[target.spec.name]
+    const version = target.family === null ? undefined : source.versions[target.family]
     const url =
-      target.spec !== null && version !== undefined
-        ? `${siteUrl(specPagePath(target.spec.name, `v${version}`))}${target.suffix}`
+      target.family !== null && version !== undefined
+        ? `${siteUrl(specPagePath(target.family, `v${version}`))}${target.suffix}`
         : blobUrl(source.tag, target)
     return `](${url}`
   })

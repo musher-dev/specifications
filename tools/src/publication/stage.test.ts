@@ -79,7 +79,7 @@ function stage(fx: FixtureRepo, tag: string, out: string, baseLedgerRef = 'main'
 function forge(fx: FixtureRepo, options: { coreLine?: string; examples?: boolean } = {}): void {
   fx.writeFamilySkeleton('component', 'v1')
   if (options.examples === false) fx.remove(COMPONENT.examples)
-  fx.writeFile(COMPONENT.spec, fx.kindSpec('component', undefined, options.coreLine))
+  fx.writeSpec('component', 'v1', fx.kindSpec('component', undefined, options.coreLine))
   fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
   fx.setManifestVersion(COMPONENT.manifestKey, '1.0.0')
   fx.commit('feat(component): component 1.0.0')
@@ -275,7 +275,7 @@ describe('stageRelease from 2.1.0', () => {
     fx.writeFile(`${COMPONENT2.registry}/requirements.json`, '{"family":"component"}\n')
     fx.writeFile(`${COMPONENT2.registry}/diagnostics.json`, '{"family":"component"}\n')
     fx.writeFile(`${COMPONENT2.protocols}/redis.json`, '{"id":"REDIS"}\n')
-    fx.writeFile(COMPONENT2.spec, fx.kindSpec('component', undefined, 'v2'))
+    fx.writeSpec('component', 'v2', fx.kindSpec('component', undefined, 'v2'))
     p.releaseKind('component', 'v2', '2.1.0', fx.bundleDoc('component', 'v2'), { publish: false })
     const out = outDir()
     stage(fx, 'component/v2.1.0', out)
@@ -458,7 +458,7 @@ describe('stageRelease', () => {
   test('core files come from the recorded core tag, not from the family tag', () => {
     const { fx, p } = fixture()
     p.releaseCore('1.0.0', '## <a id="scope"></a>1. Core as released\n')
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core, tidied after the release\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core, tidied after the release\n')
     fx.commit('chore(core): tidy')
     p.releaseKind('component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'), { publish: false })
 
@@ -496,7 +496,7 @@ describe('stageRelease', () => {
   test('refuses a bundle that does not hash to the recorded bundleSha256', async () => {
     const { fx } = await withCore()
     fx.writeFamilySkeleton('component', 'v1')
-    fx.writeFile(COMPONENT.spec, fx.kindSpec('component'))
+    fx.writeSpec('component', 'v1', fx.kindSpec('component'))
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
     fx.setManifestVersion(COMPONENT.manifestKey, '1.0.0')
     fx.commit('feat(component): component 1.0.0')
@@ -581,7 +581,7 @@ describe('stageRelease', () => {
 
   test('refuses when a releasable core commit lies between core’s tag and the release', async () => {
     const { fx } = await withCore()
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, extended\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, extended\n')
     fx.commit('feat(core): a rule core never released')
     forge(fx)
     expect(refusal(() => stage(fx, 'component/v1.0.0', outDir()))).toContain(

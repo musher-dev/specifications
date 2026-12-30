@@ -25,8 +25,8 @@ function family(componentOn: readonly string[] = []): FixtureRepo {
   const fx = new FixtureRepo()
   repo = fx
   fx.writeCoreSkeleton()
-  fx.writeFile(COMPONENT.spec, prose(fx, 'component', componentOn))
-  fx.writeFile(BLUEPRINT.spec, prose(fx, 'blueprint', ['component']))
+  fx.writeSpec('component', 'v1', prose(fx, 'component', componentOn))
+  fx.writeSpec('blueprint', 'v1', prose(fx, 'blueprint', ['component']))
   return fx
 }
 
@@ -55,7 +55,7 @@ describe('dependencyOutputs', () => {
   test('a change to core changes every family that depends on it', () => {
     const fx = family()
     const before = write(fx)
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, amended\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, amended\n')
     const after = write(fx)
     for (const path of [COMPONENT.dependencies, BLUEPRINT.dependencies])
       expect(after[path]).not.toBe(before[path] as string)
@@ -64,7 +64,7 @@ describe('dependencyOutputs', () => {
   test('a change reaches a family through the ones between', () => {
     const fx = family()
     const before = write(fx)
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, amended\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, amended\n')
     const component = (files: Record<string, string>): string =>
       JSON.parse(files[BLUEPRINT.dependencies] as string)['component/v1']
     // Of component, only its dependencies.json changed.
@@ -74,7 +74,7 @@ describe('dependencyOutputs', () => {
   test('a change to a family leaves the ones it depends on alone', () => {
     const fx = family()
     const before = write(fx)
-    fx.writeFile(BLUEPRINT.spec, `${prose(fx, 'blueprint', ['component'])}\nMore.\n`)
+    fx.writeSpec('blueprint', 'v1', `${prose(fx, 'blueprint', ['component'])}\nMore.\n`)
     expect(write(fx)).toEqual(before)
   })
 

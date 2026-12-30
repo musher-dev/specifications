@@ -8,7 +8,6 @@ import Ajv2020 from 'ajv/dist/2020.js'
 import {
   CORE_FAMILY,
   discoverFamilies,
-  familyPaths,
   inRepo,
   type Json,
   REPO_ROOT,
@@ -75,8 +74,9 @@ describe('family registries', () => {
         '',
       ].join('\n'),
     )
-    fx.writeFile(
-      familyPaths('component', 'v1').spec,
+    fx.writeSpec(
+      'component',
+      'v1',
       fx.kindSpec(
         'component',
         [

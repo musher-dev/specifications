@@ -35,11 +35,12 @@ const released = pipelineTemplate(releaseComponent)
 async function set(): Promise<FixtureRepo> {
   const { fx } = await released()
   repo = fx
-  fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, amended\n')
+  fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, amended\n')
   fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1', { description: 'moved' }))
   fx.writeFamilySkeleton('blueprint', 'v1')
-  fx.writeFile(
-    BLUEPRINT.spec,
+  fx.writeSpec(
+    'blueprint',
+    'v1',
     `${fx.kindSpec('blueprint').trim()}\n| [component](../../component/v1/spec.md) | v1 |\n`,
   )
   fx.writeSources('blueprint', 'v1', fx.bundleDoc('blueprint', 'v1'))
@@ -101,7 +102,7 @@ describe('a set', () => {
     const fx = await set()
     record(fx.root)
     fx.commit('chore(repo): record pending release in published.json')
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core scope, amended again\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core scope, amended again\n')
     fx.commit('feat(core): a rule that landed late')
     const found = problems(fx).join('\n')
     expect(found).toContain('core/v1.1.0: specifications/core/v1 has tree')

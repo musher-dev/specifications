@@ -18,6 +18,10 @@
  * ${version}`. That title is accepted explicitly, prerelease versions included,
  * so the release pull request cannot fail on a rule tightened for people.
  *
+ * One rule reads the files changed too. A family's `README.md` is in its
+ * release-please package and in no release, so a pull request that changes
+ * nothing else there must not have a type that releases it (docs/adr/0089 §2).
+ *
  * The title is read from `PR_TITLE`, which the job fills with the title it
  * reads from the API rather than the event payload, so a title Dependabot's
  * retitle corrected is the one judged. Unset is a failure, never a pass: the
@@ -25,8 +29,11 @@
  *
  * NON-NORMATIVE, like everything under tests/ and tools/.
  */
-import { COMMIT_RULES_FILE, REPO_ROOT } from '../../tools/src/lib/layout.ts'
+import { git } from '../../tools/src/lib/git.ts'
+import { COMMIT_RULES_FILE, manifestFamily, REPO_ROOT } from '../../tools/src/lib/layout.ts'
 import { readCommitRules } from '../../tools/src/policy/commits.ts'
+import { classifyCommit } from '../../tools/src/publication/core-gate.ts'
+import { readManifest } from '../../tools/src/publication/releases.ts'
 
 export interface Vocabulary {
   readonly types: readonly string[]
@@ -79,6 +86,34 @@ export function titleProblems(title: string, vocabulary: Vocabulary): string[] {
   return problems
 }
 
+/**
+ * The families a pull request would release for a change to their README and
+ * nothing else. `packages` are release-please's package directories.
+ */
+export function readmeOnlyReleases(
+  title: string,
+  changed: readonly string[],
+  packages: readonly string[],
+  types?: ReadonlySet<string>,
+): string[] {
+  if (classifyCommit(title, '', types) === 'non-releasable') return []
+  return packages.flatMap((dir) => {
+    const files = changed.filter((file) => file.startsWith(`${dir}/`))
+    const family = manifestFamily(dir)
+    if (family === null || files.length === 0) return []
+    return files.every((file) => file === `${dir}/README.md`) ? [family] : []
+  })
+}
+
+/** The files the pull request from `BASE_SHA` to `HEAD_SHA` changes; null where neither is given. */
+function changedFiles(): string[] | null {
+  const { BASE_SHA: base, HEAD_SHA: head = 'HEAD' } = process.env
+  if (base === undefined) return null
+  return git(REPO_ROOT, ['diff', '--name-only', '-z', `${base}...${head}`])
+    .split('\0')
+    .filter((file) => file !== '')
+}
+
 function main(): void {
   const title = process.env.PR_TITLE
   if (title === undefined || title === '') {
@@ -88,6 +123,16 @@ function main(): void {
     process.exit(1)
   }
   const problems = titleProblems(title, readVocabulary())
+  const packages = Object.keys(readManifest(REPO_ROOT))
+  const changed = changedFiles()
+  if (changed === null) console.log('BASE_SHA is not set, so the files changed are not checked.')
+  for (const family of readmeOnlyReleases(title, changed ?? [], packages)) {
+    problems.push(
+      `this type releases ${family}, whose only change is its README.md, which no release ` +
+        'carries. Use a type that releases nothing, such as chore, or move the README to a ' +
+        'pull request of its own',
+    )
+  }
   if (problems.length === 0) {
     console.log(`Pull request title follows Conventional Commits: ${title}`)
     return

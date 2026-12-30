@@ -2,12 +2,11 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CORE_FAMILY, familyPaths } from '../lib/layout.ts'
+import { familyPaths } from '../lib/layout.ts'
 import { parseHeaders, readSite, resolve, servedPaths, siteFixtures } from '../testing/site.ts'
 import { assembleSite } from './site.ts'
 
 const COMPONENT = familyPaths('component', 'v1')
-const CORE = familyPaths(CORE_FAMILY, 'v1')
 const { fixture, released, p, release } = siteFixtures()
 
 describe('the pages of the site', () => {
@@ -23,7 +22,7 @@ describe('the pages of the site', () => {
     // built from the working tree passes everything and starts lying on the
     // first release.
     const fx = fixture()
-    fx.writeFile(COMPONENT.spec, PROSE)
+    fx.writeSpec('component', 'v1', PROSE)
     await release(
       fx,
       'component',
@@ -34,7 +33,7 @@ describe('the pages of the site', () => {
       }),
     )
 
-    fx.writeFile(COMPONENT.spec, DRAFT)
+    fx.writeSpec('component', 'v1', DRAFT)
     fx.writeSources(
       'component',
       'v1',
@@ -58,7 +57,7 @@ describe('the pages of the site', () => {
 
   test('released references follow pinned dependencies after a newer core release', async () => {
     const fx = fixture()
-    fx.writeFile(COMPONENT.spec, 'See [core](../../core/v1/spec.md).\n')
+    fx.writeSpec('component', 'v1', 'See [core](../../core/v1/spec.md).\n')
     await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
     p().releaseCore('1.1.0')
     await p().fetch()
@@ -76,7 +75,7 @@ describe('the pages of the site', () => {
 
   test('an untagged family renders from the working tree', () => {
     const fx = fixture()
-    fx.writeFile(COMPONENT.spec, PROSE)
+    fx.writeSpec('component', 'v1', PROSE)
     fx.writeSources(
       'component',
       'v1',
@@ -90,7 +89,7 @@ describe('the pages of the site', () => {
 
   test('no reference path draws a Cache-Control header', async () => {
     const fx = fixture()
-    fx.writeFile(COMPONENT.spec, PROSE)
+    fx.writeSpec('component', 'v1', PROSE)
     await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
 
     const site = join(fx.root, 'site')
@@ -108,7 +107,7 @@ describe('the pages of the site', () => {
 
   test('the reference costs no header rules, however many versions it renders', async () => {
     const fx = fixture()
-    fx.writeFile(COMPONENT.spec, PROSE)
+    fx.writeSpec('component', 'v1', PROSE)
     await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
     await release(fx, 'component', 'v1', '1.1.0', fx.bundleDoc('component', 'v1'))
     await release(fx, 'component', 'v1', '1.2.0', fx.bundleDoc('component', 'v1'))
@@ -121,7 +120,7 @@ describe('the pages of the site', () => {
 
   test('the examples page carries every example, verbatim, from the same ref', async () => {
     const fx = fixture()
-    fx.writeFile(COMPONENT.spec, PROSE)
+    fx.writeSpec('component', 'v1', PROSE)
     fx.writeFile(`${COMPONENT.examples}/minimal.yaml`, 'kind: COMPONENT # released\n')
     await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
 
@@ -143,7 +142,7 @@ describe('the pages of the site', () => {
 
   test('a family with no examples gets no examples page and no link to one', () => {
     const fx = fixture()
-    fx.writeFile(COMPONENT.spec, PROSE)
+    fx.writeSpec('component', 'v1', PROSE)
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))
     fx.commit('feat(component): a family with no examples')
 
@@ -186,7 +185,7 @@ describe('the pages of the site', () => {
   test('the root index links the newest major, while the older one keeps serving', async () => {
     const fx = await released()
     fx.writeFamilySkeleton('component', 'v2')
-    fx.writeFile(familyPaths('component', 'v2').spec, fx.kindSpec('component'))
+    fx.writeSpec('component', 'v2', fx.kindSpec('component'))
     fx.writeSources('component', 'v2', fx.bundleDoc('component', 'v2'))
     fx.commit('feat(component)!: a new major')
 
@@ -252,7 +251,7 @@ describe('the pages of the site', () => {
     const fx = fixture()
     p().releaseCore('1.0.0', '## <a id="scope"></a>1. Core released prose\n')
     await release(fx, 'component', 'v1', '1.0.0', fx.bundleDoc('component', 'v1'))
-    fx.writeFile(CORE.spec, '## <a id="scope"></a>1. Core draft prose\n')
+    fx.writeSpec('core', 'v1', '## <a id="scope"></a>1. Core draft prose\n')
     fx.commit('docs(core): an unreleased edit')
 
     const site = join(fx.root, 'site')
@@ -307,8 +306,9 @@ describe('the pages of the site', () => {
   test('an untagged schema-less family renders its prose from the working tree', () => {
     const fx = fixture()
     fx.writeCoreSkeleton('v1', '## <a id="envelope"></a>2. Core envelope draft\n')
-    fx.writeFile(
-      COMPONENT.spec,
+    fx.writeSpec(
+      'component',
+      'v1',
       '## <a id="scope"></a>1. Scope\n\nSee [core v1 §2](../../core/v1/spec.md#envelope).\n',
     )
     fx.writeSources('component', 'v1', fx.bundleDoc('component', 'v1'))

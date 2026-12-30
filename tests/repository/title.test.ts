@@ -4,8 +4,15 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { readVocabulary, titleProblems, type Vocabulary } from './title.ts'
+import {
+  inRepo,
+  REPO_ROOT,
+  SPECIFICATIONS_ROOT,
+  VALIDATE_PULL_REQUEST_WORKFLOW_FILE,
+} from '../../tools/src/lib/layout.ts'
+import { readmeOnlyReleases, readVocabulary, titleProblems, type Vocabulary } from './title.ts'
 
 const VOCABULARY: Vocabulary = {
   types: ['feat', 'fix', 'chore', 'docs', 'refactor'],
@@ -61,6 +68,45 @@ describe('readVocabulary', () => {
   })
 })
 
+describe('readmeOnlyReleases', () => {
+  const packages = [`${SPECIFICATIONS_ROOT}/core`, `${SPECIFICATIONS_ROOT}/component`]
+  const types = new Set(['feat', 'fix', 'docs'])
+  const released = (title: string, ...changed: string[]) =>
+    readmeOnlyReleases(title, changed, packages, types)
+
+  test('names each family a releasing type would release for its README alone', () => {
+    expect(
+      released('docs(component): say more', `${SPECIFICATIONS_ROOT}/component/README.md`),
+    ).toEqual(['component'])
+    expect(
+      released(
+        'docs(repo): say more',
+        'README.md',
+        `${SPECIFICATIONS_ROOT}/README.md`,
+        `${SPECIFICATIONS_ROOT}/core/README.md`,
+        `${SPECIFICATIONS_ROOT}/component/README.md`,
+        `${SPECIFICATIONS_ROOT}/component/spec.md`,
+      ),
+    ).toEqual(['core'])
+    expect(released('chore(core)!: say more', `${SPECIFICATIONS_ROOT}/core/README.md`)).toEqual([
+      'core',
+    ])
+  })
+
+  test('passes a type that releases nothing, and a change to anything else', () => {
+    expect(
+      released('chore(component): say more', `${SPECIFICATIONS_ROOT}/component/README.md`),
+    ).toEqual([])
+    expect(
+      released('docs(component): say more', `${SPECIFICATIONS_ROOT}/component/spec.md`),
+    ).toEqual([])
+    expect(
+      released('docs(component): say more', `${SPECIFICATIONS_ROOT}/component/examples/README.md`),
+    ).toEqual([])
+    expect(released('docs(repo): say more', `${SPECIFICATIONS_ROOT}/README.md`)).toEqual([])
+  })
+})
+
 describe('the command line', () => {
   const run = (env: { [key: string]: string }) =>
     spawnSync('bun', ['run', join(import.meta.dir, 'title.ts')], {
@@ -78,5 +124,17 @@ describe('the command line', () => {
     expect(run({ PR_TITLE: 'feat(component): add restartPolicy' }).status).toBe(0)
     expect(run({ PR_TITLE: 'chore(main): release component 1.0.0' }).status).toBe(1)
     expect(run({ PR_TITLE: 'fix: an unscoped fix' }).status).toBe(1)
+  })
+
+  test('reads the files changed once it is told the base, as the workflow does', () => {
+    const title = { PR_TITLE: 'feat(component): add restartPolicy' }
+    expect(run(title).stdout).toContain('BASE_SHA is not set')
+    const told = run({ ...title, BASE_SHA: 'HEAD' })
+    expect(told.status).toBe(0)
+    expect(told.stdout).not.toContain('BASE_SHA is not set')
+    expect(run({ ...title, BASE_SHA: 'no-such-commit' }).status).not.toBe(0)
+    const workflow = readFileSync(inRepo(REPO_ROOT, VALIDATE_PULL_REQUEST_WORKFLOW_FILE), 'utf8')
+    const step = workflow.split('- name: ').find((text) => text.includes('run: task check:title'))
+    expect(step).toMatch(/BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/)
   })
 })

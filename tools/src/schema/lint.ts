@@ -4,10 +4,11 @@
  * Runs before bundling, so a malformed module is reported as a module problem
  * rather than as a confusing bundler crash.
  */
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import Ajv2020 from 'ajv/dist/2020.js'
 import { type FamilyBindings, readBindings } from '../lib/bindings.ts'
 import {
+  declaredMajor,
   discoverFamilies,
   type Failures,
   type Family,
@@ -22,6 +23,7 @@ import {
   sourceModules,
   walkObjects,
 } from '../lib/layout.ts'
+import { readManifest, UNRELEASED_VERSION } from '../publication/releases.ts'
 
 const DEFS_NAME = /^[A-Z][A-Za-z0-9]*$/
 const MODULE_NAME = /^[a-z][a-z0-9-]*\.schema\.json$/
@@ -40,9 +42,11 @@ export function lintFamilies(
 ): { moduleCount: number; familyCount: number } {
   const families = discoverFamilies(repoRoot)
   const seenIds = new Map<string, string>()
+  const manifest = readManifest(repoRoot)
   let moduleCount = 0
 
   for (const family of families) {
+    checkMajor(family, manifest, failures)
     moduleCount += lintInterfaces(family, seenIds, failures)
     if (family.role === 'core') {
       checkCoreHasNoSchema(family, failures)
@@ -127,6 +131,42 @@ export function lintFamilies(
   }
 
   return { moduleCount, familyCount: families.length }
+}
+
+/**
+ * The title of `spec.md` declares the family's major version, and what else
+ * states it agrees (docs/adr/0089 §2). `checkId` and `checkEnvelope` hold each
+ * `$id` and the accepted `specVersion` to it; this holds the title itself, and
+ * the version release-please has recorded.
+ *
+ * A recorded version may be of an earlier major, which is a new major waiting for
+ * its first release. One of a later major is a breaking change released from
+ * prose that still declares the old one.
+ */
+export function checkMajor(
+  family: Family,
+  manifest: { readonly [dir: string]: string },
+  failures: Failures,
+): void {
+  const paths = familyPaths(family.name, family.major)
+  const title = existsSync(family.specPath)
+    ? declaredMajor(readFileSync(family.specPath, 'utf8'))
+    : null
+  if (title !== family.major) {
+    failures.add(
+      `${paths.spec}: the title must declare major version ${family.major.slice(1)}, as ` +
+        `"# Musher <Name> Specification, version ${family.major.slice(1)}"`,
+    )
+  }
+  const version = manifest[paths.manifestKey]
+  if (version === undefined || version === UNRELEASED_VERSION) return
+  if (Number(version.split('.')[0]) > Number(family.major.slice(1))) {
+    failures.add(
+      `${paths.manifestKey}: release-please records ${version}, and ${paths.spec} declares ` +
+        `${family.major}. A breaking change to a specification begins a new major version, ` +
+        'which its title declares first.',
+    )
+  }
 }
 
 /**
