@@ -1,0 +1,10 @@
+{
+  "id": "structural-047-position-key-outside-the-grammar",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#positions",
+  "requirements": [
+    "DESK-POSITION-001"
+  ],
+  "summary": "A position's key outside the DNS-label grammar is rejected."
+}

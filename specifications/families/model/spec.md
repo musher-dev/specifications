@@ -323,7 +323,7 @@ that has one.
 |---|---|---|---|---|
 | <a id="MODEL-ENGINE-001"></a>`MODEL-ENGINE-001` | `engines`, when present, MUST hold at least one of `vllm` and `sglang`, and nothing else. Each MUST hold `contextTokens`, in the bounds of [`MODEL-LIMIT-001`](#MODEL-LIMIT-001), and `minAcceleratorMemoryGiB`, an integer of at least 1. | `structural` | `ERR_MISSING_FIELD` for a figure left out, `ERR_UNKNOWN_FIELD` for another engine, `ERR_INVALID_VALUE` for a figure or for no engine | the engine, `engines`, or the figure |
 | <a id="MODEL-ENGINE-002"></a>`MODEL-ENGINE-002` | `toolCallParser` and `reasoningParser`, when present, MUST each be 1 to 64 letters, digits, `.`, `_` and `-`, beginning with a letter or a digit. | `structural` | `ERR_INVALID_VALUE` | the field |
-| <a id="MODEL-ENGINE-003"></a>`MODEL-ENGINE-003` | An engine's `contextTokens` MUST be at or below `limits.contextTokens`, or below `limits.inputTokens` for an `EMBEDDING` model. | `semantic` | `ERR_MODEL_LIMIT_EXCEEDED` | the engine's `contextTokens` |
+| <a id="MODEL-ENGINE-003"></a>`MODEL-ENGINE-003` | An engine's `contextTokens` MUST be at or below `limits.contextTokens`, or at or below `limits.inputTokens` for an `EMBEDDING` model. | `semantic` | `ERR_MODEL_LIMIT_EXCEEDED` | the engine's `contextTokens` |
 | <a id="MODEL-ENGINE-004"></a>`MODEL-ENGINE-004` | An engine MUST name a `toolCallParser` only for a model whose `capabilities` list `TOOL_CALLS`, and a `reasoningParser` only for one whose list `REASONING`. | `semantic` | `ERR_MODEL_CAPABILITY_MISSING` | the parser |
 
 A model that can call tools, on an engine with no `toolCallParser`, answers with the

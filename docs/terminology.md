@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-317 record(s). A record marked *proposed* is an open item, not yet a decision.
+320 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -121,6 +121,7 @@ and the words to avoid are enforced in prose by the generated
 | [exec probe](#component-exec-probe) | component | A command run in the container as a check. |
 | [exemptible requests](#component-exemptible-requests) | component | The requests an endpoint can take without a viewer. |
 | [expected diagnostic](#repository-expected-diagnostic) | repository | A diagnostic a fixture expects. |
+| [expertise](#agent-expertise) | agent | The field of work an agent is good at. |
 | [export](#blueprint-export) | blueprint | A private endpoint offered to other deployments. |
 | [export grant](#deployment-export-grant) | deployment | Policy admitting one deployment to one export. |
 | [export name](#deployment-export-name) | deployment | An export's organization-scoped DNS label. |
@@ -217,6 +218,7 @@ and the words to avoid are enforced in prose by the generated
 | [placement](#agent-placement) | agent | Function, reporting role, home and front door. |
 | [placement constraint](#blueprint-placement-constraint) | blueprint | Narrows the hosts eligible for a profile. |
 | [port-addressed](#component-port-addressed) | component | TCP, UDP. |
+| [position](#desk-position) | desk | One post at a desk, filled or vacant. |
 | [presentation hint](#component-presentation-hint) | component | A UI annotation that asserts nothing. |
 | [principal](#agent-principal) | agent | Who, by standing, never by identity. |
 | [privilege](#repository-privilege) | repository | A runtime permission beyond the ordinary. |
@@ -349,6 +351,8 @@ agent document [agent.agent-document] (a kind of core.musher-document)
   - part [agent.part]
   - placement [agent.placement]
   - profile [agent.profile]
+    - agent title [agent.title]
+    - expertise [agent.expertise]
   - runs on [agent.runs-on]
   - surface [agent.surface]
 
@@ -495,6 +499,7 @@ desk document [desk.desk-document] (a kind of core.musher-document)
   - kind of work [desk.kind-of-work]
     - intake [desk.intake]
     - result [desk.result]
+  - position [desk.position]
 
 model document [model.model-document] (a kind of core.item-document)
   - intended use [model.intended-use]
@@ -3727,8 +3732,8 @@ and its engine, and never a credential or a grant.
 - **carries:** [agent context](#agent-agent-context)
 - **carries:** [computer](#agent-computer)
 - **carries:** [grounding](#agent-grounding)
-- **Identifiers:** fields: `agent`, `assignment`, `engine`, `desk`,
-  `organization`, `sponsor`; requirement prefixes: `AGENT-BRIEF`; defs:
+- **Identifiers:** fields: `agent`, `assignment`, `engine`, `desk`, `position`,
+  `key`, `organization`, `sponsor`; requirement prefixes: `AGENT-BRIEF`; defs:
   `BriefingAgent`, `BriefingAssignment`, `BriefingDesk`, `BriefingEngine`
 - **Not to be confused with:** An agent context, which holds only what the agent
   document says.
@@ -3736,7 +3741,8 @@ and its engine, and never a credential or a grant.
   and the harness's to hold.
 - **Source:** [agent v2 §1.1](../specifications/families/agent/spec.md#terms),
   [agent v2 §10.1](../specifications/families/agent/spec.md#briefing), [ADR
-  0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
+  0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md), [ADR
+  0092](adr/0092-a-title-belongs-to-a-position-at-a-desk.md)
 - **Status:** approved, provisional. Tags: agent, interface.
 
 #### <a id="agent-agent-context"></a>agent context
@@ -3872,6 +3878,22 @@ format.
   §10.2](../specifications/families/agent/spec.md#computer), [ADR
   0084](adr/0084-a-briefing-tells-a-running-agent-where-it-stands.md)
 - **Status:** approved, provisional. Tags: agent, computer.
+
+#### <a id="agent-expertise"></a>expertise
+
+The field of work an agent is good at, in one line, which stays true wherever
+the agent works and grants nothing.
+
+- **Part of:** [profile](#agent-profile)
+- **Identifiers:** fields: `expertise`
+- **Example:** Site reliability engineering.
+- **Not to be confused with:** The title of a position, which is the desk's and
+  changes when the agent moves.
+- **Not to be confused with:** A capability of a model.
+- **Source:** [agent v2 §1.1](../specifications/families/agent/spec.md#terms),
+  [agent v2 §4](../specifications/families/agent/spec.md#profile), [ADR
+  0092](adr/0092-a-title-belongs-to-a-position-at-a-desk.md)
+- **Status:** approved, provisional. Tags: agent.
 
 #### <a id="agent-grant"></a>grant
 
@@ -4020,15 +4042,16 @@ anyone who can reach an address.
 #### <a id="agent-profile"></a>profile
 
 The required section of an agent document naming who the agent is, its display
-name, with an optional one-line title, description, avatar, locale and time zone
-in the names SCIM gives a directory entry.
+name, with an optional expertise, description, avatar, locale and time zone, and
+a deprecated title.
 
 - **Part of:** [agent document](#agent-agent-document)
 - **Identifiers:** fields: `title`, `avatar`, `locale`, `timezone`; requirement
   prefixes: `AGENT-PROFILE`; defs: `AgentProfile`, `ContextProfile`
 - **Source:** [agent v2 §4](../specifications/families/agent/spec.md#profile),
   [ADR 0065](adr/0065-an-agent-is-a-document-family.md), [ADR
-  0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
+  0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md), [ADR
+  0092](adr/0092-a-title-belongs-to-a-position-at-a-desk.md)
 - **Status:** approved, provisional. Tags: agent.
 
 #### <a id="agent-runs-on"></a>runs on
@@ -4237,9 +4260,9 @@ together, written out, a charter an agent can be handed.
 #### <a id="desk-desk-document"></a>desk document
 
 The authored, portable item document, desk.yaml, describing one desk's name,
-purpose, the role it reports to, charter, kinds of work and access requirements,
-and carrying no sponsor, readiness, confirmation or other state the platform
-keeps.
+purpose, the role it reports to, positions, charter, kinds of work and access
+requirements, and carrying no sponsor, readiness, confirmation or other state
+the platform keeps.
 
 - **Kind of:** [Musher document](#core-musher-document)
 - **describes:** [desk](#desk-desk)
@@ -4291,6 +4314,26 @@ result: a description, never a piece of work done under it.
 - **Source:** [desk v2 §1.1](../specifications/families/desk/spec.md#terms),
   [desk v2 §6](../specifications/families/desk/spec.md#kinds-of-work), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
+- **Status:** approved, provisional. Tags: desk.
+
+#### <a id="desk-position"></a>position
+
+One post at a desk, holding a title, which belongs to the desk and stays when
+the agent that fills it leaves.
+
+- **Part of:** [desk document](#desk-desk-document)
+- **filled by:** [agent](#agent-agent)
+- **Identifiers:** fields: `positions`, `title`; requirement prefixes:
+  `DESK-POSITION`; defs: `DeskPosition`
+- **Example:** Head of Platform, at the Platform desk.
+- **Not to be confused with:** A seat, which is what a subscription is billed
+  by.
+- **Not to be confused with:** A role in placement.reportsTo, which is what the
+  agent answers to.
+- **Not to be confused with:** A work item's place in the worklist.
+- **Source:** [desk v2 §1.1](../specifications/families/desk/spec.md#terms),
+  [desk v2 §4.1](../specifications/families/desk/spec.md#positions), [ADR
+  0092](adr/0092-a-title-belongs-to-a-position-at-a-desk.md)
 - **Status:** approved, provisional. Tags: desk.
 
 #### <a id="desk-readiness"></a>readiness
@@ -5339,6 +5382,7 @@ Kept so that an earlier release can still be read. Do not use them.
 
 | Term | Why | Use instead |
 |---|---|---|
+| <a id="agent-title"></a>agent title | A title belongs to a position at a desk. A new agent document says the agent's expertise. | [position](#desk-position) |
 | <a id="agent-teammate"></a>teammate | An agent has no standing. Say whom it acts as, its sponsor or itself. | [acts as](#agent-acts-as) |
 
 ## Words we avoid

@@ -137,6 +137,13 @@
           "minLength": 1,
           "type": "string"
         },
+        "expertise": {
+          "description": "The agent's field of work, on one line. Omitted when the document has none.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
         "locale": {
           "description": "The language and region the agent works in, as a BCP 47 language tag.",
           "maxLength": 35,
@@ -150,7 +157,8 @@
           "type": "string"
         },
         "title": {
-          "description": "The agent's role in one line. Omitted when the document has none.",
+          "deprecated": true,
+          "description": "Deprecated. The agent's role in one line, as its document states it. Omitted when the document has none. The title of the agent's position, where known, is preferred.",
           "maxLength": 200,
           "minLength": 1,
           "type": "string"

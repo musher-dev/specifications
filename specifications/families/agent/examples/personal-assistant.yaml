@@ -8,7 +8,7 @@ metadata:
 spec:
   profile:
     displayName: Wren
-    title: Personal assistant
+    expertise: Calendars and correspondence
     description: Keeps its sponsor's calendar and drafts replies in their voice.
     locale: en-US
 

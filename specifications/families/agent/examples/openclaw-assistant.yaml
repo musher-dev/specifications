@@ -7,7 +7,7 @@ metadata:
 spec:
   profile:
     displayName: Juniper
-    title: Support assistant
+    expertise: Customer support
     description: Answers customers' first questions about their deployments and hands the rest to a person.
     locale: en-GB
     timezone: Europe/London

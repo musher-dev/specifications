@@ -55,7 +55,12 @@ describe('a briefing', () => {
         agent: scout,
         assignment: {
           organization: { name: 'Example' },
-          desk: { slug: 'research', name: 'Research', purpose: 'Answers questions.' },
+          desk: {
+            slug: 'research',
+            name: 'Research',
+            purpose: 'Answers questions.',
+            position: { key: 'head-of-research', title: 'Head of Research' },
+          },
           sponsor: { displayName: 'Sam' },
           actsAs: 'SPONSOR',
         },
@@ -66,6 +71,26 @@ describe('a briefing', () => {
         },
       }),
     ).toBe(true)
+  })
+
+  test("carries the agent's expertise, and still its deprecated title", () => {
+    const profile = { displayName: 'Scout', expertise: 'Research' }
+    expect(validBriefing({ agent: { ...scout, profile } })).toBe(true)
+    expect(
+      validBriefing({ agent: { ...scout, profile: { ...profile, title: 'Researcher' } } }),
+    ).toBe(true)
+  })
+
+  test.each([
+    ['without its title', { key: 'lead' }],
+    ['without its key', { title: 'Lead' }],
+    ['with a key outside the grammar', { key: 'Team_Lead', title: 'Lead' }],
+    ['with a title over 200 characters', { key: 'lead', title: 'x'.repeat(201) }],
+    ['with a title over two lines', { key: 'lead', title: 'Team\nlead' }],
+    ['with anything else', { key: 'lead', title: 'Lead', vacant: false }],
+  ])('refuses a position %s', (_, position) => {
+    const desk = { slug: 'research', name: 'Research', position }
+    expect(validBriefing({ agent: scout, assignment: { desk } })).toBe(false)
   })
 
   // AGENT-CHARTER-003: the two stand side by side, each in a member of its own.
@@ -84,6 +109,10 @@ describe('a briefing', () => {
 
   test.each([
     ['a credential', { agent: scout, credentials: { TOKEN: 'x' } }],
+    [
+      "a position in the agent's own profile",
+      { agent: { ...scout, profile: { displayName: 'Scout', position: 'lead' } } },
+    ],
     ['a grant', { agent: scout, assignment: { access: [] } }],
     ['another value of acts as', { agent: scout, assignment: { actsAs: 'MEMBER' } }],
   ])('refuses %s', (_, value) => {

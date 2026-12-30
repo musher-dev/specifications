@@ -1,0 +1,10 @@
+{
+  "id": "structural-049-expertise-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-003"
+  ],
+  "summary": "An expertise of 201 characters is rejected."
+}

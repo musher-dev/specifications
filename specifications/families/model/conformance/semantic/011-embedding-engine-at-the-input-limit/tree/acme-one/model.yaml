@@ -1,0 +1,30 @@
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: acme-one
+spec:
+  modelID: acme/one
+  name: Acme One
+  author: Acme
+  summary: A model for tests.
+  type: EMBEDDING
+  releaseDate: 2026-10-07
+  inputModalities:
+    - TEXT
+  limits:
+    inputTokens: 32768
+  intendedUses:
+    - Chat
+  modelCardURL: https://acme.example/one
+  dimensions: 1024
+  license: MIT
+  weights:
+    - huggingFace:
+        repository: acme/one
+        commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      precision: BF16
+      downloadGB: 8
+      engines:
+        vllm:
+          contextTokens: 32768
+          minAcceleratorMemoryGiB: 24

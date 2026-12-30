@@ -1,0 +1,10 @@
+{
+  "id": "structural-051-expertise-over-two-lines",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-003"
+  ],
+  "summary": "An expertise is one line."
+}

@@ -30,9 +30,9 @@ appear in all capitals, as shown here.
 ## <a id="scope"></a>1. Scope
 
 A **desk document** describes one desk: a standing, team-sized area of work an
-organization hands to agents. It says who the desk is, its charter, its
-channels, the kinds of work it takes and what any agent that staffs it must be
-able to reach. It is
+organization hands to agents. It says who the desk is, the positions it has, its
+charter, its channels, the kinds of work it takes and what any agent that staffs
+it must be able to reach. It is
 written by a person, reviewed and versioned in a repository, and read by the
 platform and by any tool that needs to know the desk.
 
@@ -71,6 +71,10 @@ the line falls there and why the desk is a family of its own.
   ([agent §4.2](../agent/spec.md#placement)) made a thing of its own.
 - **Staffs**: what an agent does to a desk it works. A desk is staffed by an
   agent. "Staff" is a verb here, never a noun for agents.
+- **Position**: one post at a desk, with a title, such as "Head of Platform"
+  ([§4.1](#positions)). It belongs to the desk and stays when the agent that fills
+  it leaves, and is vacant while no agent does. It is never a seat, which is what a
+  subscription is billed by.
 - **Desk charter**: the desk's charter in parts, mission first
   ([§5](#charter)). It is the agent charter's concept with a second holder:
   written out, it is a charter an agent can be handed.
@@ -112,6 +116,7 @@ NOT carry any of them, and the schema defines no field that could:
 | — | Sponsor: the member who answers for the desk |
 | Charter, channels, kinds of work | Readiness, and what the desk lacks |
 | Access requirements | Who confirmed them as they stand, and when |
+| Positions, by title | Which agent fills each one, if any |
 | — | Who staffs the desk, and whether each agent meets each access requirement |
 | — | The desk's worklist, which is not in the document ([§13](#worklist)) |
 
@@ -198,8 +203,8 @@ no-directory rule of core v2 §4.1 applies to every rule here that reads one.
 
 ## <a id="details"></a>4. Name, purpose and reports to
 
-`spec` holds the desk's details beside its charter, its channels, its kinds of
-work and its access requirements.
+`spec` holds the desk's details beside its positions, its charter, its channels, its
+kinds of work and its access requirements.
 
 <a id="DESK-DETAILS-001"></a>**`DESK-DETAILS-001`**: Two of the details are
 REQUIRED, so a desk is valid from the moment it is named, before it has anything
@@ -221,6 +226,39 @@ One is OPTIONAL:
   as an agent's `placement.reportsTo` does
   ([agent §4.2](../agent/spec.md#placement)). It is not an
   access-control role.
+
+### <a id="positions"></a>4.1 Positions
+
+`positions` holds the positions the desk has, keyed by a name for each. It is
+OPTIONAL: a desk without it is staffed without positions.
+
+```yaml
+positions:
+  head-of-platform:
+    title: Head of Platform
+```
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="DESK-POSITION-001"></a>`DESK-POSITION-001` | Each key of `positions` MUST be in the DNS-label grammar ([core v2 §5.1](../../core/spec.md#dns-label-grammar)), and `positions` MUST hold at most 32 positions. | `structural` | `ERR_INVALID_VALUE` | `/spec/positions` |
+| <a id="DESK-POSITION-002"></a>`DESK-POSITION-002` | Each position MUST hold `title`, one line of plain text of one to 200 characters that neither begins nor ends with white space, and MUST hold nothing else. | `structural` | `ERR_MISSING_FIELD` at the position, `ERR_INVALID_VALUE` at `title`, or `ERR_UNKNOWN_FIELD` at the position | the position |
+
+**A position belongs to the desk, not to whoever fills it.** It stays when that
+agent leaves, and any position may be vacant. The key is what identifies it, so a
+title can be reworded without making another position, and two positions may have
+the same title, as when two agents do the same job.
+
+**A document never says who fills a position.** A desk document names no agent.
+The platform records which position an agent fills, beside the staffing it already
+records ([§1.2](#platform-state)). An agent fills at most one position, at the desk
+it staffs, and may staff the desk without filling one. One agent at a time fills a
+position. The title of the position an agent fills is that agent's title, read from
+here and not stored again. A running agent is told its position in its
+[briefing](../agent/spec.md#briefing).
+
+A position describes and grants nothing.
+[ADR 0092](../../../docs/adr/0092-a-title-belongs-to-a-position-at-a-desk.md) records
+why a title is the desk's and not the agent's.
 
 ## <a id="charter"></a>5. Charter
 
@@ -463,8 +501,8 @@ requirement belongs to that staffing, and is platform state
 This section is informative. A desk is **ready to staff** while two things
 hold: its charter has a `mission` that is not blank (left out, or only white
 space, is blank), and its access requirements are confirmed as they stand, the
-list possibly empty. Otherwise it is **setting up**. It needs no kind of work, no
-success criterion and no channel.
+list possibly empty. Otherwise it is **setting up**. It needs no position, no kind
+of work, no success criterion and no channel.
 
 **Confirmed** says who last saved the list on the platform. It is not an
 approval: an access requirement is a demand and grants nothing
@@ -486,7 +524,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`DESK-DETAILS-001`](#DESK-DETAILS-001), [`DESK-CHARTER-002`](#DESK-CHARTER-002), [`DESK-CHANNEL-001`](#DESK-CHANNEL-001), [`DESK-CHANNEL-002`](#DESK-CHANNEL-002), [`DESK-WORK-001`](#DESK-WORK-001), [`DESK-ACCESS-004`](#DESK-ACCESS-004) and [`DESK-ACCESS-005`](#DESK-ACCESS-005), and the listing rule [§4](#details) applies: [`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003) |
+| `structural` | The schema, including [`DESK-DETAILS-001`](#DESK-DETAILS-001), [`DESK-POSITION-001`](#DESK-POSITION-001), [`DESK-POSITION-002`](#DESK-POSITION-002), [`DESK-CHARTER-002`](#DESK-CHARTER-002), [`DESK-CHANNEL-001`](#DESK-CHANNEL-001), [`DESK-CHANNEL-002`](#DESK-CHANNEL-002), [`DESK-WORK-001`](#DESK-WORK-001), [`DESK-ACCESS-004`](#DESK-ACCESS-004) and [`DESK-ACCESS-005`](#DESK-ACCESS-005), and the listing rule [§4](#details) applies: [`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003) |
 | `semantic` | [`DESK-CHARTER-001`](#DESK-CHARTER-001), [`DESK-ACCESS-001`](#DESK-ACCESS-001), [`DESK-ACCESS-002`](#DESK-ACCESS-002), [`DESK-ACCESS-003`](#DESK-ACCESS-003), and the listing rules [§5](#charter) applies: [`LIST-MD-001`](../listing/spec.md#LIST-MD-001) to [`LIST-MD-003`](../listing/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../listing/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../listing/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../listing/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../listing/spec.md#LIST-MEDIA-005), for the charter's images, when a desk document is published |
 
@@ -528,6 +566,7 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 | Not supported | Why | How it closes |
 |---|---|---|
 | Staffing: who staffs a desk, and the trust each staffing holds | Staffing is platform state, and its decision is still to come ([ADR 0072](../../../docs/adr/0072-a-desk-is-a-document-family.md) §7) | Platform state; a document field only by a later ADR |
+| What a position is responsible for, whom it reports to and what it must be able to reach | Each is stated for the desk ([§4](#details) to [§7](#access-requirements)) | An optional field on a position, by a later ADR |
 | A desk's outcomes | A later decision. The work done at a desk is its worklist ([§13](#worklist)) | A later ADR |
 | Bringing two copies of one worklist together after they were changed apart | A later decision ([ADR 0079](../../../docs/adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)) | A later ADR |
 | A time limit on an item that is taken | An item left alone shows when it last changed, and is returned by an agent | A later ADR |
@@ -540,7 +579,7 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 | When an access requirement asked first about may be used without asking | The cases are kept with each runbook today, and have no shape here | An optional field on an access requirement |
 | A grammar for an intake's event or condition | No system's events are this specification's to enumerate | A per-system vocabulary, beside the plain text |
 | A relation between `desk.yaml` and an `agent.yaml` or a `listing.yaml` beside it | A desk names no agent, and is not a catalog item | Define the relation, by ADR |
-| More success criteria, channels, kinds of work or access requirements than the bounds allow | The bounds in [§5](#charter), [§5.2](#channels), [§6](#kinds-of-work) and [§7](#access-requirements) | Raise the bound |
+| More positions, success criteria, channels, kinds of work or access requirements than the bounds allow | The bounds in [§4.1](#positions), [§5](#charter), [§5.2](#channels), [§6](#kinds-of-work) and [§7](#access-requirements) | Raise the bound |
 
 Two rules here bind what an author writes and no validator can check: that no
 plain-text field or charter part carries a credential, and that none carries a

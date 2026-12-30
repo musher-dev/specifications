@@ -9,7 +9,7 @@ metadata:
 spec:
   profile:
     displayName: Dagger II
-    title: Product engineer
+    expertise: Product engineering
     description: Builds and ships changes across the platform's repositories, from issue to merged pull request.
     avatar: media/avatar.png
     locale: en-US

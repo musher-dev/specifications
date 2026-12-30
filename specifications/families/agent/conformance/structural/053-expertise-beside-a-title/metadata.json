@@ -1,0 +1,10 @@
+{
+  "id": "structural-053-expertise-beside-a-title",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-003"
+  ],
+  "summary": "The deprecated title stays valid beside an expertise."
+}

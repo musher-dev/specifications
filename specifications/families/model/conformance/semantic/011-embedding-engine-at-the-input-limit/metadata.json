@@ -1,0 +1,11 @@
+{
+  "id": "semantic-011-embedding-engine-at-the-input-limit",
+  "phase": "semantic",
+  "expected": "pass",
+  "clause": "model#engines",
+  "requirements": [
+    "MODEL-ENGINE-003"
+  ],
+  "summary": "An engine may serve all of an embedding model's input.",
+  "document": "acme-one/model.yaml"
+}

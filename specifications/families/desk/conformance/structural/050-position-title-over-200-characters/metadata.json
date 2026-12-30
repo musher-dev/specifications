@@ -1,0 +1,10 @@
+{
+  "id": "structural-050-position-title-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#positions",
+  "requirements": [
+    "DESK-POSITION-002"
+  ],
+  "summary": "A title of 201 characters is rejected."
+}

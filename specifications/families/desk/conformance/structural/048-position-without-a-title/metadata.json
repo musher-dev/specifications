@@ -1,0 +1,10 @@
+{
+  "id": "structural-048-position-without-a-title",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#positions",
+  "requirements": [
+    "DESK-POSITION-002"
+  ],
+  "summary": "A position without a title is rejected."
+}

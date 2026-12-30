@@ -1,0 +1,11 @@
+{
+  "id": "structural-045-positions-at-the-bounds",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "desk#positions",
+  "requirements": [
+    "DESK-POSITION-001",
+    "DESK-POSITION-002"
+  ],
+  "summary": "Thirty-two positions are accepted, one with a title of 200 characters and the rest sharing one."
+}

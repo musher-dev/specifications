@@ -37,10 +37,8 @@ phases and the YAML profile, the shared diagnostic codes, what a conformance
 claim covers, and the security considerations every document raises.
 
 It defines no `kind`. No document declares this specification, and no document
-is validated against it alone. A document belongs to a family (today
-[component](../families/component/spec.md), [blueprint](../families/blueprint/spec.md)
-or [listing](../families/listing/spec.md)), and that family's specification applies
-this one, fixing what [§1.1](#family-fixes) leaves open.
+is validated against it alone. A document belongs to a family, and that family's
+specification applies this one, fixing what [§1.1](#family-fixes) leaves open.
 
 A family specification cites a clause of this document by its major version and
 section, as `core v2 §6.1`, and always as a link to the clause's anchor

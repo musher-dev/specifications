@@ -1,0 +1,10 @@
+{
+  "id": "structural-050-expertise-empty",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-003"
+  ],
+  "summary": "An empty expertise is rejected."
+}

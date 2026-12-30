@@ -1,0 +1,10 @@
+{
+  "id": "structural-052-expertise-ending-in-a-space",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-003"
+  ],
+  "summary": "An expertise that ends with white space is rejected."
+}
