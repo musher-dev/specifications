@@ -166,9 +166,8 @@ a family:
 | Item document ([core v2 §4.1](../../core/spec.md#item-directory)) | No, it sits inside an item |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
-cites core by its major version ("core v2 §N"), and the core release a release
-of this family was built and tested against is recorded with that release
-([core v2 §9](../../core/spec.md#core-releases)).
+cites core by its major version ("core v2 §N"), and was built and tested against the
+core in the same pack ([core v2 §9](../../core/spec.md#packs)).
 
 **Normative dependencies**
 

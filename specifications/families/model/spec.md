@@ -99,9 +99,8 @@ to a family:
 | Item document ([core v2 §4.1](../../core/spec.md#item-directory)) | `model.yaml` |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
-cites core by its major version ("core v2 §N"), and the core release a release
-of this family was built and tested against is recorded with that release
-([core v2 §9](../../core/spec.md#core-releases)).
+cites core by its major version ("core v2 §N"), and was built and tested against the
+core in the same pack ([core v2 §9](../../core/spec.md#packs)).
 
 The family applies listing for the grammar of a licence and of a URL.
 
@@ -391,8 +390,8 @@ as a dependency, `ERR_UNKNOWN_LICENSE` among them. This family adds:
 
 An implementation conforms to this specification when it produces the declared
 outcome for every case in [this family's corpus](conformance/), and in the
-corpora of core and of the family [§2](#envelope) declares, at the releases the
-release records, and declares the validation scope it claims
+corpora of core and of the family [§2](#envelope) declares, all as one pack
+holds them, and declares the validation scope it claims
 ([core v2 §8](../../core/spec.md#conformance)).
 
 ## <a id="known-debt"></a><a id="not-supported"></a>15. Not supported in v2

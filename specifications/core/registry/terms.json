@@ -238,8 +238,8 @@
       "id": "core.family",
       "display_name": "family",
       "context": "core",
-      "definition": "One specification of the Musher document format, released under its own tag prefix with its own corpus; every one but core also fixes a kind and publishes a schema bundle.",
-      "shortDefinition": "One specification, released under its own tag prefix.",
+      "definition": "The specification of one kind of Musher document: its prose, its schema bundle, its examples and its conformance corpus.",
+      "shortDefinition": "The specification of one kind of document.",
       "associated": [
         {
           "relation": "is-versioned-by",
@@ -258,7 +258,8 @@
       "source": [
         "core v2 §1.3",
         "core v2 §1",
-        "ADR 0022"
+        "ADR 0022",
+        "ADR 0091"
       ],
       "stability": "stable",
       "status": "approved",
@@ -271,14 +272,13 @@
       "id": "core.core",
       "display_name": "core",
       "context": "core",
-      "definition": "The base family: the specification that defines no kind and states the envelope, compatibility, item, grammar, phase and shared-diagnostic rules every other family applies.",
-      "shortDefinition": "The family with no kind, which every family applies.",
-      "kind_of": [
-        "core.family"
-      ],
+      "definition": "The specification that defines no kind and states the envelope, compatibility, item, grammar, phase and shared-diagnostic rules every family applies. It is not a family.",
+      "shortDefinition": "The rules every family applies.",
       "source": [
         "core v2 §1",
-        "ADR 0022"
+        "core v2 §1.3",
+        "ADR 0022",
+        "ADR 0091"
       ],
       "stability": "stable",
       "status": "approved",
@@ -320,8 +320,8 @@
       "id": "core.normative-dependency",
       "display_name": "normative dependency",
       "context": "core",
-      "definition": "Another family whose rules a family applies, named with its major version in the family's §2 so that its diagnostics table joins the family's registry.",
-      "shortDefinition": "A family whose rules another family applies.",
+      "definition": "A specification, core or another family, whose rules a family applies, named with its major version in the family's §2 so that its diagnostics table joins the family's registry.",
+      "shortDefinition": "A specification whose rules a family applies.",
       "associated": [
         {
           "relation": "relates",
@@ -372,19 +372,16 @@
       "id": "core.major-version",
       "display_name": "major version",
       "context": "core",
-      "definition": "The compatibility boundary of a family, written v<N> in specVersion and in the URLs it is published at, inside which validation never becomes stricter.",
+      "definition": "The compatibility boundary of a family or of core, written v<N> in specVersion and in the URLs it is published at, inside which validation never becomes stricter.",
       "shortDefinition": "v<N>; validation never narrows inside it.",
-      "associated": [
-        {
-          "relation": "contains",
-          "term": "repository.release"
-        }
-      ],
       "identifiers": {
         "requirement_prefixes": [
           "CORE-COMPAT"
         ]
       },
+      "confusables": [
+        "The first number of a pack's version, which is not the major version of any family in it."
+      ],
       "verbs": [
         "a document declares a major version",
         "a breaking change needs a new major version"
@@ -445,17 +442,52 @@
       ]
     },
     {
+      "id": "core.pack",
+      "display_name": "pack",
+      "context": "core",
+      "definition": "One release of core and the families together, under one version X.Y.Z and one tag vX.Y.Z.",
+      "shortDefinition": "One release of core and every family together.",
+      "kind_of": [
+        "repository.release"
+      ],
+      "associated": [
+        {
+          "relation": "contains",
+          "term": "core.core"
+        },
+        {
+          "relation": "contains",
+          "term": "core.family"
+        }
+      ],
+      "verbs": [
+        "a pack holds a family",
+        "a record or a claim names a pack"
+      ],
+      "example": "Pack 3.0.0 can hold one family at v3 beside another at v2.",
+      "source": [
+        "core v2 §1.3",
+        "core v2 §9",
+        "ADR 0091"
+      ],
+      "stability": "stable",
+      "status": "approved",
+      "tags": [
+        "versioning",
+        "publication"
+      ]
+    },
+    {
       "id": "core.core-release",
       "display_name": "core release",
       "context": "core",
-      "definition": "One tagged release of the base family, which each release of another family records as the one it was built and tested against.",
-      "shortDefinition": "One release of core, recorded by every dependent release.",
+      "definition": "One release of core alone, made before the first pack and tagged core/vX.Y.Z, which each family release of that time records as the one it was built and tested against.",
+      "shortDefinition": "One release of core alone, before the first pack.",
       "kind_of": [
         "repository.release"
       ],
       "verbs": [
-        "a family release records its core release",
-        "every core release re-releases its dependent families"
+        "a family release made before the first pack records its core release"
       ],
       "confusables": [
         "Protobuf and Rust editions, which are semantics epochs, not releases."
@@ -466,7 +498,8 @@
           "status": "banned",
           "scope": [
             "prose"
-          ]
+          ],
+          "suggest": "release"
         },
         {
           "text": "editions",
@@ -474,7 +507,7 @@
           "scope": [
             "prose"
           ],
-          "suggest": "core releases"
+          "suggest": "releases"
         },
         {
           "text": "dependency editions",
@@ -489,7 +522,8 @@
         "core v2 §1.3",
         "core v2 §9",
         "ADR 0023",
-        "ADR 0038"
+        "ADR 0038",
+        "ADR 0091"
       ],
       "stability": "stable",
       "status": "approved",
@@ -7334,8 +7368,8 @@
       "id": "deployment.specification-releases",
       "display_name": "specification releases",
       "context": "deployment",
-      "definition": "The map in a resolution record naming the exact release of each family a resolution was performed against: core, component and blueprint.",
-      "shortDefinition": "The exact family releases a resolution used.",
+      "definition": "The map in a resolution record naming the exact release of each specification a resolution was performed against: core, component and blueprint. Each taken from one pack has that pack's version.",
+      "shortDefinition": "The exact specification releases a resolution used.",
       "part_of": [
         "deployment.resolution-record"
       ],
@@ -10637,11 +10671,17 @@
       "id": "repository.release",
       "display_name": "release",
       "context": "repository",
-      "definition": "One tagged, immutable version of one family, X.Y.Z under the family's tag prefix, recorded in the ledger and served from immutable GitHub assets.",
-      "shortDefinition": "One tagged, immutable version of a family.",
+      "definition": "One tagged, immutable publication of the specifications, recorded in the ledger and served from immutable GitHub assets: a pack or, before the first pack, core or one family alone.",
+      "shortDefinition": "One tagged, immutable publication of the specifications.",
+      "associated": [
+        {
+          "relation": "is-named-by",
+          "term": "repository.release-version"
+        }
+      ],
       "verbs": [
-        "release a family",
-        "a release records its core release"
+        "publish a release",
+        "pin a release"
       ],
       "confusables": [
         "A publication to the catalog, which these specs never call a release.",
@@ -10650,7 +10690,29 @@
       "source": [
         "docs/publication.md",
         "ADR 0006",
-        "ADR 0023"
+        "ADR 0023",
+        "ADR 0091"
+      ],
+      "stability": "stable",
+      "status": "approved",
+      "tags": [
+        "publication",
+        "versioning"
+      ]
+    },
+    {
+      "id": "repository.release-version",
+      "display_name": "version",
+      "context": "repository",
+      "definition": "The number X.Y.Z that names one release. A pack's names everything in the pack, and does not say which specVersion any family in it is at.",
+      "shortDefinition": "The number X.Y.Z that names one release.",
+      "confusables": [
+        "A major version such as v2, which specVersion names.",
+        "A revision, which counts an item's own publications."
+      ],
+      "source": [
+        "core v2 §9",
+        "ADR 0091"
       ],
       "stability": "stable",
       "status": "approved",
@@ -10663,8 +10725,8 @@
       "id": "repository.specification",
       "display_name": "specification",
       "context": "repository",
-      "definition": "The normative spec.md of one family version, the definitive statement of its rules, beside which schemas, examples and generated pages are informative.",
-      "shortDefinition": "A family version's normative spec.md.",
+      "definition": "The normative spec.md of core or of one family, the definitive statement of its rules, beside which schemas, examples and generated pages are informative.",
+      "shortDefinition": "The normative spec.md of core or of a family.",
       "associated": [
         {
           "relation": "defines",
@@ -10699,7 +10761,7 @@
       "id": "repository.conformance-case",
       "display_name": "conformance case",
       "context": "repository",
-      "definition": "One fixture of a family version's corpus: a document or behaviour, the phase it reaches, the requirements it pins and the outcome an implementation MUST produce.",
+      "definition": "One fixture of a conformance corpus: a document or behaviour, the phase it reaches, the requirements it pins and the outcome an implementation MUST produce.",
       "shortDefinition": "One fixture with a declared outcome.",
       "part_of": [
         "repository.conformance-corpus"
@@ -10741,8 +10803,8 @@
       "id": "repository.conformance-corpus",
       "display_name": "conformance corpus",
       "context": "repository",
-      "definition": "The set of every case a family version ships under conformance/, which a conforming implementation runs in its own CI together with the core corpus of the core release it records.",
-      "shortDefinition": "Every case one family version ships.",
+      "definition": "The set of every case core or a family ships under conformance/. A conforming implementation runs a family's in its own CI, together with core's from the same pack.",
+      "shortDefinition": "Every case core or one family ships.",
       "source": [
         "core v2 §8",
         "specifications/conformance.md"
@@ -10813,8 +10875,8 @@
       "id": "repository.registry",
       "display_name": "registry",
       "context": "repository",
-      "definition": "A JSON projection, committed beside a family version's spec.md and released with it, of facts that spec.md or the term records state: requirement IDs, diagnostic codes, and for core the ordered lists and every term record.",
-      "shortDefinition": "A released JSON projection of a family version's IDs, codes or lists.",
+      "definition": "A JSON projection, committed beside the spec.md of core or of a family and released with it, of facts that spec.md or the term records state: requirement IDs, diagnostic codes, and for core the ordered lists and every term record.",
+      "shortDefinition": "A released JSON projection of a specification's IDs, codes or lists.",
       "associated": [
         {
           "relation": "projects",

@@ -1,7 +1,7 @@
 # Musher Document Core Specification, version 2
 
 **Status:** Stable
-**Family:** `core`
+**Specification:** `core`
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
@@ -44,7 +44,7 @@ this one, fixing what [§1.1](#family-fixes) leaves open.
 
 A family specification cites a clause of this document by its major version and
 section, as `core v2 §6.1`, and always as a link to the clause's anchor
-([§9](#core-releases)).
+([§9](#packs)).
 
 **Out of scope for this document**
 
@@ -106,14 +106,16 @@ this document and every family that applies it.
 
 - A **Musher document** is a YAML file with the envelope of [§2](#envelope),
   written by a person for Musher to read.
-- A **family** is one kind of Musher document and its specification, released
-  under its own tag prefix, such as `component/`. Core is the family with no
-  kind.
+- A **family** is the specification of one kind of Musher document.
+- **Core** is this document: the rules every family applies. It is not a family.
 - A **major version** is one incompatible generation of a family, named by
-  `specVersion` (`v2`) and by the title of the family's specification. Within a
+  `specVersion` (`v2`) and by the title of the family's specification. Core has
+  major versions too, named by the title of this document. Within a
   major version validation never becomes stricter ([§3](#compatibility)).
-- A **core release** is one tagged release of this document, such as `2.0.0`, tagged `core/v2.0.0`
-  ([§9](#core-releases)).
+- A **pack** is one release of core and the families together, under one
+  version `X.Y.Z`, tagged `vX.Y.Z` ([§9](#packs)).
+- A **core release** is one release of this document alone, made before the
+  first pack, such as `2.0.0`, tagged `core/v2.0.0` ([§9](#core-releases)).
 - The **catalog** is the curated, public collection of catalog items, each
   with a listing, that a storefront offers.
 - An organization's **library** is the documents and items it has published
@@ -250,10 +252,12 @@ silently rewrite document meaning.
 
 <a id="CORE-COMPAT-001"></a>**`CORE-COMPAT-001`**: `specVersion: v2` declares a
 **major version**, not an exact schema. A validator MUST evaluate the document
-against the newest `2.x.y` schema release it holds.
+against the newest release it holds in which the document's family is at that
+major version.
 
 Within a major version, validation MUST NOT become stricter. A document that
-validated against `2.0.0` MUST validate against every later `2.x.y`.
+validated against one release MUST validate against every later release in which
+its family is at the same major version.
 
 **A validator MUST reject unsupported constructs.** A document using only its
 supported subset may be accepted even when authored against a newer release.
@@ -294,9 +298,9 @@ floor they have no way to know, and makes a document that would validate
 everywhere fail against the releases it never needed.
 
 **The guarantee runs one way.** An old document validates against a new
-validator; a new document does not validate against an old one. A field added in
-`2.N.0` is therefore usable only where the consumer holds `2.N.0` or later,
-and a document that must validate everywhere is written against the oldest
+validator; a new document does not validate against an old one. A field is
+therefore usable only where the consumer holds the release that added it, or a
+later one, and a document that must validate everywhere is written against the oldest
 release its consumers hold.
 
 **A retired major version keeps its bytes.** v1 is retired. Its releases stay
@@ -875,9 +879,11 @@ code names one condition.
 
 ## <a id="conformance"></a>8. Conformance
 
-**A claim to conform to a family release covers two sets of cases**: the
-release's own corpus, and the core corpus ([§8.1](#core-corpus)) of the core
-release the family release records ([§9](#core-releases)). An implementation
+**A claim to conform names a pack and a family, and covers two sets of
+cases**: the family's own corpus, and the core corpus ([§8.1](#core-corpus)),
+both as that pack holds them ([§9](#packs)). A claim to conform to a family
+release made before the first pack covers that release's own corpus, and the core
+corpus of the core release it records. An implementation
 conforms when it produces the declared outcome for every case in both that its
 claimed scope requires. It MAY also run a later core v2 corpus, and MUST NOT
 substitute one for the other.
@@ -916,33 +922,51 @@ Each family's corpus keeps one `parser` case, `parser-001-reject-duplicate-keys`
 It shows that the family's pipeline applies the YAML profile at all. It does not show
 that the pipeline applies all of it, which is what the core corpus is for.
 
-## <a id="editions"></a><a id="core-releases"></a>9. Core releases
+## <a id="editions"></a><a id="core-releases"></a><a id="packs"></a>9. Packs
 
-This document has its own tag prefix, `core/`, as each family has. One
-release of it is a **core release**.
+This document and the families are released together, as one **pack**. A pack
+has one version, `X.Y.Z`, and one tag, `vX.Y.Z`. That version names the exact
+release of everything in the pack.
 
-**A family cites the major version, not the core release.** A family
-specification cites this document as "core v2 §N" and never names an exact core
-release in prose: a release number in prose would turn every core patch release
-into a prose edit in every family. Every citation MUST be a link to the clause's
+**A pack's version does not say a family's major version.** Its first number
+rises when a specification in it moves to a new major version, so pack `3.0.0`
+can hold one family at v3 beside another at v2. The title of each `spec.md`
+states that specification's major version, and the pack's `specification.json`
+lists them all.
+
+**What changed in a pack.** An unchanged family gets a new version whenever
+anything else in the pack changes. For core and for each family,
+`specification.json` therefore gives `changedIn`: the version of the last pack
+that changed one of that specification's own released files. In the first pack
+it is that pack's version for all of them. `changedIn` does not follow what a
+family applies: a rule of this document can change while the family's `changedIn`
+stays as it was. To know whether a family still means what it did, take the
+newest `changedIn` among the family and the specifications it applies.
+
+**A family cites the major version, not the release.** A family
+specification cites this document as "core v2 §N" and never names an exact
+release of it in prose: a version there would turn every release into a prose
+edit in every family. Every citation MUST be a link to the clause's
 anchor. A section number standing alone is read as a section of the document it
 appears in, so an unlinked `core v2 §6.1` in a family specification points a
 reader at the family's own §6.1.
 
-**A family release records the core release.** Each release of a family records
-the core release it was built and tested against, and carries that release's
-`spec.md` and corpus with it. A conformance claim against the family release
-names that core release ([§8](#conformance)), so the two corpora the claim names
-both exist and were tested together. How the core release is recorded, the
-checks that hold a family release while this document has unreleased releasable
-changes, and why its other unreleased changes only warn, are set out in
-[ADR 0023](../../docs/adr/0023-published-bytes-are-immutable-release-assets.md),
-as [ADR 0037](../../docs/adr/0037-the-repository-adopts-engineering-conventions-0-7-0.md)
-and [ADR 0043](../../docs/adr/0043-registries-are-released-data-interfaces.md)
-refine it.
+**A family applies the core in its own pack.** The two were built and tested
+together, so the pack's version is the only one a conformance claim has to name
+([§8](#conformance)).
+[ADR 0091](../../docs/adr/0091-the-specifications-release-as-one-pack.md)
+records why.
 
-**What a core release delivers.** This paragraph is informative. Besides this
-document and its corpus, a core release carries `registry/`, which states this
+**Releases made before the first pack.** Until the first pack, core and each
+family had releases of their own, such as `2.0.0` of component, tagged
+`component/v2.0.0`. One of this document is a **core release**. They stay
+published, and are still named that way: by the specification and its version.
+The first pack's version is higher than any of theirs, so no version names both a
+pack and one of them. Each family release records the core release it was built
+and tested against, and carries that release's `spec.md` and corpus with it.
+
+**What a pack delivers for core.** This paragraph is informative. Besides this
+document and its corpus, a pack carries core's `registry/`, which states this
 document's requirement IDs, its diagnostic codes, the ordered lists of
 [§6](#validation-phases), [§6.1](#validation-scope), [§6.4](#resolution-stages),
 [§7](#diagnostics) and [§5.2](#placeholder-grammar), and every term record, as
@@ -950,14 +974,14 @@ JSON, and `interfaces/`, the schemas of the validation result and of those
 files. Each registry is generated from this document and never disagrees with
 it; where one did, this document would govern.
 
-**What a core release may change.** This paragraph is informative: it records
-this repository's release policy. Within v2, a minor core release adds a clause,
-a case or a relaxation, and adds a code only for a condition an earlier v2 core
-release already rejects. No core release rejects a document an earlier v2 core
-release accepted: that is [§3](#compatibility) applied to every family at once,
+**What a release may change in core.** This paragraph is informative: it records
+this repository's release policy. Within v2, a minor release adds a clause,
+a case or a relaxation, and adds a code only for a condition an earlier release
+of core v2 already rejects. No release of core v2 rejects a document an earlier
+one accepted: that is [§3](#compatibility) applied to every family at once,
 which is why [§1.2](#core-membership) accepts only rules that grow by addition. A
-rule that needs narrowing is core v3, a new major version that each family
-adopts in a major version of its own.
+rule that needs narrowing is core v3, and the pack that brings it brings the next
+major version of every family.
 
 ## <a id="known-debt"></a><a id="not-supported"></a>10. Boundaries, and what is not supported in v2
 

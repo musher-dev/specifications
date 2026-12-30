@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-315 record(s). A record marked *proposed* is an open item, not yet a decision.
+317 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -74,7 +74,7 @@ and the words to avoid are enforced in prose by the generated
 | [computer](#agent-computer) | agent | The running machine a harness runs on. |
 | [computer template](#computer-template-computer-template) | computer-template | What computers are built from. |
 | [conformance case](#repository-conformance-case) | repository | One fixture with a declared outcome. |
-| [conformance corpus](#repository-conformance-corpus) | repository | Every case one family version ships. |
+| [conformance corpus](#repository-conformance-corpus) | repository | Every case core or one family ships. |
 | [connection](#blueprint-connection) | blueprint | The members of one protocol, acquired together. |
 | [connection capability](#component-connection-capability) | component | STREAMING, TOOL_CALLS or STRUCTURED_OUTPUT, LLM protocols only. |
 | [connection evidence](#blueprint-connection-evidence) | blueprint | What acquisition reached, per connection parameter. |
@@ -82,8 +82,8 @@ and the words to avoid are enforced in prose by the generated
 | [connection member](#component-connection-member) | component | One value a protocol fixes, such as host or apiKey. |
 | [connection parameter](#blueprint-connection-parameter) | blueprint | One connection, `${{ connections.x }}`. |
 | [connections stage](#deployment-connections-stage) | deployment | Acquires the selections. |
-| [core](#core-core) | core | The family with no kind, which every family applies. |
-| [core release](#core-core-release) | core | One release of core, recorded by every dependent release. |
+| [core](#core-core) | core | The rules every family applies. |
+| [core release](#core-core-release) | core | One release of core alone, before the first pack. |
 | [creator](#deployment-creator) | deployment | The deployer who created the deployment. |
 | [credential secret](#blueprint-credential-secret) | blueprint | A secret member the credential carries, never a view. |
 | [credential slot](#agent-credential-slot) | agent | A credential the agent needs, by name, never its value. |
@@ -127,7 +127,7 @@ and the words to avoid are enforced in prose by the generated
 | [exports namespace](#core-exports-namespace) | core | exports.&lt;export-name>, in a parameter's from. |
 | [exposure](#blueprint-exposure) | blueprint | Who reaches an endpoint, and how. |
 | [EXTERNAL](#component-external) | component | Runs nothing; stands in for something outside the graph. |
-| [family](#core-family) | core | One specification, released under its own tag prefix. |
+| [family](#core-family) | core | The specification of one kind of document. |
 | [FAQ](#listing-faq) | listing | A question about the item, with its answer. |
 | [file](#component-file) | component | A file written into the container before start. |
 | [generated parameter](#blueprint-generated-parameter) | blueprint | A persisted random credential. |
@@ -191,7 +191,7 @@ and the words to avoid are enforced in prose by the generated
 | [node](#blueprint-node) | blueprint | One component, placed and wired in a blueprint. |
 | [node graph](#blueprint-node-graph) | blueprint | A blueprint's nodes and their bindings. |
 | [node output binding](#blueprint-node-output-binding) | blueprint | Binds { node, output }. |
-| [normative dependency](#core-normative-dependency) | core | A family whose rules another family applies. |
+| [normative dependency](#core-normative-dependency) | core | A specification whose rules a family applies. |
 | [not supported in v2](#repository-not-supported) | repository | What v2 rejects today, each closable by relaxation. |
 | [OIDC client](#component-oidc-client) | component | An endpoint that signs viewers in as an OpenID Connect client. |
 | [OPEN](#blueprint-open-access) | blueprint | Every request is forwarded. |
@@ -203,6 +203,7 @@ and the words to avoid are enforced in prose by the generated
 | [overview](#listing-overview) | listing | The listing's Markdown body. |
 | [overview image](#listing-overview-image) | listing | A Markdown image in the overview. |
 | [overview Markdown profile](#listing-overview-markdown-profile) | listing | CommonMark with no raw HTML and local images only. |
+| [pack](#core-pack) | core | One release of core and every family together. |
 | [parameter binding](#blueprint-parameter-binding) | blueprint | Binds { parameter }. |
 | [parameter from](#blueprint-parameter-from) | blueprint | One whole placeholder in variables, deployment, connections or exports. |
 | [parameter option](#blueprint-parameter-option) | blueprint | A value and label a deploy form offers. |
@@ -241,8 +242,8 @@ and the words to avoid are enforced in prose by the generated
 | [recommended size](#computer-template-recommended-size) | computer-template | The vCPUs and memory a template suggests. |
 | [record stage](#deployment-record-stage) | deployment | Persists the snapshot, writes the record. |
 | [refusal](#desk-refusal) | desk | Why a change to a worklist was not made. |
-| [registry](#repository-registry) | repository | A released JSON projection of a family version's IDs, codes or lists. |
-| [release](#repository-release) | repository | One tagged, immutable version of a family. |
+| [registry](#repository-registry) | repository | A released JSON projection of a specification's IDs, codes or lists. |
+| [release](#repository-release) | repository | One tagged, immutable publication of the specifications. |
 | [replica](#deployment-replica) | deployment | One running copy of a workload. |
 | [requirement ID](#repository-requirement-id) | repository | The stable name of one rule, such as COMP-EP-004. |
 | [reserved namespace](#core-reserved-namespace) | core | A namespace held back, with no meaning yet. |
@@ -273,8 +274,8 @@ and the words to avoid are enforced in prose by the generated
 | [source root](#component-source-root) | component | The top of a git commit or an upload. |
 | [sources stage](#deployment-sources-stage) | deployment | Pins source content to commits and digests. |
 | [spec](#core-spec) | core | The definition itself. |
-| [specification](#repository-specification) | repository | A family version's normative spec.md. |
-| [specification releases](#deployment-specification-releases) | deployment | The exact family releases a resolution used. |
+| [specification](#repository-specification) | repository | The normative spec.md of core or of a family. |
+| [specification releases](#deployment-specification-releases) | deployment | The exact specification releases a resolution used. |
 | [specVersion](#core-spec-version) | core | The major version a document declares. |
 | [sponsor](#agent-sponsor) | agent | The person who directs an agent and answers for it. |
 | [staffs](#desk-staffs) | desk | What an agent does to the desk it works. |
@@ -311,6 +312,7 @@ and the words to avoid are enforced in prose by the generated
 | [value schema](#component-value-schema) | component | The bounded JSON Schema that types a value. |
 | [values stage](#deployment-values-stage) | deployment | Evaluates and validates every value. |
 | [variable parameter](#blueprint-variable-parameter) | blueprint | One organization variable, `${{ variables.x }}`. |
+| [version](#repository-release-version) | repository | The number X.Y.Z that names one release. |
 | [versioned identity](#deployment-versioned-identity) | deployment | An opaque identity and an immutable version. |
 | [view](#blueprint-view) | blueprint | One protocol's members of a selection, for one consumer. |
 | [viewer](#blueprint-viewer) | blueprint | A person reaching a public endpoint. |
@@ -459,7 +461,7 @@ connection [blueprint.connection]
 connection input [component.connection-input] (a kind of component.input)
   - connection capability [component.connection-capability]
 
-core [core.core] (a kind of core.family)
+core [core.core]
   - what a family fixes [core.family-parameter]
   - what belongs in core [core.membership-test]
 
@@ -566,32 +568,35 @@ increases or a description present at publication.
 
 #### <a id="core-core"></a>core
 
-The base family: the specification that defines no kind and states the envelope,
-compatibility, item, grammar, phase and shared-diagnostic rules every other
-family applies.
+The specification that defines no kind and states the envelope, compatibility,
+item, grammar, phase and shared-diagnostic rules every family applies. It is not
+a family.
 
-- **Kind of:** [family](#core-family)
-- **Source:** [core v2 §1](../specifications/core/spec.md#scope), [ADR
-  0022](adr/0022-the-musher-document-core-specification.md)
+- **Source:** [core v2 §1](../specifications/core/spec.md#scope), [core v2
+  §1.3](../specifications/core/spec.md#terms), [ADR
+  0022](adr/0022-the-musher-document-core-specification.md), [ADR
+  0091](adr/0091-the-specifications-release-as-one-pack.md)
 - **Status:** approved, stable. Tags: document.
 
 #### <a id="core-core-release"></a>core release
 
-One tagged release of the base family, which each release of another family
-records as the one it was built and tested against.
+One release of core alone, made before the first pack and tagged core/vX.Y.Z,
+which each family release of that time records as the one it was built and
+tested against.
 
 - **Kind of:** [release](#repository-release)
-- **Verbs:** a family release records its core release; every core release
-  re-releases its dependent families
+- **Verbs:** a family release made before the first pack records its core
+  release
 - **Not to be confused with:** Protobuf and Rust editions, which are semantics
   epochs, not releases.
-- **Avoid:** "edition" (banned, prose): write "core release".
-- **Avoid:** "editions" (banned, prose): write "core releases".
+- **Avoid:** "edition" (banned, prose): write "release".
+- **Avoid:** "editions" (banned, prose): write "releases".
 - **Avoid:** "dependency editions" (banned, prose): write "dependency releases".
 - **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
   §9](../specifications/core/spec.md#editions), [ADR
   0023](adr/0023-published-bytes-are-immutable-release-assets.md), [ADR
-  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
+  0038](adr/0038-v2-one-vocabulary-and-v1-retires.md), [ADR
+  0091](adr/0091-the-specifications-release-as-one-pack.md)
 - **Status:** approved, stable. Tags: versioning, publication.
 
 #### <a id="core-deferred-obligation"></a>deferred obligation
@@ -708,9 +713,8 @@ it.
 
 #### <a id="core-family"></a>family
 
-One specification of the Musher document format, released under its own tag
-prefix with its own corpus; every one but core also fixes a kind and publishes a
-schema bundle.
+The specification of one kind of Musher document: its prose, its schema bundle,
+its examples and its conformance corpus.
 
 - **is versioned by:** [major version](#core-major-version)
 - **Verbs:** a family applies core; a family fixes what core leaves open; a
@@ -720,7 +724,8 @@ schema bundle.
   a part of a compute profile slug.
 - **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
   §1](../specifications/core/spec.md#scope), [ADR
-  0022](adr/0022-the-musher-document-core-specification.md)
+  0022](adr/0022-the-musher-document-core-specification.md), [ADR
+  0091](adr/0091-the-specifications-release-as-one-pack.md)
 - **Status:** approved, stable. Tags: document, versioning.
 
 #### <a id="core-item-document"></a>item document
@@ -798,14 +803,16 @@ environment variable or a string.
 
 #### <a id="core-major-version"></a>major version
 
-The compatibility boundary of a family, written v&lt;N> in specVersion and in
-the URLs it is published at, inside which validation never becomes stricter.
+The compatibility boundary of a family or of core, written v&lt;N> in
+specVersion and in the URLs it is published at, inside which validation never
+becomes stricter.
 
-- **contains:** [release](#repository-release)
 - **Identifiers:** requirement prefixes: `CORE-COMPAT`
 - **Verbs:** a document declares a major version; a breaking change needs a new
   major version
 - **Example:** v2 is the major version every family moved to in one release set.
+- **Not to be confused with:** The first number of a pack's version, which is
+  not the major version of any family in it.
 - **Avoid:** "compatibility family" (banned, prose): write "major version".
 - **Avoid:** "major line" (banned, prose): write "major version".
 - **Avoid:** "release line" (banned, prose): write "major version".
@@ -897,12 +904,28 @@ an endpoint or one a viewer holds open.
 
 #### <a id="core-normative-dependency"></a>normative dependency
 
-Another family whose rules a family applies, named with its major version in the
-family's §2 so that its diagnostics table joins the family's registry.
+A specification, core or another family, whose rules a family applies, named
+with its major version in the family's §2 so that its diagnostics table joins
+the family's registry.
 
 - **relates:** [family](#core-family)
 - **Source:** [core v2 §1.1](../specifications/core/spec.md#bindings)
 - **Status:** approved, stable. Tags: document, versioning.
+
+#### <a id="core-pack"></a>pack
+
+One release of core and the families together, under one version X.Y.Z and one
+tag vX.Y.Z.
+
+- **Kind of:** [release](#repository-release)
+- **contains:** [core](#core-core)
+- **contains:** [family](#core-family)
+- **Verbs:** a pack holds a family; a record or a claim names a pack
+- **Example:** Pack 3.0.0 can hold one family at v3 beside another at v2.
+- **Source:** [core v2 §1.3](../specifications/core/spec.md#terms), [core v2
+  §9](../specifications/core/spec.md#editions), [ADR
+  0091](adr/0091-the-specifications-release-as-one-pack.md)
+- **Status:** approved, stable. Tags: versioning, publication.
 
 #### <a id="core-parser-phase"></a>parser phase
 
@@ -5120,8 +5143,9 @@ tag-only image or a buildpacks builder to an image digest.
 
 #### <a id="deployment-specification-releases"></a>specification releases
 
-The map in a resolution record naming the exact release of each family a
-resolution was performed against: core, component and blueprint.
+The map in a resolution record naming the exact release of each specification a
+resolution was performed against: core, component and blueprint. Each taken from
+one pack has that pack's version.
 
 - **Part of:** [resolution record](#deployment-resolution-record)
 - **Identifiers:** fields: `specifications`, `core`, `component`, `blueprint`;
@@ -5185,7 +5209,7 @@ lifecycle, that an implementation claims in addition to a validation scope.
 
 #### <a id="repository-conformance-case"></a>conformance case
 
-One fixture of a family version's corpus: a document or behaviour, the phase it
+One fixture of a conformance corpus: a document or behaviour, the phase it
 reaches, the requirements it pins and the outcome an implementation MUST
 produce.
 
@@ -5195,9 +5219,9 @@ produce.
 
 #### <a id="repository-conformance-corpus"></a>conformance corpus
 
-The set of every case a family version ships under conformance/, which a
-conforming implementation runs in its own CI together with the core corpus of
-the core release it records.
+The set of every case core or a family ships under conformance/. A conforming
+implementation runs a family's in its own CI, together with core's from the same
+pack.
 
 - **Source:** [core v2 §8](../specifications/core/spec.md#conformance),
   [specifications/conformance.md](../specifications/conformance.md)
@@ -5239,9 +5263,9 @@ port below 1024, which admission may refuse.
 
 #### <a id="repository-registry"></a>registry
 
-A JSON projection, committed beside a family version's spec.md and released with
-it, of facts that spec.md or the term records state: requirement IDs, diagnostic
-codes, and for core the ordered lists and every term record.
+A JSON projection, committed beside the spec.md of core or of a family and
+released with it, of facts that spec.md or the term records state: requirement
+IDs, diagnostic codes, and for core the ordered lists and every term record.
 
 - **projects:** [specification](#repository-specification)
 - **Not to be confused with:** The diagnostics table in a spec.md, which stays
@@ -5254,16 +5278,19 @@ codes, and for core the ordered lists and every term record.
 
 #### <a id="repository-release"></a>release
 
-One tagged, immutable version of one family, X.Y.Z under the family's tag
-prefix, recorded in the ledger and served from immutable GitHub assets.
+One tagged, immutable publication of the specifications, recorded in the ledger
+and served from immutable GitHub assets: a pack or, before the first pack, core
+or one family alone.
 
-- **Verbs:** release a family; a release records its core release
+- **is named by:** [version](#repository-release-version)
+- **Verbs:** publish a release; pin a release
 - **Not to be confused with:** A publication to the catalog, which these specs
   never call a release.
 - **Not to be confused with:** Pelorus Release, which is a rollout.
 - **Source:** [docs/publication.md](publication.md), [ADR
   0006](adr/0006-publication-from-tags.md), [ADR
-  0023](adr/0023-published-bytes-are-immutable-release-assets.md)
+  0023](adr/0023-published-bytes-are-immutable-release-assets.md), [ADR
+  0091](adr/0091-the-specifications-release-as-one-pack.md)
 - **Status:** approved, stable. Tags: publication, versioning.
 
 #### <a id="repository-requirement-id"></a>requirement ID
@@ -5276,7 +5303,7 @@ PREFIX-AREA-NNN such as COMP-EP-004, which conformance cases cite.
 
 #### <a id="repository-specification"></a>specification
 
-The normative spec.md of one family version, the definitive statement of its
+The normative spec.md of core or of one family, the definitive statement of its
 rules, beside which schemas, examples and generated pages are informative.
 
 - **defines:** [family](#core-family)
@@ -5292,6 +5319,19 @@ definition, relations, identifiers and the words to avoid in its place.
 - **Source:** [docs/terminology.md](terminology.md), [ADR
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, provisional. Tags: repository.
+
+#### <a id="repository-release-version"></a>version
+
+The number X.Y.Z that names one release. A pack's names everything in the pack,
+and does not say which specVersion any family in it is at.
+
+- **Not to be confused with:** A major version such as v2, which specVersion
+  names.
+- **Not to be confused with:** A revision, which counts an item's own
+  publications.
+- **Source:** [core v2 §9](../specifications/core/spec.md#editions), [ADR
+  0091](adr/0091-the-specifications-release-as-one-pack.md)
+- **Status:** approved, stable. Tags: publication, versioning.
 
 ## Deprecated terms
 
@@ -5347,8 +5387,8 @@ the diagnostics tables of the families its record belongs to.
 | description markdown profile | banned | prose | overview Markdown profile | [overview Markdown profile](#listing-overview-markdown-profile) |
 | edge address | banned | prose | public address | [public address](#component-public-address) |
 | edge port | banned | prose | public port | [public port](#component-public-port) |
-| edition | banned | prose | core release | [core release](#core-core-release) |
-| editions | banned | prose | core releases | [core release](#core-core-release) |
+| edition | banned | prose | release | [core release](#core-core-release) |
+| editions | banned | prose | releases | [core release](#core-core-release) |
 | endpoint reference | banned | prose | a field naming an endpoint | [endpoint](#component-endpoint) |
 | env key | banned | prose | environment variable | [environment variable](#component-environment-variable) |
 | envVarKey | banned | identifier | envVar | [environment variable](#component-environment-variable) |

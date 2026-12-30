@@ -190,9 +190,8 @@ every rule of core v2 applies to it. This family fixes what
 | Item document ([core v2 §4.1](../../core/spec.md#item-directory)) | `blueprint.yaml` |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
-cites core by its major version ("core v2 §N"), and the core release a
-blueprint release was built and tested against is recorded with that release
-([core v2 §9](../../core/spec.md#core-releases)).
+cites core by its major version ("core v2 §N"), and was built and tested against the
+core in the same pack ([core v2 §9](../../core/spec.md#packs)).
 
 **Normative dependencies**
 
@@ -1774,6 +1773,14 @@ Exact specification dependency manifests must name all declared dependencies
 and agree on shared releases; missing dependencies fail, and so do extra
 unrelated families, which the record's schema already rejects by admitting only
 `core`, `component` and `blueprint`. Schema validity alone is insufficient.
+
+<a id="BP-RESOLVE-003"></a>**`BP-RESOLVE-003`**: A record MUST give every
+specification it took from one pack ([core v2 §9](../../core/spec.md#packs)) that
+pack's version, in `specifications` and in every manifest. A version does not say
+a specification's major version: the blueprint's is its `specVersion`, and that of
+core or component is the one declared by the specification that applies it. In an
+accepted record, the first number of each version in `specifications` MUST be that
+major version, or be higher where every version there is the same.
 
 <a id="BP-RESOLVE-002"></a>**`BP-RESOLVE-002`**: The same accepted record MUST
 identify the same effective values, not identical behaviour from external

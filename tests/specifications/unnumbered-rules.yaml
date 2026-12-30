@@ -54,8 +54,8 @@ core/v2:
       Binds a release of this repository. `check:compat` holds it.
 
   - sentence: >-
-      A document that validated against `2.0.0` MUST validate against every later
-      `2.x.y`.
+      A document that validated against one release MUST validate against every later
+      release in which its family is at the same major version.
     class: conformance-clause
     reason: >-
       Binds a release of this repository. `check:compat` holds it.
