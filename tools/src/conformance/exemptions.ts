@@ -370,7 +370,7 @@ export const UNPINNED: ReadonlyMap<string, string> = new Map([
   [
     'CORE-PLACEHOLDER-004',
     "What a validator's message quotes is not compared: a case declares codes and locations, " +
-      'and the text of a message is not normative (docs/conformance.md)',
+      'and the text of a message is not normative (specifications/conformance.md)',
   ],
   [
     'CORE-PHASE-002',
@@ -386,7 +386,7 @@ export const UNPINNED: ReadonlyMap<string, string> = new Map([
   [
     'CORE-DIAG-002',
     'What a message or an artifact label holds is not compared: a case declares codes and ' +
-      'locations, and the text of a message is not normative (docs/conformance.md)',
+      'locations, and the text of a message is not normative (specifications/conformance.md)',
   ],
   [
     'CORE-SEC-001',
@@ -520,7 +520,7 @@ export interface Gap {
 
 /**
  * Requirements no case pins yet, because no fixture has the shape. A missing
- * shape is a reason to extend the corpus (docs/conformance.md), so each entry
+ * shape is a reason to extend the corpus (specifications/conformance.md), so each entry
  * expires, and `check:conformance` fails from the day after.
  */
 export const UNPINNED_UNTIL: ReadonlyMap<string, Gap> = new Map([

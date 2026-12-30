@@ -3,7 +3,7 @@
   "$id": "https://specifications.musher.dev/core/v2/validation-result",
   "title": "Musher Validation Result",
   "description": "What one validation of one document reports: its status, the validation scope it reaches, the phase it reached, its diagnostics and its deferred obligations. Core v2 §6.1 and §7 are normative; this schema states their shape.",
-  "$comment": "Not a document schema: no author writes one, and it rejects no Musher document. Every object is closed. ExpectedDiagnostic is the subset a conformance fixture declares (docs/conformance.md).",
+  "$comment": "Not a document schema: no author writes one, and it rejects no Musher document. Every object is closed. ExpectedDiagnostic is the subset a conformance fixture declares (specifications/conformance.md).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -298,7 +298,7 @@
       }
     },
     "ExpectedDiagnostic": {
-      "description": "A diagnostic a conformance fixture expects (docs/conformance.md). It matches a produced diagnostic of the same severity, ERROR when severity is absent, on every member it carries. A diagnostics.json entry also carries path.",
+      "description": "A diagnostic a conformance fixture expects (specifications/conformance.md). It matches a produced diagnostic of the same severity, ERROR when severity is absent, on every member it carries. A diagnostics.json entry also carries path.",
       "type": "object",
       "additionalProperties": false,
       "required": [

@@ -19,7 +19,7 @@ apps that sign viewers in through the platform
    have their admin mapped by matching the creator's email address literally,
    which breaks when the creator leaves or the address changes.
 2. **Rotation is silent.** Rotating a client secret is a change of allocation
-   ([`BP-ACCESS-008`](../../specifications/blueprint/spec.md#BP-ACCESS-008)),
+   ([`BP-ACCESS-008`](../../specifications/families/blueprint/spec.md#BP-ACCESS-008)),
    but nothing says a workload sees it. Gitea stores its OpenID Connect source
    in its database, registered by a bootstrap `JOB` that runs once per
    rollout. A secret rotated outside a rollout leaves the stored copy stale,
@@ -54,7 +54,7 @@ its own, which this decision does not add.
 The platform applies a rotated client secret as a rollout of the deployment,
 as it applies an update: every node that reads `oidcClientSecret` starts with
 the new one, and every `JOB` without a schedule runs again
-([component `COMP-JOB-001`](../../specifications/component/spec.md#COMP-JOB-001)).
+([component `COMP-JOB-001`](../../specifications/families/component/spec.md#COMP-JOB-001)).
 The previous secret keeps working at the issuer until that rollout has
 completed. An app that stores the client re-registers it from the `JOB` it
 already uses, and no new endpoint property is needed.

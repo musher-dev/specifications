@@ -599,7 +599,7 @@ terms:
       - { text: validationProfile, status: banned, scope: [identifier], suggest: validationScope }
       - { text: validation profile, status: banned, scope: [prose], suggest: validation scope }
       - { text: conformance profile, status: discouraged, scope: [prose], suggest: validation scope }
-    source: [core v2 §1.3, core v2 §6.1, core v2 §8, docs/conformance.md, ADR 0038]
+    source: [core v2 §1.3, core v2 §6.1, core v2 §8, specifications/conformance.md, ADR 0038]
     stability: stable
     status: approved
     tags: [validation, conformance]
@@ -5180,7 +5180,7 @@ terms:
       violate, PREFIX-AREA-NNN such as COMP-EP-004, which conformance cases
       cite.
     shortDefinition: The stable name of one rule, such as COMP-EP-004.
-    source: [docs/conformance.md]
+    source: [specifications/conformance.md]
     stability: stable
     status: approved
     tags: [conformance]
@@ -5194,7 +5194,7 @@ terms:
       implementation MUST produce.
     shortDefinition: One fixture with a declared outcome.
     part_of: [repository.conformance-corpus]
-    source: [docs/conformance.md]
+    source: [specifications/conformance.md]
     stability: stable
     status: approved
     tags: [conformance]
@@ -5209,7 +5209,7 @@ terms:
     shortDefinition: A diagnostic a fixture expects.
     part_of: [repository.conformance-case]
     identifiers: { defs: [ExpectedDiagnostic] }
-    source: [docs/conformance.md, ADR 0044]
+    source: [specifications/conformance.md, ADR 0044]
     stability: stable
     status: approved
     tags: [conformance]
@@ -5222,7 +5222,7 @@ terms:
       conforming implementation runs in its own CI together with the core
       corpus of the core release it records.
     shortDefinition: Every case one family version ships.
-    source: [core v2 §8, docs/conformance.md]
+    source: [core v2 §8, specifications/conformance.md]
     stability: stable
     status: approved
     tags: [conformance]
@@ -5239,7 +5239,7 @@ terms:
     aliases:
       - { text: behavioural profile, status: banned, scope: [prose], suggest: behaviour suite }
       - { text: behaviour profile, status: banned, scope: [prose], suggest: behaviour suite }
-    source: [docs/conformance.md, ADR 0038]
+    source: [specifications/conformance.md, ADR 0038]
     stability: stable
     status: approved
     tags: [conformance]

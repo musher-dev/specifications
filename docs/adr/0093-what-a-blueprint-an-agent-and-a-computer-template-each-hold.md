@@ -115,7 +115,7 @@ also ADR 0085's.
 - No released document changes meaning, and nothing here is implemented by itself.
 - Repeated component files remain. A blueprint may already name a published
   component by its identifier ([blueprint
-  §4.1](../../specifications/blueprint/spec.md#component-reference)), and trying
+  §4.1](../../specifications/families/blueprint/spec.md#component-reference)), and trying
   that with one shared component comes before any new way to compose.
 - A proposal for a schematic, a typed blueprint or a new name for the computer
   template starts from the evidence here, and says what has changed.

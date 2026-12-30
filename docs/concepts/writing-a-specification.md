@@ -22,7 +22,7 @@ Here is a real rule from the project family, in each place it lives:
 
 | Form | What it says |
 |---|---|
-| Prose, in `spec.md` | [`PROJ-ID-001`](../../specifications/project/spec.md#PROJ-ID-001): `metadata` MUST hold `slug` … and MUST hold nothing else |
+| Prose, in `spec.md` | [`PROJ-ID-001`](../../specifications/families/project/spec.md#PROJ-ID-001): `metadata` MUST hold `slug` … and MUST hold nothing else |
 | Schema | `"required": ["slug"], "additionalProperties": false` |
 | Diagnostic | `ERR_UNKNOWN_FIELD`, at `/metadata` |
 | Conformance case | A document with an extra field, marked as failing with that code |

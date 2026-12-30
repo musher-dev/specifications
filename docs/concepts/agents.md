@@ -2,7 +2,7 @@
 
 What an agent is, whose name it works in, what it is told, and what it runs on.
 This page explains. The rules are in the
-[agent specification](../../specifications/agent/spec.md).
+[agent specification](../../specifications/families/agent/spec.md).
 
 ## A running agent
 
@@ -44,7 +44,7 @@ both, and may move from one to the other.
 | `ITSELF` | A colleague with their own email address | Its own name |
 
 The agent document may ask for either with
-[`actsAs`](../../specifications/agent/spec.md#acts-as). To act as itself, an
+[`actsAs`](../../specifications/families/agent/spec.md#acts-as). To act as itself, an
 agent needs something of its own: a verified address or, when it runs outside
 the platform, a sign-in that a member approved.
 
@@ -90,17 +90,17 @@ flowchart LR
 
 Identity is the agent's own. The other three are passed in. All four reach the
 harness as one payload, the
-[agent briefing](../../specifications/agent/spec.md#briefing). It informs the
+[agent briefing](../../specifications/families/agent/spec.md#briefing). It informs the
 agent and permits nothing.
 
 An agent at a desk is told two charters, its own and the desk's. Where they differ
 on what the agent is responsible for, the desk's is in effect. The limits of both
 apply, and the stricter one holds
-([agent §4.1](../../specifications/agent/spec.md#charter)).
+([agent §4.1](../../specifications/families/agent/spec.md#charter)).
 
 ## What it runs on
 
-A [computer](../../specifications/agent/spec.md#computer) is one running
+A [computer](../../specifications/families/agent/spec.md#computer) is one running
 machine, described as its host sees it. `isolation` names the innermost layer:
 
 | It runs in | `isolation` |

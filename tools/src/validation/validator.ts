@@ -78,7 +78,7 @@ export type ValidationContext = Omit<SemanticContext, 'validationScope'> & {
 
 /**
  * The admission rules that read the platform's catalog and runtime
- * (docs/conformance.md, Admission context): component `COMP-EP-019` and
+ * (specifications/conformance.md, Admission context): component `COMP-EP-019` and
  * `COMP-SECURITY-002` to `COMP-SECURITY-004`, and
  * blueprint `BP-NODE-009` to `BP-NODE-012`. Each is decided against the
  * supplied `platform` context, and deferred where the context is absent.

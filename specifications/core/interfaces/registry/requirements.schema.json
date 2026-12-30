@@ -8,7 +8,7 @@
   "required": ["family", "major", "requirements"],
   "properties": {
     "family": {
-      "description": "The family that declares these requirements, as its directory under specifications/ names it.",
+      "description": "The family that declares these requirements, as its directory names it.",
       "$ref": "#/$defs/FamilyName"
     },
     "major": {

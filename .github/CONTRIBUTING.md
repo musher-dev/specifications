@@ -20,7 +20,7 @@ below.
    SDK, so propose accordingly.
 2. **No behavioural change without conformance cases** that fail before the
    change and pass after it. [Which cases a change needs](#which-cases) says
-   which, and [docs/conformance.md](../docs/conformance.md) defines the
+   which, and [specifications/conformance.md](../specifications/conformance.md) defines the
    format.
 3. **Edit sources, never build output.** Bundles and the catalog are built, and
    nothing under `dist/` is committed.
@@ -68,21 +68,21 @@ tool's own flag. Adding one has a fixed shape, which that page describes.
 
 ```sh
 # 1. State the rule in the prose first. spec.md is where the rule is defined.
-$EDITOR specifications/component/spec.md
+$EDITOR specifications/families/component/spec.md
 
 # 2. Express it in the authored modules
-$EDITOR specifications/component/schemas/src/component.schema.json
+$EDITOR specifications/families/component/schemas/component.schema.json
 
 # 3. Optional: build the bundle into dist/ to read it. Every check builds it in memory.
 task bundle
 
 # 4. Add cases proving the new behaviour, in that family's corpus.
 #    <NNN> is the next free number in the phase: list the directory to find it.
-ls specifications/component/conformance/structural/
-mkdir -p specifications/component/conformance/structural/<NNN>-my-new-rule
+ls specifications/families/component/conformance/structural/
+mkdir -p specifications/families/component/conformance/structural/<NNN>-my-new-rule
 
 # 5. Index every new case in the corpus's cases.json. An unindexed case runs nowhere.
-$EDITOR specifications/component/conformance/cases.json
+$EDITOR specifications/families/component/conformance/cases.json
 
 # 6. Verify
 task check
@@ -106,10 +106,10 @@ correction needs the case that was wrong, fixed.
 A case is a `case.yaml` when the rule is decided by reading one document. It is a
 `tree/` when the rule is decided by reading the item the document sits in, such
 as a slug checked against its directory or a reference checked against a file.
-See [docs/conformance.md](../docs/conformance.md#case-trees).
+See [specifications/conformance.md](../specifications/conformance.md#case-trees).
 
 A case lives inside the family it tests, at
-`specifications/<family>/conformance/`. A commit that adds or corrects a
+`specifications/families/<family>/conformance/`. A commit that adds or corrects a
 case therefore enters that family's release, like a change to its prose or
 schema (see [Commit messages](#commit-messages)).
 
@@ -168,8 +168,9 @@ Scopes: `core`, `component`, `blueprint`, `listing`, `agent`, `desk`, `project`,
 `deps`, `deps-dev`.
 
 Use the family's own scope, such as `component`, for a change under
-`specifications/<family>/`, conformance cases included. `conformance` is for
-`docs/conformance.md`, the fixture format, alone.
+`specifications/families/<family>/`, conformance cases included, and `core` for one
+under `specifications/core/`. `conformance` is for `specifications/conformance.md`,
+the fixture format, alone.
 
 `release` is release-please's: it titles its release pull request
 `chore(release): release specifications from main`.
@@ -186,8 +187,8 @@ disagrees with it.
 ### How a commit reaches a release
 
 [release-please](https://github.com/googleapis/release-please) keeps nine
-packages, one per family, each a directory `specifications/<family>`. A package
-holds the major version its `spec.md` declares, v2 today, and a
+packages: `specifications/core` and one directory for each family,
+`specifications/families/<family>`. A package holds the major version its `spec.md` declares, v2 today, and a
 [retired major](../docs/publication.md#retired-majors) has none. release-please
 assigns a commit to a package by the **paths the commit changes**, not by its
 scope. The scope only labels the area for a reader.
@@ -198,7 +199,7 @@ nothing, such as `chore`. `task check:title` fails otherwise.
 
 Pick the type by what the change does to a package:
 
-| Change under `specifications/<family>/` | Type | Releases |
+| Change under `specifications/core/` or `specifications/families/<family>/` | Type | Releases |
 |---|---|---|
 | Adds a field, a rule, or a case pinning a new rule | `feat` | Yes |
 | Corrects a rule, a schema, or a case that was wrong | `fix` | Yes |

@@ -50,7 +50,7 @@ dependencies:
 
 Every one of them treats an outside dependency as a peer node with outputs, not
 as a field on the consumer. Score and Terraform wire those outputs one at a time,
-which is what [blueprint §4.2](../../specifications/blueprint/spec.md#bindings)
+which is what [blueprint §4.2](../../specifications/families/blueprint/spec.md#bindings)
 already does for a managed database.
 
 Separately, `COMP-SRC-002` and `COMP-SRC-003` rejected an image reference Docker

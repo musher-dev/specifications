@@ -35,7 +35,7 @@ buyer browses. What is missing is a second, independent classification.
 
 A listing MAY carry `spec.agentParts`, the parts of an agent the item can be
 chosen as. It is a list of one to four values, none repeated
-([`LIST-AGENT-001`](../../specifications/listing/spec.md#LIST-AGENT-001),
+([`LIST-AGENT-001`](../../specifications/families/listing/spec.md#LIST-AGENT-001),
 `structural`, `ERR_INVALID_VALUE`).
 
 **A list, not one value.** One item can fill more than one part:
@@ -105,7 +105,7 @@ about agents.
 typed hole: a component declaring what it needs and a blueprint or an installer
 filling it at install time. This decision does not reopen that. `agentParts`
 is on the listing, which is presentation only and never an input to deployment
-([listing §1](../../specifications/listing/spec.md#scope)). It says what a
+([listing §1](../../specifications/families/listing/spec.md#scope)). It says what a
 catalog item can be chosen as; it does not let a document leave a part unbound,
 and nothing deploys differently because of it.
 

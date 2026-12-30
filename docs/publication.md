@@ -12,8 +12,8 @@ reasoning behind it lives in
 
 ## From commit to release
 
-Each `specifications/<family>/` directory on `main` is a release-please
-package, core's included. It holds one major version, the one the title of its
+Each `specifications/families/<family>/` directory on `main` is a release-please
+package, and so is `specifications/core/`. It holds one major version, the one the title of its
 `spec.md` declares. The families that changed release together as one
 **set**, and each is tagged `<family>/v<MAJOR>.<MINOR>.<PATCH>`.
 
@@ -210,7 +210,8 @@ schemas) and `release.json`, listing core's interfaces: `core-validation-result`
 release after ADR 0076. A core archive before 2.1.0
 delivers no interface and carries no conventions record. In both archives,
 `conformance/` carries the fixture format,
-[docs/conformance.md](conformance.md), as `conformance/README.md` beside the corpus.
+[specifications/conformance.md](../specifications/conformance.md), as
+`conformance/README.md` beside the corpus.
 Before staging, `task site:fetch` verifies dependency bundles into the cache.
 The release workflow permits the current tagged draft during that fetch; staging
 still refuses any missing or corrupt dependency bundle. Archives are deterministic:
@@ -244,9 +245,10 @@ To read the prose of a released version rather than the draft, use any of:
   built from the tag;
 - `spec.md` inside the release archive;
 - git: `git show <family>/v<X.Y.Z>:<path>/spec.md`, where `<path>` is the
-  ledger entry's `path`. That is `specifications/<family>`, or
-  `specifications/<family>/v<MAJOR>` for a release made before the major left the
-  directory ([ADR 0089 §2](adr/0089-a-version-belongs-to-what-is-published.md)). It
+  ledger entry's `path`. A family's directory has moved twice, so an older
+  release's path is `specifications/<family>` or `specifications/<family>/v<MAJOR>`
+  ([ADR 0089 §2](adr/0089-a-version-belongs-to-what-is-published.md),
+  [ADR 0091 §5](adr/0091-the-specifications-release-as-one-pack.md)). It
   holds for a retired major too.
 
 The alias `/<family>/v<N>/<family>.schema.json` serves the newest release of

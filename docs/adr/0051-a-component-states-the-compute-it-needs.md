@@ -9,7 +9,7 @@
 ## Context
 
 Compute is a blueprint node's: `compute.profile` names a slug from the
-platform's catalog ([blueprint §4.3](../../specifications/blueprint/spec.md#node-compute)).
+platform's catalog ([blueprint §4.3](../../specifications/families/blueprint/spec.md#node-compute)).
 A component has nowhere to say what it needs
 ([platform-api#1450](https://github.com/musher-dev/platform-api/issues/1450)).
 llama-cpp, docling-serve and crawl4ai validate on a 1 GiB profile and are

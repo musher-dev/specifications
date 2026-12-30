@@ -17,7 +17,7 @@ has it is undocumented. Hardened upstreams run with a read-only root and
 `cap_drop: ALL`, which a component cannot ask for.
 
 Each setting is one a platform may be unable or unwilling to grant, which is
-the shape of [`COMP-EP-019`](../../specifications/component/spec.md#COMP-EP-019):
+the shape of [`COMP-EP-019`](../../specifications/families/component/spec.md#COMP-EP-019):
 valid as written, refused at admission against the platform's runtime.
 
 ## Decision

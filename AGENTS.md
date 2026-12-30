@@ -17,7 +17,7 @@ The CLI, the platform API and every SDK implement what is defined here.
 ## Non-negotiables
 
 1. **Edit sources, never build output.** Schemas are authored in
-   `specifications/<family>/schemas/src/`. Bundles, `catalog.json` and
+   `specifications/families/<family>/schemas/`. Bundles, `catalog.json` and
    `dist/` are build output, and `task check:generated` fails if any of them is
    tracked. `site/` is build output too: `check:generated` does not cover it,
    but `task check:config` fails if it is tracked, because `ROOT_ENTRIES` does
@@ -82,9 +82,10 @@ The CLI, the platform API and every SDK implement what is defined here.
     does not change**, except to retarget a relative link whose target moved:
     [Accepted ADRs do not change](docs/adr/README.md#accepted-adrs-do-not-change).
 12. **release-please assigns commits by path, not by scope.** A `feat`, `fix` or
-    `docs` commit under `specifications/<family>/` enters that family's
-    next release, whatever its scope says. Use `refactor`, `chore`, `test`,
-    `ci` or `build` for a change there that should release nothing. `main`
+    `docs` commit under `specifications/families/<family>/` or
+    `specifications/core/` enters that specification's next release, whatever its
+    scope says. Use `refactor`, `chore`, `test`, `ci` or `build` for a change
+    there that should release nothing. `main`
     squash-merges under the pull request title, so a pull request carrying more
     than one type of change lists them in a `BEGIN_COMMIT_OVERRIDE` block, with
     one exception for `specifications/core/`:
@@ -97,8 +98,9 @@ the generated `/reference/` pages are informative; see
 ## Where things are
 
 ```
-specifications/   one directory per family, each released under its own tag prefix
-docs/             guides, governance, the fixture format, traceability, and decisions
+specifications/   core/, families/<family>/ and the fixture format; core and each family
+                  release under a tag prefix of their own
+docs/             guides, governance, traceability, and decisions
 tools/            non-normative build and check scripts (Bun and TypeScript)
 tests/            the one list of checks, and what runs them
 taskfiles/        the task fragments Taskfile.yml includes, one per area
@@ -110,7 +112,7 @@ published.json    append-only ledger of every release (docs/publication.md#the-l
 ```
 
 - [Anatomy of a family](specifications/README.md#anatomy): what
-  `specifications/<family>/` holds
+  `specifications/families/<family>/` holds
 - [Repository conventions](docs/conventions.md): naming for directories,
   modules, `$id`s and case IDs. Field and value naming is
   [ADR 0007](docs/adr/0007-naming-conventions.md)
@@ -119,7 +121,7 @@ published.json    append-only ledger of every release (docs/publication.md#the-l
 - [Tools](tools/README.md): the scripts, and the build and release tasks
 - [Publication](docs/publication.md): releases, the ledger, the core gate and
   cache policy
-- [Fixture format](docs/conformance.md), shared by every corpus
+- [Fixture format](specifications/conformance.md), shared by every corpus
 - [Governance](docs/governance.md): compatibility, release and binary policy
 - [Decision records](docs/adr/README.md)
 
