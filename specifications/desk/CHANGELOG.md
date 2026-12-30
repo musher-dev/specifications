@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.0](https://github.com/musher-dev/specifications/compare/desk/v2.8.0...desk/v2.9.0) (2026-12-30)
+
+
+### Additions
+
+* **core:** add the model family ([#451](https://github.com/musher-dev/specifications/issues/451)) ([dbc94cb](https://github.com/musher-dev/specifications/commit/dbc94cbf5c5d6539835041a8e677a435d57f731a))
+
 ## [2.8.0](https://github.com/musher-dev/specifications/compare/desk/v2.7.2...desk/v2.8.0) (2026-12-30)
 
 
