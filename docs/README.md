@@ -3,13 +3,15 @@
 Start from the [repository README](../README.md) if you are new. This page lists
 the common tasks, then every guide by who it is for.
 
-[Concepts](concepts.md) is the place to begin for anything about agents: what one
-is, whose name it works in, what it is told and what it runs on.
+[Concepts](concepts/README.md) teaches the ideas: what a family and a kind are, what
+a version promises, how a specification is written and how to implement one. It
+begins with one small document and needs no earlier reading.
 
 ## I want to…
 
 | I want to… | Start at |
 |---|---|
+| understand families, kinds and versions | [Concepts](concepts/README.md) |
 | validate a document, or bind a schema in my editor | [Using the schemas](using-schemas.md) |
 | implement a parser or validator | [Implementing a family](../specifications/README.md#implementing), then the [fixture format](conformance.md) |
 | look up a rule by its requirement ID | [Requirement traceability](traceability.md) |
