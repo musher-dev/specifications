@@ -3,8 +3,8 @@
   "specifications/component": "2.12.0",
   "specifications/blueprint": "2.13.0",
   "specifications/listing": "2.8.0",
-  "specifications/agent": "2.7.0",
-  "specifications/desk": "2.9.0",
+  "specifications/agent": "2.7.1",
+  "specifications/desk": "2.9.1",
   "specifications/project": "2.5.0",
   "specifications/computer-template": "2.3.0",
   "specifications/model": "2.0.0"
