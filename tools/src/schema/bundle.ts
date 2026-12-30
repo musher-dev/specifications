@@ -42,6 +42,7 @@ import {
   walkObjects,
 } from '../lib/layout.ts'
 import { buildCatalog } from '../publication/catalog.ts'
+import { packTag, pinnedUrl } from '../publication/releases.ts'
 import { fsReader, type ModuleReader } from './sources.ts'
 
 /** A family version by name. A discovered `Family` is one, and so is a release. */
@@ -263,13 +264,23 @@ export function familyBundle(family: FamilyRef): string | null {
   return built
 }
 
-/** A release's bundle: the same bytes as the alias but for an exact-version `$id`. */
+/** The bundle of a family's own release: the same bytes as the alias but for an exact-version `$id`. */
 export function pinnedBundle(
   family: FamilyRef,
   version: string,
   options: { readonly reader?: ModuleReader } = {},
 ): string | null {
   return buildBundle(family, { ...options, id: bundleUrl(family.name, `v${version}`) })
+}
+
+/** A family's bundle as the pack `version` publishes it, whatever major the family is at. */
+export function packedBundle(
+  family: FamilyRef,
+  version: string,
+  options: { readonly reader?: ModuleReader } = {},
+): string | null {
+  const release = { tag: packTag(version), family: family.name, version }
+  return buildBundle(family, { ...options, id: pinnedUrl(release) })
 }
 
 /**

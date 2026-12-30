@@ -23,7 +23,7 @@ import { Pipeline } from '../testing/pipeline.ts'
 import { cachedBundlePath, fetchReleases } from './fetch.ts'
 import { readLedger } from './ledger.ts'
 import { RecordError, record } from './record.ts'
-import { sha256 } from './releases.ts'
+import { parseReleaseTag, type Release, sha256 } from './releases.ts'
 import { assembleSite } from './site.ts'
 import { stageRelease } from './stage.ts'
 import { verifyPublications } from './verify.ts'
@@ -140,7 +140,9 @@ describe('the publication pipeline, end to end', () => {
     rmSync(p.cacheDir, { recursive: true, force: true })
     const result = await fetchReleases(fx.root, p.source, p.cacheDir)
     expect(result.failures).toEqual([expect.stringContaining('downloaded with sha256')])
-    expect(() => readFileSync(cachedBundlePath(p.cacheDir, TAG))).toThrow()
+    expect(() =>
+      readFileSync(cachedBundlePath(p.cacheDir, parseReleaseTag(TAG) as Release)),
+    ).toThrow()
     expect(() => assembleSite({ repoRoot: fx.root, siteDir: join(fx.root, 'site') })).toThrow(
       /task site:fetch/,
     )

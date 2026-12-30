@@ -37,6 +37,13 @@ const CONFORMANCE_FORMAT_FILES = [`${SPECIFICATIONS_ROOT}/conformance.md`, 'docs
  */
 export const CONFORMANCE_FORMAT_ARCHIVE_PATH = 'conformance/README.md'
 /**
+ * Where a pack's archive keeps a specification: under the archive's root as it is
+ * under `specifications/` (docs/adr/0091 §6).
+ */
+export function packArchiveDir(name: string): string {
+  return name === CORE_FAMILY ? CORE_FAMILY : `families/${name}`
+}
+/**
  * The files the fixture format names inside a corpus: the index at its root,
  * and each case's declared outcome and declared diagnostics.
  */
@@ -721,7 +728,12 @@ export function bundleUrl(name: string, segment: string): string {
  * which has no extension, unlike a bundle's (docs/conventions.md).
  */
 export function interfaceUrl(name: string, segment: string, file: string): string {
-  return `${SCHEMA_ORIGIN}/${name}/${segment}/${file.replace(/\.schema\.json$/, '')}`
+  return `${SCHEMA_ORIGIN}/${name}/${segment}/${interfaceName(file)}`
+}
+
+/** What an interface schema is called at every address it is served at. */
+export function interfaceName(file: string): string {
+  return file.replace(/\.schema\.json$/, '')
 }
 
 export interface Family {

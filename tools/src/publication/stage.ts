@@ -500,7 +500,7 @@ export function stageRelease(
             ? siblingBundle(repoRoot, tag, released, dependency)
             : readCachedBundle(
                 inRepo(repoRoot, RELEASE_CACHE_DIR),
-                dependency.tag,
+                released,
                 dependency.entry.bundleSha256,
               )
           if (bytes === null)

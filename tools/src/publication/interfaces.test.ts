@@ -20,7 +20,7 @@ import { pipelineTemplate } from '../testing/template.ts'
 import { cachedInterfacePath, fetchReleases } from './fetch.ts'
 import { archivedInterfaces, releasedInterfaces } from './interfaces.ts'
 import { readLedger, taggedEntries } from './ledger.ts'
-import { sha256 } from './releases.ts'
+import { parseReleaseTag, type Release, sha256 } from './releases.ts'
 import { assembleSite } from './site.ts'
 import { deterministicArchive } from './stage.ts'
 
@@ -240,7 +240,11 @@ describe('an interface schema on the site', () => {
 
   test('is never served from a cache that is missing it or holds other bytes', async () => {
     const p = await released()
-    const path = cachedInterfacePath(p.cacheDir, 'agent/v2.0.0', CONTEXT)
+    const path = cachedInterfacePath(
+      p.cacheDir,
+      parseReleaseTag('agent/v2.0.0') as Release,
+      CONTEXT,
+    )
     writeFileSync(path, readFileSync(path, 'utf8').replace('first', 'forged'))
     expect(() => build(p)).toThrow(/agent\/v2\.0\.0: no verified release asset/)
     rmSync(path)
@@ -250,6 +254,7 @@ describe('an interface schema on the site', () => {
 
 describe('site:fetch, for a release with interface schemas', () => {
   const TAG = 'agent/v2.1.0'
+  const RELEASE = parseReleaseTag(TAG) as Release
   const ARCHIVE = 'agent-v2.1.0.tar.gz'
 
   async function refetch(p: Pipeline, options = {}) {
@@ -267,7 +272,7 @@ describe('site:fetch, for a release with interface schemas', () => {
 
   test('a cache from before they were served downloads only the archive', async () => {
     const p = await released()
-    rmSync(cachedInterfacePath(p.cacheDir, TAG, CONTEXT))
+    rmSync(cachedInterfacePath(p.cacheDir, RELEASE, CONTEXT))
     p.source.calls.length = 0
     expect((await refetch(p)).verified).toContain(TAG)
     expect(p.source.calls.filter((call) => call.startsWith('download'))).toEqual([
@@ -278,7 +283,7 @@ describe('site:fetch, for a release with interface schemas', () => {
 
   test('--verify-only downloads and holds the archive, and caches nothing', async () => {
     const p = await released()
-    const path = cachedInterfacePath(p.cacheDir, TAG, CONTEXT)
+    const path = cachedInterfacePath(p.cacheDir, RELEASE, CONTEXT)
     rmSync(path)
     p.source.setBytes(TAG, ARCHIVE, 'not the archive')
     expect((await refetch(p, { verifyOnly: true })).failures).toEqual([
@@ -289,7 +294,7 @@ describe('site:fetch, for a release with interface schemas', () => {
 
   test('refuses an archive that does not hash to its digest', async () => {
     const p = await released()
-    rmSync(cachedInterfacePath(p.cacheDir, TAG, CONTEXT))
+    rmSync(cachedInterfacePath(p.cacheDir, RELEASE, CONTEXT))
     p.source.setBytes(TAG, ARCHIVE, 'not the archive')
     expect((await refetch(p)).failures).toEqual([
       expect.stringContaining(`${TAG}: ${ARCHIVE} downloaded with sha256:`),
@@ -299,7 +304,6 @@ describe('site:fetch, for a release with interface schemas', () => {
   test('refuses an archive whose interface schemas are not the tree’s', async () => {
     const p = await released()
     const [schema] = published(p).flatMap((found) => (found.tag === TAG ? [found.schema] : []))
-    const release = { family: 'agent', major: 'v2' }
     const archive = (files: { [file: string]: string }): Buffer => {
       const parent = mkdtempSync(join(tmpdir(), 'musher-interfaces-test-'))
       try {
@@ -315,7 +319,7 @@ describe('site:fetch, for a release with interface schemas', () => {
     if (schema === undefined) throw new Error(`${TAG} published no interface schema`)
     const bytes = schema.bytes.toString('utf8')
 
-    expect([...archivedInterfaces(archive({ [CONTEXT]: bytes }), release, [schema])]).toEqual([
+    expect([...archivedInterfaces(archive({ [CONTEXT]: bytes }), RELEASE, [schema])]).toEqual([
       [CONTEXT, schema.bytes],
     ])
     for (const [files, problem] of [
@@ -323,13 +327,13 @@ describe('site:fetch, for a release with interface schemas', () => {
       [{ 'other.schema.json': bytes }, /agent-context\.schema\.json has sha256 <absent>/],
       [{ [CONTEXT]: bytes, 'other.schema.json': '{}' }, /other\.schema\.json has .* <absent>/],
     ] as const)
-      expect(() => archivedInterfaces(archive(files), release, [schema])).toThrow(problem)
-    expect(() => archivedInterfaces(Buffer.from('no archive'), release, [schema])).toThrow(
+      expect(() => archivedInterfaces(archive(files), RELEASE, [schema])).toThrow(problem)
+    expect(() => archivedInterfaces(Buffer.from('no archive'), RELEASE, [schema])).toThrow(
       /cannot read agent-v2\/interfaces\/ in its archive/,
     )
 
     // And as the fetch reports it: a published archive of other bytes, under its own digest.
-    rmSync(cachedInterfacePath(p.cacheDir, TAG, CONTEXT))
+    rmSync(cachedInterfacePath(p.cacheDir, RELEASE, CONTEXT))
     const forged = archive({ [CONTEXT]: '{}' })
     p.source.setBytes(TAG, ARCHIVE, forged).setDigest(TAG, ARCHIVE, `sha256:${sha256(forged)}`)
     expect((await refetch(p)).failures).toEqual([
