@@ -1464,6 +1464,289 @@
     ]
   },
   {
+    "id": "resolution-record-pins-one-pack",
+    "suite": "resolution",
+    "operation": "record",
+    "requirements": [
+      "BP-RESOLVE-003"
+    ],
+    "input": {
+      "blueprint": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"apiKey\":{\"generator\":{}},\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"},\"key\":{\"parameter\":\"apiKey\"}}}}}}",
+      "specifications": {
+        "core": "3.0.0",
+        "component": "3.0.0",
+        "blueprint": "3.0.0"
+      },
+      "nodes": {
+        "web": {
+          "source": "IMAGE",
+          "identity": "./web.yaml",
+          "revision": 1,
+          "digest": "sha256:04bba7c89b82aa743d0e607f0f9b46fb4e177a74a6f2c8449f60b99b5e35b1ee",
+          "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "compute": {
+            "identity": "general.standard.small",
+            "version": "7"
+          },
+          "volumes": {},
+          "exposure": {}
+        }
+      },
+      "variables": {
+        "errors.reportingURL": {
+          "identity": "variable-1",
+          "version": "3",
+          "value": "synthetic-secret"
+        }
+      },
+      "credentials": {
+        "apiKey": {
+          "identity": "credential-1",
+          "rotation": 0
+        }
+      },
+      "recordContext": {
+        "snapshot": {
+          "formatVersion": 1,
+          "identity": "snapshot-1",
+          "version": "1",
+          "parameters": {},
+          "variables": {
+            "errors.reportingURL": {
+              "identity": "variable-1",
+              "version": "3",
+              "authorized": true,
+              "value": "https://synthetic.invalid",
+              "sensitive": false
+            }
+          },
+          "credentials": {
+            "apiKey": {
+              "identity": "credential-1",
+              "rotation": 0,
+              "value": "synthetic-secret",
+              "sensitive": true
+            }
+          },
+          "allocations": {}
+        },
+        "specificationDependencies": {
+          "core": {},
+          "component": {
+            "core": "3.0.0"
+          },
+          "blueprint": {
+            "core": "3.0.0",
+            "component": "3.0.0"
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "VALID",
+      "/record/specifications": {
+        "core": "3.0.0",
+        "component": "3.0.0",
+        "blueprint": "3.0.0"
+      }
+    },
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"apiKey\":{\"generator\":{}},\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"},\"key\":{\"parameter\":\"apiKey\"}}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker:1\"}},\"contract\":{\"inputs\":{\"url\":{\"description\":\"Endpoint\",\"schema\":{\"type\":\"string\"},\"target\":{\"envVar\":\"URL\"}},\"key\":{\"description\":\"Credential\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"KEY\"}}},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml"
+  },
+  {
+    "id": "resolution-record-rejects-a-pack-beside-another-release",
+    "suite": "resolution",
+    "operation": "record",
+    "requirements": [
+      "BP-RESOLVE-003"
+    ],
+    "input": {
+      "blueprint": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"apiKey\":{\"generator\":{}},\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"},\"key\":{\"parameter\":\"apiKey\"}}}}}}",
+      "specifications": {
+        "core": "3.0.0",
+        "component": "2.6.0",
+        "blueprint": "3.0.0"
+      },
+      "nodes": {
+        "web": {
+          "source": "IMAGE",
+          "identity": "./web.yaml",
+          "revision": 1,
+          "digest": "sha256:04bba7c89b82aa743d0e607f0f9b46fb4e177a74a6f2c8449f60b99b5e35b1ee",
+          "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "compute": {
+            "identity": "general.standard.small",
+            "version": "7"
+          },
+          "volumes": {},
+          "exposure": {}
+        }
+      },
+      "variables": {
+        "errors.reportingURL": {
+          "identity": "variable-1",
+          "version": "3",
+          "value": "synthetic-secret"
+        }
+      },
+      "credentials": {
+        "apiKey": {
+          "identity": "credential-1",
+          "rotation": 0
+        }
+      },
+      "recordContext": {
+        "snapshot": {
+          "formatVersion": 1,
+          "identity": "snapshot-1",
+          "version": "1",
+          "parameters": {},
+          "variables": {
+            "errors.reportingURL": {
+              "identity": "variable-1",
+              "version": "3",
+              "authorized": true,
+              "value": "https://synthetic.invalid",
+              "sensitive": false
+            }
+          },
+          "credentials": {
+            "apiKey": {
+              "identity": "credential-1",
+              "rotation": 0,
+              "value": "synthetic-secret",
+              "sensitive": true
+            }
+          },
+          "allocations": {}
+        },
+        "specificationDependencies": {
+          "core": {},
+          "component": {
+            "core": "3.0.0"
+          },
+          "blueprint": {
+            "core": "3.0.0",
+            "component": "2.6.0"
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "INVALID"
+    },
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"apiKey\":{\"generator\":{}},\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"},\"key\":{\"parameter\":\"apiKey\"}}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker:1\"}},\"contract\":{\"inputs\":{\"url\":{\"description\":\"Endpoint\",\"schema\":{\"type\":\"string\"},\"target\":{\"envVar\":\"URL\"}},\"key\":{\"description\":\"Credential\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"KEY\"}}},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "diagnostics": [
+      {
+        "code": "ERR_INVALID_RESOLUTION_CONTEXT",
+        "phase": "resolution",
+        "stage": "record"
+      }
+    ]
+  },
+  {
+    "id": "resolution-record-rejects-releases-below-the-major",
+    "suite": "resolution",
+    "operation": "record",
+    "requirements": [
+      "BP-RESOLVE-003"
+    ],
+    "input": {
+      "blueprint": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"apiKey\":{\"generator\":{}},\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"},\"key\":{\"parameter\":\"apiKey\"}}}}}}",
+      "specifications": {
+        "core": "1.0.0",
+        "component": "1.0.0",
+        "blueprint": "1.0.0"
+      },
+      "nodes": {
+        "web": {
+          "source": "IMAGE",
+          "identity": "./web.yaml",
+          "revision": 1,
+          "digest": "sha256:04bba7c89b82aa743d0e607f0f9b46fb4e177a74a6f2c8449f60b99b5e35b1ee",
+          "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "compute": {
+            "identity": "general.standard.small",
+            "version": "7"
+          },
+          "volumes": {},
+          "exposure": {}
+        }
+      },
+      "variables": {
+        "errors.reportingURL": {
+          "identity": "variable-1",
+          "version": "3",
+          "value": "synthetic-secret"
+        }
+      },
+      "credentials": {
+        "apiKey": {
+          "identity": "credential-1",
+          "rotation": 0
+        }
+      },
+      "recordContext": {
+        "snapshot": {
+          "formatVersion": 1,
+          "identity": "snapshot-1",
+          "version": "1",
+          "parameters": {},
+          "variables": {
+            "errors.reportingURL": {
+              "identity": "variable-1",
+              "version": "3",
+              "authorized": true,
+              "value": "https://synthetic.invalid",
+              "sensitive": false
+            }
+          },
+          "credentials": {
+            "apiKey": {
+              "identity": "credential-1",
+              "rotation": 0,
+              "value": "synthetic-secret",
+              "sensitive": true
+            }
+          },
+          "allocations": {}
+        },
+        "specificationDependencies": {
+          "core": {},
+          "component": {
+            "core": "1.0.0"
+          },
+          "blueprint": {
+            "core": "1.0.0",
+            "component": "1.0.0"
+          }
+        }
+      }
+    },
+    "expect": {
+      "/status": "INVALID"
+    },
+    "tree": {
+      "app/blueprint.yaml": "{\"specVersion\":\"v2\",\"kind\":\"BLUEPRINT\",\"metadata\":{\"slug\":\"app\",\"revision\":1,\"description\":\"Synthetic conformance fixture blueprint.\"},\"spec\":{\"parameters\":{\"apiKey\":{\"generator\":{}},\"url\":{\"from\":\"${{ variables.errors.reportingURL }}\"}},\"nodes\":{\"web\":{\"componentRef\":\"./web.yaml\",\"compute\":{\"profile\":\"general.standard.small\"},\"bindings\":{\"url\":{\"parameter\":\"url\"},\"key\":{\"parameter\":\"apiKey\"}}}}}}",
+      "app/web.yaml": "{\"specVersion\":\"v2\",\"kind\":\"COMPONENT\",\"metadata\":{\"revision\":1,\"description\":\"Synthetic conformance fixture component.\"},\"spec\":{\"type\":\"WORKER\",\"workload\":{\"source\":{\"image\":\"example/worker:1\"}},\"contract\":{\"inputs\":{\"url\":{\"description\":\"Endpoint\",\"schema\":{\"type\":\"string\"},\"target\":{\"envVar\":\"URL\"}},\"key\":{\"description\":\"Credential\",\"schema\":{\"type\":\"string\"},\"sensitive\":true,\"target\":{\"envVar\":\"KEY\"}}},\"outputs\":{}}}}"
+    },
+    "document": "app/blueprint.yaml",
+    "diagnostics": [
+      {
+        "code": "ERR_INVALID_RESOLUTION_CONTEXT",
+        "phase": "resolution",
+        "stage": "record"
+      }
+    ]
+  },
+  {
     "id": "resolution-record-rejects-variable-snapshot-mismatch",
     "suite": "resolution",
     "operation": "record",

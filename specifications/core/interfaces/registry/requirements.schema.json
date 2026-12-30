@@ -2,13 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://specifications.musher.dev/core/v2/registry/requirements",
   "title": "Requirement registry",
-  "description": "The requirement IDs one family version's spec.md declares, as registry/requirements.json projects them. spec.md is normative: the file is generated from it by task docs, and a file that disagrees with it fails task check:docs. Within a major version an ID is never removed and its anchor never changes.",
+  "description": "The requirement IDs the spec.md of core or of one family declares, as registry/requirements.json projects them. spec.md is normative: the file is generated from it by task docs, and a file that disagrees with it fails task check:docs. Within a major version an ID is never removed and its anchor never changes.",
   "type": "object",
   "additionalProperties": false,
   "required": ["family", "major", "requirements"],
   "properties": {
     "family": {
-      "description": "The family that declares these requirements, as its directory names it.",
+      "description": "The specification that declares these requirements, core or a family, as its directory names it.",
       "$ref": "#/$defs/FamilyName"
     },
     "major": {
@@ -16,7 +16,7 @@
       "$ref": "#/$defs/Major"
     },
     "requirements": {
-      "description": "Every requirement the family version declares, in the order its spec.md states them.",
+      "description": "Every requirement that specification declares, in the order its spec.md states them.",
       "type": "array",
       "items": { "$ref": "#/$defs/Requirement" }
     }
@@ -46,7 +46,7 @@
           "pattern": "^[A-Z]{2,6}-[A-Z0-9]{2,12}-[0-9]{3}$|^[A-Z]{7,12}-[A-Z0-9]{2,12}-[0-9]{3}$"
         },
         "anchor": {
-          "description": "The fragment that locates the requirement in the family version's spec.md.",
+          "description": "The fragment that locates the requirement in that spec.md.",
           "$ref": "#/$defs/Anchor"
         },
         "section": {

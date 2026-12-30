@@ -140,9 +140,8 @@ a family:
 | Item document ([core v2 §4.1](../../core/spec.md#item-directory)) | `listing.yaml` |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
-cites core by its major version ("core v2 §N"), and the core release a release
-of this family was built and tested against is recorded with that release
-([core v2 §9](../../core/spec.md#core-releases)).
+cites core by its major version ("core v2 §N"), and was built and tested against the
+core in the same pack ([core v2 §9](../../core/spec.md#packs)).
 
 **Normative dependencies**
 
@@ -773,8 +772,8 @@ document in this family. This family adds:
 
 An implementation conforms to this specification when it produces the declared
 outcome for every case in [this family's corpus](conformance/) and in the
-[core corpus](../../core/conformance/) at the core release the release
-records ([core v2 §8](../../core/spec.md#conformance)). It MUST declare the
+[core corpus](../../core/conformance/), both as one pack holds them
+([core v2 §8](../../core/spec.md#conformance)). It MUST declare the
 validation scope it claims, as [core v2 §8](../../core/spec.md#conformance)
 requires. A skipped case is never a passed one.
 

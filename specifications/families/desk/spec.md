@@ -143,9 +143,8 @@ to a family:
 | Item document ([core v2 §4.1](../../core/spec.md#item-directory)) | `desk.yaml` |
 
 This specification narrows core v2 where it says so and relaxes it nowhere. It
-cites core by its major version ("core v2 §N"), and the core release a release
-of this family was built and tested against is recorded with that release
-([core v2 §9](../../core/spec.md#core-releases)).
+cites core by its major version ("core v2 §N"), and was built and tested against the
+core in the same pack ([core v2 §9](../../core/spec.md#packs)).
 
 The family applies two other families, each for rules it reuses rather than
 restates: listing, for the overview Markdown profile each charter part is
@@ -510,8 +509,8 @@ document in this family, and so do those of the families
 
 An implementation conforms to this specification when it produces the declared
 outcome for every case in [this family's corpus](conformance/), and in the
-corpora of core and of the families [§2](#envelope) declares, at the releases
-the release records ([core v2 §8](../../core/spec.md#conformance)). It MUST
+corpora of core and of the families [§2](#envelope) declares, all as one pack
+holds them ([core v2 §8](../../core/spec.md#conformance)). It MUST
 declare the validation scope it claims, as
 [core v2 §8](../../core/spec.md#conformance) requires. A skipped case is
 never a passed one.

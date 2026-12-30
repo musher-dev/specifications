@@ -70,7 +70,7 @@ show that the family's pipeline applies the profile at all.
 ## `cases.json`
 
 The examples on this page are illustrative. `structural-001-missing-kind` stands
-for any failing case; the real `structural/001` in each kind family corpus is
+for any failing case; the real `structural/001` in each family's corpus is
 `structural-001-minimal-valid`.
 
 ```json
@@ -103,7 +103,7 @@ directory without indexing it is a no-op: index entries are the contract.
 | `id` | REQUIRED. MUST equal the `cases.json` entry and follow `<phase>-<NNN>-<description>`. |
 | `phase` | REQUIRED. One of `parser`, `structural`, `semantic`, `admission`. Never `resolution`: see [Phases](#phases). |
 | `expected` | REQUIRED. `pass`, `fail`, or `incomplete`. |
-| `clause` | RECOMMENDED. The normative clause the case exercises, as `<family>#<anchor>`: an anchor in that family's `spec.md`, at the version the archive carries. Every case should trace to prose. Where the case also declares `requirements`, the two MUST be consistent: every specification declaring one of the requirements is the case's own family, core, or a normative dependency the family's §2 declares; `clause` cites the family's own `spec.md` or one of those declaring specifications; and where it cites a declaring specification, its anchor is the section holding the requirement's anchor or a section enclosing that one. A core case cites core only. |
+| `clause` | RECOMMENDED. The normative clause the case exercises, as `<family>#<anchor>` or `core#<anchor>`: an anchor in that `spec.md`, at the version the archive carries. Every case should trace to prose. Where the case also declares `requirements`, the two MUST be consistent: every specification declaring one of the requirements is the case's own family, core, or a normative dependency the family's §2 declares; `clause` cites the family's own `spec.md` or one of those declaring specifications; and where it cites a declaring specification, its anchor is the section holding the requirement's anchor or a section enclosing that one. A core case cites core only. |
 | `requirements` | RECOMMENDED. Stable requirement IDs this case pins, e.g. `["CORE-ENV-002"]`. Each MUST resolve to an anchor in a `spec.md`. |
 | `summary` | RECOMMENDED. One sentence, present tense. |
 | `document` | REQUIRED for a tree case, forbidden otherwise. Path of the document under test, relative to `tree/`. |
@@ -360,8 +360,8 @@ shape, so that two claims can be compared:
   "implementation": "musher-cli",
   "implementationVersion": "2.4.0",
   "family": "component",
-  "specificationRelease": "2.2.0",
-  "coreRelease": "2.1.0",
+  "specificationRelease": "2.21.0",
+  "coreRelease": "2.21.0",
   "suiteCommit": "af2dec0…",
   "scope": "document",
   "suites": ["normalization"],
@@ -375,11 +375,11 @@ shape, so that two claims can be compared:
 the corpus between releases, so "which cases were run" is not answered by a
 version number alone.
 
-`coreRelease` is the core release the family release records, and names the
-core corpus the claim covers alongside the family's own
-([core v2 §8](core/spec.md#conformance)). It is the
-recorded core release, not a later core v2 corpus the implementation may also
-have run.
+`specificationRelease` is the version of the pack the claim names. `coreRelease`
+names the core corpus the claim covers alongside the family's own
+([core v2 §8](core/spec.md#conformance)), so it is the same version. For a family
+release made before the first pack, it is the core release that release records.
+It is never a later core v2 corpus the implementation may also have run.
 
 A result with `failed` greater than zero is not a conformance claim. A result
 with `skipped` greater than zero is a claim only if every skipped case lies

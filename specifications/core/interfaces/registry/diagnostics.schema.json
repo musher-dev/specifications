@@ -8,7 +8,7 @@
   "required": ["family", "major", "diagnostics"],
   "properties": {
     "family": {
-      "description": "The family whose documents may report these codes.",
+      "description": "The family whose documents may report these codes, or core for the codes every family shares.",
       "$ref": "#/$defs/FamilyName"
     },
     "major": {
@@ -56,7 +56,7 @@
           "items": { "enum": ["ERROR", "WARNING"] }
         },
         "declaredBy": {
-          "description": "The family whose spec.md declares the code.",
+          "description": "The specification whose spec.md declares the code: core or a family.",
           "$ref": "#/$defs/FamilyName"
         },
         "requirement": {

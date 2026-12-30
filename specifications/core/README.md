@@ -30,7 +30,7 @@ on the main branch and receives no further release. v2 supersedes it, and
 
 Core is released in one pack with the families, tagged
 `v<MAJOR>.<MINOR>.<PATCH>`. Before the first pack it had releases of its own,
-tagged `core/v<MAJOR>.<MINOR>.<PATCH>`.
+tagged `core/v<MAJOR>.<MINOR>.<PATCH>` ([§9](spec.md#packs)).
 
 ## Start here
 

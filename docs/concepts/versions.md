@@ -62,7 +62,8 @@ So pack `3.0.0` can hold agents at `v3` and components still at `v2`. A document
 A family that did not change still gets the pack's new number. To see whether it
 changed, look at `changedIn` in the pack's `specification.json`. It names the last pack
 that changed the family's own files. What a family means can also change
-when core or another family it applies does, so look at theirs too.
+when core or another family it applies does, so look at theirs too
+([core §9](../../specifications/core/spec.md#packs)).
 
 Before the first pack, core and each family had releases of their own, such as
 component `2.12.0`. They still work, and their numbers are all lower than the first
