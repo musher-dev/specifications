@@ -140,6 +140,16 @@
       },
       "tree": "8dfc346b5364a996a452e6b889ab973513c950c2"
     },
+    "agent/v2.6.0": {
+      "bundleSha256": "db4efc1eb41a9ec119bf5da6c2fb7c715c93daac39dcfd03a47893971b40efbe",
+      "path": "specifications/agent",
+      "requires": {
+        "component": "2.11.0",
+        "core": "2.18.0",
+        "listing": "2.7.0"
+      },
+      "tree": "6dd9971dcf302e4be60fd8d73e35c5f12f7062c0"
+    },
     "blueprint/v1.0.0": {
       "bundleSha256": "4233cc2d744824fc5384bdbc72465eda6fbb0c0f87377c19793ec6b0ef568945",
       "path": "specifications/blueprint/v1",
@@ -283,6 +293,15 @@
         "core": "2.17.2"
       },
       "tree": "4c6586ba72e80de8237b5a8c10f09dac75070c0a"
+    },
+    "blueprint/v2.12.0": {
+      "bundleSha256": "70d346f6aed33a31937cc2ab924450ed078759569baea1a4ec5afa56d9f080d7",
+      "path": "specifications/blueprint",
+      "requires": {
+        "component": "2.11.0",
+        "core": "2.18.0"
+      },
+      "tree": "d78251caf8fb8fbb8a3c1e932e33e6021a5e95f8"
     },
     "blueprint/v2.2.0": {
       "bundleSha256": "bf89930d7055d50c0f8049ac189a93ee99c5894d235f806bd4db484204024b90",
@@ -514,6 +533,14 @@
       },
       "tree": "452176cdd23fc10c47a88008d60a2255150d1b19"
     },
+    "component/v2.11.0": {
+      "bundleSha256": "f51e8cbf542797653bb27fc5e99687436e0b080a6f66d99c9ee4e33b5f18edad",
+      "path": "specifications/component",
+      "requires": {
+        "core": "2.18.0"
+      },
+      "tree": "7a2ebab6da8a9f02f2ac09ecd33d365a3dac1135"
+    },
     "component/v2.2.0": {
       "bundleSha256": "a702a7e2f9041070d34ec6f8bf2462ee740cdc116c898cc204fc0dbda2519bc2",
       "path": "specifications/component/v2",
@@ -670,6 +697,15 @@
       },
       "tree": "5423b6a1fe9a604aa627c79f65d1b78a9bdca042"
     },
+    "computer-template/v2.2.0": {
+      "bundleSha256": "324ddf3b913902f5c242f88f3f0e99f673fcb3ae26dd568a86a8e44009e6db14",
+      "path": "specifications/computer-template",
+      "requires": {
+        "component": "2.11.0",
+        "core": "2.18.0"
+      },
+      "tree": "98c5a71a9600cef22f8d7fabaee85f38424dbc5d"
+    },
     "core/v1.0.0": {
       "bundleSha256": null,
       "path": "specifications/core/v1",
@@ -744,6 +780,11 @@
       "bundleSha256": null,
       "path": "specifications/core/v2",
       "tree": "d913d0e88ee42f9ed793b6223b4975076bd2a9ff"
+    },
+    "core/v2.18.0": {
+      "bundleSha256": null,
+      "path": "specifications/core",
+      "tree": "8ffb46453c418ae32a6943fca9dcb438315a188e"
     },
     "core/v2.2.0": {
       "bundleSha256": null,
@@ -904,6 +945,16 @@
         "listing": "2.6.2"
       },
       "tree": "f52b336f1bcd9259a76d36619625c9bc9c794eca"
+    },
+    "desk/v2.8.0": {
+      "bundleSha256": "0175ddb14bb0d06759e930f17bfb8ef7ce56575d5d0a174d2ac917904ae91134",
+      "path": "specifications/desk",
+      "requires": {
+        "agent": "2.6.0",
+        "core": "2.18.0",
+        "listing": "2.7.0"
+      },
+      "tree": "b5c2b4b22d3bac946c87abe6fac734ac9dc3caf7"
     },
     "listing/v1.0.0": {
       "bundleSha256": "8a0ac418d4dacfc998310d11bf8003a1841e10b0869ca6b2b294caafb845305d",
@@ -1081,6 +1132,14 @@
       },
       "tree": "7565de58cd38108fbb36fa01be5c66c2d545140d"
     },
+    "listing/v2.7.0": {
+      "bundleSha256": "7fada6b6bdb451d08e44fdf128b437fd809d244149ad59aa920ebc997581d9ee",
+      "path": "specifications/listing",
+      "requires": {
+        "core": "2.18.0"
+      },
+      "tree": "534c52fdfd3cb681e85dd0491e15f0e02454fb17"
+    },
     "project/v2.0.0": {
       "bundleSha256": "72b0efd58ffbca3adcdbe5b8febd1ef3d6a1bfa179dc65a62b608341edcc8421",
       "path": "specifications/project/v2",
@@ -1170,6 +1229,15 @@
         "core": "2.17.2"
       },
       "tree": "ef5b73d2dd6b88c2fce1898b13ab28474e34cef8"
+    },
+    "project/v2.4.0": {
+      "bundleSha256": "566dd72a4c47ef3ddac65a4e6ceefafe97bcedf3f194ed3984afb1f7c1cf0e10",
+      "path": "specifications/project",
+      "requires": {
+        "component": "2.11.0",
+        "core": "2.18.0"
+      },
+      "tree": "0c7011b2e4e78d7ab9edeeb3b0d90de7d1ad7676"
     }
   },
   "version": 2

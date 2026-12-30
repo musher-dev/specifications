@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.18.0](https://github.com/musher-dev/specifications/compare/core/v2.17.2...core/v2.18.0) (2026-12-30)
+
+
+### Additions
+
+* **core:** give every rule a requirement ID, with a case or a reason ([#448](https://github.com/musher-dev/specifications/issues/448)) ([10be5a7](https://github.com/musher-dev/specifications/commit/10be5a7091bcaa2b50df9372696835bd84f8a291))
+
 ## [2.17.2](https://github.com/musher-dev/specifications/compare/core/v2.17.1...core/v2.17.2) (2026-12-30)
 
 
