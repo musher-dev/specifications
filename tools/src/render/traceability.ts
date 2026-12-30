@@ -13,7 +13,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
-import { UNPINNED } from '../conformance/conformance.ts'
+import { exclusionOf } from '../conformance/exemptions.ts'
 import {
   BEHAVIOR_FILE,
   CASE_INDEX_FILE,
@@ -145,7 +145,7 @@ export function buildMatrix(repoRoot: string = REPO_ROOT): string {
     'that states it, and the conformance cases that pin it.',
     '',
     'A requirement with no case shows why instead: the written reason that excuses',
-    'it, from the `UNPINNED` list in `tools/src/conformance/conformance.ts`.',
+    'it, from `tools/src/conformance/exemptions.ts`.',
     '',
   ]
 
@@ -173,7 +173,7 @@ export function buildMatrix(repoRoot: string = REPO_ROOT): string {
         )
         .join('<br>')
       lines.push(
-        `| [\`${requirement.id}\`](${spec}#${requirement.id}) | ${clause} | ${links || exclusionCell(UNPINNED.get(requirement.id))} |`,
+        `| [\`${requirement.id}\`](${spec}#${requirement.id}) | ${clause} | ${links || exclusionCell(exclusionOf(requirement.id))} |`,
       )
     }
     lines.push('')

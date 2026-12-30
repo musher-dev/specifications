@@ -45,7 +45,13 @@ import {
   readJson,
   relativeToRepo,
 } from '../lib/layout.ts'
-import { enclosingSections, type Outline, REQUIREMENT_ID, readOutline } from '../lib/outline.ts'
+import {
+  enclosingSections,
+  type Outline,
+  REQUIREMENT_ID,
+  REQUIREMENT_ID_PATTERN,
+  readOutline,
+} from '../lib/outline.ts'
 import { familyBundle } from '../schema/bundle.ts'
 import { effectiveValue, pointerSegments } from '../validation/effective.ts'
 import { resultProblem, resultSchema, schemaErrors } from '../validation/result-schema.ts'
@@ -59,6 +65,7 @@ import {
   validateDocument,
 } from '../validation/validator.ts'
 import { runBehaviorCases, type Suite } from './behavior.ts'
+import { HYPOTHETICAL, isExcluded, UNCOVERED, UNPINNED_UNTIL } from './exemptions.ts'
 
 export interface CaseIndexEntry {
   readonly id: string
@@ -184,8 +191,9 @@ const DIAGNOSTIC_ROW = /^\|\s*`(ERR_[A-Z0-9_]+)`\s*\|\s*((?:`[a-z]+`(?:\s*,\s*)?
  * naming "Warnings" (core v2 §7): a WARN_ code, the requirement-ID link of the
  * SHOULD it reports, and every phase that may report it.
  */
-const WARNING_ROW =
-  /^\|\s*`(WARN_[A-Z0-9_]+)`\s*\|\s*\[`?([A-Z]{2,12}-[A-Z0-9]{2,12}-\d{3})`?\]\([^)]*\)\s*\|\s*((?:`[a-z]+`(?:\s*,\s*)?)+)\s*\|(?:(.*)\|)?/
+const WARNING_ROW = new RegExp(
+  String.raw`^\|\s*\x60(WARN_[A-Z0-9_]+)\x60\s*\|\s*\[\x60?(${REQUIREMENT_ID_PATTERN})\x60?\]\([^)]*\)\s*\|\s*((?:\x60[a-z]+\x60(?:\s*,\s*)?)+)\s*\|(?:(.*)\|)?`,
+)
 /** The heading text a Warnings table sits under. */
 const WARNINGS_HEADING = /\bWarnings\b/
 /** A stable heading anchor, `## <a id="envelope"></a>2. Document envelope`. */
@@ -1187,12 +1195,6 @@ export function runCase(
 }
 
 /**
- * Diagnostic codes deliberately left without a fixture, and why. Every entry is
- * a claim a reviewer can check; the list is short on purpose.
- */
-const UNCOVERED: ReadonlyMap<string, string> = new Map()
-
-/**
  * The reverse of `checkCaseShape`'s registry check.
  *
  * That one asks whether every code a fixture *declares* is defined by the prose.
@@ -1221,375 +1223,8 @@ function checkCoverage(family: Family, exercised: ReadonlySet<string>, failures:
 }
 
 /**
- * Requirements no fixture pins, and why that is allowed.
- *
- * The same shape as `UNCOVERED` and for the same reason: a requirement without
- * a fixture goes untested only when someone writes down why, in a diff a
- * reviewer sees. Most entries here are rules about what an *implementation*
- * does (network access, what it prints), which a document cannot exercise.
- * docs/traceability.md shows each reason where a pinned rule shows its cases.
- */
-export const UNPINNED: ReadonlyMap<string, string> = new Map([
-  [
-    'AGENT-CHARTER-001',
-    'Which charter is in effect is decided by whoever reads the two, from free text; no ' +
-      'validation phase or behavioural operation reads two charters together',
-  ],
-  [
-    'AGENT-CHARTER-002',
-    'Which of two limits is stricter is a judgement about free text, and whether an agent ' +
-      'keeps to it shows only in what it does; no validation phase or behavioural operation ' +
-      'observes either',
-  ],
-  [
-    'AGENT-CHARTER-003',
-    'What a host or a harness hands an agent is text to a model, which no validation phase or ' +
-      'behavioural operation observes. That a briefing holds both charters, each in its own ' +
-      'member, is pinned by tests/specifications/briefing.test.ts',
-  ],
-  [
-    'COMPUTER-SEC-001',
-    'That a template holds no credential binds its author. The schema has no field for one, and ' +
-      'whether text in a name, a description or a path is a credential is a judgement no ' +
-      'validation phase makes',
-  ],
-  [
-    'DESK-ITEM-014',
-    'Returning or closing the work of an agent that was removed or no longer staffs the desk, or ' +
-      'of a closed desk, is an act of the host, decided from the identity it authenticated; the ' +
-      'worklist operation applies actions by agents only and observes none of these',
-  ],
-  [
-    'DESK-LIST-010',
-    'Which agent may write a copy is decided by the host from the agent it authenticated; the ' +
-      'worklist operation applies actions to one list and has no writer, number or send',
-  ],
-  [
-    'DESK-LIST-011',
-    'Becoming, replacing and ending a writer are acts between an agent and a host, and that no ' +
-      'time limit ends one is the absence of an act; the worklist operation observes neither',
-  ],
-  [
-    'DESK-LIST-012',
-    'What a copy takes from a send joins two lists; the worklist operation applies actions to ' +
-      'one list and observes no second one',
-  ],
-  [
-    'DESK-LIST-013',
-    'That a send leaves a closed item as it is joins two lists; the worklist operation ' +
-      'applies actions to one list and observes no second one. An action on a closed item in ' +
-      'one list is pinned by DESK-ITEM-011 and DESK-ITEM-012',
-  ],
-  ['DESK-LIST-014', 'A repeated send needs a send, which the worklist operation does not have'],
-  [
-    'DESK-LIST-015',
-    'What the host changed itself, and what it tells the writer, are in no observation of the ' +
-      'worklist operation',
-  ],
-  [
-    'DESK-LIST-016',
-    'Which item yields is decided between two lists; the worklist operation applies actions to ' +
-      'one list and observes no second one. That one list holds a source or a ref once is ' +
-      'pinned by DESK-LIST-001',
-  ],
-  [
-    'COMP-JOB-001',
-    'When an unscheduled JOB runs (once per rollout, ordered against nothing), that its ' +
-      'outcome is recorded, that it is not retried and that its failure blocks no other ' +
-      "node's rollout are runtime obligations of the platform; no document phase or " +
-      'behavioural operation observes a rollout',
-  ],
-  [
-    'COMP-EP-007',
-    "How the platform verifies an endpoint's certificate, that forwarded traffic and " +
-      'probes share one policy and that it never falls back to a weaker one are runtime ' +
-      'obligations of the proxy and the prober; no document phase or behavioural operation ' +
-      'opens a connection',
-  ],
-  [
-    'COMP-EP-011',
-    'That probe credentials ride on probe requests and never on forwarded traffic is a ' +
-      'runtime obligation of the proxy and the prober; no document phase or behavioural ' +
-      'operation observes a request',
-  ],
-  [
-    'COMP-JOB-004',
-    'Skipping a run due while the previous one executes is a runtime obligation of the ' +
-      'scheduler; no document phase or behavioural operation observes a run',
-  ],
-  [
-    'COMP-JOB-008',
-    "Counting a run's time limit from its command's start, stopping a run still executing " +
-      "when it passes with the image's stop signal and at least 10 seconds before a forced " +
-      'end, and recording it as failed whatever it then exits with, are runtime obligations ' +
-      'of the platform; no document phase or behavioural operation observes a run. The limit ' +
-      'it enforces is pinned where a document can break it (COMP-JOB-005, COMP-JOB-006)',
-  ],
-  [
-    'BP-ACCESS-002',
-    'Authenticating and authorizing a viewer before forwarding, and refusing when that ' +
-      'state is unavailable, are runtime obligations of the platform edge; no document ' +
-      'phase or behavioural operation observes a request',
-  ],
-  [
-    'BP-ACCESS-003',
-    'Removing inbound identity and forwarding headers, setting the identity header and ' +
-      'preserving Host, Origin, Authorization and application cookies are runtime ' +
-      'obligations of the proxy; no document phase or behavioural operation observes a request',
-  ],
-  [
-    'BP-ACCESS-004',
-    'That the trusted proxy CIDRs cover the observed peer and no other origin is a fact ' +
-      "of the platform's network; resolution checks their grammar (BP-ACCESS-001) but no " +
-      'operation observes a connection',
-  ],
-  [
-    'BP-ACCESS-005',
-    'Bounding how long an admitted connection outlives its authorization is a runtime ' +
-      'obligation of the platform; no document phase or behavioural operation observes a ' +
-      'connection',
-  ],
-  [
-    'BP-ACCESS-006',
-    "That one person has one subject across a deployment's identity modes and its " +
-      'creator facts, and that a released email is verified, are facts of the platform ' +
-      'identity service; resolution reads the facts it is given but cannot observe a person',
-  ],
-  [
-    'BP-ACCESS-007',
-    "Signing, audience and lifetime of a viewer assertion and the key set's retention are " +
-      'runtime obligations of the platform edge; no document phase or behavioural operation ' +
-      'observes a request or a key set',
-  ],
-  [
-    'BP-ACCESS-008',
-    'Registering redirect URIs, the authorization code flow, admission at the issuer and ' +
-      'client revocation are runtime obligations of the platform OpenID Connect issuer; ' +
-      'resolution checks the client registration it is given (BP-ACCESS-001) but no ' +
-      'operation observes the issuer',
-  ],
-  [
-    'BP-ACCESS-009',
-    'Matching a request path against exempt paths, decoded once, and refusing to exempt one it ' +
-      'could read two ways, an encoded % included, is a runtime obligation of the platform ' +
-      'edge; the path grammar is pinned by component cases (COMP-EP-016), but no operation ' +
-      'observes a request',
-  ],
-  [
-    'BP-ACCESS-010',
-    'Forwarding a bearer request without a viewer session, and identifying one with a ' +
-      'session, is a runtime obligation of the platform edge; no document phase or ' +
-      'behavioural operation observes a request',
-  ],
-  [
-    'BP-ACCESS-011',
-    'That a PRIVATE endpoint is reachable only from nodes of its own deployment, the ' +
-      "platform's probing host and the consumers an export grant admits to it, at the " +
-      'network level whatever DNS resolves, is a fact of the platform network; no document ' +
-      'phase or behavioural operation opens a network connection',
-  ],
-  [
-    'BP-EXPORT-006',
-    "Admitting a granted consumer's traffic only to the exported endpoint, and refusing its " +
-      'new connections within 4 seconds of a revoked grant or a withdrawn export, are facts ' +
-      'of the platform network; no document phase or behavioural operation opens a network ' +
-      'connection. What a resolution shows of a grant is pinned by BP-EXPORT-005',
-  ],
-  [
-    'BP-EXPORT-007',
-    "That a consumer keeps its import's facts until its own next rollout, and that an " +
-      "exporter's rollout never changes a consumer's inputs, are runtime obligations of the " +
-      'platform across two deployments; a behavioural operation resolves one deployment and ' +
-      'observes no rollout',
-  ],
-  [
-    'BP-EXPORT-008',
-    'Refusing to delete an exporter whose export is imported unless forced, and withdrawing ' +
-      'its exports when forced, are obligations of the platform API; no document phase or ' +
-      'behavioural operation deletes a deployment. The withdrawn import a consumer then ' +
-      'resolves is pinned by BP-EXPORT-005',
-  ],
-  [
-    'BP-ACCESS-012',
-    'That an exempt path takes effect only once a rollout that exempts it is active, or, ' +
-      'without startAfter, once the node that exposes it is ready, and that exempt requests ' +
-      'require sign-in until then, is a runtime obligation of the platform edge; no document ' +
-      'phase or behavioural operation observes a request or a rollout',
-  ],
-  [
-    'BP-ACCESS-014',
-    'Issuing musher_role and musher_deployment_creator in a viewer assertion, an ID token and ' +
-      'user information is a runtime obligation of the platform edge and its OpenID Connect ' +
-      'issuer; no document phase or behavioural operation observes a token',
-  ],
-  [
-    'BP-ACCESS-015',
-    'Applying a rotated OIDC client secret as a rollout, and accepting the previous secret until ' +
-      'it completes, are runtime obligations of the platform; no document phase or behavioural ' +
-      'operation observes a rollout or the issuer',
-  ],
-  [
-    'BP-ACCESS-017',
-    'Matching a normalised request path exactly or by segment-bounded prefix, ' +
-      'case-sensitively and without the query, is a runtime obligation of the platform edge; ' +
-      'the exempt path forms are pinned by component cases (COMP-EP-021), but no operation ' +
-      'observes a request',
-  ],
-  [
-    'BP-ACCESS-018',
-    'Checking a bearer token against the API key and its previous generation in constant time ' +
-      'once the rollout is active, forwarding a match without identity headers, removing a ' +
-      'matching Authorization header from every request and refusing any other request without ' +
-      'a session, are runtime obligations of the platform edge; the apiKey declaration is pinned ' +
-      'by blueprint cases (BP-ACCESS-016), but no operation observes a request',
-  ],
-  [
-    'BP-HOST-001',
-    'That every unmounted PUBLIC endpoint is allocated a hostname of its own is a fact of ' +
-      'the platform edge; resolution reads the allocations it is given but no operation ' +
-      'allocates one',
-  ],
-  [
-    'BP-HOST-004',
-    "Forwarding a request under a mount's normalised path to the mounted endpoint, path " +
-      'unchanged, is a ' +
-      'runtime obligation of the platform edge; the semantic phase pins what a mount may name ' +
-      '(BP-HOST-003), but no operation observes a request',
-  ],
-  [
-    'BP-HOST-005',
-    "That one sign-in holds across a deployment's public hosts, and no other deployment's, and " +
-      "reaches a cross-origin request only from the deployment's own origins, is " +
-      'a runtime obligation of the platform edge; no document phase or behavioural operation ' +
-      'observes a session',
-  ],
-  [
-    'BP-ORDER-004',
-    'Holding a node until the conditions its startAfter names hold, ending every wait when ' +
-      'what it waits on succeeds, becomes ready or fails, reporting a node as waiting with ' +
-      'what it waits on, and failing a rollout whose condition cannot hold are runtime ' +
-      'obligations of the platform; the semantic phase pins what a document may name ' +
-      '(BP-ORDER-002, BP-ORDER-003), but no operation observes a rollout',
-  ],
-  [
-    'BP-ORDER-005',
-    'When a rollout becomes active, every SERVICE and WORKER ready and every ordered or named ' +
-      'job succeeded, that one whose job fails has failed and is never active, and that the ' +
-      'previous rollout serves until then, are runtime observations of the platform; no ' +
-      'document phase or behavioural operation observes a rollout',
-  ],
-  [
-    'BP-PARAM-015',
-    'That a deployment an organization API key creates takes the user who created the key ' +
-      'as its creator, records the key, and refuses a key whose creator holds no role, is a fact ' +
-      'of the platform identity service; resolution and validation ' +
-      'read the creator facts they are given (BP-PARAM-011, BP-PARAM-016) but no operation ' +
-      'observes a key',
-  ],
-  [
-    'COMP-VOL-002',
-    'That a non-shared volume is mounted into at most one replica at a time is a runtime ' +
-      'obligation of the platform; no document phase or behavioural operation observes a mount',
-  ],
-  [
-    'COMP-SEC-001',
-    'That a workload trusts viewer identity headers only from a peer inside ' +
-      'trustedProxyCIDRs is an obligation of the workload; no document phase or behavioural ' +
-      'operation observes a workload',
-  ],
-  [
-    'COMP-SEC-002',
-    'That a workload verifies a viewer assertion before trusting it is an obligation of the ' +
-      'workload; no document phase or behavioural operation observes a workload',
-  ],
-  [
-    'COMP-SRC-007',
-    'Which upload archives the platform extracts, and which it rejects for an absolute or ' +
-      'parent path, a duplicate entry, a device, FIFO or hard link, or a symbolic link out of ' +
-      'the archive root, is a runtime obligation of the extractor; a fixture carries no ' +
-      'archive bytes, so the sources stage is pinned only on the digest (BP-RESOLVE-001)',
-  ],
-  [
-    'COMP-BUILD-005',
-    'That a build reads nothing of the source outside its context, symbolic links included, ' +
-      'is a runtime obligation of the builder; the context grammar is pinned by component ' +
-      'cases (COMP-BUILD-002), but no document phase or behavioural operation runs a build',
-  ],
-  [
-    'COMP-BUILD-006',
-    'How a build secret reaches a Dockerfile or buildpacks build, and that its value never ' +
-      'reaches an image layer, provenance, the build log, the launch environment or the ' +
-      'record, are runtime obligations of the builder; no document phase or behavioural ' +
-      'operation runs a build',
-  ],
-  [
-    'COMP-HEALTH-001',
-    'When a replica has started and is ready, that no port but a declared endpoint is ' +
-      'checked for binding, and that such a check is no stricter than the declared startup ' +
-      'and readiness probes, are runtime obligations of the host agent; no document phase or ' +
-      'behavioural operation observes a running process. The runtime test home is the host ' +
-      "agent's integration suite (platform-api#1440); structural cases show an endpoint-less " +
-      'WORKER is valid',
-  ],
-  [
-    'COMP-ENVVAR-005',
-    "That a workload starts with its image's environment overlaid by its input targets, and " +
-      'that the runtime adds nothing but PATH, HOME or HOSTNAME where neither sets them, is a ' +
-      'runtime obligation; a fixture carries no image, so resolution observes only the input ' +
-      'targets (platform-api#1443)',
-  ],
-  [
-    'COMP-PROBE-006',
-    'How the prober runs a TCP, gRPC or exec probe, that it ends every process of an exec ' +
-      'probe past its timeout and never overlaps two runs of one probe, that exec output and ' +
-      'a header from a sensitive input stay sensitive, that probe headers ride on probes ' +
-      'only, and that a header holding CR, LF or NUL or named as a viewer identity header is ' +
-      'never sent are runtime obligations of the prober; viewer identity header names are ' +
-      'the platform choice, so no document phase sees them, and no behavioural operation ' +
-      'sends a request or runs a command',
-  ],
-  [
-    'COMP-FILE-004',
-    "A file's bytes, mode, owner, its placement afresh at every start as an overlay that " +
-      'never writes into volume data, the owner and mode of the parent directories it ' +
-      'creates, and its sensitivity are runtime obligations of the platform; no document ' +
-      'phase or behavioural operation observes a container filesystem',
-  ],
-  [
-    'COMP-DIR-004',
-    "That a directory holds exactly its archive's content, extracted under the upload " +
-      'archive rules, mounted read-only and afresh at every start as an overlay that never ' +
-      'writes into volume data, with the owner and mode of the parent directories it ' +
-      'creates, is a runtime obligation of the platform; a fixture carries no archive ' +
-      'bytes, so the sources stage is pinned only on the digest (BP-RESOLVE-001)',
-  ],
-  [
-    'COMP-COMPUTE-003',
-    "That the platform never runs a workload on a profile below the component's minimum is " +
-      "a platform obligation; the admission context's platform.computeProfiles carries no " +
-      'compute figures and blueprint has no rule judging a node against them, so no document ' +
-      'phase decides it',
-  ],
-  [
-    'COMP-SECURITY-005',
-    'Applying the admitted security settings, never running privileged, setting ' +
-      'no-new-privileges and the default seccomp profile, running unconfined only where ' +
-      'the runtime isolates the workload by other means, and the default capability set ' +
-      'are runtime obligations of the platform; no document phase or behavioural operation ' +
-      'observes a container',
-  ],
-  [
-    'COMP-EP-017',
-    'That an HTTP probe carries no viewer identity, carries Forwarded and X-Forwarded-For ' +
-      'naming one non-loopback address of the probing host, that a gRPC probe carries no ' +
-      'viewer identity, and that under HEADER either arrives from a peer inside ' +
-      'trustedProxyCIDRs is a runtime obligation of the prober; no document phase or ' +
-      'behavioural operation observes a request',
-  ],
-])
-
-/**
- * Every declared requirement is pinned by a fixture, or excused in `UNPINNED`.
+ * Every declared requirement is pinned by a fixture, or excused in
+ * `UNPINNED` for good or in `UNPINNED_UNTIL` for a time.
  *
  * This is the same bidirectional gate `checkCoverage` applies to diagnostic
  * codes, for the same reason: without it, a rule can be written into the
@@ -1599,30 +1234,25 @@ export const UNPINNED: ReadonlyMap<string, string> = new Map([
 function checkRequirementCoverage(
   requirements: ReadonlyMap<string, string>,
   cited: ReadonlySet<string>,
+  today: string,
   failures: Failures,
 ): void {
   for (const [requirement, specPath] of requirements) {
-    if (cited.has(requirement) || UNPINNED.has(requirement)) continue
+    if (cited.has(requirement) || isExcluded(requirement, today)) continue
+    const gap = UNPINNED_UNTIL.get(requirement)
+    if (gap !== undefined) {
+      failures.add(
+        `${requirement} has no case, and its exemption expired on ${gap.expires}. ` +
+          `Close the gap (#${gap.issue}), or renew the entry in UNPINNED_UNTIL.`,
+      )
+      continue
+    }
     failures.add(
       `${requirement} is declared in ${relativeToRepo(specPath)} but no case cites it. ` +
         'Add "requirements" to a fixture, or record it in UNPINNED with a reason.',
     )
   }
 }
-
-/**
- * Codes the prose names on purpose without declaring them, and why.
- *
- * The same shape as `UNCOVERED` and `UNPINNED`, for the same reason. An entry
- * here is a claim a reviewer can check, and the list should stay near empty:
- * naming a code that does not exist is how a withdrawn rule survives.
- */
-const HYPOTHETICAL: ReadonlyMap<string, string> = new Map([
-  [
-    'ERR_SCHEMA_TOO_OLD',
-    'core §3 names it as a code that deliberately does not exist, to explain why a field from a newer release is reported as ERR_UNKNOWN_FIELD: a validator holding neither definition cannot tell that case from a misspelling',
-  ],
-])
 
 /**
  * Every diagnostic code the prose names is declared by a registry.
@@ -1708,6 +1338,7 @@ export interface ConformanceResult {
 export function runConformance(
   repoRoot: string = REPO_ROOT,
   log: Log = console.log,
+  today: string = new Date().toISOString().slice(0, 10),
 ): ConformanceResult {
   const failures = new Failures()
   const context = loadContext(repoRoot, failures)
@@ -1788,7 +1419,7 @@ export function runConformance(
     checkCoverage(family, exercisedAnywhere, failures)
   }
 
-  checkRequirementCoverage(context.requirements, cited, failures)
+  checkRequirementCoverage(context.requirements, cited, today, failures)
   checkProseCodes(context.families, failures)
 
   let pinned = 0

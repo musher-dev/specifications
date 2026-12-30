@@ -3,7 +3,7 @@
  * family applies them.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { UNPINNED } from '../conformance/conformance.ts'
+import { UNPINNED } from '../conformance/exemptions.ts'
 import { CORE_FAMILY } from '../lib/layout.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import { buildMatrix, clauseTitle, exclusionCell } from './traceability.ts'

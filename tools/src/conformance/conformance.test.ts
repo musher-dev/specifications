@@ -17,6 +17,7 @@ import {
   runConformance,
   scopeFor,
 } from './conformance.ts'
+import { UNPINNED_UNTIL } from './exemptions.ts'
 
 let repo: FixtureRepo | null = null
 
@@ -372,6 +373,24 @@ describe('the core corpus', () => {
         `${join(fx.root, familyPaths(CORE_FAMILY, 'v1').spec)} but no indexed case in any corpus ` +
         'exercises it. Add a fixture, or record it in UNCOVERED with a reason.',
     )
+  })
+})
+
+describe('a requirement no case cites', () => {
+  const [id, gap] = [...UNPINNED_UNTIL][0] ?? []
+
+  test('is excused by an exemption until it expires, and by none after', () => {
+    if (id === undefined || gap === undefined) return
+    const fx = fixture()
+    writeCore(fx, `${CORE_SPEC}\n\n<a id="${id}"></a>A rule no fixture has the shape for.\n`)
+    const about = (today: string) =>
+      runConformance(fx.root, () => {}, today).failures.messages.filter((m) => m.startsWith(id))
+
+    expect(about(gap.expires)).toEqual([])
+    expect(about('9999-12-31')).toEqual([
+      `${id} has no case, and its exemption expired on ${gap.expires}. ` +
+        `Close the gap (#${gap.issue}), or renew the entry in UNPINNED_UNTIL.`,
+    ])
   })
 })
 

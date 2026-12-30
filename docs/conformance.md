@@ -129,8 +129,9 @@ the ID alone.
 **An ID names an observable obligation.** Document acceptance, normalization,
 resolution, safe rendering and credential persistence can all carry IDs.
 Every declared ID must be pinned by a case or have a reviewed explanation in
-the adapter's coverage exceptions. A missing fixture shape is a reason to
-extend the corpus, not to leave an implementation obligation untested.
+[`exemptions.ts`](../tools/src/conformance/exemptions.ts). A missing fixture
+shape is a reason to extend the corpus, not to leave an implementation
+obligation untested, so an explanation of that kind names an issue and expires.
 
 [`docs/traceability.md`](traceability.md) is generated from these and
 shows every requirement against the clause stating it and the cases pinning it.
