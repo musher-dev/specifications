@@ -168,10 +168,12 @@ jobs:
       # contracts:check and contracts:breaking are the interface gates the
       # conventions name (IFACE-12): check:schema, check:generated,
       # check:examples, check:docs, check:compat and check:compat:registry,
-      # under the names every producer uses.
+      # under the names every producer uses. The three groups run side by side,
+      # because the test suite alone takes longer than the other two together,
+      # and one that fails stops no other.
       - name: Check the schemas, examples and conformance corpora (Specifications / Schema)
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
-        run: task contracts:check contracts:breaking ci:test
+        run: task --parallel contracts:check contracts:breaking ci:test
 
       # Reporting only: how long each check took, which tests/run.ts writes, so
       # a change to the checks is judged on figures (docs/adr/0081). One step

@@ -86,20 +86,14 @@ jobs:
       # asset digests and downloaded bytes match the ledger. The verified bytes
       # land in .cache/releases/, the only place site:build reads pinned paths
       # from. A release left in draft by a failed run fails here, which is what
-      # keeps a deploy from silently dropping a pinned path.
-      - name: Fetch and verify release assets
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: task site:fetch
-
+      # keeps a deploy from silently dropping a pinned path. site:build runs that
+      # fetch, site:fetch, first. No ALLOW_PENDING_RELEASES here, which would leave
+      # such a release out instead.
+      #
       # `_headers` is assembled here too, from the same enumeration that writes
       # the tree. The cache contract is therefore reviewed in this repository
       # rather than configured at an edge this repository cannot see.
-      # site:build re-runs site:fetch when the ledger has a tagged entry, so it
-      # holds the same token: no fetch goes out unauthenticated. No
-      # ALLOW_PENDING_RELEASES here: a deploy without a tagged release's
-      # published assets would drop its pinned path, so it fails instead.
-      - name: Build the publication tree
+      - name: Fetch the release assets and build the publication tree
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: task site:build

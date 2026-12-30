@@ -111,8 +111,8 @@ The numbers are the steps below, which give what each one checks.
    neither the tag nor the assets can change. The run's summary says how long after
    the merge the pack was out.
 8. **Deploy.** The last job of `release.yml` calls `deploy.yml`, which runs, in
-   order, `task check:published`, `task site:fetch`, `task site:build`,
-   `task site:deploy` and `task site:verify-live`. It runs on every push, after
+   order, `task check:published`, `task site:build`, which runs `task site:fetch`
+   first, `task site:deploy` and `task site:verify-live`. It runs on every push, after
    any pack that push released, when the run was not cancelled and the `plan`,
    `artifacts` and `publish` jobs each succeeded or were skipped. A failed `release-please`
    job does not block it: nothing partial exists when release-please fails, so

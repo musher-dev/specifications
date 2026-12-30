@@ -108,10 +108,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      # A bot may edit the body of a pull request that has just merged, and the
+      # branch the checks below read is then deleted. There is nothing left to
+      # judge, so the job ends green. Only a merge counts: a closed pull request
+      # can be reopened, so it is still judged. From the API, because the merge may
+      # come after the event, and a call that fails fails the job.
+      - name: Read whether the pull request has merged
+        id: pull_request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          state="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state --jq '.state')"
+          echo "The pull request is ${state}"
+          echo "state=${state}" >> "$GITHUB_OUTPUT"
+
       # Full history: the sign-off check walks every commit since the base.
       - name: Check out the repository
         id: checkout
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() && steps.pull_request.outcome == 'success' && steps.pull_request.outputs.state != 'MERGED' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
