@@ -22,7 +22,7 @@ every other family's do
 
 ## Start here
 
-1. [Concepts](../../docs/concepts.md), the whole picture on one page, and the
+1. [Concepts](../../docs/concepts/agents.md), the whole picture on one page, and the
    [core specification](../core/README.md), which this one applies
 2. [§1.1 Terms](spec.md#terms) and
    [§1.2 What the document leaves to the platform](spec.md#platform-state)

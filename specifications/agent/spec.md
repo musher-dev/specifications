@@ -95,7 +95,7 @@ why the line falls there.
 
 A running agent is an agent, driven by a harness, using a
 model, on a computer. Change any of the last three and it is still the same
-agent. [Concepts](../../docs/concepts.md) draws this and compares it with a
+agent. [Concepts](../../docs/concepts/agents.md) draws this and compares it with a
 person at work.
 
 An agent has deployments and runs on one; it never owns them. Neither
