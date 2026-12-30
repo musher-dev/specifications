@@ -66,6 +66,9 @@ why the line falls there.
 - **Acts as**: whom an agent's work is done as, its sponsor or itself. A document
   may ask for either, and the platform decides which is in effect
   ([§4.3](#acts-as)). Neither is a kind of agent.
+- **Expertise**: the field of work an agent is good at, in one line
+  ([§4](#profile)). It is the agent's own wherever it works, unlike the title of a
+  [position](../desk/spec.md#positions), which is the desk's.
 - **Harness**: the agent software that drives the model: it reads the agent
   context ([§10](#agent-context)), holds the conversation and calls the tools.
 - **Computer**: the running machine a harness runs on, whatever isolates it: a
@@ -119,7 +122,7 @@ NOT carry any of them, and the schema defines no field that could:
 | Channels and who is admitted | Connection state |
 | Surfaces and parts | The deployments it has and runs on |
 | What it asks to run on, and the deployments it asks to be allowed | What it runs on, the revision running, and the deployments it is allowed |
-| — | Which desk it staffs, if any |
+| — | Which desk it staffs, and which position it fills there, if any |
 | — | The work it holds, which is on that desk's worklist ([desk §13](../desk/spec.md#worklist)) |
 
 Suspending an agent is an action on the platform, not an edit to its document.
@@ -214,9 +217,15 @@ is anything else.
 
 The other fields are OPTIONAL:
 
+- `expertise` is the agent's field of work, such as "Site reliability
+  engineering". It is true wherever the agent works. It describes, and grants
+  nothing.
 - `title` is the agent's role in one line, plain text of at most 200
   characters. An agent that works for one person need not have a job title.
-  Release 2.0.0 required it.
+  Release 2.0.0 required it. It is deprecated: it stays valid and keeps its
+  meaning in v2, and a new document SHOULD NOT carry it. A title belongs to a
+  position at a desk ([desk §4.1](../desk/spec.md#positions)), and a reader that
+  knows the agent's position prefers the position's title.
 - `description` is plain text, at most 280 characters, and MUST NOT be rendered
   as Markdown, as listing requires of its `summary`
   ([`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003)).
@@ -224,16 +233,21 @@ The other fields are OPTIONAL:
 - `locale` is the language and region the agent works in.
 - `timezone` is the time zone the agent keeps.
 
-`displayName`, `title`, `locale` and `timezone` are the names SCIM gives the
+`displayName`, `locale` and `timezone` are the names SCIM gives the
 same attributes of a directory entry
 ([RFC 7643 §4.1.1](https://www.rfc-editor.org/rfc/rfc7643#section-4.1.1)), so a
-directory that reads a person's entry reads an agent's the same way.
+directory that reads a person's entry reads an agent's the same way. That entry's
+`title` is the title of the agent's position ([§10.3](#projections)).
+
+Expertise never stands in for a title. A surface that shows it where there is no
+position labels it as expertise.
 
 | ID | Rule | Phase | Diagnostic | Path |
 |---|---|---|---|---|
 | <a id="AGENT-PROFILE-001"></a>`AGENT-PROFILE-001` | `locale` MUST have the shape of a [BCP 47](https://www.rfc-editor.org/info/bcp47) language tag, `^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$`, of at most 35 characters, and `timezone` the shape of an IANA time zone name, `^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$`, of at most 64. | `structural` | `ERR_INVALID_VALUE` | the field |
+| <a id="AGENT-PROFILE-003"></a>`AGENT-PROFILE-003` | `expertise`, when present, MUST be one line of plain text of one to 200 characters that neither begins nor ends with white space. | `structural` | `ERR_INVALID_VALUE` | `/spec/profile/expertise` |
 
-The rule checks a shape, not a registry: `xx-YY` and `Mars/Olympus` pass it.
+[`AGENT-PROFILE-001`](#AGENT-PROFILE-001) checks a shape, not a registry: `xx-YY` and `Mars/Olympus` pass it.
 Whether a tag or a zone exists is the reader's concern, and a reader that
 cannot use one falls back to its own default rather than rejecting the agent.
 
@@ -682,7 +696,7 @@ A host builds it from an agent document:
 | Member | From |
 |---|---|
 | `slug` | `metadata.slug` |
-| `profile` | `spec.profile`, without `avatar`, and without `title` when the document has none |
+| `profile` | `spec.profile`, without `avatar`, and without `expertise` or `title` when the document has none |
 | `charter` | `spec.charter`, when present |
 | `placement` | `spec.placement`, when present |
 | `channels` | Each key of `spec.channels`, with its `type` and `direction` |
@@ -700,6 +714,11 @@ deployable unit rather than one product's configuration.
 `profile.title` is optional in the agent context as it is in the document.
 Release 2.0.0 required it in both, so a harness written against that release
 has to read a context without one.
+
+<a id="harness-first"></a>`profile.expertise` in the agent context and `position` in
+a briefing's `assignment.desk` ([§10.1](#briefing)) came later. Releases before
+2.21.0 define neither, and both schemas are closed, so a harness written against
+one of them refuses them. A host sends either only to a harness that accepts them.
 
 ### <a id="briefing"></a>10.1 The agent briefing
 
@@ -726,7 +745,7 @@ to another desk or another computer tomorrow?* If so, it is the agent's own.
 | Member | Holds | From |
 |---|---|---|
 | `agent` | An agent context, as above. The only required member | The agent document |
-| `assignment` | The organization, the desk it staffs, its sponsor, and whom it acts as in effect | The platform |
+| `assignment` | The organization, the desk it staffs and the position it fills there, its sponsor, and whom it acts as in effect | The platform |
 | `computer` | The machine the harness runs on ([§10.2](#computer)) | The host |
 | `engine` | The harness and the model in use | The host |
 
@@ -740,6 +759,13 @@ credentials its environment holds.
 <a id="AGENT-BRIEF-002"></a>**`AGENT-BRIEF-002`**: `agent` carries the
 document's `placement`. Where `assignment.desk` states the same fact, a harness
 MUST use the desk's.
+
+`assignment.desk.position` is the [position](../desk/spec.md#positions) the agent
+fills: its `key` in the desk's `positions`, and its `title`. A host leaves it out
+when the agent fills none, and sends it only to a harness that accepts it
+([§10](#harness-first)). It is platform state, so a host never writes it into
+`agent.profile` ([`AGENT-CONTEXT-001`](#AGENT-CONTEXT-001)). Where a briefing
+carries both titles, a harness prefers the position's.
 
 Charters do not work that way. `agent.charter` is the agent's own and
 `assignment.desk.charter` is its desk's, and one never replaces the other. A
@@ -778,17 +804,18 @@ agent got.
 
 ### <a id="projections"></a>10.3 Projections
 
-This section is informative. Two outside formats describe a face of an agent,
-and an implementation that projects to either SHOULD project as follows, so that
-two implementations agree. Neither is a source: each holds less than this
+This section is informative. Three outside formats describe a face of an agent,
+and an implementation that projects to any of them SHOULD project as follows, so that
+two implementations agree. None is a source: each holds less than this
 document, and the projection runs one way.
 
 | Target | From |
 |---|---|
 | [A2A](https://a2a-protocol.org/) Agent Card `name` | `spec.profile.displayName` |
-| Agent Card `description` | `spec.profile.description`, or else `spec.profile.title`, or else `spec.profile.displayName` |
+| Agent Card `description` | `spec.profile.description`, or else `spec.profile.expertise`, or else `spec.profile.title`, or else `spec.profile.displayName` |
 | Agent Card `provider.organization` | The organization the agent works for, from the platform |
 | Agent Card `skills` | The responsibilities `spec.charter` states, one per skill, at the author's discretion |
+| [SCIM](https://www.rfc-editor.org/rfc/rfc7643) directory entry `title` | The title of the position the agent fills, from the platform, or else `spec.profile.title`. Never `spec.profile.expertise` |
 | OpenTelemetry `gen_ai.agent.id` | `metadata.slug`, or the platform's id for the agent |
 | OpenTelemetry `gen_ai.agent.name` | `spec.profile.displayName` |
 | OpenTelemetry `gen_ai.agent.description` | `spec.profile.description` |
@@ -803,7 +830,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-PROFILE-002`](#AGENT-PROFILE-002), [`AGENT-ACCESS-002`](#AGENT-ACCESS-002), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-ACTS-001`](#AGENT-ACTS-001), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-PART-003`](#AGENT-PART-003), [`AGENT-RUN-001`](#AGENT-RUN-001), [`AGENT-ALLOW-001`](#AGENT-ALLOW-001), and the listing rules [§4](#profile) applies: [`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003) and [`LIST-MEDIA-006`](../listing/spec.md#LIST-MEDIA-006) |
+| `structural` | The schema, including [`AGENT-PROFILE-001`](#AGENT-PROFILE-001), [`AGENT-PROFILE-002`](#AGENT-PROFILE-002), [`AGENT-PROFILE-003`](#AGENT-PROFILE-003), [`AGENT-ACCESS-002`](#AGENT-ACCESS-002), [`AGENT-CRED-001`](#AGENT-CRED-001), [`AGENT-CRED-002`](#AGENT-CRED-002), [`AGENT-CHAN-001`](#AGENT-CHAN-001), [`AGENT-CHAN-002`](#AGENT-CHAN-002), [`AGENT-ACTS-001`](#AGENT-ACTS-001), [`AGENT-PART-001`](#AGENT-PART-001), [`AGENT-PART-002`](#AGENT-PART-002), [`AGENT-PART-003`](#AGENT-PART-003), [`AGENT-RUN-001`](#AGENT-RUN-001), [`AGENT-ALLOW-001`](#AGENT-ALLOW-001), and the listing rules [§4](#profile) applies: [`LIST-PRES-003`](../listing/spec.md#LIST-PRES-003) and [`LIST-MEDIA-006`](../listing/spec.md#LIST-MEDIA-006) |
 | `semantic` | [`AGENT-PLACE-001`](#AGENT-PLACE-001), [`AGENT-PLACE-002`](#AGENT-PLACE-002), [`AGENT-ACCOUNT-001`](#AGENT-ACCOUNT-001), [`AGENT-ACCESS-001`](#AGENT-ACCESS-001), and the listing rules [§4](#profile) and [§4.1](#charter) apply: [`LIST-MD-001`](../listing/spec.md#LIST-MD-001) to [`LIST-MD-003`](../listing/spec.md#LIST-MD-003), [`LIST-MEDIA-001`](../listing/spec.md#LIST-MEDIA-001), [`LIST-MEDIA-002`](../listing/spec.md#LIST-MEDIA-002) and [`LIST-MEDIA-004`](../listing/spec.md#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](../listing/spec.md#LIST-MEDIA-005), for the avatar and the charter's images, when an agent document is published |
 
@@ -852,7 +879,7 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 | Behaviour: prompts, schedules, workflows, tool policies | Not identity, and the harness's to hold | A separate document or field family, by ADR |
 | A part named by an item-local reference, or agreement between a hosted agent's parts and its blueprint | A part describes; the blueprint deploys ([§8](#parts)) | Admit an item-local `componentRef`, or add a semantic rule over a supplied blueprint |
 | A channel on a service outside `type`'s set, or a surface outside `type`'s set | The sets are closed | Add the value |
-| Profile text in more than one language | One `displayName`, `title`, `description` and `charter` per agent | Optional per-language fields beside the existing ones, which stay the default |
+| Profile text in more than one language | One `displayName`, `expertise`, `title`, `description` and `charter` per agent | Optional per-language fields beside the existing ones, which stay the default |
 | More accounts, slots, grants, channels, surfaces or parts than the bounds allow | The bounds in [§5](#accounts) to [§9](#runs-on) | Raise the bound |
 
 Two rules here bind what an author writes and no validator can check: that no

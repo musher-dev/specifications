@@ -1,0 +1,10 @@
+{
+  "id": "structural-047-expertise",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "agent#profile",
+  "requirements": [
+    "AGENT-PROFILE-003"
+  ],
+  "summary": "A profile may say what field of work the agent is good at."
+}

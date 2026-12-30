@@ -575,6 +575,14 @@
           "minLength": 1,
           "type": "string"
         },
+        "expertise": {
+          "$comment": "spec.md §4 AGENT-PROFILE-003.",
+          "description": "The agent's field of work, such as Site reliability engineering, on one line of at most 200 characters. True wherever the agent works; it grants nothing. Omitted for none.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
         "locale": {
           "$comment": "spec.md §4 AGENT-PROFILE-001. The shape of a BCP 47 language tag, not its registry membership. Lookahead-free.",
           "description": "The language and region the agent works in, as a BCP 47 language tag such as en-US, at most 35 characters.",
@@ -590,7 +598,8 @@
           "type": "string"
         },
         "title": {
-          "description": "The agent's role in one line, such as Product engineer, at most 200 characters. Omitted for an agent with no job title, such as one that works for one person.",
+          "deprecated": true,
+          "description": "Deprecated: a title belongs to a position at a desk (desk spec.md §4.1). The agent's role in one line, at most 200 characters. It keeps its meaning in v2, and a new document leaves it out.",
           "maxLength": 200,
           "minLength": 1,
           "type": "string"

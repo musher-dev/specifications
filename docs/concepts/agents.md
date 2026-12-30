@@ -26,6 +26,8 @@ the comparison ends:
 | Sponsor | The manager, or the person an assistant works for | The sponsor answers for everything the agent does |
 | Desk | The team's area of work they join: it is there before them, and after them | |
 | Charter | What they are responsible for, and will not do | |
+| Expertise | The field they are good at, wherever they work | |
+| Position | The job they hold, with its title. It stays when they leave, and can be vacant | An agent fills one at most, and may work at a desk without one |
 | Model | Aptitude and education: a better one makes fewer mistakes | It can be swapped overnight, and many agents share it |
 | Memory | Experience | It can be edited or erased |
 | Harness | The nervous system | Somebody else makes it, and it can be replaced |
@@ -78,7 +80,7 @@ moved to another desk or another computer tomorrow?*
 ```mermaid
 flowchart LR
     D[Agent document] --> I[Identity<br/>profile, charter, channels, surfaces]
-    P[Platform] --> AS[Assignment<br/>organization, desk, sponsor, acts as]
+    P[Platform] --> AS[Assignment<br/>organization, desk, position, sponsor, acts as]
     HO[Host] --> CO[Computer<br/>isolation, system, CPU, memory, disk]
     HO --> EN[Engine<br/>harness and model in use]
     I --> B[(Agent briefing)]
@@ -92,6 +94,13 @@ Identity is the agent's own. The other three are passed in. All four reach the
 harness as one payload, the
 [agent briefing](../../specifications/families/agent/spec.md#briefing). It informs the
 agent and permits nothing.
+
+**Expertise is the agent's, and a title is the desk's.** "Site reliability
+engineering" goes with an agent to its next desk. "Head of Platform" does not: it is
+a [position](../../specifications/families/desk/spec.md#positions), and the desk still
+has it when nobody fills it. So a new agent document says its `expertise` and leaves
+out `title`, which is deprecated. The desk document lists the positions, the platform
+records which agent fills each one, and the briefing tells the agent its own.
 
 An agent at a desk is told two charters, its own and the desk's. Where they differ
 on what the agent is responsible for, the desk's is in effect. The limits of both
@@ -134,6 +143,6 @@ An agent document asks. The platform decides, and the host reports.
 | `access` and `allowances` | What the organization granted |
 | `parts.model`, with `preferred` | `engine.model` in the briefing |
 | `parts.computer` | `computer` in the briefing |
-| `placement` | The desk the agent staffs |
+| `placement` | The desk the agent staffs, and its position there |
 
 The words on this page are defined in the [glossary](../terminology.md).

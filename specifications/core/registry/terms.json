@@ -8580,7 +8580,7 @@
       "id": "agent.profile",
       "display_name": "profile",
       "context": "agent",
-      "definition": "The required section of an agent document naming who the agent is, its display name, with an optional one-line title, description, avatar, locale and time zone in the names SCIM gives a directory entry.",
+      "definition": "The required section of an agent document naming who the agent is, its display name, with an optional expertise, description, avatar, locale and time zone, and a deprecated title.",
       "shortDefinition": "Who the agent is.",
       "part_of": [
         "agent.agent-document"
@@ -8603,7 +8603,61 @@
       "source": [
         "agent v2 §4",
         "ADR 0065",
-        "ADR 0068"
+        "ADR 0068",
+        "ADR 0092"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.expertise",
+      "display_name": "expertise",
+      "context": "agent",
+      "definition": "The field of work an agent is good at, in one line, which stays true wherever the agent works and grants nothing.",
+      "shortDefinition": "The field of work an agent is good at.",
+      "part_of": [
+        "agent.profile"
+      ],
+      "identifiers": {
+        "fields": [
+          "expertise"
+        ]
+      },
+      "example": "Site reliability engineering.",
+      "confusables": [
+        "The title of a position, which is the desk's and changes when the agent moves.",
+        "A capability of a model."
+      ],
+      "source": [
+        "agent v2 §1.1",
+        "agent v2 §4",
+        "ADR 0092"
+      ],
+      "stability": "provisional",
+      "status": "approved",
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "agent.title",
+      "display_name": "agent title",
+      "context": "agent",
+      "definition": "An agent's role in one line, as its own document states it in profile.title.",
+      "shortDefinition": "An agent's role, stated in its own document.",
+      "part_of": [
+        "agent.profile"
+      ],
+      "deprecated": {
+        "note": "A title belongs to a position at a desk. A new agent document says the agent's expertise.",
+        "replaced_by": "desk.position"
+      },
+      "source": [
+        "agent v2 §4",
+        "ADR 0092"
       ],
       "stability": "provisional",
       "status": "approved",
@@ -9130,6 +9184,8 @@
           "assignment",
           "engine",
           "desk",
+          "position",
+          "key",
           "organization",
           "sponsor"
         ],
@@ -9150,7 +9206,8 @@
       "source": [
         "agent v2 §1.1",
         "agent v2 §10.1",
-        "ADR 0084"
+        "ADR 0084",
+        "ADR 0092"
       ],
       "stability": "provisional",
       "status": "approved",

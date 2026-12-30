@@ -238,6 +238,41 @@
       "path": "structural/046-nine-preferred-models"
     },
     {
+      "id": "structural-047-expertise",
+      "phase": "structural",
+      "path": "structural/047-expertise"
+    },
+    {
+      "id": "structural-048-expertise-at-200-characters",
+      "phase": "structural",
+      "path": "structural/048-expertise-at-200-characters"
+    },
+    {
+      "id": "structural-049-expertise-over-200-characters",
+      "phase": "structural",
+      "path": "structural/049-expertise-over-200-characters"
+    },
+    {
+      "id": "structural-050-expertise-empty",
+      "phase": "structural",
+      "path": "structural/050-expertise-empty"
+    },
+    {
+      "id": "structural-051-expertise-over-two-lines",
+      "phase": "structural",
+      "path": "structural/051-expertise-over-two-lines"
+    },
+    {
+      "id": "structural-052-expertise-ending-in-a-space",
+      "phase": "structural",
+      "path": "structural/052-expertise-ending-in-a-space"
+    },
+    {
+      "id": "structural-053-expertise-beside-a-title",
+      "phase": "structural",
+      "path": "structural/053-expertise-beside-a-title"
+    },
+    {
       "id": "semantic-001-references-resolve",
       "phase": "semantic",
       "path": "semantic/001-references-resolve"
