@@ -292,8 +292,11 @@ Cloudflare Pages project behind `specifications.musher.dev`.
 | `/<family>/v<X.Y.Z>/<family>.schema.json` | The verified release asset, byte for byte |
 | `/<family>/v<X.Y.Z>/<family>.schema.json.sha256` | `sha256sum`-format sidecar, computed from the verified bytes |
 | `/<family>/v<N>/<family>.schema.json` | Newest release, `$id` restamped; the working tree before the first tag |
-| `/<family>/versions.json` | Every released version of the family |
-| `/catalog.json` | Editor discovery catalog, naming each family's alias URL |
+| `/<family>/v<X.Y.Z>/<name>` | An interface schema, from that release's archive, byte for byte |
+| `/<family>/v<X.Y.Z>/<name>.sha256` | `sha256sum`-format sidecar, computed from the verified bytes |
+| `/<family>/v<N>/<name>` | The same schema from the newest release that carries it, byte for byte. This is its `$id` |
+| `/<family>/versions.json` | Every released version of the family, with its interface schemas |
+| `/catalog.json` | Editor discovery catalog, naming each family's alias URL and each interface schema's `$id` |
 | `/published.json` | The ledger |
 | `/index.html`, `/<family>/index.html`, `/404.html` | Generated index pages |
 | `/sitemap.xml` | Every generated page but `/404.html`, absolute, with no `lastmod` |
@@ -302,7 +305,11 @@ Cloudflare Pages project behind `specifications.musher.dev`.
 | `/reference/…` | Generated field reference and rendered prose, per served version |
 
 Pinned bytes come only from what `task site:fetch` verified into
-`.cache/releases/`, and a missing entry fails the build. Releases are listed
+`.cache/releases/`, and a missing entry fails the build. The ledger has no hash of
+an archive, so an interface schema is verified against the archive's digest on
+GitHub and against the `tree` the ledger records. A kind family's archive also
+carries its dependencies' interface schemas. The site ignores those copies and
+serves each schema from its own family's release. Releases are listed
 from the ledger, not from the working tree, so a family version removed from
 `main` keeps serving what it published. A released version's reference page is
 built from its verified bundle, with prose and examples read at its tag under
@@ -314,11 +321,13 @@ release. CI's `Site / Build` sets `ALLOW_PENDING_RELEASES=1`: there, such an ent
 is a warning, and its release is left out of the site CI builds. The deploy sets
 no such variable, and fails on it.
 
-**On the site, core is prose-only.** It publishes no document schema, so it has
-index and reference pages but no pinned path, no alias, no `versions.json` and
-no `_headers` rule. The site does not serve the registries or the interface
-schemas, core's or a family's: they ship in the release archives, and a
-consumer reads them from there
+**Core publishes no document schema**, so on the site it has index and reference
+pages and its interface schemas, but no bundle. The `versions.json` it has names
+only interface schemas.
+
+**The site does not serve the registries**, which are each family's `registry/` and
+component's `protocols/`. They ship in the release archives, and a consumer reads
+them from there
 ([ADR 0043](adr/0043-registries-are-released-data-interfaces.md) §9).
 
 Everything under `/reference/` and every index page is informative, and is
@@ -332,10 +341,10 @@ so a path's cache policy cannot drift from the path itself.
 | Path | Header |
 |---|---|
 | Every path | `Access-Control-Allow-Origin: *`, `X-Content-Type-Options: nosniff` |
-| `*.schema.json` | `Content-Type: application/schema+json; charset=utf-8` |
+| `*.schema.json`, and `/<family>/v<N>*/<name>` for each interface schema | `Content-Type: application/schema+json; charset=utf-8` |
 | `*.sha256` | `Content-Type: text/plain; charset=utf-8` |
 | `/<family>/v<N>.*`, which is every exact version of a major | `Cache-Control: public, max-age=31536000, immutable` |
-| Alias bundles, `versions.json`, `catalog.json`, `published.json` | `Cache-Control: public, max-age=300, must-revalidate` |
+| Alias bundles, interface schemas at their `$id`, `versions.json`, `catalog.json`, `published.json` | `Cache-Control: public, max-age=300, must-revalidate` |
 | Index pages, `/reference/`, `sitemap.xml`, `robots.txt`, `llms.txt` | No rule. Pages serves `Cache-Control: public, max-age=0, must-revalidate` |
 
 Open CORS means a browser-based validator can fetch a schema directly, and an
@@ -412,9 +421,12 @@ The checks that read the ledger:
   without writing the cache. For each tagged entry, the GitHub Release must be
   published and immutable, carry its conventional assets, and have a bundle
   `digest` equal to `sha256:<bundleSha256>`, and the downloaded bytes must hash
-  to that value. A published release with no ledger entry also fails.
+  to that value. Where the release carries interface schemas, its archive must
+  hash to its own `digest` and hold them as `tree` does. A published release with
+  no ledger entry also fails.
 - **`task site:verify-live`** fetches every pinned URL and alias from the origin
-  after a deploy, and compares hashes.
+  after a deploy, and compares hashes. That includes the `$id` of every interface
+  schema a release has published, so one that does not resolve fails the deploy.
 
 A tagged release is never rebuilt by newer tooling. Its tree is checked in git,
 and its bytes are checked on GitHub.

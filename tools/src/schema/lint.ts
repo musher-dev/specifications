@@ -5,6 +5,7 @@
  * rather than as a confusing bundler crash.
  */
 import { existsSync } from 'node:fs'
+import { relative } from 'node:path'
 import Ajv2020 from 'ajv/dist/2020.js'
 import { type FamilyBindings, readBindings } from '../lib/bindings.ts'
 import {
@@ -12,7 +13,9 @@ import {
   type Failures,
   type Family,
   familyPaths,
+  inRepo,
   interfaceSchemaFiles,
+  interfaceUrl,
   isObject,
   type Json,
   METASCHEMA,
@@ -183,8 +186,8 @@ export function checkCoreHasNoSchema(family: Family, failures: Failures): void {
  * Lint a family version's interface schemas: the JSON Schemas under
  * `interfaces/` of what is not an authored document (docs/adr/0043). Each is
  * published as it is written, never bundled, so each must already be what a
- * bundle is: 2020-12, an `$id` under the family version, every reference
- * inside the file, and every object closed. Returns how many it checked.
+ * bundle is: 2020-12, the `$id` it is served at, every reference inside the
+ * file, and every object closed. Returns how many it checked.
  */
 export function lintInterfaces(
   family: Family,
@@ -192,6 +195,7 @@ export function lintInterfaces(
   failures: Failures,
 ): number {
   const files = interfaceSchemaFiles(family)
+  const { interfaces } = familyPaths(family.name, family.major)
   for (const path of files) {
     const rel = relativeToRepo(path)
     if (!MODULE_NAME.test(path.split('/').pop() ?? '')) {
@@ -210,6 +214,11 @@ export function lintInterfaces(
     }
     checkDialect(doc, rel, failures)
     checkId(doc, rel, family.name, family.major, seenIds, failures)
+    // The site serves the released file at this address, which its path gives it.
+    const file = relative(inRepo(family.repoRoot, interfaces), path)
+    const address = interfaceUrl(family.name, family.major, file)
+    if (typeof doc.$id === 'string' && doc.$id !== address)
+      failures.add(`${rel}: $id must be the address it is served at, ${address}, got ${doc.$id}`)
     checkRefs(doc, rel, failures)
     checkClosedObjects(doc, rel, failures)
     checkMetaValid(doc, rel, failures)

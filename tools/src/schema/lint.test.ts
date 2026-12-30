@@ -195,6 +195,29 @@ describe('lintFamilies', () => {
     expect(messages.join('\n')).not.toContain('requirements.schema.json')
   })
 
+  test('fails an interface schema whose $id is not the address its path gives it', () => {
+    const fx = new FixtureRepo()
+    repo = fx
+    fx.writeCoreSkeleton('v1')
+    fx.writeFile(
+      `${familyPaths(CORE_FAMILY, 'v1').interfaces}/registry/terms.schema.json`,
+      JSON.stringify({
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        $id: 'https://specifications.musher.dev/core/v1/terms',
+        type: 'object',
+        additionalProperties: false,
+      }),
+    )
+    const { failures, messages } = collecting()
+    lintFamilies(fx.root, failures)
+    expect(messages).toEqual([
+      expect.stringContaining(
+        'terms.schema.json: $id must be the address it is served at, ' +
+          'https://specifications.musher.dev/core/v1/registry/terms, got ',
+      ),
+    ])
+  })
+
   test('lints a kind root module for its envelope', () => {
     const fx = new FixtureRepo()
     repo = fx

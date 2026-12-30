@@ -2,11 +2,12 @@
  * `site:verify-live` against a site assembled here and served by a fake origin.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FetchLike } from '../publication/github.ts'
 import { assembleSite } from '../publication/site.ts'
 import type { FixtureRepo } from '../testing/fixture.ts'
+import { declareInterfaces, releaseAgentWith, releaseCoreWith } from '../testing/interfaces.ts'
 import { pipelineTemplate } from '../testing/template.ts'
 import { verifyLive } from './verify-live.ts'
 
@@ -89,5 +90,65 @@ describe('verifyLive', () => {
       true,
     )
     expect(result.failures.every((f) => f.includes('HTTP 404'))).toBe(true)
+  })
+})
+
+describe('verifyLive, for released interface schemas', () => {
+  const CONTEXT = 'agent-context.schema.json'
+
+  const interfaceTemplate = pipelineTemplate(async (p) => {
+    declareInterfaces(p)
+    releaseCoreWith(p, '2.1.0', { 'registry/terms.schema.json': 'Terms' })
+    releaseAgentWith(p, '2.0.0', { [CONTEXT]: 'Context, first' })
+    releaseAgentWith(p, '2.1.0', { [CONTEXT]: 'Context, second' })
+    await p.fetch()
+    assembleSite({ repoRoot: p.fx.root, siteDir: join(p.fx.root, 'site') })
+  })
+
+  async function verify(change: (site: string) => void) {
+    const fx = (await interfaceTemplate()).fx
+    repo = fx
+    const site = join(fx.root, 'site')
+    change(site)
+    return verifyLive(fx.root, { origin: ORIGIN, fetch: origin(site), attempts: 1, delayMs: 0 })
+  }
+
+  test('a faithful deploy answers at every $id and every exact release', async () => {
+    const result = await verify(() => {})
+    expect(result.failures).toEqual([])
+    const paths = result.checked.map((url) => new URL(url).pathname)
+    expect(paths.filter((path) => !path.includes('agent.schema.json'))).toEqual([
+      '/agent/v2.0.0/agent-context',
+      '/agent/v2.0.0/agent-context.sha256',
+      '/agent/v2.1.0/agent-context',
+      '/agent/v2.1.0/agent-context.sha256',
+      '/core/v2.1.0/registry/terms',
+      '/core/v2.1.0/registry/terms.sha256',
+      '/agent/v2/agent-context',
+      '/core/v2/registry/terms',
+    ])
+  })
+
+  test('an $id that does not resolve fails, core’s included', async () => {
+    const result = await verify((site) => {
+      rmSync(join(site, 'agent', 'v2', 'agent-context'))
+      rmSync(join(site, 'core', 'v2', 'registry', 'terms'))
+    })
+    expect(result.failures).toHaveLength(2)
+    expect(result.failures[0]).toContain(`${ORIGIN}/agent/v2/agent-context: expected`)
+    expect(result.failures[1]).toContain(`${ORIGIN}/core/v2/registry/terms: expected`)
+    expect(result.failures.every((failure) => failure.includes('HTTP 404'))).toBe(true)
+  })
+
+  test('an $id that serves an older release than the newest fails', async () => {
+    const result = await verify((site) =>
+      writeFileSync(
+        join(site, 'agent', 'v2', 'agent-context'),
+        readFileSync(join(site, 'agent', 'v2.0.0', 'agent-context')),
+      ),
+    )
+    expect(result.failures).toEqual([
+      expect.stringContaining(`${ORIGIN}/agent/v2/agent-context: expected sha256`),
+    ])
   })
 })

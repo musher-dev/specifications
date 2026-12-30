@@ -4,9 +4,10 @@
 #
 # Each family's release archive is a bundle that release.yml attaches to the
 # family's immutable GitHub Release (docs/adr/0023 §2). The site serves each
-# kind family's bundle at its `$id` URL, and deploy.yml is what publishes it. It
-# does not serve the interface schemas: their `$id`s return 404, and a consumer
-# reads them from the archive (docs/using-schemas.md#registries). Each kind
+# kind family's bundle and each interface schema at its `$id` URL, from the same
+# releases, and deploy.yml is what publishes it. It does not serve the data
+# interfaces, `registry/` and `protocols/`: a consumer reads them from the
+# archive (docs/using-schemas.md#registries). Each kind
 # family's schema is an interface, delivered by its family's bundle, which
 # carries the release record listing it (docs/adr/0037). Each family's
 # registries are a data interface its bundle delivers, and core's bundle also
@@ -92,7 +93,7 @@ docs = "docs/publication.md#release-assets"
 [[outputs]]
 id = "site"
 kind = "site"
-description = "specifications.musher.dev: every kind family's released schema at its $id URL, with every family's prose and the catalog."
+description = "specifications.musher.dev: every kind family's released schema and every released interface schema at its $id URL, with every family's prose and the catalog."
 source = "specifications/"
 publish_workflow = "deploy.yml"
 location = "https://specifications.musher.dev"

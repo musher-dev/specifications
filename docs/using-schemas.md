@@ -19,6 +19,9 @@ Each bundle's `$id` is the URL it is served at. Each exact release URL has a
 `.sha256` file beside it, and `/<family>/versions.json` lists every release of a
 family.
 
+An [interface schema](#interface-urls) has the same two URLs, ending in its own
+name.
+
 Every kind family's v2 starts at `2.0.0`, so each released family has an exact
 release URL to pin, such as
 `https://specifications.musher.dev/component/v2.0.0/component.schema.json`.
@@ -92,7 +95,9 @@ ships.
 A tool that reads SchemaStore-format catalogs can discover all of this from
 `https://specifications.musher.dev/catalog.json`, which binds each family's
 file patterns to its major-version alias. Its `url` names the newest released
-major, v2 since `2.0.0`, and its `versions` lists every major, v1 included.
+major, v2 since `2.0.0`, and its `versions` lists every major, v1 included. The
+catalog also lists each [interface schema](#interface-urls), with no file pattern:
+a tool can find it by name, and no editor applies it to a file by itself.
 
 ### <a id="v1-urls"></a>v1 URLs
 
@@ -160,8 +165,28 @@ stays normative: a registry is generated from it by `task docs`, and
 code, a term or a list entry is never removed, and a list grows only at its end;
 `task check:compat:registry` holds each file to its last release.
 
-Read these files from the release archive. The site does not serve them: an
-interface schema's `$id` is a name, and returns `404`.
+The site serves the interface schemas, at the URLs below. It does not serve
+`registry/` or `protocols/`: read those from the release archive.
+
+### <a id="interface-urls"></a>Interface schema URLs
+
+| Name | URL | Serves |
+|---|---|---|
+| Its `$id` | `https://specifications.musher.dev/<family>/v<MAJOR>/<name>` | The newest release in the major that carries it |
+| Exact release | `https://specifications.musher.dev/<family>/v<MAJOR>.<MINOR>.<PATCH>/<name>` | Exactly one release, for good |
+
+`<name>` is the file's path under `interfaces/` without `.schema.json`, so
+`interfaces/agent-context.schema.json` is at
+`https://specifications.musher.dev/agent/v2/agent-context`, and
+`interfaces/registry/terms.schema.json` is at
+`https://specifications.musher.dev/core/v2/registry/terms`. Unlike a bundle's, the
+URL has no extension, because it is the `$id` the schema was released with.
+
+Both URLs serve the file as the release archive holds it, byte for byte. Its
+`$id` therefore names the major at an exact release too. Pin the exact release in
+automation, as for a bundle: it has a `.sha256` file beside it, and
+`/<family>/versions.json` lists each one with its SHA-256. An interface schema has
+no URL until a release carries it.
 
 ## <a id="verifying"></a>Verifying what you downloaded
 
