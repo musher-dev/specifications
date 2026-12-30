@@ -140,7 +140,7 @@ export function record(repoRoot: string): RecordResult {
 
   const warnings: string[] = []
   // The gates read the entries of this whole set, which are not written yet.
-  const next: Ledger = { version: 2, releases }
+  const next: Ledger = { ...ledger, releases }
   assertCoreGatePending(repoRoot, failures, warnings, gated, next)
   for (const pending of gated) {
     const requires = releases[pending.tag]?.requires
