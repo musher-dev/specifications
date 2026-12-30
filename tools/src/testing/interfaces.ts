@@ -27,8 +27,11 @@ export function interfaceSchema(family: string, file: string, title: string, maj
   })
 }
 
-/** Declare what core's and agent's archives deliver, which `release:stage` records. */
-export function declareInterfaces(p: Pipeline): void {
+/**
+ * Declare what core's and agent's archives deliver, which `release:stage` records:
+ * each by its own output, or all by the one `output` named.
+ */
+export function declareInterfaces(p: Pipeline, output?: string): void {
   const declared = [
     ['core-interfaces', `${CORE.interfaces}/`, 'core-release'],
     ['agent-schema', `${AGENT.src}/`, 'agent-release'],
@@ -39,13 +42,13 @@ export function declareInterfaces(p: Pipeline): void {
     OUTPUTS_DECLARATION_FILE,
     [
       'schema_version = 2',
-      ...declared.flatMap(([id, definition, output]) => [
+      ...declared.flatMap(([id, definition, own]) => [
         '',
         '[[interfaces]]',
         `id = "${id}"`,
         'format = "json-schema"',
         `definitions = ["${definition}"]`,
-        `delivered_by = "${output}"`,
+        `delivered_by = "${output ?? own}"`,
         'compatibility = "gated"',
       ]),
       '',

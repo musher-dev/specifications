@@ -144,6 +144,9 @@ export function lintFamilies(
  * A recorded version may be of an earlier major, which is a new major waiting for
  * its first release. One of a later major is a breaking change released from
  * prose that still declares the old one.
+ *
+ * A manifest that names a pack records no version of a family, so there is
+ * nothing to compare: `assertFollows` holds a pack's version to every major in it.
  */
 export function checkMajor(
   family: Family,

@@ -53,6 +53,7 @@ import { type Ledger, pendingAtHead, readLedger } from './ledger.ts'
 import {
   compareVersions,
   isCore,
+  packManifestVersion,
   parseReleaseTag,
   readManifest,
   releasedManifestVersion,
@@ -426,9 +427,14 @@ function main(): void {
   const failures = new Failures()
   const warnings: string[] = []
 
+  const manifest = readManifest(REPO_ROOT)
+  if (packManifestVersion(manifest) !== null) {
+    console.log('Core and every family release in one pack, so there is nothing to gate.')
+    return
+  }
+
   // Where core stands, so a reader of a kind family's release pull request can
   // see what the gate is measuring against.
-  const manifest = readManifest(REPO_ROOT)
   for (const { name, major } of discoverFamilies(REPO_ROOT)) {
     if (name !== CORE_FAMILY) continue
     const key = familyPaths(name, major).manifestKey

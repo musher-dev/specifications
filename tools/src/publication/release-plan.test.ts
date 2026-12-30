@@ -43,9 +43,19 @@ describe('planReleases', () => {
   test('finishes every tag without a published release, each after what it requires', () => {
     const releases = [...FIRST, draft('agent/v1.1.0', 5), draft('core/v1.1.0', 3)]
     expect(plan({ releases })).toEqual([
-      { tag: 'core/v1.1.0', release_id: 3, set: 'second' },
-      { tag: 'component/v1.1.0', release_id: null, set: 'second' },
-      { tag: 'agent/v1.1.0', release_id: 5, set: 'second' },
+      { tag: 'core/v1.1.0', release_id: 3, set: 'second', assets: ['core-v1.1.0.tar.gz'] },
+      {
+        tag: 'component/v1.1.0',
+        release_id: null,
+        set: 'second',
+        assets: ['component.schema.json', 'component-v1.1.0.tar.gz'],
+      },
+      {
+        tag: 'agent/v1.1.0',
+        release_id: 5,
+        set: 'second',
+        assets: ['agent.schema.json', 'agent-v1.1.0.tar.gz'],
+      },
     ])
   })
 
@@ -80,5 +90,26 @@ describe('planReleases', () => {
   test('refuses a tag with two releases', () => {
     const releases = [...FIRST, draft('core/v1.1.0', 3), draft('core/v1.1.0', 4)]
     expect(() => plan({ releases })).toThrow('core/v1.1.0 has 2 releases')
+  })
+
+  test('finishes a pack as one release, with every bundle and one archive', () => {
+    const contents = { path: 'p', tree: 'a'.repeat(40), major: 'v1', changedIn: '1.2.0' }
+    const family = { ...contents, bundleSha256: 'b'.repeat(64), applies: { core: 'v1' } }
+    const pack = { core: { ...contents, bundleSha256: null }, component: family, agent: family }
+    const packed: Ledger = { version: 3, releases: ledger.releases, packs: { 'v1.2.0': pack } }
+    const older = Object.keys(ledger.releases).map((tag, id) => published(tag, id))
+    const expected = {
+      tag: 'v1.2.0',
+      release_id: 7,
+      set: 'second',
+      assets: ['component.schema.json', 'agent.schema.json', 'specifications-pack-v1.2.0.tar.gz'],
+    }
+    expect(plan({ ledger: packed, releases: [...older, draft('v1.2.0', 7)] })).toEqual([expected])
+    const cut = [{ tag: 'v1.2.0', release_id: 7 }]
+    expect(plan({ ledger: packed, releases: older, cut })).toEqual([expected])
+    const all = [...older, published('v1.2.0', 7)]
+    expect(plan({ ledger: packed, releases: all })).toEqual([])
+    expect(plan({ ledger: packed, releases: all, named: 'v1.2.0' })).toEqual([expected])
+    expect(() => plan({ ledger: packed, named: 'v1.3.0' })).toThrow('is not in the ledger')
   })
 })

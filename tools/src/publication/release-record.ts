@@ -1,9 +1,9 @@
 /**
- * The release record a family's archive carries as `release.json`, in the
+ * The release record an archive carries as `release.json`, in the
  * shape musher-dev/engineering-conventions defines (EC-0031,
  * `release-record.schema.json`; docs/adr/0037, docs/adr/0043).
  *
- * It lists every interface `.repo/outputs.toml` says the family's bundle output
+ * It lists every interface `.repo/outputs.toml` says the archive's bundle output
  * delivers, each with every archive member that holds it and that member's
  * SHA-256, so a repository that vendors the archive can prove its copy offline
  * (DEPS-05). A kind family's schema is one member, the bundle; a registry is
@@ -39,6 +39,9 @@ export interface Declarations {
 export function releaseOutputId(family: string): string {
   return `${family}-release`
 }
+
+/** The bundle output that delivers a pack, and with it every interface (docs/adr/0091 §6). */
+export const PACK_OUTPUT_ID = 'pack'
 
 function readToml(repoRoot: string, ref: string, path: string): Record<string, unknown> {
   const bytes = readBlobAtRef(repoRoot, ref, path)
@@ -81,12 +84,11 @@ export function readDeclarations(repoRoot: string, ref: string): Declarations {
   return { repository, interfaces }
 }
 
-/** The interfaces a family's bundle output delivers, in declaration order. */
+/** The interfaces a bundle output delivers, in declaration order. */
 export function deliveredInterfaces(
   declarations: Declarations,
-  family: string,
+  output: string,
 ): DeclaredInterface[] {
-  const output = releaseOutputId(family)
   return declarations.interfaces.filter((i) => i.deliveredBy === output)
 }
 
@@ -121,7 +123,8 @@ export interface RecordFile {
 
 export interface ReleaseRecordInput {
   readonly declarations: Declarations
-  readonly family: string
+  /** The bundle output the archive is. */
+  readonly output: string
   readonly version: string
   readonly tag: string
   readonly commit: string
@@ -134,14 +137,14 @@ export interface ReleaseRecordInput {
 }
 
 /**
- * The record for one family release. Throws when the declarations name no
- * interface the family's bundle delivers, or when one resolves to no file:
+ * The record for one release. Throws when the declarations name no interface
+ * its bundle output delivers, or when one resolves to no file:
  * either would ship a record the conventions' schema rejects (`interfaces` and
  * each `files` have `minItems: 1`).
  */
 export function releaseRecord(input: ReleaseRecordInput): Json {
-  const output = releaseOutputId(input.family)
-  const delivered = deliveredInterfaces(input.declarations, input.family)
+  const { output } = input
+  const delivered = deliveredInterfaces(input.declarations, output)
   if (delivered.length === 0) {
     throw new Error(
       `${input.tag}: ${OUTPUTS_DECLARATION_FILE} declares no interface delivered by "${output}"`,

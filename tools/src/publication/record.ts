@@ -20,6 +20,10 @@
  * release as designed: it exits with `WAITING_EXIT_CODE` rather than 1, so
  * release.yml can tell a wait from a failure. Nothing is written either way.
  *
+ * Where the manifest names a pack (`packManifestVersion`), that pack is what is
+ * recorded: core and every family at HEAD, in one entry (docs/adr/0091 §3). They
+ * are in one commit, so nothing waits and no gate has anything to decide.
+ *
  * NON-NORMATIVE, like everything under tools/.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -28,19 +32,41 @@ import {
   assertDeclaredMajor,
   Failures,
   inRepo,
+  type Json,
   LEDGER_FILE,
   manifestFamily,
   REPO_ROOT,
   releaseDirPaths,
+  SPECIFICATIONS_ROOT,
 } from '../lib/layout.ts'
 import { pinnedBundle } from '../schema/bundle.ts'
 import { gitReader } from '../schema/sources.ts'
 import { assertCoreGatePending, type PendingKindRelease } from './core-gate.ts'
 import { assertDependencyContent, selectDependencies } from './dependency-gate.ts'
-import { type Ledger, type LedgerEntry, readLedger, sameEntry, serializeLedger } from './ledger.ts'
+import {
+  type Ledger,
+  type LedgerEntry,
+  type Pack,
+  packsOf,
+  readLedger,
+  sameEntry,
+  samePack,
+  serializeLedger,
+  validateLedger,
+} from './ledger.ts'
+import {
+  assertFollows,
+  describePack,
+  digestsOf,
+  earlierPack,
+  packBundles,
+  specificationsAt,
+} from './packs.ts'
 import {
   isCore,
-  parseReleaseTag,
+  isReleaseTag,
+  packManifestVersion,
+  packTag,
   readManifest,
   releaseTag,
   sha256,
@@ -77,6 +103,8 @@ export class RecordError extends Error {
 
 export function record(repoRoot: string): RecordResult {
   const manifest = readManifest(repoRoot)
+  const pack = packManifestVersion(manifest)
+  if (pack !== null) return recordPack(repoRoot, pack)
   const ledger = readLedger(repoRoot)
   const releases: { [tag: string]: LedgerEntry } = { ...ledger.releases }
   const result = { recorded: [] as string[], updated: [] as string[], dropped: [] as string[] }
@@ -157,13 +185,65 @@ export function record(repoRoot: string): RecordResult {
       )
   }
   if (failures.count > 0) throw new RecordError(failures)
+  return { ...result, changed: writeLedger(repoRoot, next), warnings }
+}
 
+/** Write the ledger, and say whether that changed it. */
+function writeLedger(repoRoot: string, ledger: Ledger): boolean {
   const path = inRepo(repoRoot, LEDGER_FILE)
-  const text = serializeLedger(next)
+  const text = serializeLedger(ledger)
   const current = existsSync(path) ? readFileSync(path, 'utf8') : ''
   const changed = current !== text
   if (changed) writeFileSync(path, text, 'utf8')
-  return { ...result, changed, warnings }
+  return changed
+}
+
+/** Record the pack `version`, unless it is tagged already or none has been proposed. */
+function recordPack(repoRoot: string, version: string): RecordResult {
+  const tag = packTag(version)
+  const ledger = readLedger(repoRoot)
+  const result = { recorded: [] as string[], updated: [] as string[], dropped: [] as string[] }
+  if (version === UNRELEASED_VERSION || tagExists(repoRoot, tag))
+    return { ...result, changed: false, warnings: [] }
+
+  // As for a family: an untagged pack under another version was never published.
+  const recorded = Object.entries(packsOf(ledger))
+  const tagged = recorded.filter(([other]) => tagExists(repoRoot, other))
+  const before: Ledger = {
+    version: 3,
+    releases: ledger.releases,
+    packs: Object.fromEntries(tagged),
+  }
+  const pending = recorded.filter(([other]) => before.packs[other] === undefined)
+  result.dropped.push(...pending.map(([other]) => other).filter((other) => other !== tag))
+
+  const failures = new Failures()
+  if (isDirty(repoRoot, SPECIFICATIONS_ROOT)) {
+    failures.add(
+      `${tag}: ${SPECIFICATIONS_ROOT} has uncommitted changes. Commit them, then record.`,
+    )
+    throw new RecordError(failures)
+  }
+  let pack: Pack = {}
+  try {
+    const held = specificationsAt(repoRoot, 'HEAD')
+    const digest = digestsOf(packBundles(repoRoot, 'HEAD', version, held))
+    pack = describePack(held, version, earlierPack(repoRoot, before), digest, failures)
+  } catch (error) {
+    failures.add(`${tag}: ${(error as Error).message}`)
+  }
+  if (failures.count > 0) throw new RecordError(failures)
+
+  assertFollows(before, version, pack, failures)
+  const next: Ledger = { ...before, packs: { ...before.packs, [tag]: pack } }
+  // What the specifications say of each other: each applies a major the pack holds.
+  validateLedger(JSON.parse(serializeLedger(next)) as Json, failures)
+  if (failures.count > 0) throw new RecordError(failures)
+
+  const previous = packsOf(ledger)[tag]
+  if (previous === undefined) result.recorded.push(tag)
+  else if (!samePack(previous, pack)) result.updated.push(tag)
+  return { ...result, changed: writeLedger(repoRoot, next), warnings: [] }
 }
 
 function main(): void {
@@ -187,8 +267,7 @@ function main(): void {
   for (const tag of result.recorded) console.log(`  ✓ recorded ${tag}`)
   for (const tag of result.updated) console.log(`  ✓ updated ${tag}`)
   for (const tag of result.dropped) {
-    const release = parseReleaseTag(tag)
-    console.log(`  · dropped ${tag}${release === null ? '' : ': its manifest moved on'}`)
+    console.log(`  · dropped ${tag}${isReleaseTag(tag) ? ': its manifest moved on' : ''}`)
   }
   for (const warning of result.warnings) console.log(`  ! ${warning}`)
   console.log(result.changed ? `${LEDGER_FILE} updated.` : `${LEDGER_FILE} already current.`)

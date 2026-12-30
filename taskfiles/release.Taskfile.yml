@@ -28,11 +28,12 @@ tasks:
       - bun run src/publication/record.ts
 
   release:stage:
-    desc: Verify a tagged release and stage its assets into dist/release (TAG=<family>/vX.Y.Z)
+    desc: Verify a tagged release and stage its assets into dist/release (TAG=<family>/vX.Y.Z, or a pack's vX.Y.Z)
     dir: '{{.ROOT_DIR}}/{{.TOOLS_DIR}}'
     requires:
       vars: [TAG]
     cmds:
       # Writes <family>.schema.json (kind families only) and
-      # <family>-v<X.Y.Z>.tar.gz, and prints their sha256 in sha256sum format.
+      # <family>-v<X.Y.Z>.tar.gz, and prints their sha256 in sha256sum format. For
+      # a pack, every family's bundle, its one archive and their SHA256SUMS.
       - bun run src/publication/stage.ts '{{.TAG}}' '{{.ROOT_DIR}}/dist/release'

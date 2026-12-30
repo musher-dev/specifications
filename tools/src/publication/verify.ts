@@ -19,6 +19,13 @@
  *                   not landed. A failure, so the pull request cannot merge
  *                   until the `ledger` job of `release.yml` records it (docs/adr/0023 §4).
  *
+ * A pack is held to the same four (docs/adr/0091 §3). Its entry is read again
+ * from its tag, or from HEAD while it is pending: each specification's path,
+ * tree and major, what it applies, and `changedIn` against the pack before. As
+ * for a release, only a pending pack's bundles are rebuilt; the digests of a
+ * tagged one are those its own ledger recorded. Every pack also follows what was
+ * released before it (`assertFollows`).
+ *
  * NON-NORMATIVE, like everything under tools/.
  */
 import { existsSync } from 'node:fs'
@@ -33,14 +40,38 @@ import {
   RELEASE_PLEASE_MANIFEST_FILE,
   REPO_ROOT,
   releaseDirPaths,
+  SPECIFICATIONS_ROOT,
 } from '../lib/layout.ts'
 import { pinnedBundle } from '../schema/bundle.ts'
 import { assertCoreGatePending } from './core-gate.ts'
 import { assertDependencyContent, dependencyClosure } from './dependency-gate.ts'
-import { type Ledger, ledgerAtRef, readLedger, sameEntry } from './ledger.ts'
 import {
+  EMPTY_LEDGER,
+  type Ledger,
+  ledgerAtRef,
+  packsOf,
+  readLedger,
+  recordedTags,
+  sameEntry,
+  samePack,
+} from './ledger.ts'
+import {
+  assertFollows,
+  describePack,
+  digestsOf,
+  type EarlierPack,
+  packBundles,
+  packDifferences,
+  specificationsAt,
+} from './packs.ts'
+import {
+  compareVersions,
+  discoverPacks,
   discoverReleases,
   isCore,
+  packManifestVersion,
+  packTag,
+  parsePackTag,
   parseReleaseTag,
   readManifest,
   releaseTag,
@@ -69,8 +100,9 @@ export function verifyPublications(
   if (ledger === null) return
 
   const tags = discoverReleases(repoRoot)
-  const recorded = Object.keys(ledger.releases)
-  if (recorded.length > 0 && tags.length === 0 && isShallow(repoRoot)) {
+  const packTags = discoverPacks(repoRoot)
+  const recorded = recordedTags(ledger)
+  if (recorded.length > 0 && tags.length + packTags.length === 0 && isShallow(repoRoot)) {
     failures.add(
       `${LEDGER_FILE} records ${recorded.length} release(s) but this is a shallow clone with ` +
         'no tags. Run `git fetch --tags --unshallow`; publishing from here would drop every ' +
@@ -179,11 +211,13 @@ export function verifyPublications(
     }
   }
   assertCoreGatePending(repoRoot, failures, warnings, pendingKinds)
+  verifyPacks(repoRoot, ledger, packManifestVersion(manifest), failures, warnings)
 
-  for (const release of tags) {
-    if (ledger.releases[release.tag] !== undefined) continue
+  const known = new Set(recorded)
+  for (const tag of [...tags.map((release) => release.tag), ...packTags]) {
+    if (known.has(tag)) continue
     failures.add(
-      `${release.tag} is tagged but absent from ${LEDGER_FILE}. Every published version is ` +
+      `${tag} is tagged but absent from ${LEDGER_FILE}. Every published version is ` +
         'recorded on its release pull request before it is tagged.',
     )
   }
@@ -196,6 +230,73 @@ export function verifyPublications(
   }
 }
 
+/** Verify every recorded pack, oldest first and a pending one last. */
+function verifyPacks(
+  repoRoot: string,
+  ledger: Ledger,
+  proposed: string | null,
+  failures: Failures,
+  warnings: string[],
+): void {
+  const packs = Object.entries(packsOf(ledger))
+    .map(([tag, pack]) => ({
+      tag,
+      pack,
+      version: parsePackTag(tag) ?? '',
+      tagged: tagExists(repoRoot, tag),
+    }))
+    .sort((a, b) => Number(b.tagged) - Number(a.tagged) || compareVersions(a.version, b.version))
+  let before: Ledger = { version: 3, releases: ledger.releases, packs: {} }
+  let last: EarlierPack | undefined
+  for (const { tag, pack, version, tagged } of packs) {
+    assertFollows(before, version, pack, failures)
+    before = { ...before, packs: { ...packsOf(before), [tag]: pack } }
+
+    if (tagged) {
+      const own = packsOf(ledgerAtRef(repoRoot, tag))[tag]
+      if (own === undefined) {
+        failures.add(
+          `${tag}: the tag's own ${LEDGER_FILE} does not record it. An entry is written on the ` +
+            'release pull request, so the tagged commit carries it.',
+        )
+      } else if (!samePack(own, pack)) {
+        failures.add(`${tag}: the entry differs from the one in the tag's own ${LEDGER_FILE}`)
+      }
+    } else if (version !== proposed) {
+      failures.add(
+        `${LEDGER_FILE}: ${tag} has no tag and ${RELEASE_PLEASE_MANIFEST_FILE} reads ` +
+          `${proposed ?? '<absent>'} for ${SPECIFICATIONS_ROOT}. A pack without a tag is only ` +
+          'valid while its release is pending.',
+      )
+      continue
+    } else if (isDirty(repoRoot, SPECIFICATIONS_ROOT)) {
+      warnings.push(`${tag}: ${SPECIFICATIONS_ROOT} has uncommitted changes; verified HEAD`)
+    }
+
+    const ref = tagged ? tag : 'HEAD'
+    const problems = new Failures()
+    try {
+      const held = specificationsAt(repoRoot, ref)
+      const digest = tagged
+        ? (name: string) => pack[name]?.bundleSha256 ?? null
+        : digestsOf(packBundles(repoRoot, ref, version, held))
+      const found = describePack(held, version, last, digest, problems)
+      for (const difference of problems.count > 0 ? [] : packDifferences(pack, found, ref)) {
+        problems.add(
+          `${tag}: ${difference}. ` +
+            (tagged
+              ? 'A released version has been altered: the tag was rewritten or the ledger edited.'
+              : 'Re-run `task release:record`.'),
+        )
+      }
+      last = { pack, held }
+    } catch (error) {
+      problems.add(`${tag}: ${(error as Error).message}`)
+    }
+    for (const problem of problems.messages) failures.add(problem)
+  }
+}
+
 /**
  * Every manifest version other than 0.0.0 that is neither tagged nor recorded,
  * as `<key> reads <version>, which is neither tagged nor recorded`.
@@ -205,13 +306,14 @@ export function unrecordedVersions(
   ledger: Ledger = readLedger(repoRoot),
 ): string[] {
   if (isEmptyRepository(repoRoot)) return []
+  const known = new Set(recordedTags(ledger))
   const found: string[] = []
   for (const [key, version] of Object.entries(readManifest(repoRoot))) {
     if (version === UNRELEASED_VERSION) continue
     const family = manifestFamily(key)
-    if (family === null) continue
-    const tag = releaseTag(family, version)
-    if (ledger.releases[tag] !== undefined || tagExists(repoRoot, tag)) continue
+    if (family === null && key !== SPECIFICATIONS_ROOT) continue
+    const tag = family === null ? packTag(version) : releaseTag(family, version)
+    if (known.has(tag) || tagExists(repoRoot, tag)) continue
     found.push(`${key} reads ${version}, which is neither tagged nor recorded`)
   }
   return found
@@ -223,8 +325,8 @@ function main(): void {
   verifyPublications(REPO_ROOT, failures, warnings)
   for (const warning of warnings) console.log(`  ! ${warning}`)
 
-  const ledger = failures.count === 0 ? readLedger(REPO_ROOT) : { releases: {} }
-  const recorded = Object.keys(ledger.releases)
+  const ledger = failures.count === 0 ? readLedger(REPO_ROOT) : EMPTY_LEDGER
+  const recorded = recordedTags(ledger)
   const tagged = recorded.filter((tag) => tagExists(REPO_ROOT, tag)).length
   const pending = recorded.length - tagged
   const parts: string[] = []

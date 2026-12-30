@@ -4,7 +4,11 @@
  *
  * Every tag the ledger records that has no published release is finished, not
  * only what this run tagged, so a run that failed or was cancelled is finished by
- * the next. A release comes after everything it requires.
+ * the next. A release comes after everything it requires. A pack is one release,
+ * and requires no other.
+ *
+ * It names each release's assets too, so that release.yml never derives one from
+ * a tag (`releaseAssets`).
  *
  * It asks GitHub nothing. release.yml lists the releases and hands them over, so
  * this runs without a token.
@@ -14,8 +18,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { tagCommit, tagExists } from '../lib/git.ts'
 import { REPO_ROOT } from '../lib/layout.ts'
-import { type Ledger, readLedger } from './ledger.ts'
-import { parseReleaseTag, releaseTag } from './releases.ts'
+import { type Ledger, readLedger, recordedAt, recordedTags } from './ledger.ts'
+import { isReleaseTag, releaseAssets, releaseTag } from './releases.ts'
 
 /** A GitHub release, as much of it as the plan reads. */
 export interface ListedRelease {
@@ -30,6 +34,8 @@ export interface PlannedRelease {
   readonly release_id: number | null
   /** The commit the tag names: the releases that share one are one set. */
   readonly set: string
+  /** Every file it attaches, but for the SHA256SUMS that lists them. */
+  readonly assets: readonly string[]
 }
 
 export interface PlanInput {
@@ -51,15 +57,18 @@ export function planReleases(input: PlanInput): PlannedRelease[] {
   const created = new Map(cut.map((release) => [release.tag, release.release_id]))
 
   for (const tag of [...created.keys(), ...(named === undefined ? [] : [named])]) {
-    if (parseReleaseTag(tag) === null)
-      throw new Error(`'${tag}' is not a release tag (<family>/v<MAJOR>.<MINOR>.<PATCH>)`)
+    if (!isReleaseTag(tag))
+      throw new Error(
+        `'${tag}' is not a release tag (<family>/v<MAJOR>.<MINOR>.<PATCH>, or a pack's ` +
+          'v<MAJOR>.<MINOR>.<PATCH>)',
+      )
     if (commitOf(tag) === null)
       throw new Error(`${tag} does not exist. This finishes a tagged release; it creates no tag.`)
-    if (ledger.releases[tag] === undefined) throw new Error(`${tag} is not in the ledger`)
+    if (recordedAt(ledger, tag).length === 0) throw new Error(`${tag} is not in the ledger`)
   }
 
   const chosen = new Map<string, PlannedRelease>()
-  for (const tag of Object.keys(ledger.releases)) {
+  for (const tag of recordedTags(ledger)) {
     const set = commitOf(tag)
     // Recorded and not tagged: its release pull request has just merged, and
     // release-please has still to tag it.
@@ -68,7 +77,8 @@ export function planReleases(input: PlanInput): PlannedRelease[] {
     if (tag !== named && found.length === 1 && found[0]?.draft === false) continue
     if (found.length > 1)
       throw new Error(`${tag} has ${found.length} releases; resolve by hand before recovering`)
-    chosen.set(tag, { tag, release_id: found[0]?.id ?? created.get(tag) ?? null, set })
+    const release_id = found[0]?.id ?? created.get(tag) ?? null
+    chosen.set(tag, { tag, release_id, set, assets: releaseAssets(recordedAt(ledger, tag)) })
   }
 
   const ordered: PlannedRelease[] = []
