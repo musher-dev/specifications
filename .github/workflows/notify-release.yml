@@ -43,39 +43,52 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: read  # gh release view
+      contents: read  # gh release view and download
     env:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
       # Whether the secret is set, never the secret itself: a step condition
       # cannot read `secrets`.
       HAS_DISPATCH_TOKEN: ${{ secrets.DEPENDENCY_DISPATCH_TOKEN != '' }}
     steps:
-      # A family release tag, published and not a draft, with its archive and
-      # SHA256SUMS: what a consumer downloads and verifies.
-      - name: Check the release is a published family release with its archive
+      # A release tag, a family's or a pack's (docs/adr/0091), published and not a
+      # draft, with its archive and SHA256SUMS: what a consumer downloads and
+      # verifies. The output and version announced are the ones staging wrote in the
+      # archive's release.json, at its root or in its one directory.
+      - name: Check the release is published with its archive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [[ ! "${TAG}" =~ ^(core|component|blueprint|listing|agent|desk|project|computer-template|model)/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-            echo "::error::${TAG} is not a family release tag (<family>/vX.Y.Z); there is nothing to announce." >&2
+          if [[ ! "${TAG}" =~ ^(core|component|blueprint|listing|agent|desk|project|computer-template|model)/v([0-9]+\.[0-9]+\.[0-9]+)$ ]] &&
+             [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::${TAG} is not a release tag (<family>/vX.Y.Z, or vX.Y.Z for a pack); there is nothing to announce." >&2
             exit 1
           fi
-          family="${BASH_REMATCH[1]}"
-          version="${BASH_REMATCH[2]}"
-          release="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft,assets)"
-          if [ "$(jq -r .isDraft <<<"${release}")" != "false" ]; then
+          draft="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft)"
+          if [ "${draft}" != "false" ]; then
             echo "::error::${TAG} is still a draft; a consumer cannot download it yet." >&2
             exit 1
           fi
-          for asset in "${family}-v${version}.tar.gz" SHA256SUMS; do
-            if ! grep -qxF "${asset}" < <(jq -r '.assets[].name' <<<"${release}"); then
-              echo "::error::${TAG} has no ${asset}; a consumer could not verify what it vendors." >&2
-              exit 1
-            fi
-          done
+          assets="${RUNNER_TEMP}/assets"
+          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" --dir "${assets}" \
+            --pattern '*.tar.gz' --pattern SHA256SUMS
+          cd "${assets}"
+          archives=(*.tar.gz)
+          if [ "${#archives[@]}" -ne 1 ] || ! sha256sum --check --ignore-missing SHA256SUMS; then
+            echo "::error::${TAG} has no one archive that SHA256SUMS names; a consumer could not verify what it vendors." >&2
+            exit 1
+          fi
+          archive="${archives[0]}"
+          members="$(tar -tzf "${archive}")"
+          record="$(tar -xzOf "${archive}" "$(grep -E '^([^/]+/)?release\.json$' <<<"${members}")")"
+          output="$(jq -r '.output // ""' <<<"${record}")"
+          version="$(jq -r '.version // ""' <<<"${record}")"
+          if [ -z "${output}" ] || [ -z "${version}" ]; then
+            echo "::error::${archive}'s release.json names no output and version; the release predates docs/adr/0037." >&2
+            exit 1
+          fi
           {
-            echo "FAMILY=${family}"
+            echo "OUTPUT=${output}"
             echo "VERSION=${version}"
           } >>"${GITHUB_ENV}"
 
@@ -87,7 +100,7 @@ jobs:
 
       # One dispatch per consumer, each attempted even when an earlier one
       # fails, and the job fails afterwards if any did. `output` is the bundle
-      # output .repo/outputs.toml declares for the family.
+      # output .repo/outputs.toml declares for the release.
       - name: Notify each consumer with dependency-released
         if: env.HAS_DISPATCH_TOKEN == 'true'
         env:
@@ -99,9 +112,9 @@ jobs:
             if gh api --method POST "repos/musher-dev/${consumer}/dispatches" \
               -f event_type=dependency-released \
               -f "client_payload[repository]=specifications" \
-              -f "client_payload[output]=${FAMILY}-release" \
+              -f "client_payload[output]=${OUTPUT}" \
               -f "client_payload[version]=${VERSION}"; then
-              echo "musher-dev/${consumer}: dependency-released ${FAMILY}-release ${VERSION}"
+              echo "musher-dev/${consumer}: dependency-released ${OUTPUT} ${VERSION}"
             else
               failed+=("${consumer}")
             fi

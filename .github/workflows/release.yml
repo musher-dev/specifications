@@ -54,7 +54,8 @@ jobs:
   # ---------------------------------------------------------------------------
   # release-please opens (and on merge, tags) one release PR for every family that
   # changed (docs/adr/0082). Tags land
-  # as <family>/v<MAJOR>.<MINOR>.<PATCH>; see .github/release-please/config.json.
+  # as <family>/v<MAJOR>.<MINOR>.<PATCH>, and a pack's as v<MAJOR>.<MINOR>.<PATCH>
+  # (docs/adr/0091); see .github/release-please/config.json.
   #
   # It authenticates as the release GitHub App, not with GITHUB_TOKEN. A push
   # made with GITHUB_TOKEN triggers no workflow, so a release pull request
@@ -353,8 +354,10 @@ jobs:
   # The releases to finish: every tag the ledger records that has no published
   # release, whichever run tagged it, and the tag a dispatch names
   # (docs/adr/0082 §4). tools/src/publication/release-plan.ts chooses and orders
-  # them. The tags endpoint cannot see a draft, so it is given a listing of every
-  # release; a tag with no release at all gets a draft here.
+  # them, and names the assets each attaches: no job below reads a name out of a
+  # tag, whose shape differs between a family's release and a pack's. The tags
+  # endpoint cannot see a draft, so it is given a listing of every release; a tag
+  # with no release at all gets a draft here.
   # ---------------------------------------------------------------------------
   plan:
     name: Plan
@@ -555,10 +558,9 @@ jobs:
 
       # contracts:bundle (release:stage) refuses unless the tag's ledger entry
       # equals main's, its tree equals `<tag>:<path>`, the core gate holds at the
-      # tag, and a fresh pinned build hashes to the recorded bundleSha256. Asset
-      # names are the convention, not configuration: a kind family ships its
-      # bundle and its archive, core ships the archive alone, and every release
-      # ships SHA256SUMS over them (REL-18, docs/adr/0037).
+      # tag, and a fresh pinned build hashes to the recorded bundleSha256. The
+      # plan names the assets, and every release ships SHA256SUMS over them
+      # (REL-18, docs/adr/0037).
       # The current set is still in draft. A dependency outside it is published
       # already, and is fetched and hash-verified before it goes in the archive.
       #
@@ -581,6 +583,7 @@ jobs:
         id: stage
         env:
           TAG: ${{ matrix.tag }}
+          ASSETS: ${{ toJSON(matrix.assets) }}
         run: |
           set -euo pipefail
           # contracts:bundle is the conventions' name for staging (IFACE-13).
@@ -592,12 +595,7 @@ jobs:
             task release:stage TAG="$TAG"
           fi
 
-          family="${TAG%%/*}"
-          version="${TAG#*/v}"
-          assets=("${family}-v${version}.tar.gz")
-          if [ "$family" != 'core' ]; then
-            assets=("${family}.schema.json" "${assets[@]}")
-          fi
+          mapfile -t assets < <(jq -r '.[]' <<<"$ASSETS")
           for asset in "${assets[@]}"; do
             if [ ! -f "dist/release/${asset}" ]; then
               echo "::error::task release:stage did not stage dist/release/${asset}" >&2
@@ -607,9 +605,7 @@ jobs:
           (cd dist/release && sha256sum -- "${assets[@]}" > SHA256SUMS && cat SHA256SUMS)
 
           {
-            echo "family=${family}"
-            echo "major=v${version%%.*}"
-            echo "archive=dist/release/${family}-v${version}.tar.gz"
+            echo "archive=dist/release/$(jq -r '.[] | select(endswith(".tar.gz"))' <<<"$ASSETS")"
             echo 'subjects<<SUBJECTS'
             printf 'dist/release/%s\n' "${assets[@]}"
             echo 'SUBJECTS'
@@ -625,24 +621,25 @@ jobs:
 
       # A kind family names every exact dependency it was built against, read from the
       # specification.json inside the archive just staged (release.json in an
-      # archive cut before docs/adr/0037). The body is edited only
+      # archive cut before docs/adr/0037), which is at the root of a pack's archive
+      # and in the one directory of any other. Core and a pack require no other
+      # release, and their record says so by naming none. The body is edited only
       # while the release is a draft, and only once.
       - name: Record the specification dependencies
-        if: steps.stage.outputs.family != 'core'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ matrix.tag }}
           RELEASE_ID: ${{ matrix.release_id }}
-          FAMILY: ${{ steps.stage.outputs.family }}
-          MAJOR: ${{ steps.stage.outputs.major }}
           ARCHIVE: ${{ steps.stage.outputs.archive }}
         run: |
           set -euo pipefail
-          root="${FAMILY}-${MAJOR}"
-          if tar -tzf "$ARCHIVE" "${root}/specification.json" >/dev/null 2>&1; then
-            meta="$(tar -xzOf "$ARCHIVE" "${root}/specification.json")"
-          else
-            meta="$(tar -xzOf "$ARCHIVE" "${root}/release.json")"
+          members="$(tar -tzf "$ARCHIVE")"
+          record="$(grep -E '^([^/]+/)?specification\.json$' <<<"$members" ||
+            grep -E '^([^/]+/)?release\.json$' <<<"$members")"
+          meta="$(tar -xzOf "$ARCHIVE" "$record")"
+          if jq -e '(.requires // {}) == {}' <<<"$meta" >/dev/null; then
+            echo "${TAG} requires no other release"
+            exit 0
           fi
           core_release="$(jq -r '.requires.core // ""' <<<"$meta")"
           if [[ ! "$core_release" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -776,18 +773,16 @@ jobs:
           assets() { jq -r '.assets[] | "\(.name) \(.digest)"' <<<"$1" | sort; }
 
           # Says what is missing from a draft, or nothing when it is complete: it
-          # holds the files its family ships, SHA256SUMS names each of the
+          # holds the files the plan names, SHA256SUMS names each of the
           # others, and every digest is the one named there.
           missing() {
-            local release="$1" tag="$2" family version names sums id
-            family="${tag%%/*}" version="${tag#*/v}"
-            names="${family}-v${version}.tar.gz"
-            if [ "$family" != 'core' ]; then names="${family}.schema.json"$'\n'"$names"; fi
+            local release="$1" tag="$2" names sums id
+            names="$(jq -r --arg tag "$tag" '.[] | select(.tag == $tag) | .assets[]' <<<"$MATRIX")"
             id="$(jq -r '.assets[] | select(.name == "SHA256SUMS") | .id' <<<"$release")"
             if [ -z "$id" ]; then echo 'it has no SHA256SUMS'; return; fi
             sums="$(gh api -H 'Accept: application/octet-stream' "${releases}/assets/${id}")" || return 1
             if [ "$(awk '{print $2}' <<<"$sums" | sort)" != "$(sort <<<"$names")" ]; then
-              echo 'SHA256SUMS does not name the files this family ships'
+              echo 'SHA256SUMS does not name the files this release ships'
             elif [ "$(awk '{print $2 " sha256:" $1}' <<<"$sums" | sort)" != \
                    "$(assets "$release" | grep -v '^SHA256SUMS ')" ]; then
               echo 'its assets are not the ones SHA256SUMS names'
