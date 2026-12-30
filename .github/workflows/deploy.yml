@@ -73,6 +73,15 @@ jobs:
       - name: Verify published versions
         run: task check:published
 
+      # What Validate last cached on main, so only a newer release is downloaded.
+      # site:fetch holds each file to the ledger before using it.
+      - name: Restore the verified releases
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .cache/releases
+          key: releases-${{ hashFiles('published.json') }}
+          restore-keys: releases-
+
       # Online: every tagged entry is a published, immutable GitHub Release whose
       # asset digests and downloaded bytes match the ledger. The verified bytes
       # land in .cache/releases/, the only place site:build reads pinned paths
