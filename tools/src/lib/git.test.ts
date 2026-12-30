@@ -394,7 +394,7 @@ describe('logRange', () => {
       fx.commit('fix: neither')
 
       const subjects = (without?: string[]) =>
-        logRange(fx.root, 'start', 'HEAD', 'family', without).map(({ subject }) => subject)
+        logRange(fx.root, 'start', 'HEAD', ['family'], without).map(({ subject }) => subject)
       expect(subjects()).toEqual(['fix: both', 'docs: the README alone'])
       expect(subjects(['family/README.md'])).toEqual(['fix: both'])
     } finally {

@@ -221,7 +221,7 @@ const memo = new Map<string, string | null>()
 export function familyBundle(family: FamilyRef): string | null {
   const repoRoot = family.repoRoot ?? REPO_ROOT
   const disk = fsReader(repoRoot)
-  const src = familyPaths(family.name, family.major).src
+  const src = familyPaths(family.name, family.major, repoRoot).src
   // Read each module once, and both key and build from those bytes: a module
   // written between hashing and building must not be cached under a key that
   // describes other bytes.
@@ -237,7 +237,7 @@ export function familyBundle(family: FamilyRef): string | null {
   }
   // The bundle inlines the core grammar its §2 cites, so the key covers both
   // the family's own prose and that core spec.
-  const specBytes = disk.read(familyPaths(family.name, family.major).spec)
+  const specBytes = disk.read(familyPaths(family.name, family.major, repoRoot).spec)
   if (specBytes) hash.update(specBytes)
   const corePath = coreSpecPath(disk, family)
   const coreBytes = corePath === null ? null : disk.read(corePath)
@@ -254,7 +254,7 @@ export function familyBundle(family: FamilyRef): string | null {
         ? (snapshot.get(path.slice(src.length + 1)) ?? null)
         : path === corePath
           ? coreBytes
-          : path === familyPaths(family.name, family.major).spec
+          : path === familyPaths(family.name, family.major, repoRoot).spec
             ? specBytes
             : disk.read(path),
   }
@@ -352,7 +352,7 @@ function printOne(args: readonly string[]): void {
 
 function writeAll(): void {
   let written = 0
-  // Kind families only: core has no `schemas/src` by design (docs/adr/0022),
+  // Kind families only: core has no schema by design (docs/adr/0022),
   // and a kind family that has not authored one has nothing to say either.
   for (const family of discoverKinds()) {
     if (!family.hasSchema) continue

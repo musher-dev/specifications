@@ -240,19 +240,12 @@ tasks:
       # pages, docs/traceability.md and docs/terminology.md. Vale's globs match
       # the paths it is given, so it runs from the repository root. Vale exits
       # non-zero only for an error-level alert, so any alert it prints at the
-      # config's MinAlertLevel fails the check here. A list that finds no
-      # specification would pass every one unread, so one left out fails too.
+      # config's MinAlertLevel fails the check here.
       - |
         set -eu
-        specs='specifications/*/spec.md'
-        missed="$(git ls-files --cached --others --exclude-standard -- \
-          ':(glob)specifications/**/spec.md' ":(exclude,glob)${specs}")"
-        if [ -n "${missed}" ]; then
-          printf 'check:prose does not read these specifications:\n%s\n' "${missed}" >&2
-          exit 1
-        fi
         alerts="$(git ls-files -z --cached --others --exclude-standard -- \
-          README.md ':(glob)**/README.md' ':(glob)docs/**/*.md' ":(glob)${specs}" \
+          README.md ':(glob)**/README.md' ':(glob)docs/**/*.md' \
+          specifications/conformance.md ':(glob)specifications/**/spec.md' \
           ':(exclude,glob)docs/adr/**' ':(exclude,glob)**/CHANGELOG.md' \
           ':(exclude)docs/traceability.md' ':(exclude)docs/terminology.md' \
           | xargs -0 vale --config .config/prose/vale.ini --output=line --no-exit)"

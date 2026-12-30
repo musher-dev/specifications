@@ -491,9 +491,9 @@ describe('checkSources', () => {
     repo = new FixtureRepo()
     repo.writeSpec('core', 'v2', '# Core\n\n## <a id="envelope"></a>2. Document envelope\n')
     repo.writeFile('docs/adr/0038-v2.md', '# ADR 0038\n')
-    repo.writeFile('docs/conformance.md', '# Conformance\n')
+    repo.writeFile('docs/conventions.md', '# Conventions\n')
     const terms = [
-      term({ id: 'core.a', source: ['core v2 §2', 'ADR 0038', 'docs/conformance.md'] }),
+      term({ id: 'core.a', source: ['core v2 §2', 'ADR 0038', 'docs/conventions.md'] }),
       term({ id: 'core.b', source: ['core v2 §9', 'core v3 §1', 'ADR 0099', 'docs/missing.md'] }),
     ]
     expect(checkSources(terms, repo.root)).toEqual([

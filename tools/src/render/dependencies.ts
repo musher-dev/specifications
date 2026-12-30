@@ -35,7 +35,7 @@ import {
  * nothing a dependent reads (docs/adr/0082, docs/adr/0089 §2).
  */
 function directoryHash(repoRoot: string, name: string, major: string): string {
-  const { dir, changelog, readme } = familyPaths(name, major)
+  const { dir, changelog, readme } = familyPaths(name, major, repoRoot)
   const files = listWorkingFiles(repoRoot, dir).filter(
     (file) => file !== changelog && file !== readme,
   )
@@ -58,7 +58,7 @@ export function dependencyOutputs(repoRoot: string = REPO_ROOT): [string, () => 
   const outputs = new Map<string, () => string>()
   const families = discoverFamilies(repoRoot)
   const visit = (family: Family, path: readonly Family[]): void => {
-    const file = familyPaths(family.name, family.major).dependencies
+    const file = familyPaths(family.name, family.major, repoRoot).dependencies
     const cycle = path.indexOf(family)
     if (cycle !== -1) {
       const names = [...path.slice(cycle), family].map((f) => f.name)

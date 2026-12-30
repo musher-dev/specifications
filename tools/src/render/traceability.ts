@@ -79,7 +79,7 @@ function requirementsIn(family: Family): Requirement[] {
     family: family.name,
     section,
     sectionTitle: clauseTitle(titles.get(section) ?? ''),
-    specPath: familyPaths(family.name, family.major).spec,
+    specPath: familyPaths(family.name, family.major, family.repoRoot).spec,
   }))
 }
 
@@ -169,7 +169,7 @@ export function buildMatrix(repoRoot: string = REPO_ROOT): string {
       const links = cases
         .map(
           (c) =>
-            `[\`${c.family}/${c.major}/${c.behaviorId ?? c.path}\`](${c.behaviorId ? repoLink(OUTPUT_DIR, `${familyPaths(c.family, c.major).conformance}/${c.path}`) : conformanceLink(OUTPUT_DIR, c.family, c.major, c.path)})`,
+            `[\`${c.family}/${c.major}/${c.behaviorId ?? c.path}\`](${c.behaviorId ? repoLink(OUTPUT_DIR, `${familyPaths(c.family, c.major, repoRoot).conformance}/${c.path}`) : conformanceLink(OUTPUT_DIR, c.family, c.major, c.path, repoRoot)})`,
         )
         .join('<br>')
       lines.push(

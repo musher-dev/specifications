@@ -3,8 +3,9 @@
  * family applies them.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
+import { dirname } from 'node:path'
 import { UNPINNED } from '../conformance/exemptions.ts'
-import { CORE_FAMILY } from '../lib/layout.ts'
+import { CORE_FAMILY, familyPaths, repoLink, TRACEABILITY_FILE } from '../lib/layout.ts'
 import { FixtureRepo } from '../testing/fixture.ts'
 import { buildMatrix, clauseTitle, exclusionCell } from './traceability.ts'
 
@@ -61,7 +62,8 @@ describe('buildMatrix', () => {
       '## <a id="workload"></a><a id="type"></a>5. The shape\n\n<a id="COMP-TYPE-001"></a>rule\n',
     )
     const matrix = buildMatrix(fx.root)
-    expect(matrix).toContain('[§The shape](../specifications/component/spec.md#workload)')
+    const spec = repoLink(dirname(TRACEABILITY_FILE), familyPaths('component', 'v1', fx.root).spec)
+    expect(matrix).toContain(`[§The shape](${spec}#workload)`)
     expect(matrix).not.toContain('<a id="type">')
   })
 })

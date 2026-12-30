@@ -238,7 +238,7 @@ export function readSpecs(
     .filter((family) => existsSync(family.specPath))
     .map((family) => ({
       key: `${family.name}/${family.major}`,
-      path: familyPaths(family.name, family.major).spec,
+      path: familyPaths(family.name, family.major, repoRoot).spec,
       markdown: readFileSync(family.specPath, 'utf8'),
     }))
 }

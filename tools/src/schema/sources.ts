@@ -49,7 +49,7 @@ export function fsReader(repoRoot: string): ModuleReader {
         return null
       }
     },
-    familyDir: (name, major) => familyPaths(name, major).dir,
+    familyDir: (name, major) => familyPaths(name, major, repoRoot).dir,
   }
 }
 
@@ -74,7 +74,7 @@ export function gitReader(repoRoot: string, ref: string): ModuleReader {
       const dir =
         dirs.get(key) ??
         familyAtRef(repoRoot, ref, name, major)?.dir ??
-        familyPaths(name, major).dir
+        familyPaths(name, major, repoRoot).dir
       dirs.set(key, dir)
       return dir
     },

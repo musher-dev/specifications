@@ -227,18 +227,16 @@ describe('the DNS-label grammar', () => {
     expect(() => buildBundle(family)).toThrow(/unknown core grammar/)
   })
 
-  test('is read from a commit that kept the family in either layout', () => {
+  test('is read from a commit that kept the family in any layout', () => {
     const { fx, family } = grammarSources('v2', 'v2', '<a id="label-grammar"></a>')
-    fx.nestFamilies()
-    fx.commit('feat(component): under v2/')
-    const nested = fx.head()
-    fx.flattenFamilies()
-    fx.commit('refactor(repo): with no v2/')
-    const bundles = [nested, 'HEAD'].map((ref) =>
-      buildBundle(family, { reader: gitReader(fx.root, ref) }),
-    )
+    const bundles = (['major', 'flat', 'families'] as const).map((layout) => {
+      fx.layOut(layout)
+      fx.commit(`refactor(repo): ${layout}`)
+      return buildBundle(family, { reader: gitReader(fx.root, 'HEAD') })
+    })
     expect(bundles[0]).toContain(DNS)
-    expect(bundles[1]).toBe(bundles[0])
+    expect(new Set(bundles).size).toBe(1)
+    expect(familyBundle(family)).toBe(bundles[0] as string)
   })
 
   test('a core edit reaches the memoized bundle', () => {

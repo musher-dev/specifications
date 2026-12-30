@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { discoverKinds, isObject, sourceModules } from '../lib/layout.ts'
+import {
+  discoverKinds,
+  familyPaths,
+  inRepo,
+  isObject,
+  REPO_ROOT,
+  sourceModules,
+} from '../lib/layout.ts'
 
 /** The `$defs` entry of that name in a family's schema source. */
 function definition(name: string, key: string): Record<string, unknown> {
@@ -49,11 +56,8 @@ describe('what a model document takes from the families it applies', () => {
   )
 
   test('its dimensions have the bounds of the embeddings protocol', () => {
-    const protocol = new URL(
-      '../../../specifications/component/protocols/openai-embeddings.json',
-      import.meta.url,
-    )
-    const { members } = JSON.parse(readFileSync(protocol, 'utf8'))
+    const protocol = `${familyPaths('component', 'v2').protocols}/openai-embeddings.json`
+    const { members } = JSON.parse(readFileSync(inRepo(REPO_ROOT, protocol), 'utf8'))
     const dimensions = members.find((member: { name: string }) => member.name === 'dimensions')
     expect(property('model', 'ModelSpec', 'dimensions')).toEqual(dimensions.schema)
   })

@@ -5,6 +5,7 @@ import { isAncestor, logRange, readBlobAtRef, tagExists, treeId } from '../lib/g
 import {
   CORE_FAMILY,
   type Failures,
+  familyDirs,
   familyPaths,
   inRepo,
   RELEASE_PLEASE_MANIFEST_FILE,
@@ -64,7 +65,7 @@ export function selectDependencies(
   const selected: Record<string, string> = {}
   const declared = declarations(repoRoot, path, failures)
   for (const dependency of declared) {
-    const key = familyPaths(dependency.family, dependency.line).manifestKey
+    const key = familyPaths(dependency.family, dependency.line, repoRoot).manifestKey
     const version = releasedManifestVersion(manifest, key, dependency.line)
     if (version === null) {
       failures.addWait(
@@ -188,11 +189,11 @@ export function assertDependencyContent(
     if (family === 'core') continue
     // Pending in this set, at HEAD's own tree: nothing can have changed since.
     if (!tagExists(repoRoot, dependency.tag)) continue
-    // Where the layout keeps the family now, not where its entry says it lived: a
+    // Everywhere a layout keeps the family, not where its entry says it lived: a
     // directory that has moved since takes no more commits, and would look unchanged.
-    const major = `v${dependency.tag.slice(`${family}/v`.length).split('.')[0]}`
-    const { dir, readme } = familyPaths(family, major)
-    const changes = logRange(repoRoot, dependency.tag, ref, dir, [readme])
+    const dirs = familyDirs(family)
+    const readmes = dirs.map((dir) => `${dir}/README.md`)
+    const changes = logRange(repoRoot, dependency.tag, ref, dirs, readmes)
     const releasable = changes.filter(
       (change) => classifyCommit(change.subject, change.body, types) === 'releasable',
     )

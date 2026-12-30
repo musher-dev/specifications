@@ -454,6 +454,11 @@ describe('checkClauseConsistency', () => {
     return loaded
   }
 
+  function specOf(loaded: Context, name: string): string {
+    const { major, repoRoot } = family(loaded, name)
+    return familyPaths(name, major, repoRoot).spec
+  }
+
   function check(
     loaded: Context,
     name: string,
@@ -495,9 +500,10 @@ describe('checkClauseConsistency', () => {
       requirements: ['ALPHA-META-001'],
     })
     expect(messages).toHaveLength(1)
-    expect(messages[0]).toMatch(
-      /ALPHA-META-001 is declared in specifications\/alpha\/spec\.md, which is neither .* nor a normative dependency gamma\/v1 §2 declares/,
+    expect(messages[0]).toContain(
+      `ALPHA-META-001 is declared in ${specOf(loaded, 'alpha')}, which is neither `,
     )
+    expect(messages[0]).toEndWith(' nor a normative dependency gamma/v1 §2 declares')
   })
 
   test('(b) rejects a clause citing a spec that declares none of the requirements', () => {
@@ -565,7 +571,7 @@ describe('checkClauseConsistency', () => {
     })
     expect(messages).toEqual([
       'case: a core case cites core only, but clause cites alpha',
-      'case: a core case cites core only, but ALPHA-META-001 is declared in specifications/alpha/spec.md',
+      `case: a core case cites core only, but ALPHA-META-001 is declared in ${specOf(loaded, 'alpha')}`,
     ])
   })
 })

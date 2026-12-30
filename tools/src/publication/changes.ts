@@ -660,7 +660,7 @@ export function reportFamily(
   const named = namedChanges(family, families, base, repoRoot, specAt(repoRoot, base, at.dir))
 
   // Same sources, different bytes: the bundler changed what it emits. Nothing a
-  // reviewer reads under `schemas/src` shows it, and every consumer downloads it.
+  // reviewer reads in the schema's source shows it, and every consumer downloads it.
   const toolingOnly = before !== after && !sourcesChanged(repoRoot, base, family)
 
   const all = [...fieldChanges, ...named.codes, ...named.requirements]
@@ -671,8 +671,8 @@ export function reportFamily(
     lines.push(
       '#### Bundle bytes',
       '',
-      '- **Tooling-only change.** No module under `schemas/src` changed, but the bundle built ' +
-        'from them did: the bundler now emits different bytes for the same sources. ' +
+      '- **Tooling-only change.** No authored schema changed, but the bundle built ' +
+        'from it did: the bundler now emits different bytes for the same sources. ' +
         'Run with `--diff` to see them.',
       '',
     )
