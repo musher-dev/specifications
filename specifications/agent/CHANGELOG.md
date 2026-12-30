@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.1](https://github.com/musher-dev/specifications/compare/agent/v2.7.0...agent/v2.7.1) (2026-12-30)
+
+
+### Specification prose
+
+* **docs:** teach the concepts behind the specifications ([#460](https://github.com/musher-dev/specifications/issues/460)) ([0651eea](https://github.com/musher-dev/specifications/commit/0651eea132d3d3bbbd21ea91cdaa80e8c62a74d7))
+
 ## [2.7.0](https://github.com/musher-dev/specifications/compare/agent/v2.6.0...agent/v2.7.0) (2026-12-30)
 
 
