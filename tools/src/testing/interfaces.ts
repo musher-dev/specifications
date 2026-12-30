@@ -1,0 +1,81 @@
+/**
+ * Releases that publish interface schemas (docs/adr/0043): core's from 2.1.0,
+ * and agent's from its first.
+ */
+import {
+  CORE_FAMILY,
+  canonicalJson,
+  familyPaths,
+  interfaceUrl,
+  METASCHEMA,
+  OUTPUTS_DECLARATION_FILE,
+} from '../lib/layout.ts'
+import type { Pipeline } from './pipeline.ts'
+
+const CORE = familyPaths(CORE_FAMILY, 'v2')
+const AGENT = familyPaths('agent', 'v2')
+
+/** An interface schema as its family writes it, under the `$id` its path gives it. */
+export function interfaceSchema(family: string, file: string, title: string): string {
+  return canonicalJson({
+    $schema: METASCHEMA,
+    $id: interfaceUrl(family, 'v2', file),
+    title,
+    description: `What ${title} holds.`,
+    type: 'object',
+    additionalProperties: false,
+  })
+}
+
+/** Declare what core's and agent's archives deliver, which `release:stage` records. */
+export function declareInterfaces(p: Pipeline): void {
+  const declared = [
+    ['core-interfaces', `${CORE.interfaces}/`, 'core-release'],
+    ['agent-schema', `${AGENT.src}/`, 'agent-release'],
+    ['agent-interfaces', `${AGENT.interfaces}/`, 'agent-release'],
+  ]
+  p.fx.writeFile(
+    OUTPUTS_DECLARATION_FILE,
+    [
+      'schema_version = 2',
+      ...declared.flatMap(([id, definition, output]) => [
+        '',
+        '[[interfaces]]',
+        `id = "${id}"`,
+        'format = "json-schema"',
+        `definitions = ["${definition}"]`,
+        `delivered_by = "${output}"`,
+        'compatibility = "gated"',
+      ]),
+      '',
+    ].join('\n'),
+  )
+}
+
+/** Files under a family's `interfaces/`, by path, with the title each schema takes. */
+export type Interfaces = { readonly [file: string]: string }
+
+function write(p: Pipeline, family: string, interfaces: Interfaces): void {
+  const paths = familyPaths(family, 'v2')
+  p.fx.remove(paths.interfaces)
+  p.fx.writeFile(`${paths.registry}/requirements.json`, canonicalJson({ family }))
+  for (const [file, title] of Object.entries(interfaces))
+    p.fx.writeFile(`${paths.interfaces}/${file}`, interfaceSchema(family, file, title))
+}
+
+/** Release core v2 with these interface schemas, and publish it. */
+export function releaseCoreWith(p: Pipeline, version: string, interfaces: Interfaces): string {
+  p.fx.writeCoreSkeleton('v2')
+  write(p, CORE_FAMILY, interfaces)
+  p.fx.setManifestVersion(CORE.manifestKey, version)
+  p.fx.commit(`feat(core): core ${version}`)
+  p.recordAndTag(`${CORE_FAMILY}/v${version}`)
+  return p.publish(`${CORE_FAMILY}/v${version}`)
+}
+
+/** Release agent v2 with these interface schemas, and publish it. Core must be released. */
+export function releaseAgentWith(p: Pipeline, version: string, interfaces: Interfaces): string {
+  p.fx.writeSpec('agent', 'v2', p.fx.kindSpec('agent', undefined, 'v2'))
+  write(p, 'agent', interfaces)
+  return p.releaseKind('agent', 'v2', version, p.fx.bundleDoc('agent', 'v2'))
+}

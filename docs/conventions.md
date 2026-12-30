@@ -20,6 +20,7 @@ from, and a field naming another key in the same document is a bare noun.
 | Bundle | `<family>.schema.json`, never a bare `schema.json` | `blueprint.schema.json` |
 | Major version | `v<MAJOR>` in `specVersion`, `$id`s, URLs and archive roots, never in a source path. The title of `spec.md` declares it: "…, version `<MAJOR>`". | `v2` |
 | Source `$id` | `https://specifications.musher.dev/<family>/v<MAJOR>/<concept>`: extensionless, no trailing slash. Source modules are never served, so this is an identity, not a fetch URL. | `…/component/v2/component` |
+| Interface schema `$id` | The source `$id` rule, with the file's path under `interfaces/` as `<concept>`. The site serves the released file there, so this one is a fetch URL. | `…/core/v2/registry/terms` |
 | Bundle `$id` | The real publication URL, set by the bundler at build time. Do not write it by hand. | `…/component/v2/component.schema.json` |
 | `$defs` keys | UpperCamelCase, naming the concept. No `Seed` prefix, no `Request` suffix: those describe a platform pipeline, not a document contract. | `ComponentWorkload` |
 | `title` | Module root only. Below the root, the key already names the field; use `description` to say what it means. | `Musher Component Document` |

@@ -13,6 +13,10 @@
  * so editors move to a new major only once it is tagged. A family with no
  * release yet points at its newest authored major.
  *
+ * An interface schema is listed too, so a person or a tool can find it, with no
+ * `fileMatch`: the catalog format makes that optional, and an editor binds only
+ * by one. Nobody authors a file one describes, so nothing may bind to it.
+ *
  * `bundle.ts` imports this module, so it reads the ledger with `node:`
  * builtins rather than through `ledger.ts`.
  */
@@ -96,7 +100,45 @@ function releasedMajors(repoRoot: string): Map<string, Set<number>> {
   return out
 }
 
-export function buildCatalog(repoRoot: string = REPO_ROOT): Json {
+/** An interface schema the site serves at its `$id`, in the major that released it. */
+export interface CatalogInterface {
+  readonly family: string
+  readonly major: string
+  readonly schema: {
+    readonly file: string
+    readonly id: string
+    readonly title: string
+    readonly description: string
+  }
+}
+
+/** One entry for each interface schema, at its newest major, naming every major it has. */
+function interfaceEntries(interfaces: readonly CatalogInterface[]): Json[] {
+  const majorsOf = new Map<string, CatalogInterface[]>()
+  for (const served of interfaces) {
+    const key = `${served.family}/${served.schema.file}`
+    majorsOf.set(key, [...(majorsOf.get(key) ?? []), served])
+  }
+  return [...majorsOf.values()].map((served) => {
+    const majors = served.sort((a, b) => Number(a.major.slice(1)) - Number(b.major.slice(1)))
+    const { schema } = majors.at(-1) as CatalogInterface
+    return {
+      name: schema.title,
+      description: schema.description,
+      url: schema.id,
+      versions: Object.fromEntries(majors.map((of) => [of.major, of.schema.id])),
+    }
+  })
+}
+
+/**
+ * The catalog. `interfaces` are the interface schemas served beside it, which
+ * only the site knows: `dist/`'s copy, built without reading a release, has none.
+ */
+export function buildCatalog(
+  repoRoot: string = REPO_ROOT,
+  interfaces: readonly CatalogInterface[] = [],
+): Json {
   const schemas: Json[] = []
   const released = releasedMajors(repoRoot)
   const authored = new Map<string, Set<number>>()
@@ -136,6 +178,6 @@ export function buildCatalog(repoRoot: string = REPO_ROOT): Json {
   return {
     $schema: 'https://json.schemastore.org/schema-catalog.json',
     version: 1,
-    schemas,
+    schemas: [...schemas, ...interfaceEntries(interfaces)],
   }
 }

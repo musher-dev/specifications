@@ -8,6 +8,9 @@
  * pinned bundle restamped with the alias `$id`; for an unreleased major, with
  * the bundle built from the working tree the deploy was built from.
  *
+ * Every interface schema a release published must answer too, at the exact
+ * release and at its `$id`, with the bytes the ledger's tree holds.
+ *
  * A fresh deploy can take a moment to reach the edge, so each URL is retried
  * before it counts as a failure.
  *
@@ -16,8 +19,10 @@
  *
  * NON-NORMATIVE, like everything under tools/.
  */
+import { basename } from 'node:path'
 import { discoverKinds, REPO_ROOT, SCHEMA_ORIGIN } from '../lib/layout.ts'
 import { type FetchLike, REQUEST_TIMEOUT_MS } from '../publication/github.ts'
+import { type InterfaceSchema, releasedInterfaces } from '../publication/interfaces.ts'
 import { readLedger, taggedEntries } from '../publication/ledger.ts'
 import { aliasUrl, assetNames, pinnedUrl, sha256, stampId } from '../publication/releases.ts'
 import { familyBundle } from '../schema/bundle.ts'
@@ -87,8 +92,9 @@ export async function verifyLive(repoRoot: string, options: LiveOptions = {}): P
     return null
   }
 
+  const tagged = taggedEntries(repoRoot, readLedger(repoRoot))
   const newest = new Map<string, { family: string; major: string; pinned: Buffer }>()
-  for (const { release, entry } of taggedEntries(repoRoot, readLedger(repoRoot))) {
+  for (const { release, entry } of tagged) {
     if (entry.bundleSha256 === null) continue
     const url = onOrigin(origin, pinnedUrl(release))
     const pinned = await check({ url, sha256: entry.bundleSha256, source: `ledger ${release.tag}` })
@@ -109,11 +115,27 @@ export async function verifyLive(repoRoot: string, options: LiveOptions = {}): P
     })
   }
 
-  const released = new Set(
-    taggedEntries(repoRoot, readLedger(repoRoot)).map(
-      ({ release }) => `${release.family}/${release.major}`,
-    ),
-  )
+  /** Each published `$id`, and the newest release of it: the entries are oldest first. */
+  const published = new Map<string, { tag: string; schema: InterfaceSchema }>()
+  for (const recorded of tagged) {
+    const { tag } = recorded.release
+    for (const schema of releasedInterfaces(repoRoot, recorded)) {
+      const url = onOrigin(origin, schema.url)
+      await check({ url, sha256: schema.sha256, source: `the tree of ${tag}` })
+      const sidecar = `${schema.sha256}  ${basename(new URL(schema.url).pathname)}\n`
+      await check({ url: `${url}.sha256`, sha256: sha256(sidecar), source: 'sha256sum sidecar' })
+      published.set(schema.id, { tag, schema })
+    }
+  }
+  for (const [id, { tag, schema }] of published) {
+    await check({
+      url: onOrigin(origin, id),
+      sha256: schema.sha256,
+      source: `the $id of an interface schema, newest in ${tag}`,
+    })
+  }
+
+  const released = new Set(tagged.map(({ release }) => `${release.family}/${release.major}`))
   for (const family of discoverKinds(repoRoot)) {
     if (!family.hasSchema || released.has(`${family.name}/${family.major}`)) continue
     const bundle = familyBundle(family)

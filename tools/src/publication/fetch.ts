@@ -1,5 +1,5 @@
 /**
- * Verify every tagged release against GitHub, and cache the verified bundles:
+ * Verify every tagged release against GitHub, and cache the verified schemas:
  * `task site:fetch`, and `task check:published:online` with `--verify-only`
  * (docs/adr/0023 §4).
  *
@@ -10,13 +10,15 @@
  *     `<family>.schema.json` and `<family>-v<X.Y.Z>.tar.gz`, for core only the
  *     archive;
  *   - a kind family's bundle digest is `sha256:<bundleSha256>`, and the bytes
- *     downloaded hash to it too.
+ *     downloaded hash to it too;
+ *   - where the release published interface schemas, the archive downloaded
+ *     hashes to its digest and holds them as the ledger's tree does.
  *
- * Verified bundles are written to `.cache/releases/<tag>/<family>.schema.json`.
- * `site.ts` serves pinned paths from there and nowhere else. A cached bundle
- * that still hashes to the ledger skips its download, but the release list is
- * still read, so a cache hit is served only while its release is published and
- * immutable.
+ * Verified bundles are written to `.cache/releases/<tag>/<family>.schema.json`,
+ * and interface schemas under `.cache/releases/<tag>/interfaces/`. `site.ts`
+ * serves pinned paths from there and nowhere else. A release whose cached files
+ * still match the ledger skips its download, but the release list is still read,
+ * so a cache hit is served only while its release is published and immutable.
  *
  * The draft window: the push that tags a release runs CI before release.yml has
  * published it. With `ALLOW_PENDING_RELEASES=1`, a tagged entry whose release
@@ -39,8 +41,10 @@ import {
   LEDGER_FILE,
   RELEASE_CACHE_DIR,
   REPO_ROOT,
+  releaseDirPaths,
 } from '../lib/layout.ts'
 import { GitHubReleaseSource, type PublishedRelease, type ReleaseSource } from './github.ts'
+import { archivedInterfaces, type InterfaceSchema, releasedInterfaces } from './interfaces.ts'
 import { readLedger, taggedEntries } from './ledger.ts'
 import { assetNames, discoverReleases, parseReleaseTag, sha256 } from './releases.ts'
 
@@ -111,6 +115,23 @@ export function readCachedBundle(
   return sha256(bytes) === bundleSha256 ? bytes : null
 }
 
+/** Where a release's verified interface schema is cached. */
+export function cachedInterfacePath(cacheDir: string, tag: string, file: string): string {
+  return join(releaseDirPaths(join(cacheDir, ...tag.split('/'))).interfaces, ...file.split('/'))
+}
+
+/** A release's cached interface schema, or null unless it is still the one published. */
+export function readCachedInterface(
+  cacheDir: string,
+  tag: string,
+  schema: Pick<InterfaceSchema, 'file' | 'sha256'>,
+): Buffer | null {
+  const path = cachedInterfacePath(cacheDir, tag, schema.file)
+  if (!existsSync(path)) return null
+  const bytes = readFileSync(path)
+  return sha256(bytes) === schema.sha256 ? bytes : null
+}
+
 export async function fetchReleases(
   repoRoot: string,
   source: ReleaseSource,
@@ -158,15 +179,23 @@ export async function fetchReleases(
     )
   }
 
-  for (const { release, entry } of taggedEntries(repoRoot, ledger)) {
+  for (const recorded of taggedEntries(repoRoot, ledger)) {
+    const { release, entry } = recorded
     const { tag } = release
     const names = assetNames(release)
+    const interfaces = releasedInterfaces(repoRoot, recorded)
+    const { bundleSha256 } = entry
+    const needsBundle =
+      bundleSha256 !== null &&
+      (options.verifyOnly === true || readCachedBundle(cacheDir, tag, bundleSha256) === null)
+    const needsArchive =
+      interfaces.length > 0 &&
+      (options.verifyOnly === true ||
+        interfaces.some((schema) => readCachedInterface(cacheDir, tag, schema) === null))
 
-    if (
-      options.verifyOnly !== true &&
-      entry.bundleSha256 !== null &&
-      readCachedBundle(cacheDir, tag, entry.bundleSha256) !== null
-    ) {
+    // A release that publishes no schema leaves nothing to cache, so it is asked about each time.
+    const publishesSchemas = bundleSha256 !== null || interfaces.length > 0
+    if (publishesSchemas && !needsBundle && !needsArchive) {
       // The bytes are verified; whether the release is still published and
       // immutable is not something a cache can remember.
       const listing = listedByTag.get(tag)
@@ -202,13 +231,13 @@ export async function fetchReleases(
     }
 
     let bundle = null as (typeof published.assets)[number] | null
-    if (entry.bundleSha256 !== null) {
+    if (bundleSha256 !== null) {
       bundle = published.assets.find((asset) => asset.name === names.bundle) ?? null
       if (bundle === null) problems.push(`has no ${names.bundle} asset`)
-      else if (bundle.digest !== `sha256:${entry.bundleSha256}`) {
+      else if (bundle.digest !== `sha256:${bundleSha256}`) {
         problems.push(
           `records digest ${bundle.digest ?? '<none>'} for ${names.bundle}, but ${LEDGER_FILE} ` +
-            `records sha256:${entry.bundleSha256}`,
+            `records sha256:${bundleSha256}`,
         )
       }
     }
@@ -217,13 +246,13 @@ export async function fetchReleases(
       continue
     }
 
-    if (bundle !== null && entry.bundleSha256 !== null) {
+    if (bundle !== null && needsBundle) {
       const bytes = await source.download(bundle)
       const actual = sha256(bytes)
-      if (actual !== entry.bundleSha256) {
+      if (actual !== bundleSha256) {
         failures.push(
           `${tag}: ${names.bundle} downloaded with sha256 ${actual}, but its digest and ` +
-            `${LEDGER_FILE} say ${entry.bundleSha256}`,
+            `${LEDGER_FILE} say ${bundleSha256}`,
         )
         continue
       }
@@ -231,6 +260,31 @@ export async function fetchReleases(
         const path = cachedBundlePath(cacheDir, tag)
         mkdirSync(dirname(path), { recursive: true })
         writeFileSync(path, bytes)
+      }
+    }
+
+    if (archive !== undefined && needsArchive) {
+      const bytes = await source.download(archive)
+      const actual = `sha256:${sha256(bytes)}`
+      if (actual !== archive.digest) {
+        failures.push(
+          `${tag}: ${names.archive} downloaded with ${actual}, but its digest is ${archive.digest}`,
+        )
+        continue
+      }
+      let members: Map<string, Buffer>
+      try {
+        members = archivedInterfaces(bytes, release, interfaces)
+      } catch (error) {
+        failures.push(`${tag}: ${(error as Error).message}`)
+        continue
+      }
+      if (options.verifyOnly !== true) {
+        for (const [file, contents] of members) {
+          const path = cachedInterfacePath(cacheDir, tag, file)
+          mkdirSync(dirname(path), { recursive: true })
+          writeFileSync(path, contents)
+        }
       }
     }
     verified.push(tag)
@@ -284,7 +338,7 @@ async function main(): Promise<void> {
   console.log(
     total === 0
       ? 'No tagged release to verify.'
-      : `${total} release(s) verified${verifyOnly ? '' : `; bundles cached in ${RELEASE_CACHE_DIR}`}.`,
+      : `${total} release(s) verified${verifyOnly ? '' : `; schemas cached in ${RELEASE_CACHE_DIR}`}.`,
   )
 }
 

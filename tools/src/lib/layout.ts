@@ -651,6 +651,15 @@ export function bundleUrl(name: string, segment: string): string {
   return `${SCHEMA_ORIGIN}/${name}/${segment}/${name}.schema.json`
 }
 
+/**
+ * Where an interface schema is served. `file` is its path below `interfaces/`,
+ * and `segment` is as for `bundleUrl`. At the major this is the schema's `$id`,
+ * which has no extension, unlike a bundle's (docs/conventions.md).
+ */
+export function interfaceUrl(name: string, segment: string, file: string): string {
+  return `${SCHEMA_ORIGIN}/${name}/${segment}/${file.replace(/\.schema\.json$/, '')}`
+}
+
 export interface Family {
   /** Absolute path of the repository this family version was discovered in. */
   readonly repoRoot: string
@@ -790,7 +799,7 @@ export function sourceModules(family: Family): string[] {
 }
 
 /** Every file under `dir`, recursively, absolute and in name order; empty when it is absent. */
-function filesUnder(dir: string): string[] {
+export function filesUnder(dir: string): string[] {
   let entries: string[]
   try {
     entries = readdirSync(dir).sort()

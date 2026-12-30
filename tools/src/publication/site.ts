@@ -6,6 +6,10 @@
  *   /<family>/v2/<family>.schema.json        moving alias within the major
  *   /<family>/v2.0.0/<family>.schema.json    immutable, published once
  *
+ * and the same two for each of its interface schemas, core's included, under the
+ * name its `$id` gives it: `/agent/v2/agent-context` and
+ * `/agent/v2.5.0/agent-context`. The registries are not served (docs/adr/0043 §9).
+ *
  * **Pinned paths are served from verified immutable release assets, never
  * from the working tree and never rebuilt.** Releases are enumerated from
  * `published.json`, and each pinned bundle is read only from what
@@ -13,7 +17,9 @@
  * `bundleSha256` (docs/adr/0023 §7). A pinned URL neither moves when `main`
  * moves nor disappears when a newer version ships. A released major's alias is
  * its newest pinned bundle with `$id` restamped; the working tree feeds the
- * alias only until the major has its first release.
+ * alias only until the major has its first release. An interface schema is served
+ * as released at both, since its `$id` already names the alias, and is served
+ * only once released.
  *
  * The origin is Cloudflare Pages, so the cache contract is stated here rather
  * than in an edge rule this repository cannot see. `_headers` is generated from
@@ -38,6 +44,7 @@ import {
   familyPaths,
   hasPart,
   inRepo,
+  interfaceUrl,
   isExampleFile,
   type Json,
   RELEASE_CACHE_DIR,
@@ -55,7 +62,13 @@ import { type ProseContext, readOutline, renderProse } from '../render/prose.ts'
 import { buildReference, renderReference } from '../render/reference.ts'
 import { familyBundle } from '../schema/bundle.ts'
 import { buildCatalog } from './catalog.ts'
-import { allowPendingFromEnv, readCachedBundle, readPendingReleases } from './fetch.ts'
+import {
+  allowPendingFromEnv,
+  readCachedBundle,
+  readCachedInterface,
+  readPendingReleases,
+} from './fetch.ts'
+import { type InterfaceSchema, releasedInterfaces } from './interfaces.ts'
 import {
   LEDGER_FILE,
   type RecordedRelease,
@@ -83,6 +96,8 @@ export interface SiteOptions {
 export interface SiteResult {
   readonly pinned: number
   readonly aliases: number
+  /** Interface schemas served at their `$id`. */
+  readonly interfaces: number
   readonly pages: number
   readonly reference: number
   readonly rules: number
@@ -116,6 +131,9 @@ const IMMUTABLE = 'Cache-Control: public, max-age=31536000, immutable'
 /** An alias moves on release, and an inventory grows. Revalidate quickly. */
 const REVALIDATE = 'Cache-Control: public, max-age=300, must-revalidate'
 
+/** What json-schema.org serves for the same kind of document. */
+const SCHEMA_TYPE = 'Content-Type: application/schema+json; charset=utf-8'
+
 /**
  * Rules keyed on a path *shape* rather than on one published path.
  *
@@ -134,11 +152,7 @@ const SHAPE_RULES: readonly HeaderRule[] = [
     source: '/*',
     headers: ['Access-Control-Allow-Origin: *', 'X-Content-Type-Options: nosniff'],
   },
-  {
-    // What json-schema.org serves for the same kind of document.
-    source: '/*.schema.json',
-    headers: ['Content-Type: application/schema+json; charset=utf-8'],
-  },
+  { source: '/*.schema.json', headers: [SCHEMA_TYPE] },
   {
     // Otherwise served as a download rather than shown.
     source: '/*.sha256',
@@ -210,10 +224,20 @@ interface ProseLine {
   readonly dir: string
 }
 
-/** A schema-less family's release: a tag and nothing served under it but prose. */
+/** A schema-less family's release: a tag, its prose, and any interface schemas. */
 interface ProseRelease {
   readonly version: string
   readonly tag: string
+}
+
+/** An interface schema at its `$id`, and the newest release that published it. */
+interface InterfaceAlias {
+  readonly family: string
+  readonly major: string
+  readonly tag: string
+  readonly schema: InterfaceSchema
+  /** The verified bytes the address serves. */
+  readonly bytes: Buffer
 }
 
 /** A major-version alias, and the ref whose prose it currently corresponds to. */
@@ -372,12 +396,19 @@ export function assembleSite(options: SiteOptions): SiteResult {
   const references: ReferenceTarget[] = []
   let pinned = 0
 
-  // A schema-less family (core) publishes prose only: no pinned path, no alias,
-  // no inventory, and therefore no `_headers` rule. Its releases are tracked
-  // apart from the schema families' so none of that can reach it by accident.
+  // A schema-less family (core) publishes no document schema: no bundle at a
+  // pinned path and no alias of one. Its releases are tracked apart from the
+  // schema families' so neither can reach it by accident.
   const newestProseByMajor = new Map<string, RecordedRelease>()
   const proseReleasesByFamily = new Map<string, ProseRelease[]>()
   const proseLines: ProseLine[] = []
+
+  const unverified = (tag: string): Error =>
+    new Error(
+      `${tag}: no verified release asset in ${relativeToRepo(cacheDir)}. Run ` +
+        '`task site:fetch`. A pinned path is served only from bytes verified against its ' +
+        `immutable GitHub release and ${LEDGER_FILE}.`,
+    )
 
   /**
    * `spec.md` as it stood at a ref. On `main`, null where the working tree
@@ -461,13 +492,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
     }
 
     const pinnedBytes = readCachedBundle(cacheDir, release.tag, entry.bundleSha256)
-    if (pinnedBytes === null) {
-      throw new Error(
-        `${release.tag}: no verified release asset in ${relativeToRepo(cacheDir)}. Run ` +
-          '`task site:fetch`. A pinned path is served only from bytes verified against its ' +
-          `immutable GitHub release and ${LEDGER_FILE}.`,
-      )
-    }
+    if (pinnedBytes === null) throw unverified(release.tag)
     const fileName = `${release.family}.schema.json`
     const dir = `${release.family}/v${release.version}`
 
@@ -507,6 +532,43 @@ export function assembleSite(options: SiteOptions): SiteResult {
         sha256: entry.bundleSha256,
       },
     ])
+  }
+
+  // ---------------------------------------------------------------------------
+  // Interface schemas, each from its own family's archive. An `$id` serves the
+  // newest release that published it, so it resolves for as long as any does.
+  // ---------------------------------------------------------------------------
+  const interfacesByTag = new Map<string, readonly InterfaceSchema[]>()
+  const interfaceAliases = new Map<string, InterfaceAlias>()
+  /** Content-Type rules: an address with no extension has no type of its own. */
+  const typeRules = new Map<string, HeaderRule>()
+
+  for (const recorded of releases) {
+    const { tag, family, major, version } = recorded.release
+    const schemas = releasedInterfaces(repoRoot, recorded)
+    if (schemas.length === 0) continue
+    interfacesByTag.set(tag, schemas)
+    pinnedSources.add(`/${family}/${major}.*`)
+    for (const schema of schemas) {
+      const bytes = readCachedInterface(cacheDir, tag, schema)
+      if (bytes === null) throw unverified(tag)
+      const path = servedPath(schema.url)
+      emit(path, bytes)
+      emit(`${path}.sha256`, checksumFile(sha256(bytes), basename(path)))
+      interfaceAliases.set(schema.id, { family, major, tag, schema, bytes })
+    }
+    console.log(`  ✓ /${family}/v${version}/ (${schemas.length} interface schema(s), immutable)`)
+  }
+
+  for (const [id, { family, major, tag, schema, bytes }] of interfaceAliases) {
+    const path = servedPath(id)
+    emit(path, bytes)
+    cacheRules.push({ source: `/${path}`, headers: [REVALIDATE] })
+    // One rule for the `$id` and for every exact release of it. It stops at the
+    // name, so a checksum beside it keeps the type of a checksum.
+    const source = `/${servedPath(interfaceUrl(family, `${major}*`, schema.file))}`
+    typeRules.set(source, { source, headers: [SCHEMA_TYPE] })
+    console.log(`  ✓ /${path} (interface schema → ${tag})`)
   }
 
   // ---------------------------------------------------------------------------
@@ -613,16 +675,27 @@ export function assembleSite(options: SiteOptions): SiteResult {
   // ---------------------------------------------------------------------------
   // Inventories.
   // ---------------------------------------------------------------------------
-  for (const [family, versions] of versionsByFamily) {
-    const latest = versions[versions.length - 1] as PublishedVersion
+  const inventoried = new Set<string>()
+  for (const [family, versions] of [...versionsByFamily, ...proseReleasesByFamily]) {
+    // Core has something to inventory only once a release carries an interface schema.
+    if (!versionsByFamily.has(family) && !versions.some(({ tag }) => interfacesByTag.has(tag)))
+      continue
     emit(
       `${family}/versions.json`,
       canonicalJson({
         family,
-        latest: latest.version,
-        versions: versions.map((v) => ({ ...v })) as unknown as Json,
+        latest: versions.at(-1)?.version ?? null,
+        versions: versions.map((version) => {
+          const interfaces = interfacesByTag.get(version.tag)
+          if (interfaces === undefined) return { ...version }
+          return {
+            ...version,
+            interfaces: interfaces.map(({ id, url, sha256 }) => ({ id, url, sha256 })),
+          }
+        }),
       }),
     )
+    inventoried.add(family)
     cacheRules.push({ source: `/${family}/versions.json`, headers: [REVALIDATE] })
     console.log(`  ✓ /${family}/versions.json (${versions.length} version(s))`)
   }
@@ -632,9 +705,11 @@ export function assembleSite(options: SiteOptions): SiteResult {
   emit(LEDGER_FILE, serializeLedger(ledger))
   cacheRules.push({ source: `/${LEDGER_FILE}`, headers: [REVALIDATE] })
 
-  // Deliberately tag-independent: the catalog names each family's alias URL,
-  // which is the same on a checkout that carries no tags at all.
-  emit(CATALOG_NAME, canonicalJson(buildCatalog(repoRoot)))
+  // Each family's entry is deliberately tag-independent: it names the alias URL,
+  // which is the same on a checkout that carries no tags at all. An interface
+  // schema is listed because this build serves it.
+  const servedInterfaces = [...interfaceAliases.values()]
+  emit(CATALOG_NAME, canonicalJson(buildCatalog(repoRoot, servedInterfaces)))
   cacheRules.push({ source: `/${CATALOG_NAME}`, headers: [REVALIDATE] })
   console.log(`  ✓ /${CATALOG_NAME}`)
 
@@ -658,10 +733,19 @@ export function assembleSite(options: SiteOptions): SiteResult {
 
   emit(
     'index.html',
-    renderIndex(families, aliases, versionsByFamily, proseLines, proseReleasesByFamily, references),
+    renderIndex(
+      families,
+      aliases,
+      versionsByFamily,
+      proseLines,
+      proseReleasesByFamily,
+      references,
+      inventoried,
+    ),
   )
   pages += 1
   for (const family of families) {
+    const interfaces = servedInterfaces.filter((served) => served.family === family)
     if (proseFamilies.has(family)) {
       emit(
         `${family}/index.html`,
@@ -669,6 +753,8 @@ export function assembleSite(options: SiteOptions): SiteResult {
           family,
           proseLines.filter((line) => line.family === family),
           proseReleasesByFamily.get(family) ?? [],
+          interfaces,
+          inventoried.has(family),
         ),
       )
       pages += 1
@@ -681,6 +767,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
         aliases.filter((a) => a.family === family),
         versionsByFamily.get(family) ?? [],
         references,
+        interfaces,
       ),
     )
     pages += 1
@@ -811,7 +898,12 @@ export function assembleSite(options: SiteOptions): SiteResult {
   // The cache contract.
   // ---------------------------------------------------------------------------
   for (const source of pinnedSources) cacheRules.push({ source, headers: [IMMUTABLE] })
-  const rules = [...SHAPE_RULES, ...cacheRules.sort((a, b) => a.source.localeCompare(b.source))]
+  const bySource = (a: HeaderRule, b: HeaderRule) => a.source.localeCompare(b.source)
+  const rules = [
+    ...SHAPE_RULES,
+    ...[...typeRules.values()].sort(bySource),
+    ...cacheRules.sort(bySource),
+  ]
   assertNoOverlap(rules, served)
   write(join(siteDir, HEADERS_FILE), renderHeaders(rules))
   console.log(`  ✓ /${HEADERS_FILE} (${rules.length} rule(s))`)
@@ -823,6 +915,7 @@ export function assembleSite(options: SiteOptions): SiteResult {
   return {
     pinned,
     aliases: aliases.length,
+    interfaces: interfaceAliases.size,
     pages,
     reference: rendered.length,
     rules: rules.length,
@@ -990,6 +1083,11 @@ const SITE_SUMMARY =
   'The Musher document specifications and their JSON Schema 2020-12 bundles, with a ' +
   'field-by-field reference and validated examples for each document family.'
 
+/** The path a published URL is served at, as `emit` takes it: no leading slash. */
+function servedPath(url: string): string {
+  return new URL(url).pathname.slice(1)
+}
+
 /** A served HTML path in the form a reader requests it: `/x/index.html` is `/x/`. */
 function pageUrlPath(served: string): string {
   return served.endsWith('/index.html') ? served.slice(0, -'index.html'.length) : served
@@ -1101,13 +1199,15 @@ function renderIndex(
   proseLines: readonly ProseLine[],
   proseReleasesByFamily: ReadonlyMap<string, readonly ProseRelease[]>,
   references: readonly ReferenceTarget[],
+  /** The families with a `versions.json`. */
+  inventoried: ReadonlySet<string>,
 ): string {
   const muted = '<span class="muted">—</span>'
   const rows = families.map((family) => {
     const lines = proseLines.filter((line) => line.family === family)
     const proseReleases = proseReleasesByFamily.get(family)
     if (lines.length > 0 || proseReleases !== undefined) {
-      // A schema-less family: no alias, no versions.json, prose only.
+      // A schema-less family: no alias of a document schema.
       const line = newestMajor(lines)
       const latest = proseReleases?.[proseReleases.length - 1]
       return [
@@ -1115,7 +1215,7 @@ function renderIndex(
         `<td>${link(`/${family}/`, family)}</td>`,
         `<td>${muted}</td>`,
         `<td>${latest === undefined ? '<span class="muted">unreleased</span>' : escapeHtml(latest.version)}</td>`,
-        `<td>${muted}</td>`,
+        `<td>${inventoried.has(family) ? link(`/${family}/versions.json`, 'versions.json') : muted}</td>`,
         `<td>${line === undefined ? muted : link(proseUrl(line.dir, line.ref), 'spec.md')}</td>`,
         `<td>${line === undefined ? muted : link(`/${RESERVED_PATH}/${family}/${line.major}/spec/`, 'specification')}</td>`,
         '</tr>',
@@ -1189,11 +1289,41 @@ function renderIndex(
   )
 }
 
+/**
+ * The interface schemas a family serves, each at its `$id`. Exact releases are
+ * left to `versions.json`: a table of every one of them would bury these.
+ */
+function renderInterfaces(family: string, interfaces: readonly InterfaceAlias[]): string[] {
+  const newest = interfaces.at(-1)
+  if (newest === undefined) return []
+  const exact = `/${servedPath(newest.schema.url)}`
+  return [
+    '<h2>Interface schemas</h2>',
+    '<p>Schemas of what this specification defines that is not a document someone writes.',
+    'Each URL is the schema’s <code>$id</code>.</p>',
+    '<table>',
+    '<thead><tr><th>Schema</th><th>URL</th><th>Serving</th></tr></thead>',
+    `<tbody>${interfaces
+      .map(({ schema, tag }) => {
+        const path = `/${servedPath(schema.id)}`
+        return (
+          `<tr><td>${escapeHtml(schema.title)}</td><td><code>${link(path, path)}</code></td>` +
+          `<td><code>${escapeHtml(tag)}</code></td></tr>`
+        )
+      })
+      .join('')}</tbody>`,
+    '</table>',
+    `<p class="muted">Each exact release serves its own, such as <code>${link(exact, exact)}</code>.`,
+    `${link(`/${family}/versions.json`, 'versions.json')} lists them all with their SHA-256.</p>`,
+  ]
+}
+
 function renderFamilyIndex(
   family: string,
   aliases: readonly Alias[],
   versions: readonly PublishedVersion[],
   references: readonly ReferenceTarget[],
+  interfaces: readonly InterfaceAlias[],
 ): string {
   const aliasRows = aliases.map((alias) =>
     [
@@ -1273,6 +1403,7 @@ function renderFamilyIndex(
       `<p>${link(`${REPO_URL}/blob/main/docs/using-schemas.md`, 'Set up your editor')}</p>`,
       '<h2>Current schema URLs</h2>',
       ...alias,
+      ...renderInterfaces(family, interfaces),
       '<h2>Versions and downloads</h2>',
       ...published,
       `<footer>${[
@@ -1296,15 +1427,16 @@ function newestMajor<T extends { readonly major: string }>(items: readonly T[]):
 /**
  * The family index for a family that ships no schema.
  *
- * It mirrors `renderFamilyIndex` without the parts that describe schema URLs:
- * no alias, no exact-version paths, no checksums, no `versions.json`. What a
- * release of such a family publishes is its prose at the tag, so that is what
- * each row links.
+ * It mirrors `renderFamilyIndex` without the parts that describe a document
+ * schema's URLs: no alias, no exact-version paths, no checksums. A row links the
+ * prose at the release's tag. It lists interface schemas as any family does.
  */
 function renderProseFamilyIndex(
   family: string,
   lines: readonly ProseLine[],
   releases: readonly ProseRelease[],
+  interfaces: readonly InterfaceAlias[],
+  hasInventory: boolean,
 ): string {
   const lineRows = lines.map((line) =>
     [
@@ -1335,7 +1467,7 @@ function renderProseFamilyIndex(
       `<p>${link('/', 'Musher specifications')}</p>`,
       `<h1>${escapeHtml(family)}</h1>`,
       `<p class="lead">${escapeHtml(FAMILY_PURPOSE[family] ?? 'Read this document specification.')}</p>`,
-      '<p class="lead">This specification publishes no schema. Its rules are prose and a',
+      '<p class="lead">This specification publishes no document schema. Its rules are prose and a',
       'conformance corpus, and every document family built on it expresses them in its own',
       'schema.</p>',
       ...(newest === undefined
@@ -1355,6 +1487,7 @@ function renderProseFamilyIndex(
             `<tbody>${lineRows.join('')}</tbody>`,
             '</table>',
           ]),
+      ...renderInterfaces(family, interfaces),
       '<h2>Released versions</h2>',
       ...(releaseRows.length === 0
         ? ['<p class="muted">Nothing has been released.</p>']
@@ -1364,7 +1497,10 @@ function renderProseFamilyIndex(
             `<tbody>${releaseRows.join('')}</tbody>`,
             '</table>',
           ]),
-      `<footer>${link('/published.json', 'published.json')}</footer>`,
+      `<footer>${[
+        ...(hasInventory ? [link(`/${family}/versions.json`, 'versions.json')] : []),
+        link('/published.json', 'published.json'),
+      ].join(' · ')}</footer>`,
     ].join('\n'),
     {
       path: `/${family}/`,
@@ -1382,6 +1518,8 @@ function renderNotFound(): string {
       '<p class="muted">This host serves two schema path shapes per family:',
       '<code>/&lt;family&gt;/v2/&lt;family&gt;.schema.json</code> for the moving alias and',
       '<code>/&lt;family&gt;/v2.0.0/&lt;family&gt;.schema.json</code> for an exact version.',
+      'An interface schema has the same two, ending in its own name instead:',
+      '<code>/&lt;family&gt;/v2/&lt;name&gt;</code>.',
       'A version that was never released has no URL; nothing is ever unpublished.</p>',
       `<p class="muted">The generated reference is under ${link(`/${RESERVED_PATH}/`, '/reference/')}.</p>`,
       `<p>${link('/', 'Index')}</p>`,
@@ -1396,6 +1534,7 @@ function main(): void {
   console.log(
     `\nSite assembled at ${relativeToRepo(SITE_DIR)}: ` +
       `${result.aliases} alias path(s), ${result.pinned} immutable path(s), ` +
+      `${result.interfaces} interface schema(s), ` +
       `${result.pages} page(s), ${result.rules} header rule(s).`,
   )
 }
