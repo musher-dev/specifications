@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://specifications.musher.dev/listing/v2/listing.schema.json
 #
 # A component item's listing using the full descriptive surface. Media paths,
-# the social preview image's among them, begin at `media/` and resolve inside
+# the cover's and the social preview image's among them, begin at `media/` and resolve inside
 # the item root (§5). The overview, the getting-started text and each FAQ answer
 # stay inside §4.1's profile: no raw HTML, links on permitted schemes, and an
 # image that is an item media path rather than a remote one. §5.1 is what makes
@@ -16,6 +16,7 @@ spec:
   itemType: COMPONENT
   displayName: PostgreSQL
   summary: The open-source relational database, with SQL, ACID transactions and JSONB in one engine
+  tagline: One database for tables and documents
   overview: |
     ## What it is
 
@@ -62,6 +63,7 @@ spec:
   sourceRepositoryURL: https://github.com/postgres/postgres
   license: PostgreSQL
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/overview.png

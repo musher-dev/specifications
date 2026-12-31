@@ -149,7 +149,7 @@
     },
     "ListingSpec": {
       "additionalProperties": false,
-      "description": "The `spec` block of a listing document: how the catalog item is presented,\ncategorised, and found in the storefront.\n\nIdentity lives in `metadata`, not here. `icon`, `ogImage`, `screenshots[].file`\nand every image in `overview`, `gettingStarted` and a FAQ answer are media\npaths, resolved inside the item root and required to begin with `media/`.",
+      "description": "The `spec` block of a listing document: how the catalog item is presented,\ncategorised, and found in the storefront.\n\nIdentity lives in `metadata`, not here. `icon`, `cover`, `ogImage`, `screenshots[].file`\nand every image in `overview`, `gettingStarted` and a FAQ answer are media\npaths, resolved inside the item root and required to begin with `media/`.",
       "properties": {
         "agentParts": {
           "$comment": "spec.md §4.3 (LIST-AGENT-001) and ADR 0067. The values are the agent family's part names less the model, which a connection supplies. A new value needs an accepted ADR (docs/governance.md). No rule ties a part to category.",
@@ -196,6 +196,13 @@
             "SECURITY",
             "STORAGE"
           ],
+          "type": "string"
+        },
+        "cover": {
+          "$comment": "The same grammar ListingScreenshot.file carries; see the note there. The size is LIST-MEDIA-004 (semantic) and the dimensions LIST-MEDIA-005 (admission), because neither is a property of the string.",
+          "description": "Media path of the picture a card for the item is drawn on (e.g. media/cover.png), relative to the item root and at most 512 characters. Exactly 1200 by 900 pixels and at most 300 KiB (spec.md §5). Omitted when none.",
+          "maxLength": 512,
+          "pattern": "^media/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\\.(?:[Pp][Nn][Gg]|[Jj][Pp][Gg]|[Jj][Pp][Ee][Gg]|[Ww][Ee][Bb][Pp])$",
           "type": "string"
         },
         "displayName": {
@@ -287,7 +294,7 @@
           "type": "string"
         },
         "summary": {
-          "description": "One-line plain-text tagline of at most 280 characters, never rendered as Markdown (spec.md §4).",
+          "description": "What the item is, in one line of plain text of at most 280 characters, never rendered as Markdown (spec.md §4).",
           "maxLength": 280,
           "minLength": 1,
           "type": "string"
@@ -298,6 +305,10 @@
           "maxLength": 2048,
           "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]?://|[Mm][Aa][Ii][Ll][Tt][Oo]:)[!-~]+$",
           "type": "string"
+        },
+        "tagline": {
+          "$ref": "#/$defs/ListingTagline",
+          "description": "What someone gets from the item, in at most 45 characters of plain text on one line, for a card with room for little else (spec.md §4). Omitted when none."
         },
         "tags": {
           "description": "Discovery tags the storefront groups listings by, each in lowercase kebab-case of 2 to 40 characters (spec.md §4). At most sixteen, and a tag may not repeat.",
@@ -321,6 +332,16 @@
         "lifecycleStage"
       ],
       "type": "object"
+    },
+    "ListingTagline": {
+      "$comment": "spec.md §4 (LIST-PRES-004). The length is what a card can show. A line break is refused with not, because an anchored pattern lets a trailing one through where $ also matches before it, as in Python.",
+      "description": "One line of plain text, at most 45 characters.",
+      "maxLength": 45,
+      "minLength": 1,
+      "not": {
+        "pattern": "[\\r\\n]"
+      },
+      "type": "string"
     }
   }
 }

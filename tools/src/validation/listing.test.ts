@@ -209,6 +209,8 @@ describe('LIST-MEDIA-005: image headers', () => {
     expect(dimensionProblem('screenshot', { width: 4096, height: 4096 })).toBeUndefined()
     expect(dimensionProblem('image', { width: 1, height: 4097 })).toBeDefined()
     expect(dimensionProblem('image', undefined)).toBeDefined()
+    expect(dimensionProblem('cover', { width: 1200, height: 900 })).toBeUndefined()
+    expect(dimensionProblem('cover', { width: 1200, height: 630 })).toBeDefined()
     expect(dimensionProblem('ogImage', { width: 1200, height: 630 })).toBeUndefined()
     expect(dimensionProblem('ogImage', { width: 1200, height: 600 })).toBeDefined()
     expect(dimensionProblem('ogImage', { width: 2400, height: 1260 })).toBeDefined()

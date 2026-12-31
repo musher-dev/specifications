@@ -1,0 +1,10 @@
+{
+  "id": "structural-056-cover-remote",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
+  "summary": "A remote URL as cover is rejected; it is a media path."
+}

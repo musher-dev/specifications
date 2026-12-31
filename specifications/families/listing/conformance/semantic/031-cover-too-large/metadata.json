@@ -1,0 +1,11 @@
+{
+  "id": "semantic-031-cover-too-large",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-004"
+  ],
+  "summary": "A cover file one byte over 300 KiB is rejected by its size alone.",
+  "document": "pgvector/listing.yaml"
+}

@@ -1,0 +1,13 @@
+# media/cover.png is 307 201 zero bytes, one past the cover's bound. The size
+# rule reads a length and never decodes the file (LIST-MEDIA-004).
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: pgvector
+spec:
+  itemType: COMPONENT
+  displayName: pgvector
+  summary: Vector similarity search for PostgreSQL
+  category: DATABASES
+  lifecycleStage: STABLE
+  cover: media/cover.png

@@ -418,6 +418,36 @@
       "path": "structural/051-summary-over-280-characters"
     },
     {
+      "id": "structural-052-tagline",
+      "phase": "structural",
+      "path": "structural/052-tagline"
+    },
+    {
+      "id": "structural-053-tagline-over-45-characters",
+      "phase": "structural",
+      "path": "structural/053-tagline-over-45-characters"
+    },
+    {
+      "id": "structural-054-tagline-on-two-lines",
+      "phase": "structural",
+      "path": "structural/054-tagline-on-two-lines"
+    },
+    {
+      "id": "structural-055-cover",
+      "phase": "structural",
+      "path": "structural/055-cover"
+    },
+    {
+      "id": "structural-056-cover-remote",
+      "phase": "structural",
+      "path": "structural/056-cover-remote"
+    },
+    {
+      "id": "structural-057-tagline-with-a-trailing-line-break",
+      "phase": "structural",
+      "path": "structural/057-tagline-with-a-trailing-line-break"
+    },
+    {
       "id": "semantic-024-faq-answer-raw-html",
       "phase": "semantic",
       "path": "semantic/024-faq-answer-raw-html"
@@ -446,6 +476,21 @@
       "id": "semantic-029-og-image-at-its-size-bound",
       "phase": "semantic",
       "path": "semantic/029-og-image-at-its-size-bound"
+    },
+    {
+      "id": "semantic-030-cover-absent",
+      "phase": "semantic",
+      "path": "semantic/030-cover-absent"
+    },
+    {
+      "id": "semantic-031-cover-too-large",
+      "phase": "semantic",
+      "path": "semantic/031-cover-too-large"
+    },
+    {
+      "id": "semantic-032-cover-at-its-size-bound",
+      "phase": "semantic",
+      "path": "semantic/032-cover-at-its-size-bound"
     },
     {
       "id": "semantic-042-slug-equals-the-config-slug",
@@ -486,6 +531,16 @@
       "id": "admission-008-og-image-wrong-size",
       "phase": "admission",
       "path": "admission/008-og-image-wrong-size"
+    },
+    {
+      "id": "admission-009-cover-within-bounds",
+      "phase": "admission",
+      "path": "admission/009-cover-within-bounds"
+    },
+    {
+      "id": "admission-010-cover-wrong-size",
+      "phase": "admission",
+      "path": "admission/010-cover-wrong-size"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "id": "admission-009-cover-within-bounds",
+  "phase": "admission",
+  "expected": "pass",
+  "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-005"
+  ],
+  "summary": "A cover whose header states 1200x900 is admitted.",
+  "document": "pgvector/listing.yaml"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "admission-010-cover-wrong-size",
+  "phase": "admission",
+  "expected": "fail",
+  "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-005"
+  ],
+  "summary": "A cover of 1200x630 is rejected at admission; it must be exactly 1200x900.",
+  "document": "pgvector/listing.yaml"
+}

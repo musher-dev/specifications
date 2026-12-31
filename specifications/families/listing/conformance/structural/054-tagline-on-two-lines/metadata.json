@@ -1,0 +1,10 @@
+{
+  "id": "structural-054-tagline-on-two-lines",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "listing#presentation",
+  "requirements": [
+    "LIST-PRES-004"
+  ],
+  "summary": "A tagline holding a line break is rejected; it is one line."
+}
