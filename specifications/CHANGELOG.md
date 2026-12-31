@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.22.0](https://github.com/musher-dev/specifications/compare/v2.21.0...v2.22.0) (2026-12-31)
+
+
+### Additions
+
+* **listing:** add tagline and cover, what a card for an item needs ([#475](https://github.com/musher-dev/specifications/issues/475)) ([04f258b](https://github.com/musher-dev/specifications/commit/04f258bec3253d8425bceceb1e92437a53581569))
+
 ## [2.21.0](https://github.com/musher-dev/specifications/compare/v2.20.0...v2.21.0) (2026-12-30)
 
 
