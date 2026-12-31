@@ -307,14 +307,8 @@
           "type": "string"
         },
         "tagline": {
-          "description": "What someone gets from the item, in at most 45 characters of plain text on one line, for a card with room for little else (spec.md §4). Omitted when none.",
-          "$comment": "spec.md §4 (LIST-PRES-004). One line, and the length is what a card can show. The line break is refused with not, because an anchored pattern lets a trailing one through where $ also matches before it, as in Python.",
-          "maxLength": 45,
-          "minLength": 1,
-          "not": {
-            "pattern": "[\\r\\n]"
-          },
-          "type": "string"
+          "$ref": "#/$defs/ListingTagline",
+          "description": "What someone gets from the item, in at most 45 characters of plain text on one line, for a card with room for little else (spec.md §4). Omitted when none."
         },
         "tags": {
           "description": "Discovery tags the storefront groups listings by, each in lowercase kebab-case of 2 to 40 characters (spec.md §4). At most sixteen, and a tag may not repeat.",
@@ -338,6 +332,16 @@
         "lifecycleStage"
       ],
       "type": "object"
+    },
+    "ListingTagline": {
+      "$comment": "spec.md §4 (LIST-PRES-004). The length is what a card can show. A line break is refused with not, because an anchored pattern lets a trailing one through where $ also matches before it, as in Python.",
+      "description": "One line of plain text, at most 45 characters.",
+      "maxLength": 45,
+      "minLength": 1,
+      "not": {
+        "pattern": "[\\r\\n]"
+      },
+      "type": "string"
     }
   }
 }
