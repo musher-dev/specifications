@@ -3681,7 +3681,7 @@ What someone gets from a catalog item, in at most 45 characters of plain text on
 one line, for a card with room for little else.
 
 - **Part of:** [listing](#listing-listing)
-- **Identifiers:** fields: `tagline`
+- **Identifiers:** fields: `tagline`; defs: `ListingTagline`
 - **Not to be confused with:** The summary, which says what the item is and may
   run to 280 characters.
 - **Source:** [listing v2
