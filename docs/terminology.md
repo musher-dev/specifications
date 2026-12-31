@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-320 record(s). A record marked *proposed* is an open item, not yet a decision.
+322 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -84,6 +84,7 @@ and the words to avoid are enforced in prose by the generated
 | [connections stage](#deployment-connections-stage) | deployment | Acquires the selections. |
 | [core](#core-core) | core | The rules every family applies. |
 | [core release](#core-core-release) | core | One release of core alone, before the first pack. |
+| [cover](#listing-cover) | listing | The picture a card for the item is drawn on. |
 | [creator](#deployment-creator) | deployment | The deployer who created the deployment. |
 | [credential secret](#blueprint-credential-secret) | blueprint | A secret member the credential carries, never a view. |
 | [credential slot](#agent-credential-slot) | agent | A credential the agent needs, by name, never its value. |
@@ -289,9 +290,10 @@ and the words to avoid are enforced in prose by the generated
 | [structural phase](#core-structural-phase) | core | Checks the document against its family's schema. |
 | [submitted parameter](#blueprint-submitted-parameter) | blueprint | Submitted by the deployer, or its default. |
 | [success criterion](#desk-success-criterion) | desk | How one would know a desk is doing well. |
-| [summary](#listing-summary) | listing | A one-line plain-text tagline. |
+| [summary](#listing-summary) | listing | What an item is, in one line. |
 | [surface](#agent-surface) | agent | A computer, browser or canvas people can watch. |
 | [tag](#listing-tag) | listing | An open, kebab-case discovery key. |
+| [tagline](#listing-tagline) | listing | What someone gets, in a few words. |
 | [target port](#component-target-port) | component | The port the workload listens on. |
 | [TCP probe](#component-tcp-probe) | component | A connection check of a named endpoint. |
 | [template](#blueprint-template-binding) | blueprint | Binds { template, format }. |
@@ -395,6 +397,7 @@ catalog item [catalog.catalog-item]
     - agent part [listing.agent-part]
     - alternative [listing.alternative]
     - category [listing.category]
+    - cover [listing.cover]
     - display name [listing.display-name]
     - FAQ [listing.faq]
     - getting started [listing.getting-started]
@@ -411,6 +414,7 @@ catalog item [catalog.catalog-item]
     - social preview image [listing.social-preview-image]
     - summary [listing.summary]
     - tag [listing.tag]
+    - tagline [listing.tagline]
 
 component [component.component] (a kind of core.musher-document)
   - component contract [component.component-contract]
@@ -3418,6 +3422,20 @@ grows by minor release and shrinks only in a new major version.
   0038](adr/0038-v2-one-vocabulary-and-v1-retires.md)
 - **Status:** approved, stable. Tags: presentation, vocabulary.
 
+#### <a id="listing-cover"></a>cover
+
+The media file, exactly 1200 by 900 pixels and at most 300 KiB, that a card for
+a catalog item is drawn on.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `cover`
+- **Not to be confused with:** The social preview image, which a link shared
+  outside the storefront shows.
+- **Source:** [listing v2
+  §1.1](../specifications/families/listing/spec.md#terms), [listing v2
+  §5](../specifications/families/listing/spec.md#media)
+- **Status:** approved, provisional. Tags: media.
+
 #### <a id="listing-display-name"></a>display name
 
 The item's title on the storefront, at most 200 characters.
@@ -3635,8 +3653,8 @@ link to an item's storefront page previews as.
 
 #### <a id="listing-summary"></a>summary
 
-The plain-text tagline of a listing, at most 280 characters, never rendered as
-Markdown.
+What a catalog item is, in one line of plain text of at most 280 characters,
+never rendered as Markdown.
 
 - **Part of:** [listing](#listing-listing)
 - **Identifiers:** fields: `summary`
@@ -3656,6 +3674,20 @@ whose vocabulary stays open.
 - **Source:** [listing v2
   §4](../specifications/families/listing/spec.md#presentation)
 - **Status:** approved, stable. Tags: presentation.
+
+#### <a id="listing-tagline"></a>tagline
+
+What someone gets from a catalog item, in at most 45 characters of plain text on
+one line, for a card with room for little else.
+
+- **Part of:** [listing](#listing-listing)
+- **Identifiers:** fields: `tagline`
+- **Not to be confused with:** The summary, which says what the item is and may
+  run to 280 characters.
+- **Source:** [listing v2
+  §1.1](../specifications/families/listing/spec.md#terms), [listing v2
+  §4](../specifications/families/listing/spec.md#presentation)
+- **Status:** approved, provisional. Tags: presentation.
 
 ### Agent: who an agent is and what it is given
 

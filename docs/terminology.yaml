@@ -3731,13 +3731,28 @@ terms:
     display_name: summary
     context: listing
     definition: >-
-      The plain-text tagline of a listing, at most 280 characters, never
-      rendered as Markdown.
-    shortDefinition: A one-line plain-text tagline.
+      What a catalog item is, in one line of plain text of at most 280
+      characters, never rendered as Markdown.
+    shortDefinition: What an item is, in one line.
     part_of: [listing.listing]
     identifiers: { fields: [summary] }
     source: [listing v2 §4]
     stability: stable
+    status: approved
+    tags: [presentation]
+
+  - id: listing.tagline
+    display_name: tagline
+    context: listing
+    definition: >-
+      What someone gets from a catalog item, in at most 45 characters of plain
+      text on one line, for a card with room for little else.
+    shortDefinition: What someone gets, in a few words.
+    part_of: [listing.listing]
+    identifiers: { fields: [tagline] }
+    confusables: ["The summary, which says what the item is and may run to 280 characters."]
+    source: [listing v2 §1.1, listing v2 §4]
+    stability: provisional
     status: approved
     tags: [presentation]
 
@@ -3959,6 +3974,21 @@ terms:
     identifiers: { fields: [screenshots, file, caption], defs: [ListingScreenshot] }
     source: [listing v2 §5, ADR 0038]
     stability: stable
+    status: approved
+    tags: [media]
+
+  - id: listing.cover
+    display_name: cover
+    context: listing
+    definition: >-
+      The media file, exactly 1200 by 900 pixels and at most 300 KiB, that a
+      card for a catalog item is drawn on.
+    shortDefinition: The picture a card for the item is drawn on.
+    part_of: [listing.listing]
+    identifiers: { fields: [cover] }
+    confusables: ["The social preview image, which a link shared outside the storefront shows."]
+    source: [listing v2 §1.1, listing v2 §5]
+    stability: provisional
     status: approved
     tags: [media]
 

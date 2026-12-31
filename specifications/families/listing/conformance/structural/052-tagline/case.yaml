@@ -1,0 +1,12 @@
+# Exactly 45 characters: the bound is inclusive.
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: postgres
+spec:
+  itemType: COMPONENT
+  displayName: PostgreSQL
+  summary: The open-source relational database
+  tagline: A private AI chat for the people on your team
+  category: DATABASES
+  lifecycleStage: STABLE

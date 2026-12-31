@@ -1,0 +1,10 @@
+{
+  "id": "structural-055-cover",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-006"
+  ],
+  "summary": "A cover media path validates."
+}

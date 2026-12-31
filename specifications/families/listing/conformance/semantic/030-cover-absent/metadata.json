@@ -1,0 +1,11 @@
+{
+  "id": "semantic-030-cover-absent",
+  "phase": "semantic",
+  "expected": "fail",
+  "clause": "listing#media",
+  "requirements": [
+    "LIST-MEDIA-001"
+  ],
+  "summary": "A cover naming a file the item does not ship is rejected.",
+  "document": "pgvector/listing.yaml"
+}

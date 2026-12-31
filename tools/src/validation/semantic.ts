@@ -28,7 +28,14 @@ import {
 } from './connections.ts'
 import { deskDiagnostics } from './desk.ts'
 import { type Diagnostic, parseDocumentBytes } from './document.ts'
-import { type LicenseList, MEDIA_BYTES, markdownFields, mediaReferences, walk } from './listing.ts'
+import {
+  type LicenseList,
+  MEDIA_BYTES,
+  MEDIA_NAMES,
+  markdownFields,
+  mediaReferences,
+  walk,
+} from './listing.ts'
 import { MEDIA_PATH, schemeIsPermitted } from './listing-policy.ts'
 import { modelDiagnostics } from './model.ts'
 import { PROJECT_ITEM_ROOT, projectDiagnostics } from './project.ts'
@@ -932,7 +939,7 @@ function checkMediaOnDisk(document: Json, itemRoot: string, out: Diagnostic[]): 
       out.push({
         code: 'ERR_MEDIA_TOO_LARGE',
         path: pointer,
-        message: `${path} is ${size} bytes, over the ${MEDIA_BYTES[role]} byte bound for ${role === 'icon' ? 'an icon' : role === 'ogImage' ? 'a social preview image' : 'an image'}`,
+        message: `${path} is ${size} bytes, over the ${MEDIA_BYTES[role]} byte bound for ${MEDIA_NAMES[role]}`,
       })
   }
 }

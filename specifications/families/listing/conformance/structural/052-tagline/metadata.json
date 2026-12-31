@@ -1,0 +1,10 @@
+{
+  "id": "structural-052-tagline",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "listing#presentation",
+  "requirements": [
+    "LIST-PRES-004"
+  ],
+  "summary": "A tagline of exactly 45 characters validates."
+}

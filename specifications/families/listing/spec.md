@@ -68,6 +68,10 @@ anything.
   consumer serves its bytes from ([§5.1](#media-resolution)).
 - **Agent part**: one of the parts of an agent a listing's `agentParts` says
   the item can be chosen as ([§4.3](#agent-parts)).
+- **Tagline**: `spec.tagline`, what someone gets from the item in a few words
+  ([§4](#presentation)).
+- **Cover**: `spec.cover`, the media path of the picture a card for the item is
+  drawn on ([§5](#media)).
 - **Social preview image**: `spec.ogImage`, the media path of the image a link
   to the item's storefront page previews as when it is shared ([§5](#media)).
 - **FAQ**: an entry of `spec.faqs`, one question a person asks about the item
@@ -116,6 +120,7 @@ could not close without a new major:
 | An optional `agentParts` field | [§4.3](#agent-parts) |
 | Optional `faqs` and `alternatives` fields | [§4.4](#questions-and-alternatives) |
 | An optional `ogImage` field | [§5](#media) |
+| Optional `tagline` and `cover` fields | [§4](#presentation), [§5](#media) |
 
 ## <a id="envelope"></a>2. Document envelope
 
@@ -252,11 +257,22 @@ the storefront nothing to label the entry with.
 280 characters, and MUST NOT be rendered as Markdown. Structural:
 `ERR_INVALID_VALUE` at `/spec/summary` for one that is empty or longer.
 
-It is a one-line tagline; rendering it as Markdown turns an underscore in a
+It is one line; rendering it as Markdown turns an underscore in a
 product name into emphasis and an asterisk into a bullet. This is the first of
 three rules here that bind what a consumer emits rather than what an author
 writes; [§4.1](#overview-markdown) states the second and
 [§5.1](#media-resolution) the third.
+
+<a id="LIST-PRES-004"></a>**`LIST-PRES-004`**: `tagline` is plain text on one
+line, at most 45 characters, and MUST NOT be rendered as Markdown. Structural:
+`ERR_INVALID_VALUE` at `/spec/tagline` for one that is empty, longer or holds a
+line break.
+
+`tagline` says what someone gets from the item, for a card with room for two
+short lines: "Know when one of your sites goes down". It SHOULD NOT repeat
+`displayName`, which stands beside it. A summary says what the item is and runs
+longer than a card can show, so a storefront without a tagline cuts the summary
+where it happens to end. A listing without one is shown that way.
 
 `overview` is Markdown, at most 20 000 characters, written in the overview
 Markdown profile ([§4.1](#overview-markdown)). It says what the item is and
@@ -283,7 +299,7 @@ chosen as, is a third, described in [§4.3](#agent-parts).
 
 `faqs`, the questions a person asks about the item, and `alternatives`, the
 software a person compares it with, are described in
-[§4.4](#questions-and-alternatives). `ogImage` is a media path
+[§4.4](#questions-and-alternatives). `cover` and `ogImage` are media paths
 ([§5](#media)).
 
 `tags` are discovery keys the storefront groups listings by. The vocabulary is
@@ -577,8 +593,8 @@ Musher's assessment of either.
 
 ## <a id="media"></a>5. Media
 
-`icon`, `ogImage`, `screenshots[].file` and every overview image are media
-paths, resolved inside the item root
+`icon`, `cover`, `ogImage`, `screenshots[].file` and every overview image are
+media paths, resolved inside the item root
 [core v2 §4.1](../../core/spec.md#item-directory) defines.
 
 `ogImage` is the social preview image: what a link to the item's storefront
@@ -586,6 +602,12 @@ page previews as when it is shared, so that the preview shows the item rather
 than the storefront. It is 1200 by 630 pixels, the size the sites that preview
 links display, and at most 300 KiB, small enough for them to fetch. A listing
 without one previews as the storefront chooses.
+
+`cover` is the picture a card for the item is drawn on. It is 1200 by 900 pixels
+and at most 300 KiB, so a page can show a grid of them. A card sets its words
+over the lower part and shows more or less of the sides, so a cover SHOULD keep
+its subject in the upper 60 percent and clear of the left and right edges, and
+SHOULD hold no text. A listing without one is drawn as the storefront chooses.
 
 `screenshots` is the storefront gallery, in display order, and holds at most
 twelve entries. The bound is on the gallery a person scrolls rather than on the
@@ -621,10 +643,10 @@ The rules that need the file:
 | <a id="LIST-MEDIA-001"></a>`LIST-MEDIA-001` | A media path MUST resolve to a file that exists. | `semantic` | `ERR_MEDIA_NOT_FOUND` | the media path's field |
 | <a id="LIST-MEDIA-002"></a>`LIST-MEDIA-002` | The resolved target MUST lie inside the item root. | `semantic` | `ERR_PATH_ESCAPE` | the media path's field |
 | <a id="LIST-MEDIA-003"></a>`LIST-MEDIA-003` | Two screenshots MUST NOT share the same full item-relative path. | `semantic` | `ERR_DUPLICATE_MEDIA_PATH` | the later `/spec/screenshots/<n>/file` |
-| <a id="LIST-MEDIA-004"></a>`LIST-MEDIA-004` | The icon file MUST be at most 1 MiB (1 048 576 bytes), the social preview image at most 300 KiB (307 200 bytes), and each screenshot and overview image file at most 5 MiB (5 242 880 bytes). | `semantic` | `ERR_MEDIA_TOO_LARGE` | the media path's field |
-| <a id="LIST-MEDIA-005"></a>`LIST-MEDIA-005` | The icon MUST be square and at least 256 pixels per side, the social preview image exactly 1200 pixels wide and 630 high, and each screenshot and overview image at most 4096 pixels per side, as the image header states them. | `admission` | `ERR_MEDIA_DIMENSIONS` | the media path's field |
+| <a id="LIST-MEDIA-004"></a>`LIST-MEDIA-004` | The icon file MUST be at most 1 MiB (1 048 576 bytes), the cover and the social preview image each at most 300 KiB (307 200 bytes), and each screenshot and overview image file at most 5 MiB (5 242 880 bytes). | `semantic` | `ERR_MEDIA_TOO_LARGE` | the media path's field |
+| <a id="LIST-MEDIA-005"></a>`LIST-MEDIA-005` | The icon MUST be square and at least 256 pixels per side, the cover exactly 1200 pixels wide and 900 high, the social preview image exactly 1200 pixels wide and 630 high, and each screenshot and overview image at most 4096 pixels per side, as the image header states them. | `admission` | `ERR_MEDIA_DIMENSIONS` | the media path's field |
 
-The media path's field is `/spec/icon`, `/spec/ogImage`,
+The media path's field is `/spec/icon`, `/spec/cover`, `/spec/ogImage`,
 `/spec/screenshots/<n>/file`, or the Markdown field holding an overview image.
 
 **`ERR_PATH_ESCAPE` outlives the grammar.** The pattern above makes `..`
@@ -669,7 +691,8 @@ reads the header once, where a publication is admitted. A square icon of at
 least 256 pixels is what the storefront can scale to every place it shows one;
 4096 pixels per side is past any display the gallery fills. The social preview
 image is exact rather than bounded because the sites that preview a link crop
-any other size to theirs, and an author cannot see what the crop removes.
+any other size to theirs, and an author cannot see what the crop removes. The
+cover is exact so that every card in a grid is drawn from the same shape.
 
 ### <a id="media-resolution"></a>5.1 Resolution after ingest
 
@@ -677,8 +700,8 @@ A media path is authoring-time input. It is written against the item root, and
 the item root is a directory in the publisher's repository: a consumer that
 ingests an item and serves it from somewhere else does not have one.
 
-`icon`, `ogImage` and `screenshots[].file` survive that move because they are
-fields. A consumer reads them, takes the bytes, and rewrites each field to
+`icon`, `cover`, `ogImage` and `screenshots[].file` survive that move because
+they are fields. A consumer reads them, takes the bytes, and rewrites each field to
 whatever it serves them from; it knows exactly which properties hold a media
 path. An
 overview image survives nothing, because it is inside a Markdown blob: nothing
@@ -692,7 +715,7 @@ already has this mapping, because it is what the rewrite is, and this section
 does no more than say an overview image is entitled to it.
 
 <a id="LIST-MEDIA-007"></a>**`LIST-MEDIA-007`**: A consumer that rewrites
-`icon`, `ogImage` or `screenshots[].file` to a location it serves MUST rewrite
+`icon`, `cover`, `ogImage` or `screenshots[].file` to a location it serves MUST rewrite
 every other media path field the same way, and MUST resolve an overview image
 destination through the same mapping.
 
@@ -742,7 +765,7 @@ run in four of the five phases:
 | Phase | This family's rules |
 |---|---|
 | `parser` | None of its own |
-| `structural` | The schema, including [`LIST-URL-001`](#LIST-URL-001), [`LIST-TAG-001`](#LIST-TAG-001), [`LIST-TAG-002`](#LIST-TAG-002), [`LIST-LICENSE-001`](#LIST-LICENSE-001), [`LIST-PRES-002`](#LIST-PRES-002), [`LIST-PRES-003`](#LIST-PRES-003), [`LIST-AGENT-001`](#LIST-AGENT-001), [`LIST-FAQ-001`](#LIST-FAQ-001), [`LIST-ALT-001`](#LIST-ALT-001) and [`LIST-MEDIA-006`](#LIST-MEDIA-006) |
+| `structural` | The schema, including [`LIST-URL-001`](#LIST-URL-001), [`LIST-TAG-001`](#LIST-TAG-001), [`LIST-TAG-002`](#LIST-TAG-002), [`LIST-LICENSE-001`](#LIST-LICENSE-001), [`LIST-PRES-002`](#LIST-PRES-002), [`LIST-PRES-003`](#LIST-PRES-003), [`LIST-PRES-004`](#LIST-PRES-004), [`LIST-AGENT-001`](#LIST-AGENT-001), [`LIST-FAQ-001`](#LIST-FAQ-001), [`LIST-ALT-001`](#LIST-ALT-001) and [`LIST-MEDIA-006`](#LIST-MEDIA-006) |
 | `semantic` | [`LIST-ITEM-001`](#LIST-ITEM-001), [`LIST-ITEM-002`](#LIST-ITEM-002), [`LIST-MD-001`](#LIST-MD-001) to [`LIST-MD-003`](#LIST-MD-003), [`LIST-MEDIA-001`](#LIST-MEDIA-001) to [`LIST-MEDIA-004`](#LIST-MEDIA-004) |
 | `admission` | [`LIST-MEDIA-005`](#LIST-MEDIA-005), [`LIST-LICENSE-002`](#LIST-LICENSE-002) and [`LIST-ALT-002`](#LIST-ALT-002), when a listing is published |
 
@@ -795,7 +818,7 @@ minor release whenever someone needs it.
 | Media formats other than PNG, JPEG and WebP, including SVG, GIF, AVIF and video | Each needs its own header rule, and SVG its own trust boundary, since it can carry script | Add the extension to the media path grammar, with its header rule in `LIST-MEDIA-005` |
 | Presentation in more than one language | One `displayName`, `summary`, `overview` and `gettingStarted` per listing | Add optional per-language fields beside the existing ones, which stay the default |
 | More than twelve screenshots, more than sixteen tags, more than eight FAQ entries, more than six alternatives, or larger media | The bounds in [§4](#presentation), [§4.4](#questions-and-alternatives) and [§5](#media) | Raise the bound |
-| A social preview image of another size | [`LIST-MEDIA-005`](#LIST-MEDIA-005) fixes 1200 by 630 | Admit a range of sizes at the same aspect ratio |
+| A cover or a social preview image of another size | [`LIST-MEDIA-005`](#LIST-MEDIA-005) fixes 1200 by 900, and 1200 by 630 | Admit a range of sizes at the same aspect ratio |
 
 Three rules here bind what a consumer emits: [§4](#presentation)'s on `summary`,
 [§4.1](#overview-markdown)'s renderer clause, and [§5.1](#media-resolution)'s on

@@ -23,7 +23,7 @@ import { MEDIA_PATH } from './listing-policy.ts'
 export const MARKDOWN_FIELDS = ['overview', 'gettingStarted', 'charter'] as const
 
 /** What a media path is used as, which decides its bounds (listing §5). */
-export type MediaRole = 'icon' | 'screenshot' | 'image' | 'ogImage'
+export type MediaRole = 'icon' | 'screenshot' | 'image' | 'cover' | 'ogImage'
 
 export interface MediaReference {
   readonly path: string
@@ -32,19 +32,32 @@ export interface MediaReference {
 }
 
 /**
- * `LIST-MEDIA-004`: the icon at most 1 MiB, the social preview image at most
- * 300 KiB, every other media file at most 5 MiB.
+ * `LIST-MEDIA-004`: the icon at most 1 MiB, the cover and the social preview
+ * image at most 300 KiB, every other media file at most 5 MiB.
  */
 export const MEDIA_BYTES: Readonly<Record<MediaRole, number>> = {
   icon: 1024 * 1024,
   screenshot: 5 * 1024 * 1024,
   image: 5 * 1024 * 1024,
+  cover: 300 * 1024,
   ogImage: 300 * 1024,
+}
+
+/** What a message calls each. */
+export const MEDIA_NAMES: Readonly<Record<MediaRole, string>> = {
+  icon: 'an icon',
+  screenshot: 'an image',
+  image: 'an image',
+  cover: 'a cover',
+  ogImage: 'a social preview image',
 }
 
 /** `LIST-MEDIA-005`: the icon's smallest side, and every other image's largest. */
 export const ICON_MIN_PIXELS = 256
 export const IMAGE_MAX_PIXELS = 4096
+/** `LIST-MEDIA-005`: the cover's exact size. */
+export const COVER_WIDTH = 1200
+export const COVER_HEIGHT = 900
 /** `LIST-MEDIA-005`: the social preview image's exact size. */
 export const OG_IMAGE_WIDTH = 1200
 export const OG_IMAGE_HEIGHT = 630
@@ -105,6 +118,8 @@ export function mediaReferences(document: Json): MediaReference[] {
   const s = spec(document)
   const found: MediaReference[] = []
   if (typeof s.icon === 'string') found.push({ path: s.icon, pointer: '/spec/icon', role: 'icon' })
+  if (typeof s.cover === 'string')
+    found.push({ path: s.cover, pointer: '/spec/cover', role: 'cover' })
   if (typeof s.ogImage === 'string')
     found.push({ path: s.ogImage, pointer: '/spec/ogImage', role: 'ogImage' })
   // Agent §4: an agent's avatar is held to every rule listing §5 states for an icon.
@@ -258,6 +273,11 @@ export function dimensionProblem(role: MediaRole, d: Dimensions | undefined): st
     if (d.width !== d.height) return `the icon is ${d.width}x${d.height}, not square`
     if (d.width < ICON_MIN_PIXELS)
       return `the icon is ${d.width} px per side, under ${ICON_MIN_PIXELS}`
+    return
+  }
+  if (role === 'cover') {
+    if (d.width !== COVER_WIDTH || d.height !== COVER_HEIGHT)
+      return `the cover is ${d.width}x${d.height}, not ${COVER_WIDTH}x${COVER_HEIGHT}`
     return
   }
   if (role === 'ogImage') {

@@ -1,0 +1,10 @@
+{
+  "id": "structural-053-tagline-over-45-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "listing#presentation",
+  "requirements": [
+    "LIST-PRES-004"
+  ],
+  "summary": "A tagline of 46 characters is rejected."
+}
