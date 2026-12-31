@@ -1,0 +1,10 @@
+{
+  "id": "structural-057-tagline-with-a-trailing-line-break",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "listing#presentation",
+  "requirements": [
+    "LIST-PRES-004"
+  ],
+  "summary": "A tagline ending in a line break, as YAML's literal block writes it, is rejected."
+}

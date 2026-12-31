@@ -443,6 +443,11 @@
       "path": "structural/056-cover-remote"
     },
     {
+      "id": "structural-057-tagline-with-a-trailing-line-break",
+      "phase": "structural",
+      "path": "structural/057-tagline-with-a-trailing-line-break"
+    },
+    {
       "id": "semantic-024-faq-answer-raw-html",
       "phase": "semantic",
       "path": "semantic/024-faq-answer-raw-html"
