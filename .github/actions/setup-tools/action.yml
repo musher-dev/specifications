@@ -36,7 +36,7 @@ runs:
     # With .config/mise/mise.lock present, mise-action installs with --locked:
     # each tool comes from the URL and checksum the lockfile records.
     - name: Install the pinned tools
-      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
+      uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
       with:
         # Lockstep with min_version in .config/mise/config.toml (TOOL-04).
         version: 2026.12.10
