@@ -1039,9 +1039,12 @@ starts with the new secret, and every `JOB` without a `schedule` runs again
 ([component `COMP-JOB-001`](../component/spec.md#COMP-JOB-001)). The
 issuer MUST keep accepting the previous secret until that rollout has
 completed, by becoming active or by failing
-([`BP-ORDER-005`](#BP-ORDER-005)), and MUST NOT accept it afterwards. An app that stores its client,
-rather than reading it from its environment, registers it again from such a
-`JOB`.
+([`BP-ORDER-005`](#BP-ORDER-005)), and MUST NOT accept it afterwards. For this
+requirement and [`BP-ACCESS-018`](#BP-ACCESS-018), a rollout that a suspension
+of the deployment ends has completed too, unless the platform suspended the
+deployment because it was idle and a request starts it again. An app that
+stores its client, rather than reading it from its environment, registers it
+again from such a `JOB`.
 
 <a id="api-keys"></a>**API keys the platform checks.** A machine client
 has no viewer session, and the `BEARER` exemption passes its token on
