@@ -123,7 +123,9 @@ is decided by the credentials its environment holds.
 
 [ADR 0088](0088-an-agents-charter-and-its-desks-combine-and-the-limits-of-both-apply.md)
 §3 and §4 stand: whatever starts an agent hands over what the agent's document says and
-what its desk's says, and names which is which.
+what its desk's says, and names which is which. It also tells the agent the order above.
+A model given two instructions that contradict each other
+[may pick either one](https://code.claude.com/docs/en/memory).
 
 ### 4. What the agent document stops carrying
 
