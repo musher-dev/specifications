@@ -21,6 +21,6 @@
     "cspell": "10.7.0",
     "markdownlint-cli2": "0.25.0",
     "typescript": "7.1.2",
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }
