@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.23.0](https://github.com/musher-dev/specifications/compare/v2.22.0...v2.23.0) (2027-01-02)
+
+
+### Additions
+
+* **agent:** say how an agent works, and how a desk's channels and handbook are used ([#482](https://github.com/musher-dev/specifications/issues/482)) ([c56dd22](https://github.com/musher-dev/specifications/commit/c56dd2296fede4cd6dceb1de1c467ef79ee538d4))
+
 ## [2.22.0](https://github.com/musher-dev/specifications/compare/v2.21.0...v2.22.0) (2026-12-31)
 
 
