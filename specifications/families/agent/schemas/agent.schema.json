@@ -679,7 +679,8 @@
       "description": "The `spec` block of an agent document. Only `profile` is required, so a document that says who an agent is and nothing more is valid.",
       "properties": {
         "access": {
-          "description": "The access the agent requests, one grant per resource, in the order an author reads them. At most 128. A request: publishing the document grants nothing.",
+          "deprecated": true,
+          "description": "Deprecated: a desk says what its work must reach, in accessRequirements. The access the agent requests, one grant per resource, in the order an author reads them. At most 128. A request: publishing the document grants nothing.",
           "items": {
             "$ref": "#/$defs/AgentAccess"
           },
@@ -707,6 +708,8 @@
           "type": "string"
         },
         "allowances": {
+          "deprecated": true,
+          "description": "Deprecated: what an agent may deploy is set on the platform.",
           "$ref": "#/$defs/AgentAllowances"
         },
         "channels": {
@@ -723,7 +726,8 @@
         },
         "charter": {
           "$comment": "spec.md §4.1. Listing's overview Markdown profile (listing spec.md §4.1), its link and image rules and the media bounds are semantic rules, so the schema bounds only the length.",
-          "description": "What the agent is responsible for and its hard lines, as Markdown of at most 20000 characters in listing's overview Markdown profile: CommonMark 0.31.2 with no raw HTML, links on https, http or mailto, and images that are media paths.",
+          "deprecated": true,
+          "description": "Deprecated: what the work is belongs to the desk's charter, and what the agent itself never does to limits. What the agent is responsible for and its hard lines, as Markdown of at most 20000 characters in listing's overview Markdown profile: CommonMark 0.31.2 with no raw HTML, links on https, http or mailto, and images that are media paths.",
           "maxLength": 20000,
           "minLength": 1,
           "type": "string"
@@ -743,10 +747,27 @@
           "type": "object",
           "x-additionalPropertiesName": "slotName"
         },
+        "limits": {
+          "$comment": "spec.md §4.4 AGENT-SELF-001.",
+          "description": "What the agent never does, at any desk and whoever asks, as one to seven statements. They apply beside its desk's limits, and the stricter holds. Guidance: a limit enforces nothing.",
+          "items": {
+            "description": "One statement, on one line of at most 200 characters.",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
         "parts": {
           "$ref": "#/$defs/AgentParts"
         },
         "placement": {
+          "deprecated": true,
+          "description": "Deprecated: a desk says whom it reports to and which channels are its home and its front door.",
           "$ref": "#/$defs/AgentPlacement"
         },
         "profile": {
@@ -766,6 +787,29 @@
           },
           "type": "object",
           "x-additionalPropertiesName": "surfaceName"
+        },
+        "voice": {
+          "$comment": "spec.md §4.4 AGENT-SELF-002.",
+          "description": "How the agent talks with the people it works with, on one line of at most 280 characters. The style of what it produces is its desk's.",
+          "maxLength": 280,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "workStyle": {
+          "$comment": "spec.md §4.4 AGENT-SELF-001.",
+          "description": "How the agent goes about work when nothing tells it how, as one to seven statements of something a reader of its work could see it do. True at any desk, and gives way to what the desk says.",
+          "items": {
+            "description": "One statement, on one line of at most 200 characters.",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
         }
       },
       "required": [

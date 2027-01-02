@@ -1,0 +1,11 @@
+{
+  "id": "structural-065-handbook",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "desk#handbook",
+  "requirements": [
+    "DESK-HANDBOOK-001",
+    "DESK-HANDBOOK-002"
+  ],
+  "summary": "A desk may say where what its next holder needs is kept, with a link or without one."
+}

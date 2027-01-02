@@ -1,0 +1,10 @@
+{
+  "id": "structural-072-used-as-repeated",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-003"
+  ],
+  "summary": "A channel says each use once."
+}

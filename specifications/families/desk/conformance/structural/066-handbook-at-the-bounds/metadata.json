@@ -1,0 +1,11 @@
+{
+  "id": "structural-066-handbook-at-the-bounds",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "desk#handbook",
+  "requirements": [
+    "DESK-HANDBOOK-001",
+    "DESK-HANDBOOK-002"
+  ],
+  "summary": "Ten entries, each at the length its fields allow, are accepted."
+}

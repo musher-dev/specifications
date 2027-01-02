@@ -1,0 +1,10 @@
+{
+  "id": "structural-062-work-style-as-text",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001"
+  ],
+  "summary": "A work style is a list, never one text."
+}

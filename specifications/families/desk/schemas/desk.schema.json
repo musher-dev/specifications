@@ -161,13 +161,34 @@
     "DeskChannel": {
       "$comment": "spec.md §5.2.",
       "additionalProperties": false,
-      "description": "One place people meet whoever staffs the desk: the system it is in, its name there, a link to it and what it is for. Told to people and to whoever works the desk; it connects nothing and grants nothing.",
+      "description": "One place people meet whoever staffs the desk: the system it is in, its name there, a link to it, what it is for and, where the desk says so, how it is used. Told to people and to whoever works the desk; it connects nothing and grants nothing.",
       "properties": {
+        "admits": {
+          "$comment": "spec.md §5.2 DESK-CHANNEL-004, DESK-CHANNEL-005.",
+          "description": "Who may instruct whoever staffs the desk on this channel, one to 16. A request, which the platform puts in force. Omitted, the desk says nothing about it, and nobody is admitted by its silence.",
+          "items": {
+            "$ref": "#/$defs/DeskPrincipal"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
         "link": {
           "$comment": "Lookahead-free, so it compiles under RE2 as well as ECMA-262. The target is never fetched.",
           "description": "Where the channel opens, an https URL of at most 2048 characters. Never an address that carries a secret, such as an incoming webhook.",
           "maxLength": 2048,
           "pattern": "^https://[^\\s/?#]+[^\\s]*$",
+          "type": "string"
+        },
+        "mode": {
+          "$comment": "spec.md §5.2 DESK-CHANNEL-004.",
+          "description": "How whoever staffs the desk engages with what arrives: MENTION, acts when addressed; LISTEN, reads everything and acts when it is relevant; QUEUE, each new item from an admitted sender is work handed to the desk. Omitted when the desk does not say.",
+          "enum": [
+            "MENTION",
+            "LISTEN",
+            "QUEUE"
+          ],
           "type": "string"
         },
         "name": {
@@ -183,6 +204,21 @@
           "minLength": 1,
           "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
           "type": "string"
+        },
+        "usedAs": {
+          "$comment": "spec.md §5.2 DESK-CHANNEL-003.",
+          "description": "What the channel is to the desk: FRONT_DOOR, where work is asked for; HOME, where its news goes; or both. Omitted when it is neither.",
+          "items": {
+            "enum": [
+              "FRONT_DOOR",
+              "HOME"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
         },
         "usedFor": {
           "description": "What the channel is for, such as where work is asked for, where questions go or where news goes, on one line of at most 280 characters.",
@@ -258,6 +294,47 @@
       },
       "type": "object"
     },
+    "DeskHandbookEntry": {
+      "$comment": "spec.md §5.3 DESK-HANDBOOK-002.",
+      "additionalProperties": false,
+      "description": "One place where the desk keeps what its next holder needs. It points to the place, holds none of what is written there, and gives no access to it.",
+      "properties": {
+        "keeps": {
+          "description": "What is kept there, such as what to do when an alert fires, on one line of at most 280 characters.",
+          "maxLength": 280,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "link": {
+          "$comment": "Lookahead-free, so it compiles under RE2 as well as ECMA-262. The target is never fetched.",
+          "description": "Where the place opens, an https URL of at most 2048 characters. Never an address that carries a secret. Omitted when it has none.",
+          "maxLength": 2048,
+          "pattern": "^https://[^\\s/?#]+[^\\s]*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "What the place is called, such as Runbooks, on one line of at most 200 characters.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "writeWhen": {
+          "description": "When something is written there, such as when an incident shows a step was wrong, on one line of at most 280 characters.",
+          "maxLength": 280,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "keeps",
+        "writeWhen"
+      ],
+      "type": "object"
+    },
     "DeskMetadata": {
       "additionalProperties": false,
       "description": "Identity block of a desk document. See spec.md §3.",
@@ -298,6 +375,62 @@
       ],
       "type": "object"
     },
+    "DeskPrincipal": {
+      "additionalProperties": false,
+      "description": "Who, by standing rather than by identity: never a person's identifier (agent spec.md §7).",
+      "properties": {
+        "group": {
+          "description": "The name of the organization's group, such as engineering, at most 100 characters. Required for GROUP and forbidden otherwise.",
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "type": {
+          "description": "SPONSOR, the person accountable for the agent that staffs the desk; MEMBERS, every member of the organization; GROUP, the members of one group of it; AGENTS, the organization's other agents; ANYONE, whoever can reach the channel.",
+          "enum": [
+            "SPONSOR",
+            "MEMBERS",
+            "GROUP",
+            "AGENTS",
+            "ANYONE"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "$comment": "A group is named; every other principal is not.",
+          "if": {
+            "properties": {
+              "type": {
+                "const": "GROUP"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": true
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "else": {
+            "properties": {
+              "group": false
+            }
+          }
+        }
+      ]
+    },
     "DeskSpec": {
       "additionalProperties": false,
       "description": "The `spec` block of a desk document. Only `name` and `purpose` are required, so a desk is valid from the moment it is named, before it has a charter, a kind of work or an access requirement.",
@@ -312,15 +445,60 @@
         },
         "channels": {
           "$comment": "spec.md §5.2 DESK-CHANNEL-001.",
-          "description": "Where people meet whoever staffs the desk: where work is asked for, where questions go and where news goes. At most ten.",
+          "description": "Where people meet whoever staffs the desk: where work is asked for, where questions go and where news goes. At most ten. At most one is its front door, and at most one its home.",
           "items": {
             "$ref": "#/$defs/DeskChannel"
           },
           "maxItems": 10,
-          "type": "array"
+          "type": "array",
+          "allOf": [
+            {
+              "$comment": "spec.md §5.2 DESK-CHANNEL-003. A desk has one front door at most.",
+              "contains": {
+                "properties": {
+                  "usedAs": {
+                    "contains": {
+                      "const": "FRONT_DOOR"
+                    }
+                  }
+                },
+                "required": [
+                  "usedAs"
+                ]
+              },
+              "maxContains": 1,
+              "minContains": 0
+            },
+            {
+              "$comment": "spec.md §5.2 DESK-CHANNEL-003. A desk has one home at most.",
+              "contains": {
+                "properties": {
+                  "usedAs": {
+                    "contains": {
+                      "const": "HOME"
+                    }
+                  }
+                },
+                "required": [
+                  "usedAs"
+                ]
+              },
+              "maxContains": 1,
+              "minContains": 0
+            }
+          ]
         },
         "charter": {
           "$ref": "#/$defs/DeskCharter"
+        },
+        "handbook": {
+          "$comment": "spec.md §5.3 DESK-HANDBOOK-001.",
+          "description": "The places where the desk keeps what its next holder needs, such as runbooks and decisions. At most ten.",
+          "items": {
+            "$ref": "#/$defs/DeskHandbookEntry"
+          },
+          "maxItems": 10,
+          "type": "array"
         },
         "kindsOfWork": {
           "$comment": "spec.md §6 DESK-WORK-001: keyed by the kind of work's key, in the DNS-label grammar, at most 32.",

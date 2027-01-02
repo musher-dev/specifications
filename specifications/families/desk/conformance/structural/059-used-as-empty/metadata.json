@@ -1,0 +1,10 @@
+{
+  "id": "structural-059-used-as-empty",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-003"
+  ],
+  "summary": "A channel that is neither leaves the field out."
+}

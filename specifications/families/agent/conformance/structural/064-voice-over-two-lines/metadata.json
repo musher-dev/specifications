@@ -1,0 +1,10 @@
+{
+  "id": "structural-064-voice-over-two-lines",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-002"
+  ],
+  "summary": "A voice is one line."
+}

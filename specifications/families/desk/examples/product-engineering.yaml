@@ -51,10 +51,16 @@ spec:
       name: "#triage-product"
       link: https://example.slack.com/channels/triage-product
       usedFor: Where other functions ask for work.
+      usedAs: [FRONT_DOOR]
+      mode: MENTION
+      admits:
+        - type: MEMBERS
+        - type: AGENTS
     - system: Slack
       name: "#team-product-engineering"
       link: https://example.slack.com/channels/team-product-engineering
       usedFor: Where its news and its team's questions go.
+      usedAs: [HOME]
     - system: GitHub
       name: "musher-dev/platform issues"
       link: https://github.com/musher-dev/platform/issues

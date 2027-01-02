@@ -1,0 +1,11 @@
+{
+  "id": "structural-054-channels-and-how-they-are-used",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-003",
+    "DESK-CHANNEL-004"
+  ],
+  "summary": "A channel may say what it is to the desk, how it is read and who may instruct there."
+}

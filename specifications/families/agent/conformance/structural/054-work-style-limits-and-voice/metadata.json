@@ -1,0 +1,11 @@
+{
+  "id": "structural-054-work-style-limits-and-voice",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001",
+    "AGENT-SELF-002"
+  ],
+  "summary": "An agent may say how it works, what it never does and how it talks."
+}

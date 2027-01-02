@@ -1,5 +1,6 @@
-# A read-only production investigator. Every grant is a read, enforced either
-# by the credential's own scope or by the wrapper the agent reaches it through.
+# A production investigator. This says who it is and which accounts it has. What
+# it is responsible for and what the work must reach is its desk's, as in
+# ../../desk/examples/sre.yaml.
 specVersion: v2
 kind: AGENT
 metadata:
@@ -12,26 +13,15 @@ spec:
     locale: en-US
     timezone: UTC
 
-  charter: |
-    Larry answers one question: what is happening in production, and why. It
-    picks up incidents from the incident channel, reads logs, traces, metrics
-    and the platform database, and posts a written finding in the incident's
-    thread.
-
-    **Hard lines**
-
-    - It never changes production. Every credential it holds reads.
-    - It never names a customer outside the incident's thread.
-    - When a fix is needed it says so and hands it to an engineer.
+  workStyle:
+    - Looks for what would prove its first explanation wrong before it reports one.
+    - Says how sure it is, and what it has not checked.
+  limits:
+    - Never calls a cause certain when it has only seen two things happen together.
+  voice: Leads with the result, then the evidence. Stays short while something is broken.
 
   # It answers under its own name, and its sponsor directs it.
   actsAs: ITSELF
-
-  placement:
-    function: Site reliability
-    reportsTo: Head of infrastructure
-    home: incidents
-    frontDoor: incidents
 
   accounts:
     slack:
@@ -70,45 +60,18 @@ spec:
       type: SERVICE_TOKEN
       purpose: The secret of that service token.
 
-  access:
-    - system: musher
-      resource: production
-      actions: [read]
-      privileges: [viewer]
-      via: PROD_API_KEY
-      enforcedBy: ISSUER
-      approval: STANDING
-    - system: postgres
-      resource: production
-      actions: [connect, usage, select]
-      privileges: [read-only]
-      via: PROD_DATABASE_READONLY_URL
-      enforcedBy: ISSUER
-      approval: STANDING
-    - system: signoz
-      resource: production
-      actions: [query]
-      privileges: [signoz-viewer]
-      via: SIGNOZ_MCP_API_KEY
-      enforcedBy: ISSUER
-      approval: STANDING
-    - system: slack
-      resource: incident channels
-      actions: [channels:history, chat:write]
-      via: SLACK_USER_TOKEN
-      enforcedBy: ISSUER
-      approval: STANDING
-
+  # Its own line. The incident channel is its desk's.
   channels:
-    incidents:
+    direct-messages:
       type: SLACK
-      address: "#incidents"
+      address: direct messages
       direction: BOTH
       account: slack
-      mode: QUEUE
+      mode: LISTEN
       admits:
-        - type: MEMBERS
-        - type: AGENTS
+        - type: SPONSOR
+        - type: GROUP
+          group: engineering
 
   parts:
     harness:

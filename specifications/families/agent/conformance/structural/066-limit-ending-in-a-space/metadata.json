@@ -1,0 +1,10 @@
+{
+  "id": "structural-066-limit-ending-in-a-space",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001"
+  ],
+  "summary": "A statement neither begins nor ends with white space."
+}

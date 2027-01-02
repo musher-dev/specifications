@@ -1,0 +1,10 @@
+{
+  "id": "structural-068-voice-empty",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-002"
+  ],
+  "summary": "A voice that says nothing is left out."
+}

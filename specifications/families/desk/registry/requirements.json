@@ -38,6 +38,31 @@
       "section": "channels"
     },
     {
+      "id": "DESK-CHANNEL-003",
+      "anchor": "DESK-CHANNEL-003",
+      "section": "channels"
+    },
+    {
+      "id": "DESK-CHANNEL-004",
+      "anchor": "DESK-CHANNEL-004",
+      "section": "channels"
+    },
+    {
+      "id": "DESK-CHANNEL-005",
+      "anchor": "DESK-CHANNEL-005",
+      "section": "channels"
+    },
+    {
+      "id": "DESK-HANDBOOK-001",
+      "anchor": "DESK-HANDBOOK-001",
+      "section": "handbook"
+    },
+    {
+      "id": "DESK-HANDBOOK-002",
+      "anchor": "DESK-HANDBOOK-002",
+      "section": "handbook"
+    },
+    {
       "id": "DESK-WORK-001",
       "anchor": "DESK-WORK-001",
       "section": "kinds-of-work"

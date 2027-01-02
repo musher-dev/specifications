@@ -4272,6 +4272,62 @@ terms:
     status: approved
     tags: [agent]
 
+  - id: agent.work-style
+    display_name: work style
+    context: agent
+    definition: >-
+      How an agent goes about work when nothing tells it how, as statements
+      of something a reader of its work could see it do. It is true at any
+      desk, and gives way to what the desk says.
+    shortDefinition: How an agent goes about work.
+    part_of: [agent.agent-document]
+    identifiers: { fields: [workStyle], requirement_prefixes: [AGENT-SELF] }
+    example: "Says how sure it is, and what it has not checked."
+    confusables:
+      - "A charter, which says what the work is."
+      - "A playbook, which says how one kind of work is done."
+    source: [agent v2 §4.4, ADR 0094]
+    stability: provisional
+    status: approved
+    tags: [agent]
+
+  - id: agent.limit
+    display_name: agent limit
+    context: agent
+    definition: >-
+      One thing an agent never does, at any desk and whoever asks. It
+      applies beside the limits of the desk, the stricter holds, and it
+      enforces nothing.
+    shortDefinition: What an agent never does, at any desk.
+    part_of: [agent.agent-document]
+    identifiers: { fields: [limits] }
+    example: "Never reports an estimate as a measured number."
+    confusables:
+      - "What a desk's charter says is never done, which stays when the agent leaves."
+      - "A bound the platform enforces, such as how many deployments an agent may have."
+    source: [agent v2 §4.4, ADR 0094]
+    stability: provisional
+    status: approved
+    tags: [agent]
+
+  - id: agent.voice
+    display_name: voice
+    context: agent
+    definition: >-
+      How an agent talks with the people it works with, in one line. The
+      style of what it produces is its desk's.
+    shortDefinition: How an agent talks with people.
+    part_of: [agent.agent-document]
+    identifiers: { fields: [voice] }
+    example: "Leads with the result, then the evidence."
+    confusables:
+      - "Speech or audio."
+      - "The style of an organization's published writing."
+    source: [agent v2 §4.4, ADR 0094]
+    stability: provisional
+    status: approved
+    tags: [agent]
+
   - id: agent.charter
     display_name: charter
     context: agent
@@ -4469,8 +4525,8 @@ terms:
     context: agent
     definition: >-
       The payload a host hands a harness when it runs an agent, built from the
-      agent document alone: its slug, profile, charter, placement, and the
-      names of its channels and surfaces.
+      agent document alone: its slug, profile, work style, limits, voice,
+      charter, placement, and the names of its channels and surfaces.
     shortDefinition: What a harness is handed about who it is.
     identifiers: { fields: [slug], requirement_prefixes: [AGENT-CONTEXT] }
     source: [agent v2 §1.1, agent v2 §10, ADR 0065]
@@ -4670,16 +4726,36 @@ terms:
     context: desk
     definition: >-
       One place people meet whoever staffs a desk: the system it is in, its
-      name there, a link that opens it and what it is for. It connects nothing
-      and grants nothing.
+      name there, a link that opens it, what it is for and, where the desk says
+      so, how it is used and who may instruct there. It connects nothing and
+      grants nothing.
     shortDefinition: Where people meet whoever staffs a desk.
     part_of: [desk.desk-document]
-    identifiers: { fields: [link, usedFor], defs: [DeskChannel], requirement_prefixes: [DESK-CHANNEL] }
+    identifiers: { fields: [link, usedFor, usedAs], values: [FRONT_DOOR, HOME], defs: [DeskChannel, DeskPrincipal, BriefingDeskChannel], requirement_prefixes: [DESK-CHANNEL] }
     example: "Slack, #triage-product, where work is asked for."
     confusables:
-      - "An agent's channel, which says how one agent is reached and whom it admits."
+      - "An agent's channel, which is that agent's own line, such as its direct messages."
       - "An intake, where one kind of work comes in."
-    source: [desk v2 §1.1, desk v2 §5.2, ADR 0077]
+    source: [desk v2 §1.1, desk v2 §5.2, ADR 0077, ADR 0094]
+    stability: provisional
+    status: approved
+    tags: [desk]
+
+  - id: desk.handbook
+    display_name: handbook
+    context: desk
+    definition: >-
+      The places where a desk keeps what its next holder needs, each with
+      what is kept there and when something is written. It points to the
+      places, holds none of what they hold, and gives no access.
+    shortDefinition: Where a desk keeps what its next holder needs.
+    part_of: [desk.desk-document]
+    identifiers: { fields: [handbook, keeps, writeWhen], defs: [DeskHandbookEntry, BriefingHandbookEntry], requirement_prefixes: [DESK-HANDBOOK] }
+    example: "Runbooks, kept in the operations repository."
+    confusables:
+      - "What an agent remembers by itself, which is lost when another takes the desk."
+      - "The charter, which says what the work is."
+    source: [desk v2 §1.1, desk v2 §5.3, ADR 0094]
     stability: provisional
     status: approved
     tags: [desk]

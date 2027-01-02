@@ -1,0 +1,10 @@
+{
+  "id": "structural-055-one-channel-as-front-door-and-home",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-003"
+  ],
+  "summary": "One channel may be both the front door and the home."
+}

@@ -1,0 +1,15 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  handbook:
+    - name: Runbooks
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+      link: https://example.com/runbooks
+    - name: Decisions
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.

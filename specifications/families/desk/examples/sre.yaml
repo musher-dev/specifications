@@ -42,10 +42,30 @@ spec:
       name: "#triage-prod"
       link: https://example.slack.com/channels/triage-prod
       usedFor: Where a production symptom or question is raised.
+      usedAs: [FRONT_DOOR]
+      mode: LISTEN
+      admits:
+        - type: MEMBERS
+        - type: AGENTS
     - system: Slack
       name: "#team-sre"
       link: https://example.slack.com/channels/team-sre
       usedFor: Where its news and its team's questions go.
+      usedAs: [HOME]
+      mode: LISTEN
+      admits:
+        - type: MEMBERS
+        - type: AGENTS
+
+  handbook:
+    - name: Runbooks
+      keeps: What to do when an alert fires, and which cases need nobody's go-ahead.
+      writeWhen: An incident shows that a step was missing or wrong.
+      link: https://github.com/example/operations/tree/main/runbooks
+    - name: Incident write-ups
+      keeps: What broke, why, and what stops it happening again.
+      writeWhen: An incident is over.
+      link: https://github.com/example/operations/tree/main/incidents
 
   kindsOfWork:
     alert:

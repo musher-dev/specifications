@@ -1,0 +1,10 @@
+{
+  "id": "structural-062-channel-that-admits-a-person",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-004"
+  ],
+  "summary": "Who may instruct is a standing, never a person."
+}

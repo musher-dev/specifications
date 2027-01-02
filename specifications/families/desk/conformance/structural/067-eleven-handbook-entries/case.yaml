@@ -1,0 +1,41 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  handbook:
+    - name: Runbooks 0
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 1
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 2
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 3
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 4
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 5
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 6
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 7
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 8
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 9
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.
+    - name: Runbooks 10
+      keeps: What to do when a deployment fails.
+      writeWhen: A step turned out to be wrong.

@@ -273,6 +273,81 @@
       "path": "structural/053-expertise-beside-a-title"
     },
     {
+      "id": "structural-054-work-style-limits-and-voice",
+      "phase": "structural",
+      "path": "structural/054-work-style-limits-and-voice"
+    },
+    {
+      "id": "structural-055-individual-at-the-bounds",
+      "phase": "structural",
+      "path": "structural/055-individual-at-the-bounds"
+    },
+    {
+      "id": "structural-056-eight-work-style-statements",
+      "phase": "structural",
+      "path": "structural/056-eight-work-style-statements"
+    },
+    {
+      "id": "structural-057-eight-limits",
+      "phase": "structural",
+      "path": "structural/057-eight-limits"
+    },
+    {
+      "id": "structural-058-work-style-empty",
+      "phase": "structural",
+      "path": "structural/058-work-style-empty"
+    },
+    {
+      "id": "structural-059-limit-repeated",
+      "phase": "structural",
+      "path": "structural/059-limit-repeated"
+    },
+    {
+      "id": "structural-060-work-style-statement-over-200-characters",
+      "phase": "structural",
+      "path": "structural/060-work-style-statement-over-200-characters"
+    },
+    {
+      "id": "structural-061-limit-over-two-lines",
+      "phase": "structural",
+      "path": "structural/061-limit-over-two-lines"
+    },
+    {
+      "id": "structural-062-work-style-as-text",
+      "phase": "structural",
+      "path": "structural/062-work-style-as-text"
+    },
+    {
+      "id": "structural-063-voice-over-280-characters",
+      "phase": "structural",
+      "path": "structural/063-voice-over-280-characters"
+    },
+    {
+      "id": "structural-064-voice-over-two-lines",
+      "phase": "structural",
+      "path": "structural/064-voice-over-two-lines"
+    },
+    {
+      "id": "structural-065-deprecated-charter-beside-limits",
+      "phase": "structural",
+      "path": "structural/065-deprecated-charter-beside-limits"
+    },
+    {
+      "id": "structural-066-limit-ending-in-a-space",
+      "phase": "structural",
+      "path": "structural/066-limit-ending-in-a-space"
+    },
+    {
+      "id": "structural-067-voice-ending-in-a-space",
+      "phase": "structural",
+      "path": "structural/067-voice-ending-in-a-space"
+    },
+    {
+      "id": "structural-068-voice-empty",
+      "phase": "structural",
+      "path": "structural/068-voice-empty"
+    },
+    {
       "id": "semantic-001-references-resolve",
       "phase": "semantic",
       "path": "semantic/001-references-resolve"

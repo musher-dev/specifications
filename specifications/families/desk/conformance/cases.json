@@ -273,6 +273,136 @@
       "path": "structural/053-position-with-its-holder"
     },
     {
+      "id": "structural-054-channels-and-how-they-are-used",
+      "phase": "structural",
+      "path": "structural/054-channels-and-how-they-are-used"
+    },
+    {
+      "id": "structural-055-one-channel-as-front-door-and-home",
+      "phase": "structural",
+      "path": "structural/055-one-channel-as-front-door-and-home"
+    },
+    {
+      "id": "structural-056-two-front-doors",
+      "phase": "structural",
+      "path": "structural/056-two-front-doors"
+    },
+    {
+      "id": "structural-057-two-homes",
+      "phase": "structural",
+      "path": "structural/057-two-homes"
+    },
+    {
+      "id": "structural-058-used-as-outside-the-choices",
+      "phase": "structural",
+      "path": "structural/058-used-as-outside-the-choices"
+    },
+    {
+      "id": "structural-059-used-as-empty",
+      "phase": "structural",
+      "path": "structural/059-used-as-empty"
+    },
+    {
+      "id": "structural-060-channel-mode-outside-the-choices",
+      "phase": "structural",
+      "path": "structural/060-channel-mode-outside-the-choices"
+    },
+    {
+      "id": "structural-061-channel-that-admits-an-empty-list",
+      "phase": "structural",
+      "path": "structural/061-channel-that-admits-an-empty-list"
+    },
+    {
+      "id": "structural-062-channel-that-admits-a-person",
+      "phase": "structural",
+      "path": "structural/062-channel-that-admits-a-person"
+    },
+    {
+      "id": "structural-063-group-without-a-name",
+      "phase": "structural",
+      "path": "structural/063-group-without-a-name"
+    },
+    {
+      "id": "structural-064-sponsor-with-a-group",
+      "phase": "structural",
+      "path": "structural/064-sponsor-with-a-group"
+    },
+    {
+      "id": "structural-065-handbook",
+      "phase": "structural",
+      "path": "structural/065-handbook"
+    },
+    {
+      "id": "structural-066-handbook-at-the-bounds",
+      "phase": "structural",
+      "path": "structural/066-handbook-at-the-bounds"
+    },
+    {
+      "id": "structural-067-eleven-handbook-entries",
+      "phase": "structural",
+      "path": "structural/067-eleven-handbook-entries"
+    },
+    {
+      "id": "structural-068-handbook-entry-without-when-to-write",
+      "phase": "structural",
+      "path": "structural/068-handbook-entry-without-when-to-write"
+    },
+    {
+      "id": "structural-069-handbook-link-not-https",
+      "phase": "structural",
+      "path": "structural/069-handbook-link-not-https"
+    },
+    {
+      "id": "structural-070-handbook-entry-with-its-contents",
+      "phase": "structural",
+      "path": "structural/070-handbook-entry-with-its-contents"
+    },
+    {
+      "id": "structural-071-handbook-entry-over-two-lines",
+      "phase": "structural",
+      "path": "structural/071-handbook-entry-over-two-lines"
+    },
+    {
+      "id": "structural-072-used-as-repeated",
+      "phase": "structural",
+      "path": "structural/072-used-as-repeated"
+    },
+    {
+      "id": "structural-073-principals-at-the-bound",
+      "phase": "structural",
+      "path": "structural/073-principals-at-the-bound"
+    },
+    {
+      "id": "structural-074-seventeen-principals",
+      "phase": "structural",
+      "path": "structural/074-seventeen-principals"
+    },
+    {
+      "id": "structural-075-principal-repeated",
+      "phase": "structural",
+      "path": "structural/075-principal-repeated"
+    },
+    {
+      "id": "structural-076-handbook-name-over-200-characters",
+      "phase": "structural",
+      "path": "structural/076-handbook-name-over-200-characters"
+    },
+    {
+      "id": "structural-077-handbook-entry-over-280-characters",
+      "phase": "structural",
+      "path": "structural/077-handbook-entry-over-280-characters"
+    },
+    {
+      "id": "structural-078-handbook-entry-ending-in-a-space",
+      "phase": "structural",
+      "path": "structural/078-handbook-entry-ending-in-a-space"
+    },
+    {
+      "id": "structural-079-handbook-link-over-2048-characters",
+      "phase": "structural",
+      "path": "structural/079-handbook-link-over-2048-characters"
+    },
+    {
       "id": "semantic-001-full-desk",
       "phase": "semantic",
       "path": "semantic/001-full-desk"

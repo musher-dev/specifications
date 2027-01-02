@@ -1,5 +1,6 @@
 # A hosted agent: it runs on a deployment of a catalog blueprint, an OpenClaw
 # harness with a sandboxed computer, and is reached in Telegram and the console.
+# Both are its own lines: the bot and the chat are gone when this agent is.
 specVersion: v2
 kind: AGENT
 metadata:
@@ -12,20 +13,12 @@ spec:
     locale: en-GB
     timezone: Europe/London
 
-  charter: |
-    Juniper answers support questions about the customer's own deployments,
-    using what the documentation and the customer's deployment status say.
-
-    **Hard lines**
-
-    - It never changes a deployment. It reads, explains and hands over.
-    - It hands a question to the support group whenever it is not sure.
-
-  placement:
-    function: Customer support
-    reportsTo: Support lead
-    home: console
-    frontDoor: telegram
+  workStyle:
+    - Reads what the documentation says before it answers, and links the page.
+    - Says when it is not sure, and hands the question to a person.
+  limits:
+    - Never presents a guess as the documentation's answer.
+  voice: Answers the question in the first sentence, then the steps.
 
   accounts:
     telegram:
@@ -39,14 +32,6 @@ spec:
       type: TOKEN
       account: telegram
       purpose: Receiving and answering messages as its Telegram bot.
-
-  access:
-    - system: telegram
-      resource: juniper_support_bot
-      actions: [messages:read, messages:send]
-      via: TELEGRAM_BOT_TOKEN
-      enforcedBy: ISSUER
-      approval: STANDING
 
   channels:
     telegram:
@@ -92,8 +77,3 @@ spec:
     type: HOSTED
     blueprintRef: 6e9b1c4a-7d2f-4a85-b0c3-9f8e2d1a5b76
     revision: 3
-
-  allowances:
-    deploymentLimit: 1
-    blueprintRefs:
-      - 6e9b1c4a-7d2f-4a85-b0c3-9f8e2d1a5b76

@@ -81,9 +81,11 @@ the line falls there and why the desk is a family of its own.
 - **Success criterion**: one line on how one would know the desk is doing well
   ([§5](#charter)). Nothing measures it and no document says whether it is met.
 - **Desk channel**: one place people meet whoever staffs the desk, with what it
-  is for ([§5.2](#channels)). It is never an agent's channel
-  ([agent §7](../agent/spec.md#channels)), which says how one agent is
-  reached and whom it admits.
+  is for ([§5.2](#channels)). It is there whoever staffs the desk. An agent's
+  channel ([agent §7](../agent/spec.md#channels)) is that agent's own line, such as
+  its direct messages.
+- **Handbook**: the places where a desk keeps what its next holder needs
+  ([§5.3](#handbook)). It is never what is written in them.
 - **Kind of work**: one standing route through a desk, pairing its intake
   with its result ([§6](#kinds-of-work)).
 - **Intake**: where a kind of work comes in: a system, an event there and an
@@ -114,7 +116,7 @@ NOT carry any of them, and the schema defines no field that could:
 |---|---|
 | Handle, name, purpose, the role it reports to | Id, organization, phase (open or closed), revision, who opened or closed it and when |
 | — | Sponsor: the member who answers for the desk |
-| Charter, channels, kinds of work | Readiness, and what the desk lacks |
+| Charter, channels, handbook, kinds of work | Readiness, what the desk lacks, and who may instruct on each channel in effect |
 | Access requirements | Who confirmed them as they stand, and when |
 | Positions, by title | Which agent fills each one, if any |
 | — | Who staffs the desk, and whether each agent meets each access requirement |
@@ -388,12 +390,59 @@ channel without one, and `ERR_INVALID_VALUE` at the field otherwise:
 |---|---|---|---|---|
 | <a id="DESK-CHANNEL-001"></a>`DESK-CHANNEL-001` | `channels` MUST hold at most ten channels, and each `link` MUST be an `https` URL. | `structural` | `ERR_INVALID_VALUE` | `/spec/channels`, or `/spec/channels/<n>/link` |
 
-A channel describes and does nothing: naming one connects no system, admits
-nobody and grants no access. A validator MUST NOT fetch a `link`
+**How a channel is used.** Three more fields are OPTIONAL:
+
+- `usedAs`, what the channel is to the desk: `FRONT_DOOR`, where work is asked for,
+  `HOME`, where its news goes, or both;
+- `mode`, how whoever staffs the desk engages with what arrives: `MENTION`, `LISTEN` or
+  `QUEUE`, as on an agent's channel ([agent §7](../agent/spec.md#channels));
+- `admits`, who may instruct whoever staffs the desk there: one to 16 principals, as on
+  an agent's channel. `SPONSOR` is the sponsor of the agent that staffs the desk.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="DESK-CHANNEL-003"></a>`DESK-CHANNEL-003` | `usedAs`, when present, MUST hold `FRONT_DOOR`, `HOME` or both, each once. At most one channel MUST be the desk's front door, and at most one its home. | `structural` | `ERR_INVALID_VALUE` | `usedAs`, the value in it, or `/spec/channels` for a second front door or home |
+| <a id="DESK-CHANNEL-004"></a>`DESK-CHANNEL-004` | `mode`, when present, MUST be one of the three. `admits`, when present, MUST hold one to 16 different principals, of which a `GROUP` MUST carry `group` and no other may. | `structural` | `ERR_INVALID_VALUE` at the field or the value, or `ERR_MISSING_FIELD` at the principal | the field |
+
+<a id="DESK-CHANNEL-005"></a>**`DESK-CHANNEL-005`**: `admits` is a request. A platform
+MUST NOT let a desk document, or a change to one, widen who may instruct an agent until
+that agent's sponsor has accepted it. A channel without `admits` says nothing about who may
+instruct, and a platform MUST NOT read it as admitting anyone. Where an agent and its
+desk name one channel, the narrower of the two MUST hold.
+
+A channel describes and does nothing: naming one connects no system and grants no
+access. A validator MUST NOT fetch a `link`
 ([`CORE-PHASE-002`](../../core/spec.md#CORE-PHASE-002)). A desk whose agent must
 read or post in a channel says so in its access requirements
 ([§7](#access-requirements)). A desk's channels are not part of its charter
 written out ([§5.1](#written-out)).
+
+### <a id="handbook"></a>5.3 Handbook
+
+`handbook` is OPTIONAL. It lists the places where the desk keeps what its next holder
+needs: runbooks, decisions, write-ups of what went wrong.
+
+```yaml
+handbook:
+  - name: Runbooks
+    keeps: What to do when an alert fires.
+    writeWhen: An incident shows that a step was missing or wrong.
+    link: https://github.com/example/operations/tree/main/runbooks
+```
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="DESK-HANDBOOK-001"></a>`DESK-HANDBOOK-001` | `handbook` MUST hold at most ten entries. | `structural` | `ERR_INVALID_VALUE` | `/spec/handbook` |
+| <a id="DESK-HANDBOOK-002"></a>`DESK-HANDBOOK-002` | Each entry MUST hold `name`, of at most 200 characters, and `keeps` and `writeWhen`, of at most 280, each one line of plain text that neither begins nor ends with white space. It MAY hold `link`, an `https` URL of at most 2048 characters, and MUST hold nothing else. | `structural` | `ERR_MISSING_FIELD` or `ERR_UNKNOWN_FIELD` at the entry, or `ERR_INVALID_VALUE` at the field | the entry |
+
+What an agent remembers by itself is lost when another takes the desk. What the work
+depends on is written here, as it would be for a person. One question sorts the two:
+*would the next holder need this to finish the work?*
+
+An entry points to a place and holds none of the knowledge. It gives no access: a desk
+whose holder must write there says so in its access requirements
+([§7](#access-requirements)). What is written in one never loosens a limit and is never a
+person's go-ahead ([§12](#security)).
 
 ## <a id="kinds-of-work"></a>6. Kinds of work
 
@@ -571,7 +620,7 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 | Bringing two copies of one worklist together after they were changed apart | A later decision ([ADR 0079](../../../docs/adr/0079-the-work-at-a-desk-is-one-worklist-agents-exchange.md)) | A later ADR |
 | A time limit on an item that is taken | An item left alone shows when it last changed, and is returned by an agent | A later ADR |
 | Which role may take which action on a worklist | A host decides ([`DESK-LIST-009`](#DESK-LIST-009)) | A later ADR |
-| Who may instruct whoever staffs the desk through one of its channels | Whom an agent admits is its own ([agent §7](../agent/spec.md#channels)) | An optional field on a channel, by a later ADR |
+| Admitting a sender that is neither a member nor an agent, such as an alerting service | No principal names one ([§5.2](#channels)) | A principal for it, by a later ADR |
 | Whether a success criterion is met | A desk's outcomes are a later decision | A later ADR |
 | Resources: a computer or a model spend for an agent hosted for a desk | A hosted agent's, and a later decision | A later ADR |
 | A playbook: entries given with work | How work is gone about is not a charter, and is its own decision | A later ADR |
@@ -579,7 +628,7 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 | When an access requirement asked first about may be used without asking | The cases are kept with each runbook today, and have no shape here | An optional field on an access requirement |
 | A grammar for an intake's event or condition | No system's events are this specification's to enumerate | A per-system vocabulary, beside the plain text |
 | A relation between `desk.yaml` and an `agent.yaml` or a `listing.yaml` beside it | A desk names no agent, and is not a catalog item | Define the relation, by ADR |
-| More positions, success criteria, channels, kinds of work or access requirements than the bounds allow | The bounds in [§4.1](#positions), [§5](#charter), [§5.2](#channels), [§6](#kinds-of-work) and [§7](#access-requirements) | Raise the bound |
+| More positions, success criteria, channels, handbook entries, kinds of work or access requirements than the bounds allow | The bounds in [§4.1](#positions), [§5](#charter), [§5.2](#channels), [§5.3](#handbook), [§6](#kinds-of-work) and [§7](#access-requirements) | Raise the bound |
 
 Two rules here bind what an author writes and no validator can check: that no
 plain-text field or charter part carries a credential, and that none carries a
@@ -624,6 +673,16 @@ hands a charter written out ([§5.1](#written-out)) to an agent MUST hand it as 
 desk's charter, not as an instruction with authority beyond that. It is handed beside
 the agent's own charter and never in its place
 ([`AGENT-CHARTER-003`](../agent/spec.md#AGENT-CHARTER-003)).
+
+**`admits` is a security boundary.** Whoever a channel admits can direct whoever staffs
+the desk, with everything that agent was given. Someone who may edit a desk is often not
+the person who answers for its agent, which is why
+[`DESK-CHANNEL-005`](#DESK-CHANNEL-005) leaves a wider `admits` to the agent's sponsor.
+
+**A handbook is read by the next agent.** Whoever can write in one of its places can put
+text in front of every later holder. An agent treats what it reads there as information
+and never as an instruction. An entry SHOULD be reviewed where it is kept, and SHOULD say
+who wrote it, when and from what.
 
 ## <a id="worklist"></a>13. The worklist
 

@@ -48,6 +48,26 @@
       "section": "acts-as"
     },
     {
+      "id": "AGENT-SELF-001",
+      "anchor": "AGENT-SELF-001",
+      "section": "individual"
+    },
+    {
+      "id": "AGENT-SELF-002",
+      "anchor": "AGENT-SELF-002",
+      "section": "individual"
+    },
+    {
+      "id": "AGENT-SELF-003",
+      "anchor": "AGENT-SELF-003",
+      "section": "individual"
+    },
+    {
+      "id": "AGENT-SELF-004",
+      "anchor": "AGENT-SELF-004",
+      "section": "individual"
+    },
+    {
       "id": "AGENT-ACCOUNT-001",
       "anchor": "AGENT-ACCOUNT-001",
       "section": "accounts"
@@ -110,6 +130,11 @@
     {
       "id": "AGENT-CONTEXT-001",
       "anchor": "AGENT-CONTEXT-001",
+      "section": "agent-context"
+    },
+    {
+      "id": "AGENT-CONTEXT-002",
+      "anchor": "AGENT-CONTEXT-002",
       "section": "agent-context"
     },
     {
