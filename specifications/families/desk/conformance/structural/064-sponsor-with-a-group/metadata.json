@@ -1,0 +1,10 @@
+{
+  "id": "structural-064-sponsor-with-a-group",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-004"
+  ],
+  "summary": "Only a group is named."
+}

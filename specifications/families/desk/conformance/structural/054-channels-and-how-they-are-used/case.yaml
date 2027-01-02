@@ -1,0 +1,28 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  channels:
+    - system: Slack
+      name: "#support"
+      link: https://example.slack.com/channels/support
+      usedFor: Where customers ask.
+      usedAs: [FRONT_DOOR]
+      mode: QUEUE
+      admits:
+        - type: GROUP
+          group: support
+        - type: AGENTS
+    - system: Slack
+      name: "#team-support"
+      link: https://example.slack.com/channels/team-support
+      usedFor: Where customers ask.
+      usedAs: [HOME]
+      mode: LISTEN
+    - system: Slack
+      name: "#news"
+      link: https://example.slack.com/channels/news
+      usedFor: Where customers ask.

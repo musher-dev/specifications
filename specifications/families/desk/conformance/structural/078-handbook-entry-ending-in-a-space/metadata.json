@@ -1,0 +1,10 @@
+{
+  "id": "structural-078-handbook-entry-ending-in-a-space",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#handbook",
+  "requirements": [
+    "DESK-HANDBOOK-002"
+  ],
+  "summary": "A line neither begins nor ends with white space."
+}

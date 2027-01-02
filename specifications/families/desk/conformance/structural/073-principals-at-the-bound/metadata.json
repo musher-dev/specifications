@@ -1,0 +1,10 @@
+{
+  "id": "structural-073-principals-at-the-bound",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "desk#channels",
+  "requirements": [
+    "DESK-CHANNEL-004"
+  ],
+  "summary": "Sixteen principals are accepted."
+}

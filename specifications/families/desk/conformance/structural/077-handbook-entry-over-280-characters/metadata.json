@@ -1,0 +1,10 @@
+{
+  "id": "structural-077-handbook-entry-over-280-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#handbook",
+  "requirements": [
+    "DESK-HANDBOOK-002"
+  ],
+  "summary": "What an entry keeps, and when to write there, fit 280 characters each."
+}

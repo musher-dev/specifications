@@ -1,0 +1,10 @@
+{
+  "id": "structural-058-work-style-empty",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001"
+  ],
+  "summary": "A work style with no statement is rejected."
+}

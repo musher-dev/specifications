@@ -1,0 +1,10 @@
+{
+  "id": "structural-060-work-style-statement-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001"
+  ],
+  "summary": "A statement of 201 characters is rejected."
+}

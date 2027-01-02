@@ -1,0 +1,10 @@
+{
+  "id": "structural-070-handbook-entry-with-its-contents",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#handbook",
+  "requirements": [
+    "DESK-HANDBOOK-002"
+  ],
+  "summary": "An entry says where the knowledge is, and never holds it."
+}

@@ -1,0 +1,45 @@
+specVersion: v2
+kind: DESK
+metadata:
+  slug: support
+spec:
+  name: Support
+  purpose: Answers customers' questions about their deployments.
+  channels:
+    - system: Slack
+      name: "#support"
+      link: https://example.slack.com/channels/support
+      usedFor: Where customers ask.
+      admits:
+        - type: GROUP
+          group: group 0
+        - type: GROUP
+          group: group 1
+        - type: GROUP
+          group: group 2
+        - type: GROUP
+          group: group 3
+        - type: GROUP
+          group: group 4
+        - type: GROUP
+          group: group 5
+        - type: GROUP
+          group: group 6
+        - type: GROUP
+          group: group 7
+        - type: GROUP
+          group: group 8
+        - type: GROUP
+          group: group 9
+        - type: GROUP
+          group: group 10
+        - type: GROUP
+          group: group 11
+        - type: GROUP
+          group: group 12
+        - type: GROUP
+          group: group 13
+        - type: GROUP
+          group: group 14
+        - type: GROUP
+          group: group 15

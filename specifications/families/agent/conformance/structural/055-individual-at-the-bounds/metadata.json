@@ -1,0 +1,11 @@
+{
+  "id": "structural-055-individual-at-the-bounds",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001",
+    "AGENT-SELF-002"
+  ],
+  "summary": "Seven statements of 200 characters and a voice of 280 are accepted."
+}

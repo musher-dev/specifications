@@ -1,0 +1,10 @@
+{
+  "id": "structural-067-eleven-handbook-entries",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#handbook",
+  "requirements": [
+    "DESK-HANDBOOK-001"
+  ],
+  "summary": "An eleventh entry is rejected."
+}

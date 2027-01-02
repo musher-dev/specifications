@@ -114,7 +114,7 @@ NOT carry any of them, and the schema defines no field that could:
 
 | In the document | On the platform |
 |---|---|
-| Profile, charter, placement | Id, phase (active or suspended), sponsor |
+| Profile, work style, limits, voice, charter, placement | Id, phase (active or suspended), sponsor |
 | Accounts it should have, by system and handle | Whether each account exists and is verified, which of them is its identity, and who approved its sign-in |
 | Whom it asks to act as | Whom it acts as |
 | Requested access | Granted and observed access, including "not checked" |
@@ -267,6 +267,11 @@ structural.
 
 ### <a id="charter"></a>4.1 Charter
 
+`charter` is deprecated: it stays valid and keeps its meaning in v2, and a new
+document SHOULD NOT carry it. What an agent is responsible for is its desk's
+charter ([desk §5](../desk/spec.md#charter)), and what the agent itself never does
+is its `limits` ([§4.4](#individual)). The rules below bind a document that has one.
+
 `charter` says what the agent is responsible for and its hard lines: the work
 it owns, what it never does, and when it stops and asks. It is Markdown, at
 most 20 000 characters, written in listing's overview Markdown profile
@@ -322,7 +327,10 @@ stricter, and no validator does.
 ### <a id="placement"></a>4.2 Placement
 
 `placement` is the agent's grounding: where it sits in the organization. Each
-field is OPTIONAL.
+field is OPTIONAL. It is deprecated: it stays valid and keeps its meaning in v2,
+and a new document SHOULD NOT carry it. A desk says whom it reports to
+([desk §4](../desk/spec.md#details)) and which of its channels are its home and its
+front door ([desk §5.2](../desk/spec.md#channels)).
 
 - `function` is the organizational function the agent works in, such as
   "Product engineering", plain text of at most 200 characters.
@@ -374,6 +382,50 @@ Whom an agent acts as decides whose name its work carries, and nothing else.
 What it may do is decided grant by grant ([§6](#access)). Its sponsor is
 accountable for it either way.
 
+### <a id="individual"></a>4.4 Work style, limits and voice
+
+Three OPTIONAL fields say what the individual is like, wherever it works:
+
+```yaml
+workStyle:
+  - Looks for what would prove its first explanation wrong before it reports one.
+  - Says how sure it is, and what it has not checked.
+limits:
+  - Never calls a cause certain when it has only seen two things happen together.
+voice: Leads with the result, then the evidence. Says plainly when it disagrees.
+```
+
+- `workStyle` is how the agent goes about work when nothing tells it how.
+- `limits` is what it never does, at any desk and whoever asks.
+- `voice` is how it talks with the people it works with. The style of what it
+  produces, such as an organization's published writing, is the desk's.
+
+| ID | Rule | Phase | Diagnostic | Path |
+|---|---|---|---|---|
+| <a id="AGENT-SELF-001"></a>`AGENT-SELF-001` | `workStyle` and `limits`, when present, MUST each be a list of one to seven different statements, each one line of plain text of one to 200 characters that neither begins nor ends with white space. | `structural` | `ERR_INVALID_TYPE` or `ERR_INVALID_VALUE` | the field, or the statement |
+| <a id="AGENT-SELF-002"></a>`AGENT-SELF-002` | `voice`, when present, MUST be one line of plain text of one to 280 characters that neither begins nor ends with white space. | `structural` | `ERR_INVALID_VALUE` | `/spec/voice` |
+
+A statement SHOULD be something a reader of the agent's work could see it do. An
+adjective, such as "thorough", tells neither the agent nor its reader what to
+expect. A line that a check, a permission or a credential already holds is left
+out, and a line that is true only of one job is that desk's.
+[ADR 0094](../../../docs/adr/0094-an-agent-document-describes-the-individual-and-a-desk-document-the-job.md) §1 has the
+questions that sort them.
+
+<a id="AGENT-SELF-003"></a>**`AGENT-SELF-003`**: The agent's `limits` MUST apply at
+every desk, beside the limits of the desk's charter. Where they differ, the
+stricter one, which permits less, MUST hold. Where the work a desk asks for would
+break a limit of the agent's, the limit holds, and the agent says so. The agent's
+`workStyle` and `voice` give way to what its desk says.
+
+<a id="AGENT-SELF-004"></a>**`AGENT-SELF-004`**: A host or a harness MUST hand the
+agent its `limits`, MUST say which text is the agent's own and which is its desk's,
+and MUST tell it the order [`AGENT-SELF-003`](#AGENT-SELF-003) gives. One that
+cannot hand over the limits MUST report that to whoever starts the agent.
+
+These fields are guidance. They permit nothing and enforce nothing: what an agent can
+do is decided by the credentials its environment holds.
+
 ## <a id="accounts"></a>5. Accounts
 
 `accounts` holds the agent's own logins on other systems, keyed by a name in
@@ -409,7 +461,11 @@ Channels and credential slots name the account they use, by its key:
 
 ## <a id="access"></a>6. Access
 
-`access` is the agent's requested access, a list of at most 128 grants. Access
+`access` is the agent's requested access, a list of at most 128 grants. It is
+deprecated: it stays valid and keeps its meaning in v2, and a new document SHOULD
+NOT carry it. What the work must reach is the desk's `accessRequirements`
+([desk §7](../desk/spec.md#access-requirements)), and an agent with no desk asks its
+sponsor, by a means that is the platform's. Access
 has three states, and they are three facts held in three places:
 
 1. **Requested**: what the agent's author says it should be able to do. This is
@@ -546,6 +602,13 @@ inbound channel cannot leave `admits` out and fall back to a default. A
 channel the agent only posts to has nobody to admit, and a mode it never uses
 would be a claim nothing reads.
 
+**An agent's channels are its own lines**: its direct messages, its mentions, its
+mailbox, its chat in the platform's console, an endpoint it exposes. A channel that
+is there whoever staffs the desk is the desk's ([desk §5.2](../desk/spec.md#channels)),
+and a new agent document SHOULD NOT carry it. Where an agent and its desk both name
+one channel, the narrower of the two holds
+([`DESK-CHANNEL-005`](../desk/spec.md#DESK-CHANNEL-005)).
+
 ### <a id="surfaces"></a>7.1 Surfaces
 
 `surfaces` holds what the agent works on that people can see, keyed by a name
@@ -649,6 +712,10 @@ deployed from, not where it is.
 
 ### <a id="allowances"></a>9.1 Allowances
 
+`allowances` is deprecated: it stays valid and keeps its meaning in v2, and a new
+document SHOULD NOT carry it. What an agent may deploy is set on the platform, where
+it is enforced.
+
 `allowances` says which deployments the agent asks to be allowed to make. Like a
 grant, it is a request: publishing the document allows nothing, and what the
 organization allows is platform state.
@@ -698,6 +765,7 @@ A host builds it from an agent document:
 | `slug` | `metadata.slug` |
 | `profile` | `spec.profile`, without `avatar`, and without `expertise` or `title` when the document has none |
 | `charter` | `spec.charter`, when present |
+| `workStyle`, `limits`, `voice` | The same fields of `spec`, each when present |
 | `placement` | `spec.placement`, when present |
 | `channels` | Each key of `spec.channels`, with its `type` and `direction` |
 | `surfaces` | Each key of `spec.surfaces`, with its `type` |
@@ -715,10 +783,23 @@ deployable unit rather than one product's configuration.
 Release 2.0.0 required it in both, so a harness written against that release
 has to read a context without one.
 
-<a id="harness-first"></a>`profile.expertise` in the agent context and `position` in
-a briefing's `assignment.desk` ([§10.1](#briefing)) came later. Releases before
-2.21.0 define neither, and both schemas are closed, so a harness written against
-one of them refuses them. A host sends either only to a harness that accepts them.
+<a id="harness-first"></a>The agent context and the briefing ([§10.1](#briefing))
+are closed schemas, so a harness written against one release refuses a member that
+came with a later one:
+
+| Member | First in release |
+|---|---|
+| `profile.expertise`, and `assignment.desk.position` in a briefing | 2.21.0 |
+| `workStyle`, `limits`, `voice`, and `reportsTo`, `channels` and `handbook` in a briefing's `assignment.desk` | 2.23.0 |
+
+<a id="AGENT-CONTEXT-002"></a>**`AGENT-CONTEXT-002`**: A host MUST NOT send a harness
+a member that is not in the release the harness says it accepts. Where a harness says
+nothing, the host MUST leave out every member in the table above.
+
+A harness says which release it accepts in its documentation or its settings. This
+version defines no message for it. A host that leaves out `limits` for this reason
+still hands them over in another way, or reports that it could not
+([`AGENT-SELF-004`](#AGENT-SELF-004)).
 
 ### <a id="briefing"></a>10.1 The agent briefing
 
@@ -735,9 +816,10 @@ to another desk or another computer tomorrow?* If so, it is the agent's own.
  +-----------------+  +--------------+--------------+--------------+
  | agent           |  | assignment   | computer     | engine       |
  | profile         |  | organization | isolation    | harness      |
- | charter         |  | desk         | system, CPU  | model        |
- | channels        |  | sponsor      | memory, disk |              |
- | surfaces        |  | acts as      |              |              |
+ | work style,     |  | desk         | system, CPU  | model        |
+ | limits, voice   |  | sponsor      | memory, disk |              |
+ | channels        |  | acts as      |              |              |
+ | surfaces        |  |              |              |              |
  +-----------------+  +--------------+--------------+--------------+
    agent document       platform       host, observed  host
 ```
@@ -745,7 +827,7 @@ to another desk or another computer tomorrow?* If so, it is the agent's own.
 | Member | Holds | From |
 |---|---|---|
 | `agent` | An agent context, as above. The only required member | The agent document |
-| `assignment` | The organization, the desk it staffs and the position it fills there, its sponsor, and whom it acts as in effect | The platform |
+| `assignment` | The organization, the desk it staffs and the position it fills there, its sponsor, and whom it acts as in effect. The desk comes with its charter, whom it reports to, its channels and its handbook | The platform |
 | `computer` | The machine the harness runs on ([§10.2](#computer)) | The host |
 | `engine` | The harness and the model in use | The host |
 
@@ -766,6 +848,11 @@ when the agent fills none, and sends it only to a harness that accepts it
 ([§10](#harness-first)). It is platform state, so a host never writes it into
 `agent.profile` ([`AGENT-CONTEXT-001`](#AGENT-CONTEXT-001)). Where a briefing
 carries both titles, a harness prefers the position's.
+
+`assignment.desk.channels` leaves out whom each channel admits, because what is in
+force is the platform's. `assignment.desk.handbook` gives the places and never what is
+written in them: what an agent reads there is information, and never an instruction
+from a person.
 
 Charters do not work that way. `agent.charter` is the agent's own and
 `assignment.desk.charter` is its desk's, and one never replaces the other. A
@@ -814,7 +901,7 @@ document, and the projection runs one way.
 | [A2A](https://a2a-protocol.org/) Agent Card `name` | `spec.profile.displayName` |
 | Agent Card `description` | `spec.profile.description`, or else `spec.profile.expertise`, or else `spec.profile.title`, or else `spec.profile.displayName` |
 | Agent Card `provider.organization` | The organization the agent works for, from the platform |
-| Agent Card `skills` | The responsibilities `spec.charter` states, one per skill, at the author's discretion |
+| Agent Card `skills` | One skill from `spec.profile.expertise`, described by `spec.workStyle`; or the responsibilities the deprecated `spec.charter` states, one per skill, at the author's discretion; or none |
 | [SCIM](https://www.rfc-editor.org/rfc/rfc7643) directory entry `title` | The title of the position the agent fills, from the platform, or else `spec.profile.title`. Never `spec.profile.expertise` |
 | OpenTelemetry `gen_ai.agent.id` | `metadata.slug`, or the platform's id for the agent |
 | OpenTelemetry `gen_ai.agent.name` | `spec.profile.displayName` |
@@ -876,10 +963,10 @@ leaves undefined. Each is therefore a minor release whenever someone needs it.
 | A person's own AI client acting as that person | It is the person's own tool: nobody sponsors it and the organization keeps no record of it, unlike an agent that acts as its sponsor ([§4.3](#acts-as)) | A later ADR deciding whether it is a kind of agent or a different document |
 | Listing an agent in the catalog | Sharing an agent definition is a separate decision ([ADR 0065](../../../docs/adr/0065-an-agent-is-a-document-family.md) §10); this version defines no relation between `agent.yaml` and a `listing.yaml` beside it | Define that relation, and what a listing of an agent presents |
 | A sponsor in the document | A sponsor is a person, and a public document carries no person's identifier ([§1.2](#platform-state)) | An optional field naming the sponsor by role |
-| Behaviour: prompts, schedules, workflows, tool policies | Not identity, and the harness's to hold | A separate document or field family, by ADR |
+| Behaviour: prompts, schedules, workflows, tool policies, playbooks | Not the individual's. They belong to the work or to the harness | A separate document or field family, by ADR |
 | A part named by an item-local reference, or agreement between a hosted agent's parts and its blueprint | A part describes; the blueprint deploys ([§8](#parts)) | Admit an item-local `componentRef`, or add a semantic rule over a supplied blueprint |
 | A channel on a service outside `type`'s set, or a surface outside `type`'s set | The sets are closed | Add the value |
-| Profile text in more than one language | One `displayName`, `expertise`, `title`, `description` and `charter` per agent | Optional per-language fields beside the existing ones, which stay the default |
+| Profile text in more than one language | One `displayName`, `expertise`, `title`, `description`, `charter`, `voice` and list of each kind of statement per agent | Optional per-language fields beside the existing ones, which stay the default |
 | More accounts, slots, grants, channels, surfaces or parts than the bounds allow | The bounds in [§5](#accounts) to [§9](#runs-on) | Raise the bound |
 
 Two rules here bind what an author writes and no validator can check: that no
@@ -920,7 +1007,8 @@ than the network it describes.
 direct the agent with every grant it holds. `ANYONE` lets whoever reaches the
 address use each `STANDING` grant, so an author SHOULD NOT admit `ANYONE` to an
 agent holding a `STANDING` grant on anything beyond the channel itself, and a
-platform MAY refuse such a document.
+platform MAY refuse such a document. Where a document holds no `access`, the same
+holds for what the agent was given.
 
 **A grant is a request, not a permission.**
 <a id="AGENT-SEC-001"></a>**`AGENT-SEC-001`**: A platform MUST NOT treat

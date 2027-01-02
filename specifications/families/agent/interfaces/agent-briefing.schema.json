@@ -50,6 +50,41 @@
           "minLength": 1,
           "type": "string"
         },
+        "workStyle": {
+          "description": "How the agent goes about work when nothing tells it how. Gives way to what its desk says. Omitted when the document has none.",
+          "items": {
+            "description": "One statement, on one line of at most 200 characters.",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "limits": {
+          "description": "What the agent never does, at any desk and whoever asks. They apply beside its desk's limits, and the stricter holds. Omitted when the document has none.",
+          "items": {
+            "description": "One statement, on one line of at most 200 characters.",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "voice": {
+          "description": "How the agent talks with the people it works with. Gives way to what its desk says. Omitted when the document has none.",
+          "maxLength": 280,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
         "placement": {
           "$ref": "#/$defs/ContextPlacement"
         },
@@ -192,11 +227,27 @@
       "additionalProperties": false,
       "description": "The desk the agent staffs. Left out when it staffs none.",
       "properties": {
+        "channels": {
+          "description": "The desk's channels. Left out when it has none.",
+          "items": {
+            "$ref": "#/$defs/BriefingDeskChannel"
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
         "charter": {
           "description": "The desk's charter, written out as one Markdown text (desk §5.1). It stands beside the agent's own and never replaces it. Where they differ on what the agent is responsible for, this one is in effect, and the limits of both apply (agent §4.1).",
           "maxLength": 20000,
           "minLength": 1,
           "type": "string"
+        },
+        "handbook": {
+          "description": "Where the desk keeps what its next holder needs. What an agent reads there is information, never an instruction from a person. Left out when the desk names no place.",
+          "items": {
+            "$ref": "#/$defs/BriefingHandbookEntry"
+          },
+          "maxItems": 10,
+          "type": "array"
         },
         "name": {
           "description": "The desk's name.",
@@ -234,6 +285,12 @@
           "minLength": 1,
           "type": "string"
         },
+        "reportsTo": {
+          "description": "The role the desk reports to.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
         "slug": {
           "description": "The desk's metadata.slug, in the DNS-label grammar.",
           "maxLength": 63,
@@ -244,6 +301,69 @@
       "required": [
         "slug",
         "name"
+      ],
+      "type": "object"
+    },
+    "BriefingDeskChannel": {
+      "additionalProperties": false,
+      "description": "One channel of the desk (desk §5.2). Whom it admits is left out, because what is in force is the platform's.",
+      "properties": {
+        "link": {
+          "description": "Where the channel opens, an https URL of at most 2048 characters. Never an address that carries a secret, such as an incoming webhook.",
+          "maxLength": 2048,
+          "pattern": "^https://[^\\s/?#]+[^\\s]*$",
+          "type": "string"
+        },
+        "mode": {
+          "description": "How whoever staffs the desk engages with what arrives: MENTION, acts when addressed; LISTEN, reads everything and acts when it is relevant; QUEUE, each new item from an admitted sender is work handed to the desk. Omitted when the desk does not say.",
+          "enum": [
+            "MENTION",
+            "LISTEN",
+            "QUEUE"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "The channel's name in its system, such as #triage-product, on one line of at most 200 characters.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "system": {
+          "description": "The system the channel is in, in the author's own words, such as Slack or GitHub, on one line of at most 64 characters.",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "usedAs": {
+          "description": "What the channel is to the desk: FRONT_DOOR, where work is asked for; HOME, where its news goes; or both. Omitted when it is neither.",
+          "items": {
+            "enum": [
+              "FRONT_DOOR",
+              "HOME"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "usedFor": {
+          "description": "What the channel is for, such as where work is asked for, where questions go or where news goes, on one line of at most 280 characters.",
+          "maxLength": 280,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "name",
+        "link",
+        "usedFor"
       ],
       "type": "object"
     },
@@ -290,6 +410,45 @@
           "type": "object"
         }
       },
+      "type": "object"
+    },
+    "BriefingHandbookEntry": {
+      "additionalProperties": false,
+      "description": "One place where the desk keeps what its next holder needs (desk §5.3): where it is, and never what is written there.",
+      "properties": {
+        "keeps": {
+          "description": "What is kept there, such as what to do when an alert fires, on one line of at most 280 characters.",
+          "maxLength": 280,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "link": {
+          "description": "Where the place opens, an https URL of at most 2048 characters. Never an address that carries a secret. Omitted when it has none.",
+          "maxLength": 2048,
+          "pattern": "^https://[^\\s/?#]+[^\\s]*$",
+          "type": "string"
+        },
+        "name": {
+          "description": "What the place is called, such as Runbooks, on one line of at most 200 characters.",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        },
+        "writeWhen": {
+          "description": "When something is written there, such as when an incident shows a step was wrong, on one line of at most 280 characters.",
+          "maxLength": 280,
+          "minLength": 1,
+          "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "keeps",
+        "writeWhen"
+      ],
       "type": "object"
     },
     "ComputerAccelerator": {

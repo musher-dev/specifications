@@ -10,7 +10,7 @@ it. `task check:terms` holds the records, the schemas and the prose together,
 and the words to avoid are enforced in prose by the generated
 `MusherSpecifications` Vale style.
 
-322 record(s). A record marked *proposed* is an open item, not yet a decision.
+326 record(s). A record marked *proposed* is an open item, not yet a decision.
 
 ## Index
 
@@ -31,6 +31,7 @@ and the words to avoid are enforced in prose by the generated
 | [agent briefing](#agent-agent-briefing) | agent | What a running agent is told, as one payload. |
 | [agent context](#agent-agent-context) | agent | What a harness is handed about who it is. |
 | [agent document](#agent-agent-document) | agent | agent.yaml, the authored half of one agent. |
+| [agent limit](#agent-limit) | agent | What an agent never does, at any desk. |
 | [agent part](#listing-agent-part) | listing | A part of an agent the item can be chosen as. |
 | [allocation](#deployment-allocation) | deployment | A concrete resource assigned to a deployment. |
 | [allocation stage](#deployment-allocation-stage) | deployment | Selects compute and allocates addresses. |
@@ -140,6 +141,7 @@ and the words to avoid are enforced in prose by the generated
 | [grounding](#agent-grounding) | agent | What a running agent is told about itself. |
 | [gRPC probe](#component-grpc-probe) | component | A gRPC health check of a named endpoint. |
 | [guaranteed input](#component-guaranteed-input) | component | Required, or with a default. |
+| [handbook](#desk-handbook) | desk | Where a desk keeps what its next holder needs. |
 | [harness](#agent-harness) | agent | The software that drives the model for an agent. |
 | [hash parameter](#blueprint-hash-parameter) | blueprint | A persisted hash of a generated parameter. |
 | [holder](#desk-holder) | desk | The agent that has taken a work item. |
@@ -324,6 +326,7 @@ and the words to avoid are enforced in prose by the generated
 | [viewer identity mode](#blueprint-viewer-identity-mode) | blueprint | NONE, HEADER, ASSERTION or OIDC. |
 | [viewer identity property](#component-viewer-identity-property) | component | An endpoint property for a viewer identity mode. |
 | [visibility](#blueprint-visibility) | blueprint | PUBLIC or PRIVATE. |
+| [voice](#agent-voice) | agent | How an agent talks with people. |
 | [volume](#component-volume) | component | Named storage a workload mounts. |
 | [volume allocation](#blueprint-volume-allocation) | blueprint | The size and class a node gives a volume. |
 | [weights](#model-weights) | model | The files a model is loaded from. |
@@ -331,6 +334,7 @@ and the words to avoid are enforced in prose by the generated
 | [what belongs in core](#core-membership-test) | core | The three conditions for a rule to live in core. |
 | [work item](#desk-work-item) | desk | One piece of work at a desk. |
 | [work source](#desk-work-source) | desk | Where a work item came from. |
+| [work style](#agent-work-style) | agent | How an agent goes about work. |
 | [WORKER](#component-worker) | component | Long-running, not request-driven. |
 | [worklist](#desk-worklist) | desk | A desk's one ordered list of its work. |
 | [workload](#component-workload) | component | How the platform runs a component. |
@@ -345,6 +349,7 @@ in brackets. A concept that is part of two wholes appears under both.
 ```text
 agent document [agent.agent-document] (a kind of core.musher-document)
   - account [agent.account]
+  - agent limit [agent.limit]
   - allowances [agent.allowances]
   - channel [agent.channel]
   - charter [agent.charter]
@@ -357,6 +362,8 @@ agent document [agent.agent-document] (a kind of core.musher-document)
     - expertise [agent.expertise]
   - runs on [agent.runs-on]
   - surface [agent.surface]
+  - voice [agent.voice]
+  - work style [agent.work-style]
 
 blueprint [blueprint.blueprint] (a kind of core.musher-document)
   - deployment parameter [blueprint.deployment-parameter]
@@ -500,6 +507,7 @@ desk document [desk.desk-document] (a kind of core.musher-document)
   - desk channel [desk.desk-channel]
   - desk charter [desk.desk-charter]
     - success criterion [desk.success-criterion]
+  - handbook [desk.handbook]
   - kind of work [desk.kind-of-work]
     - intake [desk.intake]
     - result [desk.result]
@@ -3780,8 +3788,8 @@ and its engine, and never a credential or a grant.
 #### <a id="agent-agent-context"></a>agent context
 
 The payload a host hands a harness when it runs an agent, built from the agent
-document alone: its slug, profile, charter, placement, and the names of its
-channels and surfaces.
+document alone: its slug, profile, work style, limits, voice, charter,
+placement, and the names of its channels and surfaces.
 
 - **Identifiers:** fields: `slug`; requirement prefixes: `AGENT-CONTEXT`
 - **Source:** [agent v2 §1.1](../specifications/families/agent/spec.md#terms),
@@ -3809,6 +3817,23 @@ observes.
   0065](adr/0065-an-agent-is-a-document-family.md), [ADR
   0068](adr/0068-an-agent-document-requests-and-the-platform-grants.md)
 - **Status:** approved, provisional. Tags: agent, document.
+
+#### <a id="agent-limit"></a>agent limit
+
+One thing an agent never does, at any desk and whoever asks. It applies beside
+the limits of the desk, the stricter holds, and it enforces nothing.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `limits`
+- **Example:** Never reports an estimate as a measured number.
+- **Not to be confused with:** What a desk's charter says is never done, which
+  stays when the agent leaves.
+- **Not to be confused with:** A bound the platform enforces, such as how many
+  deployments an agent may have.
+- **Source:** [agent v2
+  §4.4](../specifications/families/agent/spec.md#individual), [ADR
+  0094](adr/0094-an-agent-document-describes-the-individual-and-a-desk-document-the-job.md)
+- **Status:** approved, provisional. Tags: agent.
 
 #### <a id="agent-allowances"></a>allowances
 
@@ -4141,6 +4166,38 @@ canvas, with who may watch it there and who may take control.
   0065](adr/0065-an-agent-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: agent.
 
+#### <a id="agent-voice"></a>voice
+
+How an agent talks with the people it works with, in one line. The style of what
+it produces is its desk's.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `voice`
+- **Example:** Leads with the result, then the evidence.
+- **Not to be confused with:** Speech or audio.
+- **Not to be confused with:** The style of an organization's published writing.
+- **Source:** [agent v2
+  §4.4](../specifications/families/agent/spec.md#individual), [ADR
+  0094](adr/0094-an-agent-document-describes-the-individual-and-a-desk-document-the-job.md)
+- **Status:** approved, provisional. Tags: agent.
+
+#### <a id="agent-work-style"></a>work style
+
+How an agent goes about work when nothing tells it how, as statements of
+something a reader of its work could see it do. It is true at any desk, and
+gives way to what the desk says.
+
+- **Part of:** [agent document](#agent-agent-document)
+- **Identifiers:** fields: `workStyle`; requirement prefixes: `AGENT-SELF`
+- **Example:** Says how sure it is, and what it has not checked.
+- **Not to be confused with:** A charter, which says what the work is.
+- **Not to be confused with:** A playbook, which says how one kind of work is
+  done.
+- **Source:** [agent v2
+  §4.4](../specifications/families/agent/spec.md#individual), [ADR
+  0094](adr/0094-an-agent-document-describes-the-individual-and-a-desk-document-the-job.md)
+- **Status:** approved, provisional. Tags: agent.
+
 ### Desk: an area of work agents staff
 
 #### <a id="desk-access-level"></a>access level
@@ -4253,19 +4310,22 @@ reach, kept whether or not any agent staffs it.
 #### <a id="desk-desk-channel"></a>desk channel
 
 One place people meet whoever staffs a desk: the system it is in, its name
-there, a link that opens it and what it is for. It connects nothing and grants
-nothing.
+there, a link that opens it, what it is for and, where the desk says so, how it
+is used and who may instruct there. It connects nothing and grants nothing.
 
 - **Part of:** [desk document](#desk-desk-document)
-- **Identifiers:** fields: `link`, `usedFor`; requirement prefixes:
-  `DESK-CHANNEL`; defs: `DeskChannel`
+- **Identifiers:** fields: `link`, `usedFor`, `usedAs`; values: `FRONT_DOOR`,
+  `HOME`; requirement prefixes: `DESK-CHANNEL`; defs: `DeskChannel`,
+  `DeskPrincipal`, `BriefingDeskChannel`
 - **Example:** Slack, #triage-product, where work is asked for.
-- **Not to be confused with:** An agent's channel, which says how one agent is
-  reached and whom it admits.
+- **Not to be confused with:** An agent's channel, which is that agent's own
+  line, such as its direct messages.
 - **Not to be confused with:** An intake, where one kind of work comes in.
 - **Source:** [desk v2 §1.1](../specifications/families/desk/spec.md#terms),
   [desk v2 §5.2](../specifications/families/desk/spec.md#channels), [ADR
-  0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md)
+  0077](adr/0077-a-desk-says-what-success-looks-like-and-where-it-is-met.md),
+  [ADR
+  0094](adr/0094-an-agent-document-describes-the-individual-and-a-desk-document-the-job.md)
 - **Status:** approved, provisional. Tags: desk.
 
 #### <a id="desk-desk-charter"></a>desk charter
@@ -4308,6 +4368,24 @@ the platform keeps.
   v2 §3](../specifications/families/desk/spec.md#identity), [ADR
   0072](adr/0072-a-desk-is-a-document-family.md)
 - **Status:** approved, provisional. Tags: desk, document.
+
+#### <a id="desk-handbook"></a>handbook
+
+The places where a desk keeps what its next holder needs, each with what is kept
+there and when something is written. It points to the places, holds none of what
+they hold, and gives no access.
+
+- **Part of:** [desk document](#desk-desk-document)
+- **Identifiers:** fields: `handbook`, `keeps`, `writeWhen`; requirement
+  prefixes: `DESK-HANDBOOK`; defs: `DeskHandbookEntry`, `BriefingHandbookEntry`
+- **Example:** Runbooks, kept in the operations repository.
+- **Not to be confused with:** What an agent remembers by itself, which is lost
+  when another takes the desk.
+- **Not to be confused with:** The charter, which says what the work is.
+- **Source:** [desk v2 §1.1](../specifications/families/desk/spec.md#terms),
+  [desk v2 §5.3](../specifications/families/desk/spec.md#handbook), [ADR
+  0094](adr/0094-an-agent-document-describes-the-individual-and-a-desk-document-the-job.md)
+- **Status:** approved, provisional. Tags: desk.
 
 #### <a id="desk-holder"></a>holder
 

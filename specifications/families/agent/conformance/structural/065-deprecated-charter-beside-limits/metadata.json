@@ -1,0 +1,10 @@
+{
+  "id": "structural-065-deprecated-charter-beside-limits",
+  "phase": "structural",
+  "expected": "pass",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001"
+  ],
+  "summary": "A document may still carry the deprecated charter, beside limits of its own."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "structural-071-handbook-entry-over-two-lines",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#handbook",
+  "requirements": [
+    "DESK-HANDBOOK-002"
+  ],
+  "summary": "What an entry keeps is one line."
+}

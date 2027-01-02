@@ -1,0 +1,10 @@
+{
+  "id": "structural-076-handbook-name-over-200-characters",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "desk#handbook",
+  "requirements": [
+    "DESK-HANDBOOK-002"
+  ],
+  "summary": "A name of 201 characters is rejected."
+}

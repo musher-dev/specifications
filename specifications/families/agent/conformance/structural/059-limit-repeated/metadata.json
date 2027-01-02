@@ -1,0 +1,10 @@
+{
+  "id": "structural-059-limit-repeated",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001"
+  ],
+  "summary": "A limit said twice is rejected."
+}

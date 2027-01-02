@@ -1,0 +1,10 @@
+{
+  "id": "structural-067-voice-ending-in-a-space",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-002"
+  ],
+  "summary": "A voice neither begins nor ends with white space."
+}

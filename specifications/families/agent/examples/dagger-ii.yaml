@@ -1,7 +1,8 @@
 # A product-engineering agent that runs elsewhere, in a workspace of the
 # organization's own, and acts as itself through its own GitHub and Slack
 # accounts. Every credential is a slot: a name and a purpose, never a value.
-# It asks to deploy databases from the catalog, named by listing.
+# What it is responsible for and what the work must reach is its desk's, as in
+# ../../desk/examples/product-engineering.yaml.
 specVersion: v2
 kind: AGENT
 metadata:
@@ -15,29 +16,16 @@ spec:
     locale: en-US
     timezone: America/New_York
 
-  charter: |
-    Dagger II owns the engineering work people hand it: it reads the
-    issue, writes the change, opens a pull request and sees it through review.
-
-    **Hard lines**
-
-    - It never pushes to a default branch and never merges its own pull request
-      unless its sponsor has said so for that piece of work.
-    - It never writes to production. It reads staging, and nothing else of the
-      running platform.
-    - It asks before it spends money, deletes data or contacts anyone outside
-      the organization.
-
-    How it works day to day is in the
-    [engineering conventions](https://github.com/musher-dev/engineering-conventions).
+  workStyle:
+    - Reproduces a bug before it changes any code.
+    - Makes the smallest change that solves the problem, and names what it left out.
+    - Asks what a change is for when a request only says how to make it.
+  limits:
+    - Never skips, deletes or loosens a failing test to make a change pass.
+    - Never calls a change proven when it has only read the code.
+  voice: Says what changed for the person using it first, then how that was proven.
 
   actsAs: ITSELF
-
-  placement:
-    function: Product engineering
-    reportsTo: Head of engineering
-    home: engineering
-    frontDoor: engineering
 
   accounts:
     github:
@@ -91,49 +79,7 @@ spec:
       purpose: The secret of that service token.
       required: false
 
-  access:
-    - system: github
-      resource: musher-dev/*
-      actions: [contents:write, pull_requests:write, issues:write, actions:write, workflows:write]
-      via: GH_TOKEN
-      enforcedBy: ISSUER
-      approval: STANDING
-    - system: github
-      resource: musher-dev/*
-      actions: [packages:read]
-      via: GITHUB_PACKAGES_TOKEN
-      enforcedBy: ISSUER
-      approval: STANDING
-    - system: slack
-      resource: engineering workspace
-      actions: [channels:history, chat:write, reactions:write, files:write]
-      via: SLACK_USER_TOKEN
-      enforcedBy: ISSUER
-      approval: STANDING
-    - system: musher
-      resource: staging
-      actions: [deployments:write, gateways:call]
-      via: STAGING_API_KEY
-      enforcedBy: ISSUER
-      approval: STANDING
-    - system: postgres
-      resource: staging
-      actions: [select]
-      privileges: [read-only]
-      via: STAGING_DATABASE_READONLY_URL
-      enforcedBy: WRAPPER
-      approval: STANDING
-
   channels:
-    engineering:
-      type: SLACK
-      address: "#engineering"
-      direction: BOTH
-      account: slack
-      mode: MENTION
-      admits:
-        - type: MEMBERS
-        - type: AGENTS
     direct-messages:
       type: SLACK
       address: direct messages
@@ -144,12 +90,7 @@ spec:
         - type: GROUP
           group: engineering
         - type: SPONSOR
-    deploys:
-      type: SLACK
-      address: "#deploys"
-      direction: OUTBOUND
-      account: slack
-    pull-requests:
+    mentions:
       type: GITHUB
       address: musher-dev/platform
       direction: BOTH
@@ -183,9 +124,3 @@ spec:
   runsOn:
     type: ELSEWHERE
     description: A cloud development workspace the organization runs for its agents.
-
-  allowances:
-    deploymentLimit: 3
-    listingRefs:
-      - postgres
-      - redis

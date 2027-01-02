@@ -1,0 +1,10 @@
+{
+  "id": "structural-056-eight-work-style-statements",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001"
+  ],
+  "summary": "An eighth statement of work style is rejected."
+}

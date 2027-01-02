@@ -449,6 +449,22 @@ export const UNPINNED: ReadonlyMap<string, string> = new Map([
       'which holds no member for any of these, is in agent-context.schema.json',
   ],
   [
+    'AGENT-CONTEXT-002',
+    'Which release a harness accepts is said in its documentation or its settings, and what ' +
+      'a host then leaves out shows only in what it sends; no validation phase or behavioural ' +
+      'operation observes either',
+  ],
+  [
+    'AGENT-SELF-003',
+    'Which of two limits an agent keeps shows only in what it does; no validation phase or ' +
+      'behavioural operation observes an agent at work',
+  ],
+  [
+    'AGENT-SELF-004',
+    'What an agent is handed, and in what words, is the host and the harness at work; no ' +
+      'validation phase or behavioural operation observes either',
+  ],
+  [
     'AGENT-BRIEF-001',
     'Which facts a host knows, and what it writes in a member, are facts of the host; no ' +
       'validation phase or behavioural operation builds a briefing. That a briefing needs only ' +
@@ -465,6 +481,11 @@ export const UNPINNED: ReadonlyMap<string, string> = new Map([
     'That a platform does not take a requested grant for an issued one is an obligation of ' +
       'its authorization; no document phase or behavioural operation observes an access ' +
       'decision',
+  ],
+  [
+    'DESK-CHANNEL-005',
+    'Who may instruct an agent in effect is an obligation of a platform, and so is waiting ' +
+      'for a sponsor; no document phase or behavioural operation observes an admission',
   ],
   [
     'DESK-SEC-001',

@@ -28,6 +28,41 @@
       "minLength": 1,
       "type": "string"
     },
+    "workStyle": {
+      "description": "How the agent goes about work when nothing tells it how. Gives way to what its desk says. Omitted when the document has none.",
+      "items": {
+        "description": "One statement, on one line of at most 200 characters.",
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+        "type": "string"
+      },
+      "maxItems": 7,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "limits": {
+      "description": "What the agent never does, at any desk and whoever asks. They apply beside its desk's limits, and the stricter holds. Omitted when the document has none.",
+      "items": {
+        "description": "One statement, on one line of at most 200 characters.",
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+        "type": "string"
+      },
+      "maxItems": 7,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "voice": {
+      "description": "How the agent talks with the people it works with. Gives way to what its desk says. Omitted when the document has none.",
+      "maxLength": 280,
+      "minLength": 1,
+      "pattern": "^[^\\s](?:[^\\r\\n]*[^\\s])?$",
+      "type": "string"
+    },
     "placement": {
       "$ref": "#/$defs/ContextPlacement"
     },

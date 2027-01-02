@@ -23,13 +23,16 @@ the comparison ends:
 | Concept | For a person | Where it differs |
 |---|---|---|
 | Agent | The person | It can run in more than one place at once |
-| Sponsor | The manager, or the person an assistant works for | The sponsor answers for everything the agent does |
+| Sponsor | Whoever took them on, and answers for them being here | The sponsor answers for everything the agent does, at any desk |
 | Desk | The team's area of work they join: it is there before them, and after them | |
-| Charter | What they are responsible for, and will not do | |
+| Reports to | Their manager in that job | It is a role, and belongs to the desk |
+| Charter | What the job is responsible for, and what is off limits in it | |
+| Work style, limits and voice | How they work, what they would never do, and how they talk | They are written down, and give way to the desk, except the limits |
 | Expertise | The field they are good at, wherever they work | |
 | Position | The job they hold, with its title. It stays when they leave, and can be vacant | An agent fills one at most, and may work at a desk without one |
 | Model | Aptitude and education: a better one makes fewer mistakes | It can be swapped overnight, and many agents share it |
 | Memory | Experience | It can be edited or erased |
+| Handbook | Where the team writes down what the next person needs | |
 | Harness | The nervous system | Somebody else makes it, and it can be replaced |
 | Computer | The workplace and its equipment | It may be gone after one session |
 | Accounts | The staff badge | |
@@ -79,7 +82,7 @@ moved to another desk or another computer tomorrow?*
 
 ```mermaid
 flowchart LR
-    D[Agent document] --> I[Identity<br/>profile, charter, channels, surfaces]
+    D[Agent document] --> I[Identity<br/>profile, work style, limits, voice, channels, surfaces]
     P[Platform] --> AS[Assignment<br/>organization, desk, position, sponsor, acts as]
     HO[Host] --> CO[Computer<br/>isolation, system, CPU, memory, disk]
     HO --> EN[Engine<br/>harness and model in use]
@@ -102,10 +105,15 @@ has it when nobody fills it. So a new agent document says its `expertise` and le
 out `title`, which is deprecated. The desk document lists the positions, the platform
 records which agent fills each one, and the briefing tells the agent its own.
 
-An agent at a desk is told two charters, its own and the desk's. Where they differ
-on what the agent is responsible for, the desk's is in effect. The limits of both
-apply, and the stricter one holds
-([agent §4.1](../../specifications/families/agent/spec.md#charter)).
+**What the agent is responsible for is the desk's too.** So are whom it reports to, the
+channels work arrives in, what the work must reach, and the
+[handbook](../../specifications/families/desk/spec.md#handbook), where the next holder
+finds what this one learned. The agent document keeps what is true of the agent at any
+desk: its work style, its limits and its voice
+([agent §4.4](../../specifications/families/agent/spec.md#individual)). The agent's limits
+and its desk's both apply, and the stricter one holds. In everything else the desk's word
+comes first. An agent document may still carry a `charter`, a `placement`, `access` and
+`allowances`, which are deprecated.
 
 ## What it runs on
 
@@ -140,9 +148,10 @@ An agent document asks. The platform decides, and the host reports.
 | The document asks | In effect, or observed |
 |---|---|
 | `actsAs` | `assignment.actsAs` in the briefing |
-| `access` and `allowances` | What the organization granted |
+| A desk's `accessRequirements`, or the deprecated `access` and `allowances` | What the organization granted |
+| A desk channel's `admits` | Who may instruct there, once the agent's sponsor accepts a wider one |
 | `parts.model`, with `preferred` | `engine.model` in the briefing |
 | `parts.computer` | `computer` in the briefing |
-| `placement` | The desk the agent staffs, and its position there |
+| The deprecated `placement` | The desk the agent staffs, and its position there |
 
 The words on this page are defined in the [glossary](../terminology.md).

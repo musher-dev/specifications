@@ -1,0 +1,10 @@
+{
+  "id": "structural-061-limit-over-two-lines",
+  "phase": "structural",
+  "expected": "fail",
+  "clause": "agent#individual",
+  "requirements": [
+    "AGENT-SELF-001"
+  ],
+  "summary": "A limit is one line."
+}

@@ -62,7 +62,8 @@ name). The authoritative list is the "Normative dependencies" table in
 | `DESK-DETAILS` | The name and the purpose | [§4](spec.md#details) |
 | `DESK-POSITION` | The keys and the count of positions, and that each holds a title alone | [§4.1](spec.md#positions) |
 | `DESK-CHARTER` | The charter written out fits the agent charter's bound | [§5.1](spec.md#written-out) |
-| `DESK-CHANNEL` | How many channels a desk names, what each states, and their links | [§5.2](spec.md#channels) |
+| `DESK-CHANNEL` | How many channels a desk names, what each states, how it is used and who may instruct there | [§5.2](spec.md#channels) |
+| `DESK-HANDBOOK` | How many places a handbook names, and what each entry states | [§5.3](spec.md#handbook) |
 | `DESK-ITEM` | What a work item holds, and the changes it admits | [§13.2](spec.md#work-actions) |
 | `DESK-LIST` | The worklist's order, and how a change to it is accepted or refused | [§13.3](spec.md#worklist-order) |
 | `DESK-WORK` | The keys and the count of kinds of work | [§6](spec.md#kinds-of-work) |

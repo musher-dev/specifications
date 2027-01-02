@@ -60,6 +60,7 @@ registry). The authoritative list is the "Normative dependencies" table in
 | `AGENT-CHARTER` | How an agent's charter and its desk's combine, and that both are handed over | [§4.1](spec.md#charter) |
 | `AGENT-PLACE` | The channels the placement names | [§4.2](spec.md#placement) |
 | `AGENT-ACTS` | Whom an agent asks to act as | [§4.3](spec.md#acts-as) |
+| `AGENT-SELF` | Its work style, limits and voice, and how they combine with its desk | [§4.4](spec.md#individual) |
 | `AGENT-ACCOUNT` | The accounts channels and credential slots name | [§5](spec.md#accounts) |
 | `AGENT-ACCESS` | What a grant must state, and the credential slot it names | [§6](spec.md#access) |
 | `AGENT-CRED` | Credential slot names, and that a slot holds no value | [§6.1](spec.md#credentials) |
